@@ -102,14 +102,14 @@ of them.
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
 | `items/weapon/melee`        |    12 |   696 |   ☐    |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ☐    |
+| `levels`                    |    18 | 5,221 |   ◐    | Terrain full; Level core sliced |
 | `levels/features`           |     5 |   377 |   ☐    |
 | `levels/painters`           |    25 | 2,181 |   ☐    |
 | `levels/traps`              |     8 |   396 |   ☐    |
 | `plants`                    |     9 |   911 |   ☐    |
 | `effects`                   |    27 | 3,397 |   ☐    |
 | `effects/particles`         |    19 | 1,334 |   ☐    |
-| `sprites`                   |    54 | 4,154 |   ☐    |
+| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite sliced               |
 | `scenes`                    |    12 | 3,255 |   ☐    |
 | `ui`                        |    29 | 3,628 |   ☐    |
 | `windows`                   |    30 | 4,107 |   ☐    |
@@ -132,43 +132,44 @@ bitmap fonts, nine-patch chrome, a gradient texture, a `TextureFilm` sprite
 animation, an `AlphaTweener` fade, additive-blended particles, touch input,
 sound effects and looping music — verified in-browser, no console errors.
 
+### Strategy: vertical slice
+
+`Actor`, `Char` and `Level` turned out to sit in one mutually-recursive cluster
+whose closure is ~40k lines — most of the game. No ordering ports them with a
+green typecheck, so the plan changed (2026-09-07): **port every file in the
+cluster at its real path and shape, but implement only the paths the current
+milestone needs.** Everything else is an explicit stub.
+
+Current milestone: **a hero walking a generated Sewers level.**
+
+Stubs are deliberately loud rather than plausible defaults, because a forgotten
+stub is the main risk of this approach:
+
+- `notPorted( what )` — **throws**. For paths that must not be reached yet.
+- `skipped( what )` — warns once, then continues. For per-turn or per-frame
+  hooks the slice can safely skip.
+
+`pnpm stubs` lists every one with its file and line. **37 open** as of
+2026-09-07. Treat that number as the debt to burn down; it should fall, not
+grow, once the slice is walkable.
+
+A file marked ◐ above is present at its real path with its real class shape —
+only some method bodies are stubbed.
+
 ### Up next
 
-`Actor` and `Level` are the two hubs — nearly everything else reaches for
-`Dungeon.level`, `Level.WIDTH/LENGTH`, `Level.losBlocking` or `Actor.now`. They
-have to land before the rest of the root package can compile, so:
+1. `mechanics/ShadowCaster` + `Ballistica` — self-contained now that `Level`
+   exists; ShadowCaster is what makes `Level.updateFieldOfView` real.
+2. `levels/Room`, `RegularLevel`, `SewerLevel` — actual level generation, which
+   turns `Level.create` from a stub into a real dungeon.
+3. `DungeonTilemap` + a minimal `GameScene` — draw the generated map.
+4. `Hero` movement and `Dungeon.switchLevel`, to make it walkable.
 
-1. `actors/Actor` + `actors/Char`, and the core of `levels/Level`.
-2. `mechanics` — Ballistica and ShadowCaster, which are pure algorithms over
-   `Level`'s static grids and unblock immediately after step 1.
-3. `Dungeon`, then the root files that hang off it: Journal, Bones,
-   GamesInProgress, Rankings, Badges.
-4. `items` — the Item hierarchy and Generator.
-5. `levels` in full — painters, rooms, traps, features.
-6. `sprites`, then `scenes` / `ui` / `windows`.
-
-**Blocked, and why** (each needs a hub from step 1 or 3):
-
-| File              | Waiting on                      |
-| ----------------- | ------------------------------- |
-| `Journal`         | `Dungeon.depth`                 |
-| `Ballistica`      | `Level` grids, `Dungeon.level`  |
-| `ShadowCaster`    | `Level.fieldOfView/losBlocking` |
-| `Dungeon`         | Hero, Level, Actor              |
-| `DungeonTilemap`  | Level, Dungeon                  |
-| `FogOfWar`        | Level                           |
-| `Bones`           | Item, Hero                      |
-| `GamesInProgress` | Dungeon                         |
-| `Rankings`        | Hero, Dungeon                   |
-| `Badges`          | most of the game                |
-| `PixelDungeon`    | the scenes                      |
-
-Add to `src/pixeldungeon/registry.ts` with every persisted class as it lands —
-see the reflection note below.
+Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 24 tests. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 24 tests. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, and `BArray`'s fill-or-allocate contract. Rendering is verified by running

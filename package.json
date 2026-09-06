@@ -13,7 +13,8 @@
     "test": "vitest run",
     "format": "prettier --write \"src/**/*.ts\" \"*.{ts,json,md}\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"*.{ts,json,md}\"",
-    "reference": "git clone --depth 1 https://github.com/watabou/pixel-dungeon.git reference/pixel-dungeon && git clone --depth 1 https://github.com/watabou/PD-classes.git reference/PD-classes"
+    "reference": "git clone --depth 1 https://github.com/watabou/pixel-dungeon.git reference/pixel-dungeon && git clone --depth 1 https://github.com/watabou/PD-classes.git reference/PD-classes",
+    "stubs": "grep -rn 'notPorted(\\|skipped(' src --include=*.ts | grep -v 'src/java/notPorted.ts' | sort"
   },
   "devDependencies": {
     "@types/node": "^26.4.1",
