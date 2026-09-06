@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Upstream Java sources, kept locally for reference during the port.
+# Cloned via `npm run reference` (see PORTING.md).
+reference/

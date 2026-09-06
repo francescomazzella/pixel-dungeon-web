@@ -1,0 +1,342 @@
+/*
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import type { NoArgType } from '@/java/lang'
+import { Script } from '@/watabou/glscripts/Script'
+import { initGL, gl } from '@/watabou/gl/context'
+import { Quad } from '@/watabou/gl/Quad'
+import { VertexBuffer } from '@/watabou/gl/Attribute'
+import { Keys } from '@/watabou/input/Keys'
+import { Touchscreen } from '@/watabou/input/Touchscreen'
+import { Music } from './audio/Music'
+import { Sample } from './audio/Sample'
+import { SystemTime } from '@/watabou/utils/misc'
+import { Camera } from './Camera'
+import { NoosaScript } from './NoosaScript'
+import type { Scene } from './Scene'
+
+/**
+ * The game loop. Upstream this is an Android `Activity` driving a
+ * `GLSurfaceView`; here it owns a canvas and a `requestAnimationFrame` loop.
+ *
+ * The Android lifecycle maps onto page lifecycle: `onPause`/`onResume` become
+ * `visibilitychange`, and `onSurfaceChanged` becomes a `ResizeObserver`.
+ */
+export class Game {
+  public static instance: Game = null as unknown as Game
+
+  // Actual size of the screen
+  public static width = 0
+  public static height = 0
+
+  // Density: mdpi=1, hdpi=1.5, xhdpi=2...
+  public static density = 1
+
+  public static version = '1.9.2a'
+
+  // Current scene
+  protected scene: Scene | null = null
+  // New scene we are going to switch to
+  protected requestedScene: Scene | null = null
+  // true if scene switch is requested
+  protected requestedReset = true
+  // New scene class
+  protected sceneClass: NoArgType<Scene>
+
+  // Current time in milliseconds
+  protected now = 0
+  // Milliseconds passed since previous update
+  protected step = 0
+
+  public static timeScale = 1
+  public static elapsed = 0
+
+  protected canvas: HTMLCanvasElement = null as unknown as HTMLCanvasElement
+
+  private running = false
+  private frameHandle = 0
+
+  private sized = false
+  private resizeTimer = 0
+
+  constructor(c: NoArgType<Scene>) {
+    this.sceneClass = c
+  }
+
+  /** Upstream `onCreate`. */
+  public start(canvas: HTMLCanvasElement): void {
+    Game.instance = this
+    this.canvas = canvas
+
+    Game.density = window.devicePixelRatio || 1
+
+    initGL(canvas)
+    this.onSurfaceCreated()
+
+    this.resize()
+    new ResizeObserver(() => this.resize()).observe(canvas)
+
+    this.listen()
+
+    this.running = true
+    this.frameHandle = requestAnimationFrame(this.onDrawFrame)
+  }
+
+  /**
+   * Canvas-relative position in framebuffer pixels.
+   *
+   * Pointer coordinates arrive in CSS pixels relative to the viewport, but the
+   * game reasons in the framebuffer's coordinate space (`Game.width`/`height`),
+   * which is `density` times larger.
+   */
+  private pointerPos(e: PointerEvent): [number, number] {
+    const rect = this.canvas.getBoundingClientRect()
+    return [
+      ((e.clientX - rect.left) / rect.width) * Game.width,
+      ((e.clientY - rect.top) / rect.height) * Game.height,
+    ]
+  }
+
+  private listen(): void {
+    this.canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault()
+      this.canvas.setPointerCapture(e.pointerId)
+      const [x, y] = this.pointerPos(e)
+      Touchscreen.pointerDown(e.pointerId, x, y)
+    })
+    this.canvas.addEventListener('pointermove', (e) => {
+      if (!Touchscreen.pointers.has(e.pointerId)) {
+        return
+      }
+      e.preventDefault()
+      const [x, y] = this.pointerPos(e)
+      Touchscreen.pointerMove(e.pointerId, x, y)
+    })
+    const release = (e: PointerEvent): void => {
+      if (!Touchscreen.pointers.has(e.pointerId)) {
+        return
+      }
+      e.preventDefault()
+      Touchscreen.pointerUp(e.pointerId)
+    }
+    this.canvas.addEventListener('pointerup', release)
+    this.canvas.addEventListener('pointercancel', release)
+
+    // Right-click would otherwise open the context menu mid-gesture.
+    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault())
+
+    window.addEventListener('keydown', (e) => {
+      const code = Keys.codeOf(e.code)
+      if (code !== null) {
+        e.preventDefault()
+        Keys.processKeyEvent(code, true)
+      }
+    })
+    window.addEventListener('keyup', (e) => {
+      const code = Keys.codeOf(e.code)
+      if (code !== null) {
+        e.preventDefault()
+        Keys.processKeyEvent(code, false)
+      }
+    })
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        Touchscreen.reset()
+        this.onPause()
+      } else {
+        this.onResume()
+      }
+    })
+
+    this.canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault()
+      this.running = false
+    })
+    this.canvas.addEventListener('webglcontextrestored', () => {
+      Script.reset()
+      Quad.reset()
+      VertexBuffer.reset()
+      this.onSurfaceCreated()
+      this.running = true
+      this.frameHandle = requestAnimationFrame(this.onDrawFrame)
+    })
+  }
+
+  /**
+   * Upstream `onSurfaceChanged`.
+   *
+   * Android only resizes on rotation, so upstream just records the new size.
+   * A browser window can change at any moment — and `devicePixelRatio` changes
+   * with it on zoom or a move between displays — so this also refreshes the
+   * camera projection and rebuilds the scene, since scenes lay themselves out
+   * once in `create()`. The rebuild is debounced so dragging a window edge does
+   * not thrash it.
+   */
+  private resize(): void {
+    Game.density = window.devicePixelRatio || 1
+
+    const width = Math.max(1, Math.round(this.canvas.clientWidth * Game.density))
+    const height = Math.max(1, Math.round(this.canvas.clientHeight * Game.density))
+
+    if (this.canvas.width === width && this.canvas.height === height) {
+      return
+    }
+
+    this.canvas.width = width
+    this.canvas.height = height
+
+    gl.viewport(0, 0, width, height)
+
+    Game.width = width
+    Game.height = height
+
+    Camera.updateProjection()
+
+    if (this.sized) {
+      clearTimeout(this.resizeTimer)
+      this.resizeTimer = window.setTimeout(() => {
+        this.requestedReset = true
+      }, 100)
+    }
+    this.sized = true
+  }
+
+  /** Upstream `onSurfaceCreated`. */
+  private onSurfaceCreated(): void {
+    gl.enable(gl.BLEND)
+    // For premultiplied alpha:
+    // gl.blendFunc( gl.ONE, gl.ONE_MINUS_SRC_ALPHA )
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+
+    gl.enable(gl.SCISSOR_TEST)
+  }
+
+  public onResume(): void {
+    this.now = 0
+    if (this.scene !== null) {
+      this.scene.resume()
+    }
+
+    Music.INSTANCE.resume()
+    Sample.INSTANCE.resume()
+  }
+
+  public onPause(): void {
+    if (this.scene !== null) {
+      this.scene.pause()
+    }
+
+    Music.INSTANCE.pause()
+    Sample.INSTANCE.pause()
+  }
+
+  /** Upstream `onDestroy`. */
+  public destroyGame(): void {
+    this.running = false
+    cancelAnimationFrame(this.frameHandle)
+
+    if (this.scene !== null) {
+      this.scene.destroy()
+      this.scene = null
+    }
+
+    Game.instance = null as unknown as Game
+
+    Music.INSTANCE.mute()
+    Sample.INSTANCE.reset()
+  }
+
+  /** Upstream `Activity.finish()`, which quits the app. A web page cannot. */
+  public finish(): void {}
+
+  private readonly onDrawFrame = (): void => {
+    if (!this.running) {
+      return
+    }
+    this.frameHandle = requestAnimationFrame(this.onDrawFrame)
+
+    if (Game.width === 0 || Game.height === 0) {
+      return
+    }
+
+    SystemTime.tick()
+    const rightNow = SystemTime.now
+    this.step = this.now === 0 ? 0 : rightNow - this.now
+    this.now = rightNow
+
+    this.stepFrame()
+
+    NoosaScript.get().resetCamera()
+    gl.scissor(0, 0, Game.width, Game.height)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    this.draw()
+  }
+
+  public static resetScene(): void {
+    Game.switchScene(Game.instance.sceneClass)
+  }
+
+  public static switchScene(c: NoArgType<Scene>): void {
+    Game.instance.sceneClass = c
+    Game.instance.requestedReset = true
+  }
+
+  public static getScene(): Scene | null {
+    return Game.instance.scene
+  }
+
+  /** Upstream `step()`; renamed to avoid colliding with the `step` field. */
+  protected stepFrame(): void {
+    if (this.requestedReset) {
+      this.requestedReset = false
+      this.requestedScene = new this.sceneClass()
+      this.switchScene()
+    }
+
+    this.update()
+  }
+
+  protected draw(): void {
+    this.scene?.draw()
+  }
+
+  protected switchScene(): void {
+    Camera.reset()
+
+    if (this.scene !== null) {
+      this.scene.destroy()
+    }
+    this.scene = this.requestedScene
+    this.scene?.create()
+
+    Game.elapsed = 0
+    Game.timeScale = 1
+  }
+
+  protected update(): void {
+    Game.elapsed = Game.timeScale * this.step * 0.001
+
+    this.scene?.update()
+    Camera.updateAll()
+  }
+
+  /** Upstream uses the device vibrator; the web equivalent needs no permission. */
+  public static vibrate(milliseconds: number): void {
+    navigator.vibrate?.(milliseconds)
+  }
+}

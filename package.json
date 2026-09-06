@@ -1,0 +1,25 @@
+{
+  "name": "pixel-dungeon-web",
+  "version": "0.0.0",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "description": "TypeScript/WebGL2 port of Watabou's Pixel Dungeon",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "format": "prettier --write \"src/**/*.ts\" \"*.{ts,json,md}\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"*.{ts,json,md}\"",
+    "reference": "git clone --depth 1 https://github.com/watabou/pixel-dungeon.git reference/pixel-dungeon && git clone --depth 1 https://github.com/watabou/PD-classes.git reference/PD-classes"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.1",
+    "prettier": "^3.9.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.6",
+    "vitest": "^3.2.7"
+  }
+}
