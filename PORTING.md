@@ -84,13 +84,13 @@ of them.
 | `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement and buffs                              |
 | `actors/blobs`              |    15 | 1,610 |   ◐    | Blob sliced                                                                  |
 | `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff; Amok, Terror, Sleep (what the mob AI reads)               |
-| `actors/hero`               |     5 | 2,116 |   ◐    | Hero walks, fights and levels up; HeroAction, HeroClass, HeroSubClass        |
+| `actors/hero`               |     5 | 2,116 |   ◐    | Hero, Belongings, HeroClass (starting kit), HeroAction, HeroSubClass         |
 | `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; Bestiary, Rat, Gnoll, Crab                                      |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
-| `items`                     |    18 | 3,144 |   ☐    |
-| `items/armor`               |    11 | 1,151 |   ☐    |
+| `items`                     |    18 | 3,144 |   ◐    | Item, Heap, Generator, Gold, EquipableItem, KindOfWeapon                     |
+| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                  |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
-| `items/bags`                |     5 |   401 |   ☐    |
+| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack); the pouches need their item kinds                        |
 | `items/food`                |     6 |   416 |   ☐    |
 | `items/keys`                |     4 |   200 |   ☐    |
 | `items/potions`             |    13 | 1,051 |   ☐    |
@@ -98,9 +98,9 @@ of them.
 | `items/rings`               |    13 |   982 |   ☐    |
 | `items/scrolls`             |    15 | 1,362 |   ☐    |
 | `items/wands`               |    14 | 1,816 |   ☐    |
-| `items/weapon`              |     1 |   261 |   ☐    |
+| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                             |
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
-| `items/weapon/melee`        |    12 |   696 |   ☐    |
+| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                           |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
 | `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, mob press: Level, Room, RegularLevel, SewerLevel      |
 | `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part); Chasm stubbed                                |
@@ -109,7 +109,7 @@ of them.
 | `plants`                    |     9 |   911 |   ☐    |
 | `effects`                   |    27 | 3,397 |   ☐    |
 | `effects/particles`         |    19 | 1,334 |   ☐    |
-| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + Rat/Gnoll/Crab                           |
+| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                         |
 | `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector; GameScene sliced (no HUD, no item sprites)         |
 | `ui`                        |    29 | 3,628 |   ☐    |
 | `windows`                   |    30 | 4,107 |   ☐    |
@@ -141,6 +141,18 @@ of them.
   `MobSprite`, the buffs the AI reads (`Amok`, `Terror`, `Sleep`, `FlavourBuff`),
   `Char.attack`/`hit`/`damage`, the hero's attack, experience and levelling, and
   `Level.respawner` / `Level.mobPress`.
+
+- Items: `Item`, `Heap`, `ItemSprite`/`ItemSpriteSheet`, `Bag`, `Belongings`,
+  `Generator`, `Gold`, the equipment spine (`EquipableItem`, `KindOfWeapon`,
+  `Weapon`, `MeleeWeapon` and all eleven melee weapons, `Armor` and all five
+  suits), `Level.heaps`/`drop`, `Hero.actPickUp`, and the combat hooks that read
+  what the hero wields and wears.
+
+**Milestone reached (2026-09-14): a furnished dungeon.** Levels generate with
+gold, chests and gear in them; the hero picks items up into a backpack (gold
+goes straight to the purse), wields and wears what he finds, and gnolls drop
+their gold. A new warrior starts with a short sword and cloth armour — the same
+fight that killed him bare-fisted now costs him 2 HP.
 
 **Milestone reached (2026-09-12): mobs fight back.** A generated level comes
 populated; rats sleep until they notice you, hunt, attack, die and are replaced
@@ -178,7 +190,7 @@ stub is the main risk of this approach:
 - `skipped( what )` — warns once, then continues. For per-turn or per-frame
   hooks the slice can safely skip.
 
-`pnpm stubs` lists every one with its file and line. **112 open** as of 2026-09-12. Treat that number as the debt to burn down; it should fall, not
+`pnpm stubs` lists every one with its file and line. **160 open** as of 2026-09-14. Treat that number as the debt to burn down; it should fall, not
 grow, once the slice is walkable.
 
 A file marked ◐ above is present at its real path with its real class shape —
@@ -203,11 +215,16 @@ only some method bodies are stubbed.
    keeps the population topped up. Verified in-browser: a hero crossed a level,
    a wandering rat noticed it, closed the distance and traded blows.
 
-**Next phase: burn the stub ledger down**, one package at a time, each time
-turning `skipped`/`notPorted` paths into real code. The natural order from
-here is items (the hero fights bare-fisted for 1 damage until weapons exist,
-which upstream never does — `HeroClass.initHero` hands out a weapon) and the
-HUD, which is how any of this is legible without a console.
+6. ~~Items~~ — done for the spine: items on the floor, in the pack, wielded
+   and worn, and rolled into generated levels. The remaining item packages
+   (potions, scrolls, wands, rings, food, keys, seeds, missiles, and the
+   enchantments and glyphs) are still `notPorted`, and `Generator` rolls only
+   what exists.
+
+**Next phase: the HUD** (`ui`, `windows`), which is how any of this becomes
+legible without a console — the status bar, the log, the backpack window and
+the item actions that `Item.execute` already dispatches. Then the remaining
+item packages, each of which unlocks a `Generator` category.
 
 **Special rooms paint as STANDARD for now.** They appear on almost every level
 (any dead-end room gets a 1-in-2 chance), so a throwing stub would fail nearly
@@ -219,7 +236,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 169 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 219 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
@@ -287,29 +304,41 @@ Java allows `public Camera camera` alongside `public Camera camera()`.
 TypeScript does not. **The field keeps the bare name; the method takes a
 `get`/`set` prefix.** So far:
 
-| Upstream                                                                   | Port                                             |
-| -------------------------------------------------------------------------- | ------------------------------------------------ |
-| `Gizmo.camera` / `camera()`                                                | `camera` / `getCamera()`                         |
-| `Camera.zoom` / `zoom(v)` / `zoom(v,x,y)`                                  | `zoom` / `setZoom(v)` / `setZoomAt(v,x,y)`       |
-| `Visual.alpha()` / `alpha(v)`                                              | `alpha()` / `setAlpha(v)`                        |
-| `Image.texture` / `texture(tx)`                                            | `texture` / `setTexture(tx)`                     |
-| `Game.step` / `step()`                                                     | `step` / `stepFrame()`                           |
-| `Component.width` / `width()`                                              | `width` / `getWidth()`                           |
-| `SkinnedBlock.scale` (inherited) / `scale(x,y)`                            | `scale` / `setScale(x,y)`                        |
-| `CheckBox.checked` / `checked(v)`                                          | `checkedState` / `isChecked()` / `setChecked(v)` |
-| `Room.distance` / `distance()` (Graph.Node)                                | `distance` / `getDistance()`                     |
-| `Room.price` / `price()` (Graph.Node)                                      | `price` / `getPrice()`                           |
-| `Room.inside( int )` vs inherited `Rect.inside( Point )`                   | `insideCell( int )`                              |
-| `Room.Door.set( Type )` vs inherited `Point.set( x, y )`                   | `setType( Type )`                                |
-| `Hero.ready` / `ready()`                                                   | `ready` / `becomeReady()`                        |
-| `Hero.attackSkill` (field) vs inherited `Char.attackSkill()`               | `attackSkillBase` (field renamed)                |
-| `Hero.defenseSkill` (field) vs inherited `Char.defenseSkill()`             | `defenseSkillBase` (field renamed)               |
-| `Mob.defenseSkill` (field) vs inherited `Char.defenseSkill()`              | `defenseSkillBase` (field renamed)               |
-| `Mob.sprite()` vs inherited `Char.sprite` (field)                          | `createSprite()`                                 |
-| `CharSprite.idle` / `idle()`, and `run`, `attack`, `operate`, `zap`, `die` | `idleAnim` / `idle()` etc. (fields renamed)      |
-| `HeroSprite.read` / `read()`                                               | `readAnim` / `read()`                            |
-| `CharSprite.onComplete( Tweener )` / `onComplete( Animation )`             | one `onComplete` dispatching on its argument     |
-| `TouchArea( Visual )` / `TouchArea( x, y, w, h )`                          | one constructor taking either                    |
+| Upstream                                                                   | Port                                                 |
+| -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `Gizmo.camera` / `camera()`                                                | `camera` / `getCamera()`                             |
+| `Camera.zoom` / `zoom(v)` / `zoom(v,x,y)`                                  | `zoom` / `setZoom(v)` / `setZoomAt(v,x,y)`           |
+| `Visual.alpha()` / `alpha(v)`                                              | `alpha()` / `setAlpha(v)`                            |
+| `Image.texture` / `texture(tx)`                                            | `texture` / `setTexture(tx)`                         |
+| `Game.step` / `step()`                                                     | `step` / `stepFrame()`                               |
+| `Component.width` / `width()`                                              | `width` / `getWidth()`                               |
+| `SkinnedBlock.scale` (inherited) / `scale(x,y)`                            | `scale` / `setScale(x,y)`                            |
+| `CheckBox.checked` / `checked(v)`                                          | `checkedState` / `isChecked()` / `setChecked(v)`     |
+| `Room.distance` / `distance()` (Graph.Node)                                | `distance` / `getDistance()`                         |
+| `Room.price` / `price()` (Graph.Node)                                      | `price` / `getPrice()`                               |
+| `Room.inside( int )` vs inherited `Rect.inside( Point )`                   | `insideCell( int )`                                  |
+| `Room.Door.set( Type )` vs inherited `Point.set( x, y )`                   | `setType( Type )`                                    |
+| `Hero.ready` / `ready()`                                                   | `ready` / `becomeReady()`                            |
+| `Hero.attackSkill` (field) vs inherited `Char.attackSkill()`               | `attackSkillBase` (field renamed)                    |
+| `Hero.defenseSkill` (field) vs inherited `Char.defenseSkill()`             | `defenseSkillBase` (field renamed)                   |
+| `Mob.defenseSkill` (field) vs inherited `Char.defenseSkill()`              | `defenseSkillBase` (field renamed)                   |
+| `Mob.sprite()` vs inherited `Char.sprite` (field)                          | `createSprite()`                                     |
+| `Item.level` / `level()` / `level(v)`                                      | `level` / `getLevel()` / `setLevel(v)`               |
+| `Item.quantity` / `quantity()` / `quantity(v)`                             | `quantity` / `getQuantity()` / `setQuantity(v)`      |
+| `Item.name` / `name()`, `image` / `image()`, `durability` / `durability()` | field / `getName()`, `getImage()`, `getDurability()` |
+| `Item.upgrade()` vs `final upgrade( int n )`                               | `upgrade()` / `upgradeBy(n)` (same for degrade)      |
+| `Weapon.upgrade( boolean enchant )` vs `Item.upgrade()`                    | `upgradeEnchanting(enchant)`                         |
+| `GameScene.add( Mob )` / `add( Heap )` / `add( Blob )`                     | `addMob` / `addHeap` / `addBlob`                     |
+| `CharSprite.idle` / `idle()`, and `run`, `attack`, `operate`, `zap`, `die` | `idleAnim` / `idle()` etc. (fields renamed)          |
+| `HeroSprite.read` / `read()`                                               | `readAnim` / `read()`                                |
+| `CharSprite.onComplete( Tweener )` / `onComplete( Animation )`             | one `onComplete` dispatching on its argument         |
+| `TouchArea( Visual )` / `TouchArea( x, y, w, h )`                          | one constructor taking either                        |
+
+A different flavour: **a subclass cannot redeclare a private static of the
+same name.** `Weapon` and `Armor` both define `TXT_TO_STRING`/`TXT_BROKEN`,
+which `Item` already has. TypeScript collapses the two declarations and
+rejects the class; those constants live at module scope in their file
+instead, which keeps upstream's text and its visibility.
 
 A related case: `Gizmo.remove()` detaches self, while `Group.remove( Gizmo )`
 removes a child. An override cannot change arity, so the base method became
@@ -465,6 +494,14 @@ const Respawner = class extends Actor { ... }
 first on purpose and then calls `respawner()`. `imports.test.ts` cannot catch
 it, because the module _loads_ fine — it is only calling the method that
 fails.
+
+### The stub that must still roll the dice
+
+Where a slice skips an effect that upstream rolls for — `MeleeWeapon.random`'s
+enchantment, `Armor.random`'s glyph — keep the `Random` call and skip only the
+effect. Dropping the roll shifts every later number in the sequence, so levels
+generated from the same seed would diverge from upstream for reasons that have
+nothing to do with the missing feature.
 
 ### Gotchas that are not bugs
 
