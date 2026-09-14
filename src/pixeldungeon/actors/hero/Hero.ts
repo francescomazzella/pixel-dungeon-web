@@ -30,6 +30,7 @@ import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { Actor } from '../Actor'
+import { Belongings } from './Belongings'
 import { Char } from '../Char'
 import { Mob } from '../mobs/Mob'
 import {
@@ -82,6 +83,8 @@ export class Hero extends Char {
   private attackSkillBase = 10
   private defenseSkillBase = 5
 
+  public readonly belongings: Belongings = new Belongings(this)
+
   public ready = false
 
   public curAction: HeroAction | null = null
@@ -112,8 +115,6 @@ export class Hero extends Char {
     this.HP = this.HT = 20
     this.STR = Hero.STARTING_STR
     this.awareness = 0.1
-
-    skipped('Hero belongings (needs items)')
   }
 
   /** The worn armour's tier, which picks the sprite row. 0 while nothing is worn. */

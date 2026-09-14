@@ -17,6 +17,8 @@
  */
 
 import { notPorted, skipped } from '@/java/notPorted'
+import type { Item } from '@/pixeldungeon/items/Item'
+import { bindLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
 import { Level } from './levels/Level'
 import { GameScene } from './scenes/GameScene'
@@ -187,6 +189,11 @@ export class Dungeon {
   }
 
   /** The next step *away* from `from`, for a fleeing creature. */
+  /** Upstream sends the item down to the next level's `droppedItems`. */
+  public static dropToChasm(_item: Item): void {
+    skipped('Dungeon.dropToChasm (needs droppedItems)')
+  }
+
   public static flee(ch: Char, cur: number, from: number, pass: boolean[], visible: boolean[]): number {
     if (Dungeon.passable.length !== Level.LENGTH) {
       Dungeon.passable = new Array<boolean>(Level.LENGTH).fill(false)
@@ -223,3 +230,6 @@ export class Dungeon {
     notPorted('Dungeon.loadLevel')
   }
 }
+
+// ItemSprite reaches Dungeon through `late`; see late.ts.
+bindLate('Dungeon', Dungeon)

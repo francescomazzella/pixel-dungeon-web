@@ -24,6 +24,9 @@ import { SkinnedBlock } from '@/watabou/noosa/SkinnedBlock'
 import { Music } from '@/watabou/noosa/audio/Music'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
+import type { Heap } from '@/pixeldungeon/items/Heap'
+import type { Item } from '@/pixeldungeon/items/Item'
+import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -124,7 +127,11 @@ export class GameScene extends PixelScene {
       }
     }
 
-    skipped('GameScene.create plant/heap/blob sprites')
+    for (const heap of Dungeon.level.heaps.values()) {
+      this.addHeapSprite(heap)
+    }
+
+    skipped('GameScene.create plant/blob sprites')
 
     this.add(this.emitters)
     this.add(this.effects)
@@ -192,6 +199,32 @@ export class GameScene extends PixelScene {
     if (GameScene.cellSelector !== null) {
       GameScene.cellSelector.enabled = Dungeon.hero.ready
     }
+  }
+
+  private addHeapSprite(heap: Heap): void {
+    const sprite = (heap.sprite = this.heaps.recycle(ItemSprite) as ItemSprite)
+    sprite.revive()
+    sprite.link(heap)
+    this.heaps.add(sprite)
+  }
+
+  /** Upstream uses a DiscardedItemSprite, which fades as it falls into the chasm. */
+  private addDiscardedSprite(_heap: Heap): void {
+    skipped('GameScene.addDiscardedSprite (needs DiscardedItemSprite)')
+  }
+
+  /** Upstream `add( Heap )`. */
+  public static addHeap(heap: Heap): void {
+    GameScene.scene?.addHeapSprite(heap)
+  }
+
+  public static discard(heap: Heap): void {
+    GameScene.scene?.addDiscardedSprite(heap)
+  }
+
+  /** Upstream flies the item up to the toolbar's pickup slot. */
+  public static pickUp(_item: Item): void {
+    skipped('GameScene.pickUp (needs Toolbar)')
   }
 
   private addMobSprite(mob: Mob): void {

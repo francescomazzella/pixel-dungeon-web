@@ -24,6 +24,9 @@ import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
+import { Heap } from '@/pixeldungeon/items/Heap'
+import type { Item } from '@/pixeldungeon/items/Item'
+import { SparseArray } from '@/watabou/utils/SparseArray'
 import { Challenges } from '@/pixeldungeon/Challenges'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { ShadowCaster } from '@/pixeldungeon/mechanics/ShadowCaster'
@@ -112,7 +115,9 @@ export abstract class Level implements Bundlable {
   public mobs = new Set<Mob>()
   public blobs = new Map<NoArgType<Blob>, Blob>()
 
-  // Not ported yet: heaps, plants, itemsToSpawn — they arrive with the items package.
+  public heaps = new SparseArray<Heap>()
+
+  // Not ported yet: plants, itemsToSpawn.
 
   public color1 = 0x004400
   public color2 = 0x88cc44
@@ -136,6 +141,7 @@ export abstract class Level implements Bundlable {
     this.mapped = new Array<boolean>(Level.LENGTH).fill(false)
 
     this.mobs = new Set<Mob>()
+    this.heaps = new SparseArray<Heap>()
     this.blobs = new Map<NoArgType<Blob>, Blob>()
 
     if (!Dungeon.bossLevel()) {
@@ -188,6 +194,7 @@ export abstract class Level implements Bundlable {
 
   public restoreFromBundle(bundle: Bundle): void {
     this.mobs = new Set<Mob>()
+    this.heaps = new SparseArray<Heap>()
     this.blobs = new Map<NoArgType<Blob>, Blob>()
 
     this.map = bundle.getIntArray(Level.MAP) ?? this.map
@@ -471,6 +478,43 @@ export abstract class Level implements Bundlable {
    * then spent (hidden plate message, sound, INACTIVE_TRAP) exactly as upstream
    * would leave it. Wells, alchemy pots and plants are not ported.
    */
+  /**
+   * Puts an item on the floor, merging it into whatever is already there.
+   *
+   * Upstream first swaps the item for gold under the various item-denying
+   * challenges, and diverts a drop onto an alchemy pot to a neighbouring cell;
+   * neither the challenge items nor Gold are ported yet.
+   */
+  public drop(item: Item, cell: number): Heap {
+    skipped('Level.drop challenge substitutions / alchemy pot')
+
+    let heap = this.heaps.get(cell)
+    if (heap === null) {
+      heap = new Heap()
+      heap.pos = cell
+
+      if (this.map[cell] === Terrain.CHASM || Level.pit[cell]) {
+        Dungeon.dropToChasm(item)
+        GameScene.discard(heap)
+      } else {
+        this.heaps.put(cell, heap)
+        GameScene.addHeap(heap)
+      }
+    } else if (heap.type === 'LOCKED_CHEST' || heap.type === 'CRYSTAL_CHEST') {
+      let n: number
+      do {
+        n = cell + Level.NEIGHBOURS8[Random.Int(8)]
+      } while (!Level.passable[n] && !Level.avoid[n])
+      return this.drop(item, n)
+    }
+
+    heap.drop(item)
+
+    this.press(cell, null)
+
+    return heap
+  }
+
   public press(cell: number, ch: Char | null): void {
     if (Level.pit[cell] && ch === (Dungeon.hero as Char | null)) {
       Chasm.heroFall(cell)

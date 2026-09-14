@@ -1,0 +1,121 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import type { Type } from '@/java/lang'
+import { skipped } from '@/java/notPorted'
+import type { Bundle } from '@/watabou/utils/Bundle'
+import type { Item } from '@/pixeldungeon/items/Item'
+import { Bag } from '@/pixeldungeon/items/bags/Bag'
+import type { Hero } from './Hero'
+
+/**
+ * What the hero carries: the backpack, and what is worn or wielded.
+ *
+ * PARTIAL PORT — vertical slice. Ported: the backpack and iteration over
+ * everything in it. Not ported: keys, wand charging, curse removal and the
+ * random-unequipped pick, which need those item packages.
+ *
+ * Upstream types `weapon`, `armor` and the two rings as `KindOfWeapon`, `Armor`
+ * and `Ring`. Those classes are not ported yet, so the fields hold `Item` for
+ * now and are narrowed when the equipment lands.
+ */
+export class Belongings implements Iterable<Item> {
+  public static readonly BACKPACK_SIZE = 19
+
+  private owner: Hero
+
+  public backpack: Bag
+
+  public weapon: Item | null = null
+  public armor: Item | null = null
+  public ring1: Item | null = null
+  public ring2: Item | null = null
+
+  constructor(owner: Hero) {
+    this.owner = owner
+
+    this.backpack = new Backpack()
+    this.backpack.owner = owner
+  }
+
+  private static readonly WEAPON = 'weapon'
+  private static readonly ARMOR = 'armor'
+  private static readonly RING1 = 'ring1'
+  private static readonly RING2 = 'ring2'
+
+  public storeInBundle(bundle: Bundle): void {
+    this.backpack.storeInBundle(bundle)
+
+    bundle.put(Belongings.WEAPON, this.weapon)
+    bundle.put(Belongings.ARMOR, this.armor)
+    bundle.put(Belongings.RING1, this.ring1)
+    bundle.put(Belongings.RING2, this.ring2)
+  }
+
+  public restoreFromBundle(bundle: Bundle): void {
+    this.backpack.clear()
+    this.backpack.restoreFromBundle(bundle)
+
+    this.weapon = bundle.get(Belongings.WEAPON) as Item | null
+    this.armor = bundle.get(Belongings.ARMOR) as Item | null
+    this.ring1 = bundle.get(Belongings.RING1) as Item | null
+    this.ring2 = bundle.get(Belongings.RING2) as Item | null
+
+    // Upstream activates the weapon and both rings on the owner here.
+    skipped('Belongings.restoreFromBundle activate weapon/rings')
+  }
+
+  public getItem<T extends Item>(itemClass: Type<T>): T | null {
+    for (const item of this) {
+      if (item instanceof itemClass) {
+        return item
+      }
+    }
+
+    return null
+  }
+
+  /** The hero's own equipment, then everything in the backpack. */
+  public *[Symbol.iterator](): IterableIterator<Item> {
+    if (this.weapon !== null) {
+      yield this.weapon
+    }
+    if (this.armor !== null) {
+      yield this.armor
+    }
+    if (this.ring1 !== null) {
+      yield this.ring1
+    }
+    if (this.ring2 !== null) {
+      yield this.ring2
+    }
+
+    yield* this.backpack
+  }
+}
+
+/** Upstream builds the backpack as an anonymous `Bag` subclass in the constructor. */
+class Backpack extends Bag {
+  constructor() {
+    super()
+
+    this.name = 'backpack'
+    this.size = Belongings.BACKPACK_SIZE
+  }
+}

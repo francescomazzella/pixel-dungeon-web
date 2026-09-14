@@ -1,0 +1,480 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { toInt, type Type } from '@/java/lang'
+import { notPorted, skipped } from '@/java/notPorted'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
+import { Assets } from '@/pixeldungeon/Assets'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import type { Bag } from '@/pixeldungeon/items/bags/Bag'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
+import type { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
+import { GLog } from '@/pixeldungeon/utils/GLog'
+import { Utils } from '@/pixeldungeon/utils/Utils'
+
+/**
+ * Anything that can sit in a heap or a backpack.
+ *
+ * PARTIAL PORT — vertical slice. Ported: identity and stacking, collecting and
+ * detaching, levels, durability, and the bundle format. Not ported: throwing
+ * (needs MissileSprite), the quickslot, badges, and the degradation effects.
+ *
+ * Upstream's `level`, `quantity`, `name`, `image` and `durability` are fields
+ * shadowed by same-named accessors; TypeScript collapses the two, so the
+ * accessors here are `getLevel()`/`setLevel()` and so on (PORTING.md, "Fields
+ * and methods sharing a name").
+ */
+export class Item implements Bundlable {
+  private static readonly TXT_PACK_FULL = 'Your pack is too full for the %s'
+
+  private static readonly TXT_BROKEN = 'Because of frequent use, your %s has broken.'
+  private static readonly TXT_GONNA_BREAK = 'Because of frequent use, your %s is going to break soon.'
+
+  private static readonly TXT_TO_STRING = '%s'
+  private static readonly TXT_TO_STRING_X = '%s x%d'
+  private static readonly TXT_TO_STRING_LVL = '%s%+d'
+  private static readonly TXT_TO_STRING_LVL_X = '%s%+d x%d'
+
+  private static readonly DURABILITY_WARNING_LEVEL = 1 / 6
+
+  protected static readonly TIME_TO_THROW = 1.0
+  protected static readonly TIME_TO_PICK_UP = 1.0
+  protected static readonly TIME_TO_DROP = 0.5
+
+  public static readonly AC_DROP = 'DROP'
+  public static readonly AC_THROW = 'THROW'
+
+  public defaultAction = ''
+
+  protected name = 'smth'
+  protected image = 0
+
+  public stackable = false
+  protected quantity = 1
+
+  private level = 0
+  private durability: number = this.maxDurability()
+  public levelKnown = false
+
+  public cursed = false
+  public cursedKnown = false
+
+  public unique = false
+
+  public actions(_hero: Hero): string[] {
+    return [Item.AC_DROP, Item.AC_THROW]
+  }
+
+  public doPickUp(hero: Hero): boolean {
+    if (this.collect(hero.belongings.backpack)) {
+      GameScene.pickUp(this)
+      Sample.INSTANCE.play(Assets.SND_ITEM)
+      hero.spendAndNext(Item.TIME_TO_PICK_UP)
+      return true
+    } else {
+      return false
+    }
+  }
+
+  public doDrop(hero: Hero): void {
+    hero.spendAndNext(Item.TIME_TO_DROP)
+    Dungeon.level.drop(this.detachAll(hero.belongings.backpack), hero.pos).sprite?.drop(hero.pos)
+  }
+
+  public doThrow(_hero: Hero): void {
+    notPorted('Item.doThrow (needs MissileSprite)')
+  }
+
+  public execute(hero: Hero, action: string = this.defaultAction): void {
+    Item.curUser = hero
+    Item.curItem = this
+
+    if (action === Item.AC_DROP) {
+      this.doDrop(hero)
+    } else if (action === Item.AC_THROW) {
+      this.doThrow(hero)
+    }
+  }
+
+  protected onThrow(cell: number): void {
+    const heap = Dungeon.level.drop(this, cell)
+    if (!heap.isEmpty()) {
+      heap.sprite?.drop()
+    }
+  }
+
+  public collect(container: Bag | null = null): boolean {
+    // Upstream's no-arg overload defaults to the hero's backpack.
+    container ??= (Dungeon.hero as Hero).belongings.backpack
+
+    const items = container.items
+
+    if (items.includes(this)) {
+      return true
+    }
+
+    for (const item of items) {
+      const bag = item.asBag()
+      if (bag !== null && bag.grab(this)) {
+        return this.collect(bag)
+      }
+    }
+
+    if (this.stackable) {
+      const c = this.constructor
+      for (const item of items) {
+        if (item.constructor === c) {
+          item.quantity += this.quantity
+          item.updateQuickslot()
+          return true
+        }
+      }
+    }
+
+    if (items.length < container.size) {
+      skipped('Item.collect Badges.validateItemLevelAquired')
+
+      items.push(this)
+      skipped('Item.collect QuickSlot.refresh')
+      items.sort(Item.itemComparator)
+      return true
+    } else {
+      GLog.n(Item.TXT_PACK_FULL, this.getName())
+      return false
+    }
+  }
+
+  /** Upstream sorts the backpack by `Generator.Category.order`. */
+  private static itemComparator(_lhs: Item, _rhs: Item): number {
+    skipped('Item.itemComparator (needs Generator.Category.order)')
+    return 0
+  }
+
+  public detach(container: Bag): Item | null {
+    if (this.quantity <= 0) {
+      return null
+    } else if (this.quantity === 1) {
+      return this.detachAll(container)
+    } else {
+      this.quantity--
+      this.updateQuickslot()
+
+      const detached = new (this.constructor as Type<Item>)()
+      detached.onDetach()
+      return detached
+    }
+  }
+
+  public detachAll(container: Bag): Item {
+    for (const item of [...container.items]) {
+      if (item === this) {
+        const index = container.items.indexOf(this)
+        container.items.splice(index, 1)
+        item.onDetach()
+        skipped('Item.detachAll QuickSlot.refresh')
+        return this
+      } else {
+        const bag = item.asBag()
+        if (bag !== null && bag.contains(this)) {
+          return this.detachAll(bag)
+        }
+      }
+    }
+
+    return this
+  }
+
+  protected onDetach(): void {}
+
+  /**
+   * Upstream tests `item instanceof Bag` inside Item itself; Bag extends Item,
+   * so importing it here would break the module cycle (PORTING.md, "A base
+   * class must not import its subclass").
+   */
+  public asBag(): Bag | null {
+    return null
+  }
+
+  public getLevel(): number {
+    return this.level
+  }
+
+  public setLevel(value: number): void {
+    this.level = value
+  }
+
+  public effectiveLevel(): number {
+    return this.isBroken() ? 0 : this.level
+  }
+
+  public upgrade(): Item {
+    this.cursed = false
+    this.cursedKnown = true
+
+    this.level++
+    this.fix()
+
+    return this
+  }
+
+  /** Upstream's `final upgrade( int n )`; renamed, an overload cannot be final here. */
+  public upgradeBy(n: number): Item {
+    for (let i = 0; i < n; i++) {
+      this.upgrade()
+    }
+
+    return this
+  }
+
+  public degrade(): Item {
+    this.level--
+    this.fix()
+
+    return this
+  }
+
+  /** Upstream's `final degrade( int n )`. */
+  public degradeBy(n: number): Item {
+    for (let i = 0; i < n; i++) {
+      this.degrade()
+    }
+
+    return this
+  }
+
+  public use(): void {
+    if (this.level > 0 && !this.isBroken()) {
+      const threshold = toInt(this.maxDurability() * Item.DURABILITY_WARNING_LEVEL)
+      if (this.durability-- >= threshold && threshold > this.durability && this.levelKnown) {
+        GLog.w(Item.TXT_GONNA_BREAK, this.getName())
+      }
+      if (this.isBroken()) {
+        this.getBroken()
+        if (this.levelKnown) {
+          GLog.n(Item.TXT_BROKEN, this.getName())
+          Dungeon.hero?.interrupt()
+
+          skipped('Item.use Degradation effect')
+          Sample.INSTANCE.play(Assets.SND_DEGRADE)
+        }
+      }
+    }
+  }
+
+  public isBroken(): boolean {
+    return this.durability <= 0
+  }
+
+  public getBroken(): void {}
+
+  public fix(): void {
+    this.durability = this.maxDurability()
+  }
+
+  public polish(): void {
+    if (this.durability < this.maxDurability()) {
+      this.durability++
+    }
+  }
+
+  public getDurability(): number {
+    return this.durability
+  }
+
+  /** Upstream `maxDurability( int lvl )` and its no-arg `final` overload in one. */
+  public maxDurability(_lvl: number = this.level): number {
+    return 1
+  }
+
+  public visiblyUpgraded(): number {
+    return this.levelKnown ? this.level : 0
+  }
+
+  public visiblyCursed(): boolean {
+    return this.cursed && this.cursedKnown
+  }
+
+  public visiblyBroken(): boolean {
+    return this.levelKnown && this.isBroken()
+  }
+
+  public isUpgradable(): boolean {
+    return true
+  }
+
+  public isIdentified(): boolean {
+    return this.levelKnown && this.cursedKnown
+  }
+
+  public isEquipped(_hero: Hero): boolean {
+    return false
+  }
+
+  public identify(): Item {
+    this.levelKnown = true
+    this.cursedKnown = true
+
+    return this
+  }
+
+  public static evoke(_hero: Hero): void {
+    skipped('Item.evoke (needs Speck)')
+  }
+
+  public toString(): string {
+    if (this.levelKnown && this.level !== 0) {
+      if (this.quantity > 1) {
+        return Utils.format(Item.TXT_TO_STRING_LVL_X, this.getName(), this.level, this.quantity)
+      } else {
+        return Utils.format(Item.TXT_TO_STRING_LVL, this.getName(), this.level)
+      }
+    } else {
+      if (this.quantity > 1) {
+        return Utils.format(Item.TXT_TO_STRING_X, this.getName(), this.quantity)
+      } else {
+        return Utils.format(Item.TXT_TO_STRING, this.getName())
+      }
+    }
+  }
+
+  public getName(): string {
+    return this.name
+  }
+
+  /** Upstream's `final trueName()`: the name before any unidentified alias. */
+  public trueName(): string {
+    return this.name
+  }
+
+  public getImage(): number {
+    return this.image
+  }
+
+  public glowing(): Glowing | null {
+    return null
+  }
+
+  public info(): string {
+    return this.desc()
+  }
+
+  public desc(): string {
+    return ''
+  }
+
+  public getQuantity(): number {
+    return this.quantity
+  }
+
+  public setQuantity(value: number): void {
+    this.quantity = value
+  }
+
+  public price(): number {
+    return 0
+  }
+
+  public considerState(price: number): number {
+    if (this.cursed && this.cursedKnown) {
+      price = toInt(price / 2)
+    }
+    if (this.levelKnown) {
+      if (this.level > 0) {
+        price *= this.level + 1
+        if (this.isBroken()) {
+          price = toInt(price / 2)
+        }
+      } else if (this.level < 0) {
+        price = toInt(price / (1 - this.level))
+      }
+    }
+    if (price < 1) {
+      price = 1
+    }
+
+    return price
+  }
+
+  public static virtual(cl: Type<Item>): Item {
+    const item = new cl()
+    item.quantity = 0
+    return item
+  }
+
+  public random(): Item {
+    return this
+  }
+
+  public status(): string | null {
+    return this.quantity !== 1 ? String(this.quantity) : null
+  }
+
+  public updateQuickslot(): void {
+    skipped('Item.updateQuickslot (needs QuickSlot)')
+  }
+
+  private static readonly QUANTITY = 'quantity'
+  private static readonly LEVEL = 'level'
+  private static readonly LEVEL_KNOWN = 'levelKnown'
+  private static readonly CURSED = 'cursed'
+  private static readonly CURSED_KNOWN = 'cursedKnown'
+  private static readonly DURABILITY = 'durability'
+
+  public storeInBundle(bundle: Bundle): void {
+    bundle.put(Item.QUANTITY, this.quantity)
+    bundle.put(Item.LEVEL, this.level)
+    bundle.put(Item.LEVEL_KNOWN, this.levelKnown)
+    bundle.put(Item.CURSED, this.cursed)
+    bundle.put(Item.CURSED_KNOWN, this.cursedKnown)
+    if (this.isUpgradable()) {
+      bundle.put(Item.DURABILITY, this.durability)
+    }
+    skipped('Item.storeInBundle QuickSlot.save')
+  }
+
+  public restoreFromBundle(bundle: Bundle): void {
+    this.quantity = bundle.getInt(Item.QUANTITY)
+    this.levelKnown = bundle.getBoolean(Item.LEVEL_KNOWN)
+    this.cursedKnown = bundle.getBoolean(Item.CURSED_KNOWN)
+
+    const level = bundle.getInt(Item.LEVEL)
+    if (level > 0) {
+      this.upgradeBy(level)
+    } else if (level < 0) {
+      this.degradeBy(-level)
+    }
+
+    this.cursed = bundle.getBoolean(Item.CURSED)
+
+    if (this.isUpgradable()) {
+      this.durability = bundle.getInt(Item.DURABILITY)
+    }
+
+    skipped('Item.restoreFromBundle QuickSlot.restore')
+  }
+
+  public cast(_user: Hero, _dst: number): void {
+    notPorted('Item.cast (needs MissileSprite)')
+  }
+
+  protected static curUser: Hero | null = null
+  protected static curItem: Item | null = null
+}

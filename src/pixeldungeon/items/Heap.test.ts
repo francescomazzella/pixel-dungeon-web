@@ -1,0 +1,171 @@
+/*
+ * Pixel Dungeon Web
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { Actor } from '@/pixeldungeon/actors/Actor'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PathFinder } from '@/watabou/utils/PathFinder'
+import { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Level } from '@/pixeldungeon/levels/Level'
+import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
+import { Terrain } from '@/pixeldungeon/levels/Terrain'
+import { Item } from './Item'
+
+/** A plain item, standing in for the real ones until the item packages land. */
+class Pebble extends Item {
+  constructor() {
+    super()
+    this.name = 'pebble'
+    this.image = 1
+  }
+}
+
+class Coin extends Item {
+  constructor() {
+    super()
+    this.name = 'coin'
+    this.image = 2
+    this.stackable = true
+  }
+}
+
+function newGame(): SewerLevel {
+  Actor.clear()
+  Dungeon.depth = 1
+  Dungeon.visible = new Array<boolean>(Level.LENGTH).fill(false)
+  Dungeon.hero = new Hero()
+
+  const level = new SewerLevel()
+  Dungeon.level = level
+  level.create()
+  Dungeon.switchLevel(level, level.entrance)
+
+  return level
+}
+
+function floorCell(level: SewerLevel): number {
+  const cell = Level.passable.findIndex(
+    (passable, i) => passable && level.heaps.get(i) === null && i !== level.entrance,
+  )
+  expect(cell).toBeGreaterThan(-1)
+  return cell
+}
+
+beforeAll(() => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
+})
+
+beforeEach(() => {
+  Dungeon.hero = null
+})
+
+describe('dropping items', () => {
+  it('puts an item on the floor as a heap', () => {
+    const level = newGame()
+    const cell = floorCell(level)
+    const pebble = new Pebble()
+
+    const heap = level.drop(pebble, cell)
+
+    expect(heap.pos).toBe(cell)
+    expect(level.heaps.get(cell)).toBe(heap)
+    expect(heap.peek()).toBe(pebble)
+    expect(heap.image()).toBe(pebble.getImage())
+  })
+
+  it('merges into the heap already on the cell, newest on top', () => {
+    const level = newGame()
+    const cell = floorCell(level)
+    const first = new Pebble()
+    const second = new Pebble()
+
+    const heap = level.drop(first, cell)
+    expect(level.drop(second, cell)).toBe(heap)
+
+    expect(heap.size()).toBe(2)
+    expect(heap.peek()).toBe(second)
+  })
+
+  it('stacks stackable items instead of piling them up', () => {
+    const level = newGame()
+    const cell = floorCell(level)
+
+    const heap = level.drop(new Coin(), cell)
+    level.drop(new Coin(), cell)
+    level.drop(new Coin(), cell)
+
+    expect(heap.size()).toBe(1)
+    expect((heap.peek() as Item).getQuantity()).toBe(3)
+  })
+
+  it('hands items back one at a time and clears the heap when it empties', () => {
+    const level = newGame()
+    const cell = floorCell(level)
+    const first = new Pebble()
+    const second = new Pebble()
+    const heap = level.drop(first, cell)
+    level.drop(second, cell)
+
+    expect(heap.pickUp()).toBe(second)
+    expect(level.heaps.get(cell)).toBe(heap)
+
+    expect(heap.pickUp()).toBe(first)
+    expect(heap.isEmpty()).toBe(true)
+    expect(level.heaps.get(cell)).toBeNull()
+  })
+
+  it('drops an item over a chasm into the next level instead of the floor', () => {
+    const level = newGame()
+    const cell = floorCell(level)
+    level.map[cell] = Terrain.CHASM
+
+    const heap = level.drop(new Pebble(), cell)
+
+    expect(level.heaps.get(cell)).toBeNull()
+    expect(heap.pos).toBe(cell)
+  })
+})
+
+describe('the backpack', () => {
+  it('collects an item, and stacks a second of the same kind', () => {
+    newGame()
+    const hero = Dungeon.hero as Hero
+
+    expect(new Pebble().collect(hero.belongings.backpack)).toBe(true)
+    expect(hero.belongings.backpack.items).toHaveLength(1)
+
+    new Coin().collect(hero.belongings.backpack)
+    new Coin().collect(hero.belongings.backpack)
+
+    expect(hero.belongings.backpack.items).toHaveLength(2)
+    expect((hero.belongings.getItem(Coin) as Coin).getQuantity()).toBe(2)
+  })
+
+  it('refuses an item once it is full', () => {
+    newGame()
+    const backpack = (Dungeon.hero as Hero).belongings.backpack
+
+    for (let i = 0; i < backpack.size; i++) {
+      expect(new Pebble().collect(backpack)).toBe(true)
+    }
+
+    expect(new Pebble().collect(backpack)).toBe(false)
+    expect(backpack.items).toHaveLength(backpack.size)
+  })
+})

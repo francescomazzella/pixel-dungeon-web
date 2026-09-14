@@ -18,6 +18,7 @@
  */
 
 import type { Bestiary } from './actors/mobs/Bestiary'
+import type { Dungeon } from './Dungeon'
 import type { DungeonTilemap } from './DungeonTilemap'
 import type { Level } from './levels/Level'
 
@@ -43,6 +44,8 @@ import type { Level } from './levels/Level'
 
 interface LateBound {
   Level: typeof Level
+  /** ItemSprite asks whether its heap's cell is visible. */
+  Dungeon: typeof Dungeon
   DungeonTilemap: typeof DungeonTilemap
   /** Char asks whether it killed a boss; Bestiary imports every Mob subclass. */
   Bestiary: typeof Bestiary
@@ -61,6 +64,9 @@ function need<K extends keyof LateBound>(name: K): LateBound[K] {
 export const late: LateBound = {
   get Level() {
     return need('Level')
+  },
+  get Dungeon() {
+    return need('Dungeon')
   },
   get DungeonTilemap() {
     return need('DungeonTilemap')

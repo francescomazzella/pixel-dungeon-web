@@ -59,6 +59,7 @@ const PRELOAD = [
   Assets.RAT,
   Assets.GNOLL,
   Assets.CRAB,
+  Assets.ITEMS,
   ...GameScene.ASSETS,
 ]
 

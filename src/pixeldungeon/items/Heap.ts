@@ -1,0 +1,200 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { notPorted, skipped } from '@/java/notPorted'
+import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
+import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import type { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
+import type { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
+import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
+import type { Item } from './Item'
+
+/** Upstream `Heap.Type`. */
+export type HeapType =
+  'HEAP' | 'FOR_SALE' | 'CHEST' | 'LOCKED_CHEST' | 'CRYSTAL_CHEST' | 'TOMB' | 'SKELETON' | 'MIMIC' | 'HIDDEN'
+
+/**
+ * The items lying on one cell.
+ *
+ * PARTIAL PORT — vertical slice. Ported: the stack itself, its image and glow,
+ * dropping, picking up, and opening. Not ported: burning and freezing (need
+ * Scroll, MysteryMeat and the particle effects), alchemy (`transmute`), and the
+ * mimics and wraiths that some container types spawn.
+ */
+export class Heap implements Bundlable {
+  private static readonly FADE_TIME = 0.6
+
+  public type: HeapType = 'HEAP'
+
+  public pos = 0
+
+  public sprite: ItemSprite | null = null
+
+  public items: Item[] = []
+
+  public image(): number {
+    switch (this.type) {
+      case 'HEAP':
+      case 'FOR_SALE':
+        return this.size() > 0 ? this.items[0].getImage() : 0
+      case 'CHEST':
+      case 'MIMIC':
+        return ItemSpriteSheet.CHEST
+      case 'LOCKED_CHEST':
+        return ItemSpriteSheet.LOCKED_CHEST
+      case 'CRYSTAL_CHEST':
+        return ItemSpriteSheet.CRYSTAL_CHEST
+      case 'TOMB':
+        return ItemSpriteSheet.TOMB
+      case 'SKELETON':
+        return ItemSpriteSheet.BONES
+      case 'HIDDEN':
+        return ItemSpriteSheet.HIDDEN
+      default:
+        return 0
+    }
+  }
+
+  public glowing(): Glowing | null {
+    return (this.type === 'HEAP' || this.type === 'FOR_SALE') && this.items.length > 0
+      ? this.items[0].glowing()
+      : null
+  }
+
+  public open(_hero: Hero): void {
+    switch (this.type) {
+      case 'MIMIC':
+        notPorted('Heap.open MIMIC (needs Mimic)')
+        break
+      case 'TOMB':
+        notPorted('Heap.open TOMB (needs Wraith)')
+        break
+      case 'SKELETON':
+        skipped('Heap.open SKELETON curse (needs Wraith and ShadowParticle)')
+        break
+      case 'HIDDEN':
+        if (this.sprite !== null) {
+          this.sprite.setAlpha(0)
+          this.sprite.parent?.add(new AlphaTweener(this.sprite, 1, Heap.FADE_TIME))
+        }
+        break
+      default:
+        break
+    }
+
+    // notPorted() above narrows the type away; the check is upstream's.
+    if ((this.type as HeapType) !== 'MIMIC') {
+      this.type = 'HEAP'
+      this.sprite?.link()
+      this.sprite?.drop()
+    }
+  }
+
+  public size(): number {
+    return this.items.length
+  }
+
+  public pickUp(): Item {
+    const item = this.items.shift() as Item
+    if (this.items.length === 0) {
+      this.destroy()
+    } else if (this.sprite !== null) {
+      this.sprite.view(this.image(), this.glowing())
+    }
+
+    return item
+  }
+
+  public peek(): Item | null {
+    return this.items.length > 0 ? this.items[0] : null
+  }
+
+  public drop(item: Item): void {
+    if (item.stackable) {
+      const c = item.constructor
+      for (const i of this.items) {
+        if (i.constructor === c) {
+          i.setQuantity(i.getQuantity() + item.getQuantity())
+          item = i
+          break
+        }
+      }
+      const index = this.items.indexOf(item)
+      if (index !== -1) {
+        this.items.splice(index, 1)
+      }
+    }
+
+    // Upstream puts a Dewdrop at the bottom so it is picked up last.
+    skipped('Heap.drop Dewdrop ordering')
+    this.items.unshift(item)
+
+    if (this.sprite !== null) {
+      this.sprite.view(this.image(), this.glowing())
+    }
+  }
+
+  public replace(a: Item, b: Item): void {
+    const index = this.items.indexOf(a)
+    if (index !== -1) {
+      this.items.splice(index, 1, b)
+    }
+  }
+
+  public burn(): void {
+    notPorted('Heap.burn (needs Scroll, MysteryMeat and the fire effects)')
+  }
+
+  public freeze(): void {
+    notPorted('Heap.freeze (needs MysteryMeat and Frost)')
+  }
+
+  public transmute(): Item | null {
+    notPorted('Heap.transmute (needs Seed and Generator)')
+  }
+
+  public isEmpty(): boolean {
+    return this.items.length === 0
+  }
+
+  public destroy(): void {
+    Dungeon.level.heaps.remove(this.pos)
+    this.sprite?.kill()
+    // Upstream nulls `items` out; emptying it keeps `isEmpty()` true either way.
+    this.items.length = 0
+  }
+
+  private static readonly POS = 'pos'
+  private static readonly TYPE = 'type'
+  private static readonly ITEMS = 'items'
+
+  public restoreFromBundle(bundle: Bundle): void {
+    this.pos = bundle.getInt(Heap.POS)
+    this.type = bundle.getString(Heap.TYPE) as HeapType
+    this.items = bundle.getCollection(Heap.ITEMS) as Item[]
+  }
+
+  public storeInBundle(bundle: Bundle): void {
+    bundle.put(Heap.POS, this.pos)
+    bundle.put(Heap.TYPE, this.type)
+    bundle.put(Heap.ITEMS, this.items)
+  }
+}
