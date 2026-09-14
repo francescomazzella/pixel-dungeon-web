@@ -107,12 +107,19 @@ export class GameMath {
   }
 }
 
-/** `com.watabou.utils.Graph.Node` — implemented by level rooms. */
+/**
+ * `com.watabou.utils.Graph.Node` — implemented by level rooms.
+ *
+ * Upstream's accessors are `distance()` / `distance( int )` and `price()` /
+ * `price( int )`, which collide with Room's `distance` and `price` fields. Per
+ * this port's convention the fields keep the bare names and the accessors take
+ * a get/set prefix.
+ */
 export interface GraphNode {
-  distance(): number
+  getDistance(): number
   setDistance(value: number): void
 
-  price(): number
+  getPrice(): number
   setPrice(value: number): void
 
   edges(): Iterable<GraphNode>
@@ -140,11 +147,11 @@ export class Graph {
 
     while (queue.length > 0) {
       const node = queue.shift() as GraphNode
-      const distance = node.distance()
-      const price = node.price()
+      const distance = node.getDistance()
+      const price = node.getPrice()
 
       for (const edge of node.edges()) {
-        if (edge.distance() > distance + price) {
+        if (edge.getDistance() > distance + price) {
           queue.push(edge)
           edge.setDistance(distance + price)
         }
@@ -157,11 +164,11 @@ export class Graph {
 
     let room: T = from
     while (room !== to) {
-      let min = room.distance()
+      let min = room.getDistance()
       let next: T | null = null
 
       for (const edge of room.edges()) {
-        const distance = edge.distance()
+        const distance = edge.getDistance()
         if (distance < min) {
           min = distance
           next = edge as T

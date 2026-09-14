@@ -2,7 +2,7 @@
 
 A TypeScript + WebGL2 port of [Watabou's Pixel Dungeon](https://github.com/watabou/pixel-dungeon).
 
-**Last updated:** 2026-09-07
+**Last updated:** 2026-09-11
 
 ---
 
@@ -76,16 +76,16 @@ of them.
 
 ### Game — `src/pixeldungeon/`
 
-| Package                     | Files | Lines | Status | Notes                           |
-| --------------------------- | ----: | ----: | :----: | ------------------------------- |
-| _(root)_                    |    15 | 3,200 |   ◐    | 6 of 15 — the leaves; see below |
-| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray             |
-| `mechanics`                 |     2 |   251 |   ☐    | blocked on `levels/Level`       |
-| `actors`                    |     2 |   789 |   ☐    |
-| `actors/blobs`              |    15 | 1,610 |   ☐    |
-| `actors/buffs`              |    33 | 2,001 |   ☐    |
-| `actors/hero`               |     5 | 2,116 |   ☐    |
-| `actors/mobs`               |    35 | 5,293 |   ☐    |
+| Package                     | Files | Lines | Status | Notes                                                                        |
+| --------------------------- | ----: | ----: | :----: | ---------------------------------------------------------------------------- |
+| _(root)_                    |    15 | 3,200 |   ◐    | 10 of 15 — leaves, DungeonTilemap, FogOfWar; Dungeon and PixelDungeon sliced |
+| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                          |
+| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                       |
+| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement and buffs                              |
+| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob sliced                                                                  |
+| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff; Amok, Terror, Sleep (what the mob AI reads)               |
+| `actors/hero`               |     5 | 2,116 |   ◐    | Hero walks, fights and levels up; HeroAction, HeroClass, HeroSubClass        |
+| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; Bestiary, Rat, Gnoll, Crab                                      |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
 | `items`                     |    18 | 3,144 |   ☐    |
 | `items/armor`               |    11 | 1,151 |   ☐    |
@@ -102,15 +102,15 @@ of them.
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
 | `items/weapon/melee`        |    12 |   696 |   ☐    |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ◐    | Terrain full; Level core sliced |
-| `levels/features`           |     5 |   377 |   ☐    |
-| `levels/painters`           |    25 | 2,181 |   ☐    |
+| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, mob press: Level, Room, RegularLevel, SewerLevel      |
+| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part); Chasm stubbed                                |
+| `levels/painters`           |    25 | 2,181 |   ◐    | 6 of 25: Painter, Standard, Entrance, Exit, Tunnel, Passage                  |
 | `levels/traps`              |     8 |   396 |   ☐    |
 | `plants`                    |     9 |   911 |   ☐    |
 | `effects`                   |    27 | 3,397 |   ☐    |
 | `effects/particles`         |    19 | 1,334 |   ☐    |
-| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite sliced               |
-| `scenes`                    |    12 | 3,255 |   ☐    |
+| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + Rat/Gnoll/Crab                           |
+| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector; GameScene sliced (no HUD, no item sprites)         |
 | `ui`                        |    29 | 3,628 |   ☐    |
 | `windows`                   |    30 | 4,107 |   ☐    |
 
@@ -126,6 +126,35 @@ of them.
   six root files with no forward dependencies (Assets, Challenges, Chrome,
   Preferences, ResultDescriptions, Statistics), plus the empty `registry.ts`
   barrel ready to fill.
+- The Actor/Char/Level hub as a vertical slice (see Strategy below), then field
+  of view (`ShadowCaster`, `Ballistica`) and **level generation** — `Room`,
+  `RegularLevel`, `SewerLevel`, `Patch` and the six core painters. Real Sewers
+  levels now generate; `SewerLevel.test.ts` checks 600 of them.
+- Rendering: `DungeonTilemap`, `FogOfWar`, `PixelScene`, and a render-only
+  `GameScene`, plus the preference half of `PixelDungeon`.
+- Hero walking: `Hero` (action loop, pathing, stairs walk), `HeroAction`,
+  `HeroSprite`, `CharSprite`, `CellSelector` (tap, drag, pinch), `Door`,
+  `HighGrass`, `Level.press`, `Dungeon.findPath` / `switchLevel`.
+
+- Mobs and combat: `Mob` (the five AI states, alerting, beckoning, dying),
+  `Bestiary`, the Sewers bestiary (`Rat`, `Gnoll`, `Crab`), their sprites via
+  `MobSprite`, the buffs the AI reads (`Amok`, `Terror`, `Sleep`, `FlavourBuff`),
+  `Char.attack`/`hit`/`damage`, the hero's attack, experience and levelling, and
+  `Level.respawner` / `Level.mobPress`.
+
+**Milestone reached (2026-09-12): mobs fight back.** A generated level comes
+populated; rats sleep until they notice you, hunt, attack, die and are replaced
+by the respawner, and the hero earns experience for the kill. The hero fights
+bare-fisted (1 damage) until the items package lands.
+
+**Milestone reached (2026-09-11): a walkable level** — the vertical slice's
+goal. `pnpm dev`, then tap to walk. Demo controls: drag or two-finger scroll to pan, pinch or wheel to zoom;
+R new level, 1-4 depth, M toggle map reveal.
+
+**Milestone reached (2026-09-10): a generated level on screen.** `pnpm dev`
+shows a real Sewers level through the ported GameScene. Demo controls, which
+stand in for the unported CellSelector: R new level, 1-4 depth, M toggle map
+reveal, drag or arrows to pan, wheel to zoom.
 
 **Milestone reached:** the engine runs. `src/main.ts` boots a scene exercising
 bitmap fonts, nine-patch chrome, a gradient texture, a `TextureFilm` sprite
@@ -149,8 +178,7 @@ stub is the main risk of this approach:
 - `skipped( what )` — warns once, then continues. For per-turn or per-frame
   hooks the slice can safely skip.
 
-`pnpm stubs` lists every one with its file and line. **37 open** as of
-2026-09-07. Treat that number as the debt to burn down; it should fall, not
+`pnpm stubs` lists every one with its file and line. **112 open** as of 2026-09-12. Treat that number as the debt to burn down; it should fall, not
 grow, once the slice is walkable.
 
 A file marked ◐ above is present at its real path with its real class shape —
@@ -158,21 +186,45 @@ only some method bodies are stubbed.
 
 ### Up next
 
-1. `mechanics/ShadowCaster` + `Ballistica` — self-contained now that `Level`
-   exists; ShadowCaster is what makes `Level.updateFieldOfView` real.
-2. `levels/Room`, `RegularLevel`, `SewerLevel` — actual level generation, which
-   turns `Level.create` from a stub into a real dungeon.
-3. `DungeonTilemap` + a minimal `GameScene` — draw the generated map.
-4. `Hero` movement and `Dungeon.switchLevel`, to make it walkable.
+1. ~~`mechanics/ShadowCaster` + `Ballistica`~~ — done; FOV is real.
+2. ~~`levels/Room`, `RegularLevel`, `SewerLevel`~~ — done. Verified by
+   generating 600 levels across depths 1-4 (`SewerLevel.test.ts`): entrance and
+   exit always placed and connected, border always sealed, terrain always valid.
+3. ~~`DungeonTilemap` + a minimal `GameScene`~~ — done. `main.ts` generates a
+   Sewers level and shows it through the real GameScene: tilemap, scrolling
+   water, FogOfWar, pixel-snapped camera. Verified in-browser.
+4. ~~`Hero` movement and `Dungeon.switchLevel`~~ — done. **The slice milestone
+   is reached:** a hero walks a generated Sewers level — tap to walk, drag to
+   pan, doors open and close, grass is trampled, field of view follows.
+
+5. ~~Mobs and combat~~ — done. The Sewers bestiary (marsupial rat, gnoll
+   scout, sewer crab) spawns with the level, sleeps, wakes, wanders, hunts,
+   attacks and dies; the hero fights back and earns experience. `Level.respawner`
+   keeps the population topped up. Verified in-browser: a hero crossed a level,
+   a wandering rat noticed it, closed the distance and traded blows.
+
+**Next phase: burn the stub ledger down**, one package at a time, each time
+turning `skipped`/`notPorted` paths into real code. The natural order from
+here is items (the hero fights bare-fisted for 1 damage until weapons exist,
+which upstream never does — `HeroClass.initHero` hands out a weapon) and the
+HUD, which is how any of this is legible without a console.
+
+**Special rooms paint as STANDARD for now.** They appear on almost every level
+(any dead-end room gets a 1-in-2 chance), so a throwing stub would fail nearly
+every generation. The 19 unported painters fall back to StandardPainter with a
+`skipped` warning — layout, doors and connectivity are unaffected; only the
+room's special contents (mostly items and mobs) are missing.
 
 Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 24 tests. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 169 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
-rule, and `BArray`'s fill-or-allocate contract. Rendering is verified by running
+rule, `BArray`'s fill-or-allocate contract — and level generation and
+population, checked by generating hundreds of real levels and asserting
+invariants (`SewerLevel.test.ts`, `levels/mobs.test.ts`). Rendering is verified by running
 the demo scene in a browser, not by unit tests.
 
 ---
@@ -235,13 +287,29 @@ Java allows `public Camera camera` alongside `public Camera camera()`.
 TypeScript does not. **The field keeps the bare name; the method takes a
 `get`/`set` prefix.** So far:
 
-| Upstream                                  | Port                                       |
-| ----------------------------------------- | ------------------------------------------ |
-| `Gizmo.camera` / `camera()`               | `camera` / `getCamera()`                   |
-| `Camera.zoom` / `zoom(v)` / `zoom(v,x,y)` | `zoom` / `setZoom(v)` / `setZoomAt(v,x,y)` |
-| `Visual.alpha()` / `alpha(v)`             | `alpha()` / `setAlpha(v)`                  |
-| `Image.texture` / `texture(tx)`           | `texture` / `setTexture(tx)`               |
-| `Game.step` / `step()`                    | `step` / `stepFrame()`                     |
+| Upstream                                                                   | Port                                             |
+| -------------------------------------------------------------------------- | ------------------------------------------------ |
+| `Gizmo.camera` / `camera()`                                                | `camera` / `getCamera()`                         |
+| `Camera.zoom` / `zoom(v)` / `zoom(v,x,y)`                                  | `zoom` / `setZoom(v)` / `setZoomAt(v,x,y)`       |
+| `Visual.alpha()` / `alpha(v)`                                              | `alpha()` / `setAlpha(v)`                        |
+| `Image.texture` / `texture(tx)`                                            | `texture` / `setTexture(tx)`                     |
+| `Game.step` / `step()`                                                     | `step` / `stepFrame()`                           |
+| `Component.width` / `width()`                                              | `width` / `getWidth()`                           |
+| `SkinnedBlock.scale` (inherited) / `scale(x,y)`                            | `scale` / `setScale(x,y)`                        |
+| `CheckBox.checked` / `checked(v)`                                          | `checkedState` / `isChecked()` / `setChecked(v)` |
+| `Room.distance` / `distance()` (Graph.Node)                                | `distance` / `getDistance()`                     |
+| `Room.price` / `price()` (Graph.Node)                                      | `price` / `getPrice()`                           |
+| `Room.inside( int )` vs inherited `Rect.inside( Point )`                   | `insideCell( int )`                              |
+| `Room.Door.set( Type )` vs inherited `Point.set( x, y )`                   | `setType( Type )`                                |
+| `Hero.ready` / `ready()`                                                   | `ready` / `becomeReady()`                        |
+| `Hero.attackSkill` (field) vs inherited `Char.attackSkill()`               | `attackSkillBase` (field renamed)                |
+| `Hero.defenseSkill` (field) vs inherited `Char.defenseSkill()`             | `defenseSkillBase` (field renamed)               |
+| `Mob.defenseSkill` (field) vs inherited `Char.defenseSkill()`              | `defenseSkillBase` (field renamed)               |
+| `Mob.sprite()` vs inherited `Char.sprite` (field)                          | `createSprite()`                                 |
+| `CharSprite.idle` / `idle()`, and `run`, `attack`, `operate`, `zap`, `die` | `idleAnim` / `idle()` etc. (fields renamed)      |
+| `HeroSprite.read` / `read()`                                               | `readAnim` / `read()`                            |
+| `CharSprite.onComplete( Tweener )` / `onComplete( Animation )`             | one `onComplete` dispatching on its argument     |
+| `TouchArea( Visual )` / `TouchArea( x, y, w, h )`                          | one constructor taking either                    |
 
 A related case: `Gizmo.remove()` detaches self, while `Group.remove( Gizmo )`
 removes a child. An override cannot change arity, so the base method became
@@ -294,6 +362,11 @@ calling code stays unchanged.
   (decoded AudioBuffers, capped at upstream's 8 concurrent streams, oldest
   dropped); `Music` is a plain `HTMLAudioElement`. Both keep their singleton
   shape so call sites still read `Sample.INSTANCE.play( ... )`.
+- **Packed int pixels keep Android's byte order.** Upstream uploads `int[]`
+  pixels through an IntBuffer on little-endian hardware, so GL reads
+  `0xAARRGGBB` with red and blue swapped. FogOfWar's MAPPED colour
+  `0x442211` therefore renders dark blue on a device. `Texture.pixelsInt`
+  views the ints through a Uint32Array, reproducing that byte order exactly.
 - **`Bitmap.getPixel` needs a readback.** An `ImageBitmap` is opaque, so
   `@/java/bitmap` draws it to a canvas once and caches the ImageData. Needed by
   `BitmapText.Font.splitBy` (which finds glyph edges by scanning for a marker
@@ -322,9 +395,76 @@ produce `NaN` instead. Deviations are commented at the site and listed here.
   NPEs in Java; the port skips the glyph.
 - `Group.addToBack` indexes `members.get( 0 )` on a possibly empty list, which
   throws in Java; the port falls through to the insert path it clearly intends.
+- `RegularLevel.build` dereferences a null path when the entrance room is cut
+  off from the exit; Java crashes. The port returns false, which retries
+  generation — what the surrounding retry loop is for.
 - `BitmaskEmitter` masks `0x000000FF` — the **blue** channel, not alpha, despite
   the comment about transparent images. Kept as-is: PD's transparent pixels are
   fully zero, so both tests agree on every sprite the game actually uses.
+
+### `Array.prototype.sort` is lexicographic
+
+`Collections.sort` on a list of Integers is numeric. JS `sort()` with no
+comparator converts to strings: `[10, 9].sort()` stays `[10, 9]`. Always pass
+`(a, b) => a - b`. First hit in `PassagePainter`.
+
+### Static initialisers inside the import cycle
+
+A Java `static` field initialised from another class (`new int[Level.LENGTH]`)
+becomes a module-evaluation-time read in TS. Inside the Actor/Char/Level cycle
+that read can land before the other module has finished evaluating and throw a
+TDZ error. Read such values lazily, at call time. Done so far in `Actor.chars`,
+`ShadowCaster`, `Ballistica` and `Patch`.
+
+### A base class must not import its subclass
+
+The worst cycle bug so far. `Actor.ts` imported `Char` at runtime for
+`instanceof Char`, while `Char` and `Buff` both `extends Actor`. When `Actor`
+loads first its imports run first, so `Buff`'s `extends Actor` executes
+before `Actor` exists and the app fails to boot with a TDZ error. The
+typecheck and every test passed, because they happened to load `Char` first.
+
+Rules: a base class takes its subclasses as `import type` only, and replaces
+`instanceof Subclass` with a method the subclass overrides (`Actor.asChar()`).
+Also watch value imports used only as types — under `verbatimModuleSyntax`
+they are kept as real runtime edges.
+
+**`src/imports.test.ts` guards this:** it loads every module as the first
+import of a fresh module graph, so no load order can hide such a cycle.
+Verified to fail on eight entry points with the original bug reintroduced.
+
+It also bites **transitively**: `Actor` -> `Dungeon` -> `Char` crashed the
+same way once `Dungeon` imported `Char` for an `instanceof`. Inside the cycle,
+use `actor.asChar()` rather than `instanceof Char`.
+
+**Sprite base classes take the game logic through `late`.** The game logic
+calls GameScene statically (190 call sites upstream) and GameScene constructs
+sprites, so a sprite base class that imported `Level` would reach one of its
+own subclasses. `CharSprite` (and later `MobSprite`, `ItemSprite`, ...)
+imports nothing from the game logic and reaches `Level`/`DungeonTilemap`
+through `@/pixeldungeon/late` at call time; each class binds itself when its
+module loads. Everything else imports normally.
+
+### Subclass through a class expression inside a cycle
+
+Upstream returns anonymous `Actor` subclasses from methods (`Level.respawner`
+is the first; more follow). Ported as a **class declaration** inside the
+method, the superclass resolves to `undefined` whenever the module graph is
+entered at `Actor` — even though `typeof Actor` is `'function'` on the line
+above it. A class **expression** in the same place works:
+
+```ts
+// throws "Class extends value undefined" when loaded Actor-first
+class Respawner extends Actor { ... }
+
+// fine: the binding is read when the expression evaluates
+const Respawner = class extends Actor { ... }
+```
+
+`src/pixeldungeon/levels/mobs.test.ts` pins this down: it imports `Actor`
+first on purpose and then calls `respawner()`. `imports.test.ts` cannot catch
+it, because the module _loads_ fine — it is only calling the method that
+fails.
 
 ### Gotchas that are not bugs
 
@@ -332,6 +472,28 @@ produce `NaN` instead. Deviations are commented at the site and listed here.
   very first `update()`. The game always creates emitters on demand and bursts
   immediately, so it never notices; a long-lived emitter created up front must
   set `autoKill = false` or it is dead before its first burst.
+- **Hidden tabs get no frames.** Browsers stop `requestAnimationFrame` for a
+  background tab, so the game loop freezes there; an automated test tab is
+  often hidden. Symptoms: a tap moves the hero one step (that step runs
+  synchronously in the input handler) and the walk never continues. To test
+  logic in such a tab, drive the loop directly through the dev handle
+  `window.PD.stepFrame( frames, ms )` that `main.ts` installs. Pass a frame
+  length: `stepFrame()` on its own leaves `Game.elapsed` at 0, so animations
+  never finish and anything waiting on one (an attack waits for its animation
+  to call `onAttackComplete`) waits forever. Each resume also starts with a
+  zero-length frame, on purpose (`onResume` resets the clock) — so tweens never
+  advance during a screenshot of a hidden tab.
+- **Never `import('/src/...')` from the console.** The dev server serves the
+  page's own modules under HMR-stamped URLs (`?t=...`), so an un-stamped import
+  fetches and evaluates a _second copy of the whole module graph_: a different
+  `Dungeon`, a different actor list, a `GameScene` with no scene in it, and tens
+  of seconds of transforms that look exactly like a hung game. Use the `PD`
+  handle instead. (A page mid-HMR-reload, or one whose source has a transient
+  syntax error, hangs console imports the same way.)
+- **The turn loop only advances when the hero acts.** `Actor.process` stops at
+  the hero the moment it has no action queued, so mobs appear frozen — including
+  when a test taps the hero's own cell, which is a no-op until `Hero.search` is
+  ported.
 
 ---
 

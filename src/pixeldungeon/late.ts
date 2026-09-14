@@ -1,0 +1,75 @@
+/*
+ * Pixel Dungeon Web
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import type { Bestiary } from './actors/mobs/Bestiary'
+import type { DungeonTilemap } from './DungeonTilemap'
+import type { Level } from './levels/Level'
+
+/**
+ * Late-bound class references for sprite base classes.
+ *
+ * The game logic calls GameScene statically (190 call sites upstream), and
+ * GameScene constructs sprites. So if a sprite *base* class such as CharSprite
+ * imported Level or DungeonTilemap, loading it would reach GameScene and then
+ * one of its own subclasses, whose `extends` would run before the base existed
+ * (PORTING.md, "A base class must not import its subclass"). Java's lazy class
+ * initialisation hides this; ES modules do not.
+ *
+ * The same applies to `Char`, whose subclasses Bestiary imports.
+ *
+ * So sprite base classes import nothing from the game logic. They reach those
+ * classes through here instead, at call time; each class binds itself when its
+ * module loads. Only sprite base classes use this — everything else imports
+ * normally.
+ *
+ * No upstream counterpart.
+ */
+
+interface LateBound {
+  Level: typeof Level
+  DungeonTilemap: typeof DungeonTilemap
+  /** Char asks whether it killed a boss; Bestiary imports every Mob subclass. */
+  Bestiary: typeof Bestiary
+}
+
+const bound: Partial<LateBound> = {}
+
+function need<K extends keyof LateBound>(name: K): LateBound[K] {
+  const value = bound[name]
+  if (value === undefined) {
+    throw new Error(`late.${name} used before its module loaded`)
+  }
+  return value
+}
+
+export const late: LateBound = {
+  get Level() {
+    return need('Level')
+  },
+  get DungeonTilemap() {
+    return need('DungeonTilemap')
+  },
+  get Bestiary() {
+    return need('Bestiary')
+  },
+}
+
+export function bindLate<K extends keyof LateBound>(name: K, value: LateBound[K]): void {
+  bound[name] = value
+}

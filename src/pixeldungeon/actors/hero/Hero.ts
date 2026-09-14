@@ -15,48 +15,514 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-
+import { toInt } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
+import { Camera } from '@/watabou/noosa/Camera'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
+import { GLog } from '@/pixeldungeon/utils/GLog'
+import { Random } from '@/watabou/utils/Random'
+import { Assets } from '@/pixeldungeon/Assets'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Chasm } from '@/pixeldungeon/levels/features/Chasm'
+import { Level } from '@/pixeldungeon/levels/Level'
+import { Terrain } from '@/pixeldungeon/levels/Terrain'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
+import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
+import { Actor } from '../Actor'
 import { Char } from '../Char'
-
-/** Upstream `HeroSubClass`, as a string union. */
-export type HeroSubClass =
-  | 'NONE'
-  | 'GLADIATOR'
-  | 'BERSERKER'
-  | 'WARLOCK'
-  | 'BATTLEMAGE'
-  | 'ASSASSIN'
-  | 'FREERUNNER'
-  | 'SNIPER'
-  | 'WARDEN'
+import { Mob } from '../mobs/Mob'
+import {
+  Ascend,
+  Attack,
+  Buy,
+  Cook,
+  Descend,
+  HeroAction,
+  Interact,
+  Move,
+  OpenChest,
+  PickUp,
+  Unlock,
+} from './HeroAction'
+import type { HeroClass } from './HeroClass'
+import type { HeroSubClass } from './HeroSubClass'
 
 /**
- * PARTIAL PORT — vertical slice.
+ * The player.
  *
- * Only the surface `Actor`, `Char` and `Level` reach for while walking: the
- * hero exists, is alive, occupies a cell and can be interrupted. Inventory,
- * levelling, classes and combat are not ported.
+ * The hero is driven by `curAction`: a tap sets it via `handle`, and each turn
+ * `act` advances it — one step of a walk, say — until it finishes and the hero
+ * becomes `ready` for input again.
+ *
+ * PARTIAL PORT — vertical slice. Ported: the action loop, walking (including to
+ * the stairs), path-finding, doors and grass underfoot. Not ported: combat,
+ * items and inventory, levelling, searching, resting, and the level change at
+ * the stairs.
+ *
+ * Name collisions, per PORTING.md: upstream's `ready` field and `ready()` method
+ * become `ready` / `becomeReady()`, and the `attackSkill`/`defenseSkill` fields
+ * (which shadow Char's methods of the same name) become `attackSkillBase` /
+ * `defenseSkillBase`.
  */
 export class Hero extends Char {
-  public lvl = 1
+  public static readonly STARTING_STR = 10
+
+  private static readonly TXT_LEVEL_UP = 'level up!'
+  private static readonly TXT_NEW_LEVEL =
+    'Welcome to level %d! Now you are healthier and more focused. ' +
+    "It's easier for you to hit enemies and dodge their attacks."
+
+  private static readonly TIME_TO_REST = 1
+  private static readonly TIME_TO_SEARCH = 2
+
+  public heroClass: HeroClass = 'ROGUE'
   public subClass: HeroSubClass = 'NONE'
 
-  /** Upstream fields consulted by Char.attack; null until items are ported. */
-  public rangedWeapon: unknown = null
+  private attackSkillBase = 10
+  private defenseSkillBase = 5
+
+  public ready = false
+
+  public curAction: HeroAction | null = null
+  public lastAction: HeroAction | null = null
+
+  private enemy: Char | null = null
+
   public killerGlyph: unknown = null
+
+  public restoreHealth = false
+
+  public rangedWeapon: unknown = null
+
+  public STR: number
+  public weakened = false
+
+  public awareness: number
+
+  public lvl = 1
+  public exp = 0
+
+  private visibleEnemies: Mob[] = []
 
   constructor() {
     super()
     this.name = 'you'
-    this.HT = this.HP = 20
+
+    this.HP = this.HT = 20
+    this.STR = Hero.STARTING_STR
+    this.awareness = 0.1
+
+    skipped('Hero belongings (needs items)')
+  }
+
+  /** The worn armour's tier, which picks the sprite row. 0 while nothing is worn. */
+  public tier(): number {
+    skipped('Hero.tier (needs Belongings and armour)')
+    return 0
+  }
+
+  public override speed(): number {
+    // Upstream first slows the hero for armour heavier than their strength.
+    skipped('Hero.speed armour encumbrance')
+
+    const speed = super.speed()
+    return (this.sprite as HeroSprite).sprint(this.subClass === 'FREERUNNER' && !this.isStarving())
+      ? 1.6 * speed
+      : speed
+  }
+
+  public override spend(time: number): void {
+    // Upstream speeds this up for each level of RingOfHaste.
+    skipped('Hero.spend RingOfHaste')
+    super.spend(time)
+  }
+
+  public spendAndNext(time: number): void {
+    this.busy()
+    this.spend(time)
+    this.next()
+  }
+
+  public override act(): boolean {
+    super.act()
+
+    if (this.paralysed) {
+      this.curAction = null
+
+      this.spendAndNext(Actor.TICK)
+      return false
+    }
+
+    this.checkVisibleMobs()
+    skipped('Hero.act AttackIndicator')
+
+    if (this.curAction === null) {
+      if (this.restoreHealth) {
+        if (this.isStarving() || this.HP >= this.HT) {
+          this.restoreHealth = false
+        } else {
+          this.spend(Hero.TIME_TO_REST)
+          this.next()
+          return false
+        }
+      }
+
+      this.becomeReady()
+      return false
+    } else {
+      this.restoreHealth = false
+
+      this.ready = false
+
+      const action = this.curAction
+      if (action instanceof Move) {
+        return this.actMove(action)
+      } else if (action instanceof Interact) {
+        notPorted('Hero.actInteract (needs NPCs)')
+      } else if (action instanceof Buy) {
+        notPorted('Hero.actBuy (needs shops)')
+      } else if (action instanceof PickUp) {
+        notPorted('Hero.actPickUp (needs items)')
+      } else if (action instanceof OpenChest) {
+        notPorted('Hero.actOpenChest (needs items)')
+      } else if (action instanceof Unlock) {
+        notPorted('Hero.actUnlock (needs keys)')
+      } else if (action instanceof Descend) {
+        return this.actDescend(action)
+      } else if (action instanceof Ascend) {
+        return this.actAscend(action)
+      } else if (action instanceof Attack) {
+        return this.actAttack(action)
+      } else if (action instanceof Cook) {
+        notPorted('Hero.actCook (needs Alchemy)')
+      }
+    }
+
+    return false
+  }
+
+  public busy(): void {
+    this.ready = false
+  }
+
+  /** Upstream `ready()`; renamed away from the `ready` field. */
+  private becomeReady(): void {
+    this.sprite?.idle()
+    this.curAction = null
+    this.ready = true
+
+    GameScene.ready()
   }
 
   public interrupt(): void {
-    skipped('Hero.interrupt (action queue)')
+    if (this.isAlive() && this.curAction !== null && this.curAction.dst !== this.pos) {
+      this.lastAction = this.curAction
+    }
+    this.curAction = null
   }
 
-  protected override act(): boolean {
-    notPorted('Hero.act (input-driven actions)')
+  public resume(): void {
+    this.curAction = this.lastAction
+    this.lastAction = null
+    this.act()
+  }
+
+  private actMove(action: Move): boolean {
+    if (this.getCloser(action.dst)) {
+      return true
+    } else {
+      if (Dungeon.level.map[this.pos] === Terrain.SIGN) {
+        skipped('Hero.actMove Sign.read')
+      }
+      this.becomeReady()
+
+      return false
+    }
+  }
+
+  /** The walk to the exit is ported; taking the stairs needs InterlevelScene. */
+  private actDescend(action: Descend): boolean {
+    const stairs = action.dst
+    if (this.pos === stairs && this.pos === Dungeon.level.exit) {
+      skipped('Hero.actDescend level change (needs InterlevelScene)')
+      this.becomeReady()
+      return false
+    } else if (this.getCloser(stairs)) {
+      return true
+    } else {
+      this.becomeReady()
+      return false
+    }
+  }
+
+  /** The walk to the entrance is ported; taking the stairs needs InterlevelScene. */
+  private actAscend(action: Ascend): boolean {
+    const stairs = action.dst
+    if (this.pos === stairs && this.pos === Dungeon.level.entrance) {
+      skipped('Hero.actAscend level change or leave-the-dungeon message')
+      this.becomeReady()
+      return false
+    } else if (this.getCloser(stairs)) {
+      return true
+    } else {
+      this.becomeReady()
+      return false
+    }
+  }
+
+  private actAttack(action: Attack): boolean {
+    this.enemy = action.target
+    const enemy = this.enemy
+
+    if (Level.adjacent(this.pos, enemy.pos) && enemy.isAlive() && !this.isCharmedBy(enemy)) {
+      this.spend(this.attackDelay())
+      this.sprite?.attack(enemy.pos)
+
+      return false
+    } else {
+      if (Level.fieldOfView[enemy.pos] && this.getCloser(enemy.pos)) {
+        return true
+      } else {
+        this.becomeReady()
+        return false
+      }
+    }
+  }
+
+  public attackDelay(): number {
+    // Upstream takes this from the equipped weapon.
+    skipped('Hero.attackDelay (needs weapons)')
+    return 1
+  }
+
+  /**
+   * Upstream also multiplies in RingOfAccuracy bonuses, the halved accuracy of a
+   * ranged weapon used in melee, and the wielded weapon's accuracy factor.
+   */
+  public override attackSkill(_target: Char): number {
+    skipped('Hero.attackSkill rings / weapon accuracy')
+    return this.attackSkillBase
+  }
+
+  /**
+   * Upstream also multiplies in RingOfEvasion bonuses, armour encumbrance and
+   * the Freerunner rogue's doubled evasion.
+   */
+  public override defenseSkill(_enemy: Char): number {
+    skipped('Hero.defenseSkill rings / armour encumbrance')
+    let evasion = 1
+    if (this.paralysed) {
+      evasion /= 2
+    }
+    return toInt(this.defenseSkillBase * evasion)
+  }
+
+  /**
+   * Bare fists: upstream rolls the equipped weapon's damage, adds RingOfForce
+   * and multiplies by Fury. `STR()` upstream drops 2 while weakened.
+   */
+  public override damageRoll(): number {
+    skipped('Hero.damageRoll weapon / RingOfForce / Fury')
+    return Random.IntRange(1, this.STR > 10 ? this.STR - 9 : 1)
+  }
+
+  /** Upstream takes the worn armour's DR plus Barkskin. */
+  public override dr(): number {
+    skipped('Hero.dr armour / Barkskin')
+    return 0
+  }
+
+  /** Interrupts whatever the hero was doing when a new enemy comes into view. */
+  private checkVisibleMobs(): void {
+    const visible: Mob[] = []
+
+    let newMob = false
+
+    for (const m of Dungeon.level.mobs) {
+      if (Level.fieldOfView[m.pos] && m.hostile) {
+        visible.push(m)
+        if (!this.visibleEnemies.includes(m)) {
+          newMob = true
+        }
+      }
+    }
+
+    if (newMob) {
+      this.interrupt()
+      this.restoreHealth = false
+    }
+
+    this.visibleEnemies = visible
+  }
+
+  public earnExp(exp: number): void {
+    this.exp += exp
+
+    let levelUp = false
+    while (this.exp >= this.maxExp()) {
+      this.exp -= this.maxExp()
+      this.lvl++
+
+      this.HT += 5
+      this.HP += 5
+      this.attackSkillBase++
+      this.defenseSkillBase++
+
+      if (this.lvl < 10) {
+        this.updateAwareness()
+      }
+
+      levelUp = true
+    }
+
+    if (levelUp) {
+      GLog.p(Hero.TXT_NEW_LEVEL, this.lvl)
+      this.sprite?.showStatus(CharSprite.POSITIVE, Hero.TXT_LEVEL_UP)
+      Sample.INSTANCE.play(Assets.SND_LEVELUP)
+
+      skipped('Hero.earnExp Badges')
+    }
+
+    if (this.subClass === 'WARLOCK') {
+      skipped('Hero.earnExp Warlock soul mark healing (needs Hunger)')
+    }
+  }
+
+  public maxExp(): number {
+    return 5 + this.lvl * 5
+  }
+
+  /** How likely the hero is to spot secrets; it improves up to level 10. */
+  updateAwareness(): void {
+    this.awareness = 1 - Math.pow(this.heroClass === 'ROGUE' ? 0.85 : 0.9, (1 + Math.min(this.lvl, 9)) * 0.5)
+  }
+
+  /** Takes one step toward `target`, through explored cells only. */
+  private getCloser(target: number): boolean {
+    if (this.rooted) {
+      Camera.main.shake(1, 1)
+      return false
+    }
+
+    let step = -1
+
+    if (Level.adjacent(this.pos, target)) {
+      if (Actor.findChar(target) === null) {
+        if (Level.pit[target] && !this.flying && !Chasm.jumpConfirmed) {
+          // Upstream asks the player to confirm the jump first.
+          skipped('Hero.getCloser Chasm.heroJump confirmation (step refused)')
+          this.interrupt()
+          return false
+        }
+        if (Level.passable[target] || Level.avoid[target]) {
+          step = target
+        }
+      }
+    } else {
+      const len = Level.LENGTH
+      const p = Level.passable
+      const v = Dungeon.level.visited
+      const m = Dungeon.level.mapped
+      const passable = new Array<boolean>(len)
+      for (let i = 0; i < len; i++) {
+        passable[i] = p[i] && (v[i] || m[i])
+      }
+
+      step = Dungeon.findPath(this, this.pos, target, passable, Level.fieldOfView)
+    }
+
+    if (step !== -1) {
+      const oldPos = this.pos
+      this.move(step)
+      this.sprite?.move(oldPos, this.pos)
+      this.spend(1 / this.speed())
+
+      return true
+    } else {
+      return false
+    }
+  }
+
+  /** Turns a tapped cell into an action. Returns whether the turn was used. */
+  public handle(cell: number): boolean {
+    if (cell === -1) {
+      return false
+    }
+
+    let ch: Char | null
+
+    if (Dungeon.level.map[cell] === Terrain.ALCHEMY && cell !== this.pos) {
+      this.curAction = new Cook(cell)
+    } else if (Level.fieldOfView[cell] && (ch = Actor.findChar(cell)) instanceof Mob) {
+      // Upstream distinguishes NPCs (Interact) from enemies (Attack).
+      skipped('Hero.handle NPC check')
+      this.curAction = new Attack(ch)
+    } else if (
+      Dungeon.level.map[cell] === Terrain.LOCKED_DOOR ||
+      Dungeon.level.map[cell] === Terrain.LOCKED_EXIT
+    ) {
+      // Upstream checks for a visible heap here first; heaps are not ported.
+      this.curAction = new Unlock(cell)
+    } else if (cell === Dungeon.level.exit) {
+      this.curAction = new Descend(cell)
+    } else if (cell === Dungeon.level.entrance) {
+      this.curAction = new Ascend(cell)
+    } else {
+      this.curAction = new Move(cell)
+      this.lastAction = null
+    }
+
+    return this.act()
+  }
+
+  public override move(step: number): void {
+    super.move(step)
+
+    if (!this.flying) {
+      if (Level.water[this.pos]) {
+        Sample.INSTANCE.play(Assets.SND_WATER, 1, 1, Random.FloatRange(0.8, 1.25))
+      } else {
+        Sample.INSTANCE.play(Assets.SND_STEP)
+      }
+      Dungeon.level.press(this.pos, this)
+    }
+  }
+
+  public override onMotionComplete(): void {
+    Dungeon.observe()
+    this.search(false)
+
+    super.onMotionComplete()
+  }
+
+  public override onAttackComplete(): void {
+    // Upstream also updates the attack indicator and dispels invisibility.
+    skipped('Hero.onAttackComplete AttackIndicator / Invisibility')
+
+    if (this.enemy !== null) {
+      this.attack(this.enemy)
+    }
+    this.curAction = null
+
+    super.onAttackComplete()
+  }
+
+  public override onOperateComplete(): void {
+    notPorted('Hero.onOperateComplete (needs items)')
+  }
+
+  public isStarving(): boolean {
+    skipped('Hero.isStarving (needs Hunger)')
+    return false
+  }
+
+  public search(intentional: boolean): boolean {
+    skipped('Hero.search (secret doors and traps)')
+    return false
+  }
+
+  public override next(): void {
+    super.next()
   }
 }

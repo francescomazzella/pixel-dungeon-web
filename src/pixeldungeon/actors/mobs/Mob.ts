@@ -15,21 +15,541 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { idiv, type NoArgType } from '@/java/lang'
+import { skipped } from '@/java/notPorted'
+import type { Bundle } from '@/watabou/utils/Bundle'
+import { Random } from '@/watabou/utils/Random'
+import { Actor } from '@/pixeldungeon/actors/Actor'
+import { Char } from '@/pixeldungeon/actors/Char'
+import { Amok } from '@/pixeldungeon/actors/buffs/Amok'
+import type { Buff } from '@/pixeldungeon/actors/buffs/Buff'
+import { Sleep } from '@/pixeldungeon/actors/buffs/Sleep'
+import { Terror } from '@/pixeldungeon/actors/buffs/Terror'
+import { Challenges } from '@/pixeldungeon/Challenges'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Level } from '@/pixeldungeon/levels/Level'
+import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
+import { GLog } from '@/pixeldungeon/utils/GLog'
+import { Utils } from '@/pixeldungeon/utils/Utils'
+import { Statistics } from '@/pixeldungeon/Statistics'
 
-import { notPorted } from '@/java/notPorted'
-import { Char } from '../Char'
+/** Upstream `Mob.AiState`. */
+export interface AiState {
+  act(enemyInFOV: boolean, justAlerted: boolean): boolean
+  status(): string
+}
 
 /**
- * PARTIAL PORT — vertical slice.
+ * A monster, driven by one of five AI states.
  *
- * Enough of a mob for the level to hold a set of them and for the scheduler to
- * see them. The AI states, pathing and combat are not ported.
+ * Asleep until it notices the hero, then hunting; it wanders when it loses the
+ * trail, flees when terrified, and does nothing at all when passive.
+ *
+ * PARTIAL PORT — vertical slice. Ported: the whole AI, movement, attacking, and
+ * death. Not ported: loot drops (items), badges, and the visual flourishes
+ * (Flare on falling asleep, Wound on an assassin's strike).
+ *
+ * Note: upstream's states are inner classes, which can reach the mob's
+ * protected members. TypeScript has no inner classes, so each state takes the
+ * mob explicitly and the members they use are public here.
  */
-export class Mob extends Char {
+export abstract class Mob extends Char {
+  private static readonly TXT_DIED = 'You hear something died in the distance'
+
+  protected static readonly TXT_ECHO = 'echo of '
+
+  protected static readonly TXT_NOTICE1 = '?!'
+  protected static readonly TXT_RAGE = '#$%^'
+  protected static readonly TXT_EXP = '%+dEXP'
+
+  // Upstream spells this field SLEEPEING; kept so the port stays diffable.
+  public SLEEPEING: AiState = new Sleeping(this)
+  public HUNTING: AiState = new Hunting(this)
+  public WANDERING: AiState = new Wandering(this)
+  public FLEEING: AiState = new Fleeing(this)
+  public PASSIVE: AiState = new Passive(this)
+  public state: AiState = this.SLEEPEING
+
+  public spriteClass: NoArgType<CharSprite> = null as unknown as NoArgType<CharSprite>
+
+  public target = -1
+
+  /** Upstream's `defenseSkill` field, renamed: it shadows `Char.defenseSkill()`. */
+  protected defenseSkillBase = 0
+
+  protected EXP = 1
+  protected maxLvl = 30
+
   public enemy: Char | null = null
   public enemySeen = false
+  protected alerted = false
+
+  public static readonly TIME_TO_WAKE_UP = 1
+
+  public hostile = true
+
+  private static readonly STATE = 'state'
+  private static readonly TARGET = 'target'
+
+  public override storeInBundle(bundle: Bundle): void {
+    super.storeInBundle(bundle)
+
+    if (this.state === this.SLEEPEING) {
+      bundle.put(Mob.STATE, Sleeping.TAG)
+    } else if (this.state === this.WANDERING) {
+      bundle.put(Mob.STATE, Wandering.TAG)
+    } else if (this.state === this.HUNTING) {
+      bundle.put(Mob.STATE, Hunting.TAG)
+    } else if (this.state === this.FLEEING) {
+      bundle.put(Mob.STATE, Fleeing.TAG)
+    } else if (this.state === this.PASSIVE) {
+      bundle.put(Mob.STATE, Passive.TAG)
+    }
+    bundle.put(Mob.TARGET, this.target)
+  }
+
+  public override restoreFromBundle(bundle: Bundle): void {
+    super.restoreFromBundle(bundle)
+
+    const state = bundle.getString(Mob.STATE)
+    if (state === Sleeping.TAG) {
+      this.state = this.SLEEPEING
+    } else if (state === Wandering.TAG) {
+      this.state = this.WANDERING
+    } else if (state === Hunting.TAG) {
+      this.state = this.HUNTING
+    } else if (state === Fleeing.TAG) {
+      this.state = this.FLEEING
+    } else if (state === Passive.TAG) {
+      this.state = this.PASSIVE
+    }
+
+    this.target = bundle.getInt(Mob.TARGET)
+  }
+
+  /**
+   * Upstream `sprite()`. Renamed: `Char.sprite` is a field, and a method of the
+   * same name shadows it — Java allows both, TypeScript does not.
+   */
+  public createSprite(): CharSprite {
+    return new this.spriteClass()
+  }
 
   protected override act(): boolean {
-    notPorted('Mob.act (AI states)')
+    super.act()
+
+    const justAlerted = this.alerted
+    this.alerted = false
+
+    this.sprite?.hideAlert()
+
+    if (this.paralysed) {
+      this.enemySeen = false
+      this.spend(Actor.TICK)
+      return true
+    }
+
+    this.enemy = this.chooseEnemy()
+
+    const enemyInFOV =
+      this.enemy !== null &&
+      this.enemy.isAlive() &&
+      Level.fieldOfView[this.enemy.pos] &&
+      this.enemy.invisible <= 0
+
+    return this.state.act(enemyInFOV, justAlerted)
+  }
+
+  protected chooseEnemy(): Char | null {
+    if (this.buff(Amok) !== null) {
+      if (this.enemy === (Dungeon.hero as Char | null) || this.enemy === null) {
+        const enemies = new Set<Mob>()
+        for (const mob of Dungeon.level.mobs) {
+          if (mob !== this && Level.fieldOfView[mob.pos]) {
+            enemies.add(mob)
+          }
+        }
+        if (enemies.size > 0) {
+          return Random.elementOf(enemies)
+        }
+      }
+    }
+
+    const terror = this.buff(Terror)
+    if (terror !== null) {
+      const source = Actor.findById(terror.object)?.asChar() ?? null
+      if (source !== null) {
+        return source
+      }
+    }
+
+    return this.enemy !== null && this.enemy.isAlive() ? this.enemy : Dungeon.hero
+  }
+
+  public moveSprite(from: number, to: number): boolean {
+    if (this.sprite === null) {
+      return true
+    }
+    if (this.sprite.isVisible() && (Dungeon.visible[from] || Dungeon.visible[to])) {
+      this.sprite.move(from, to)
+      return true
+    } else {
+      this.sprite.place(to)
+      return true
+    }
+  }
+
+  public override add(buff: Buff): void {
+    super.add(buff)
+    if (buff instanceof Amok) {
+      this.sprite?.showStatus(CharSprite.NEGATIVE, Mob.TXT_RAGE)
+      this.state = this.HUNTING
+    } else if (buff instanceof Terror) {
+      this.state = this.FLEEING
+    } else if (buff instanceof Sleep) {
+      if (this.sprite !== null) {
+        skipped('Mob.add(Sleep) Flare effect')
+      }
+      this.state = this.SLEEPEING
+      this.postpone(Sleep.SWS)
+    }
+  }
+
+  public override remove(buff: Buff): void {
+    super.remove(buff)
+    if (buff instanceof Terror) {
+      this.sprite?.showStatus(CharSprite.NEGATIVE, Mob.TXT_RAGE)
+      this.state = this.HUNTING
+    }
+  }
+
+  public canAttack(enemy: Char): boolean {
+    return Level.adjacent(this.pos, enemy.pos) && !this.isCharmedBy(enemy)
+  }
+
+  public getCloser(target: number): boolean {
+    if (this.rooted) {
+      return false
+    }
+
+    const step = Dungeon.findPath(this, this.pos, target, Level.passable, Level.fieldOfView)
+    if (step !== -1) {
+      this.move(step)
+      return true
+    } else {
+      return false
+    }
+  }
+
+  public getFurther(target: number): boolean {
+    const step = Dungeon.flee(this, this.pos, target, Level.passable, Level.fieldOfView)
+    if (step !== -1) {
+      this.move(step)
+      return true
+    } else {
+      return false
+    }
+  }
+
+  public override move(step: number): void {
+    super.move(step)
+
+    if (!this.flying) {
+      Dungeon.level.mobPress(this)
+    }
+  }
+
+  /** Upstream's `spend` is protected; the AI states call it, so it is public here. */
+  public override spend(time: number): void {
+    super.spend(time)
+  }
+
+  protected attackDelay(): number {
+    return 1
+  }
+
+  public doAttack(enemy: Char): boolean {
+    const visible = Dungeon.visible[this.pos]
+
+    if (visible && this.sprite !== null) {
+      this.sprite.attack(enemy.pos)
+    } else {
+      this.attack(enemy)
+    }
+
+    this.spend(this.attackDelay())
+
+    return !visible
+  }
+
+  public override onAttackComplete(): void {
+    if (this.enemy !== null) {
+      this.attack(this.enemy)
+    }
+    super.onAttackComplete()
+  }
+
+  public override defenseSkill(enemy: Char): number {
+    return this.enemySeen && !this.paralysed ? this.defenseSkillBase : 0
+  }
+
+  public override defenseProc(enemy: Char, damage: number): number {
+    // Upstream: an unseen Assassin's strike adds damage and shows a Wound.
+    if (!this.enemySeen && enemy === (Dungeon.hero as Char | null)) {
+      skipped('Mob.defenseProc Assassin bonus')
+    }
+    return damage
+  }
+
+  public aggro(ch: Char): void {
+    this.enemy = ch
+  }
+
+  public override damage(dmg: number, src: unknown): void {
+    Terror.recover(this)
+
+    if (this.state === this.SLEEPEING) {
+      this.state = this.WANDERING
+    }
+    this.alerted = true
+
+    super.damage(dmg, src)
+  }
+
+  public override destroy(): void {
+    super.destroy()
+
+    Dungeon.level.mobs.delete(this)
+
+    if (Dungeon.hero !== null && Dungeon.hero.isAlive()) {
+      if (this.hostile) {
+        Statistics.enemiesSlain++
+        skipped('Mob.destroy Badges')
+        Statistics.qualifiedForNoKilling = false
+
+        if (Dungeon.nightMode) {
+          Statistics.nightHunt++
+        } else {
+          Statistics.nightHunt = 0
+        }
+      }
+
+      const exp = this.exp()
+      if (exp > 0) {
+        Dungeon.hero.sprite?.showStatus(CharSprite.POSITIVE, Mob.TXT_EXP, exp)
+        Dungeon.hero.earnExp(exp)
+      }
+    }
+  }
+
+  public exp(): number {
+    return Dungeon.hero !== null && Dungeon.hero.lvl <= this.maxLvl ? this.EXP : 0
+  }
+
+  public override die(cause: unknown): void {
+    super.die(cause)
+
+    if (Dungeon.hero !== null && Dungeon.hero.lvl <= this.maxLvl + 2) {
+      this.dropLoot()
+    }
+
+    if (Dungeon.hero !== null && Dungeon.hero.isAlive() && !Dungeon.visible[this.pos]) {
+      GLog.i(Mob.TXT_DIED)
+    }
+  }
+
+  protected loot: unknown = null
+  protected lootChance = 0
+
+  protected dropLoot(): void {
+    if (this.loot !== null && Random.Float() < this.lootChance) {
+      skipped('Mob.dropLoot (needs items and Heap)')
+    }
+  }
+
+  public reset(): boolean {
+    return false
+  }
+
+  public beckon(cell: number): void {
+    this.notice()
+
+    if (this.state !== this.HUNTING) {
+      this.state = this.WANDERING
+    }
+    this.target = cell
+  }
+
+  public description(): string {
+    return 'Real description is coming soon!'
+  }
+
+  public notice(): void {
+    this.sprite?.showAlert()
+  }
+
+  public yell(str: string): void {
+    GLog.n('%s: "%s" ', this.name, str)
+  }
+}
+
+class Sleeping implements AiState {
+  public static readonly TAG = 'SLEEPING'
+
+  constructor(private readonly mob: Mob) {}
+
+  public act(enemyInFOV: boolean, justAlerted: boolean): boolean {
+    const mob = this.mob
+    const enemy = mob.enemy
+    if (
+      enemyInFOV &&
+      enemy !== null &&
+      Random.Int(mob.distance(enemy) + enemy.stealth() + (enemy.flying ? 2 : 0)) === 0
+    ) {
+      mob.enemySeen = true
+
+      mob.notice()
+      mob.state = mob.HUNTING
+      mob.target = enemy.pos
+
+      if (Dungeon.isChallenged(Challenges.SWARM_INTELLIGENCE)) {
+        for (const other of Dungeon.level.mobs) {
+          if (other !== mob) {
+            other.beckon(mob.target)
+          }
+        }
+      }
+
+      mob.spend(Mob.TIME_TO_WAKE_UP)
+    } else {
+      mob.enemySeen = false
+
+      mob.spend(Actor.TICK)
+    }
+    return true
+  }
+
+  public status(): string {
+    return Utils.format('This %s is sleeping', this.mob.name)
+  }
+}
+
+class Wandering implements AiState {
+  public static readonly TAG = 'WANDERING'
+
+  constructor(private readonly mob: Mob) {}
+
+  public act(enemyInFOV: boolean, justAlerted: boolean): boolean {
+    const mob = this.mob
+    const enemy = mob.enemy
+    if (
+      enemyInFOV &&
+      enemy !== null &&
+      (justAlerted || Random.Int(idiv(mob.distance(enemy), 2) + enemy.stealth()) === 0)
+    ) {
+      mob.enemySeen = true
+
+      mob.notice()
+      mob.state = mob.HUNTING
+      mob.target = enemy.pos
+    } else {
+      mob.enemySeen = false
+
+      const oldPos = mob.pos
+      if (mob.target !== -1 && mob.getCloser(mob.target)) {
+        mob.spend(1 / mob.speed())
+        return mob.moveSprite(oldPos, mob.pos)
+      } else {
+        mob.target = Dungeon.level.randomDestination()
+        mob.spend(Actor.TICK)
+      }
+    }
+    return true
+  }
+
+  public status(): string {
+    return Utils.format('This %s is wandering', this.mob.name)
+  }
+}
+
+class Hunting implements AiState {
+  public static readonly TAG = 'HUNTING'
+
+  constructor(private readonly mob: Mob) {}
+
+  public act(enemyInFOV: boolean, justAlerted: boolean): boolean {
+    const mob = this.mob
+    const enemy = mob.enemy
+    mob.enemySeen = enemyInFOV
+    if (enemyInFOV && enemy !== null && mob.canAttack(enemy)) {
+      return mob.doAttack(enemy)
+    } else {
+      if (enemyInFOV && enemy !== null) {
+        mob.target = enemy.pos
+      }
+
+      const oldPos = mob.pos
+      if (mob.target !== -1 && mob.getCloser(mob.target)) {
+        mob.spend(1 / mob.speed())
+        return mob.moveSprite(oldPos, mob.pos)
+      } else {
+        mob.spend(Actor.TICK)
+        mob.state = mob.WANDERING
+        mob.target = Dungeon.level.randomDestination()
+        return true
+      }
+    }
+  }
+
+  public status(): string {
+    return Utils.format('This %s is hunting', this.mob.name)
+  }
+}
+
+export class Fleeing implements AiState {
+  public static readonly TAG = 'FLEEING'
+
+  constructor(protected readonly mob: Mob) {}
+
+  public act(enemyInFOV: boolean, justAlerted: boolean): boolean {
+    const mob = this.mob
+    const enemy = mob.enemy
+    mob.enemySeen = enemyInFOV
+    if (enemyInFOV && enemy !== null) {
+      mob.target = enemy.pos
+    }
+
+    const oldPos = mob.pos
+    if (mob.target !== -1 && mob.getFurther(mob.target)) {
+      mob.spend(1 / mob.speed())
+      return mob.moveSprite(oldPos, mob.pos)
+    } else {
+      mob.spend(Actor.TICK)
+      this.nowhereToRun()
+
+      return true
+    }
+  }
+
+  protected nowhereToRun(): void {}
+
+  public status(): string {
+    return Utils.format('This %s is fleeing', this.mob.name)
+  }
+}
+
+class Passive implements AiState {
+  public static readonly TAG = 'PASSIVE'
+
+  constructor(private readonly mob: Mob) {}
+
+  public act(enemyInFOV: boolean, justAlerted: boolean): boolean {
+    this.mob.enemySeen = false
+    this.mob.spend(Actor.TICK)
+    return true
+  }
+
+  public status(): string {
+    return Utils.format('This %s is passive', this.mob.name)
   }
 }

@@ -1,0 +1,325 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+import { idiv } from '@/java/lang'
+import { skipped } from '@/java/notPorted'
+import { Camera } from '@/watabou/noosa/Camera'
+import { Game } from '@/watabou/noosa/Game'
+import { Group } from '@/watabou/noosa/Group'
+import { SkinnedBlock } from '@/watabou/noosa/SkinnedBlock'
+import { Music } from '@/watabou/noosa/audio/Music'
+import { Actor } from '@/pixeldungeon/actors/Actor'
+import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
+import { Statistics } from '@/pixeldungeon/Statistics'
+import { Assets } from '@/pixeldungeon/Assets'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
+import { FogOfWar } from '@/pixeldungeon/FogOfWar'
+import { Level } from '@/pixeldungeon/levels/Level'
+import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
+import { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
+import { CellSelector, type CellSelectorListener } from './CellSelector'
+import { PixelScene } from './PixelScene'
+
+/**
+ * The dungeon itself.
+ *
+ * PARTIAL PORT — vertical slice, render only. Ported: the layer stack (water,
+ * terrain, fog), camera zoom, brightness and fog refresh. Not ported: every
+ * sprite (hero, mobs, heaps, plants, gases), the HUD (status pane, toolbar,
+ * log, attack and busy indicators), cell selection, and the arrival sequence.
+ */
+export class GameScene extends PixelScene {
+  private static readonly TXT_WELCOME = 'Welcome to the level %d of Pixel Dungeon!'
+  private static readonly TXT_WELCOME_BACK = 'Welcome back to the level %d of Pixel Dungeon!'
+
+  public static scene: GameScene | null = null
+
+  /** Every asset `create` reaches for, beyond the level's own tileset and water. */
+  public static readonly ASSETS: readonly string[] = [...PixelScene.FONT_ASSETS]
+
+  private water: SkinnedBlock = null as unknown as SkinnedBlock
+  private tiles: DungeonTilemap = null as unknown as DungeonTilemap
+  private fog: FogOfWar = null as unknown as FogOfWar
+  private hero: HeroSprite = null as unknown as HeroSprite
+
+  private static cellSelector: CellSelector | null = null
+
+  private terrain: Group = null as unknown as Group
+  private ripples: Group = null as unknown as Group
+  private plants: Group = null as unknown as Group
+  private heaps: Group = null as unknown as Group
+  private mobs: Group = null as unknown as Group
+  private emitters: Group = null as unknown as Group
+  private effects: Group = null as unknown as Group
+  private gases: Group = null as unknown as Group
+  private spells: Group = null as unknown as Group
+  private statuses: Group = null as unknown as Group
+  private emoicons: Group = null as unknown as Group
+
+  public override create(): void {
+    Music.INSTANCE.play(Assets.TUNE, true)
+    Music.INSTANCE.volume(1)
+
+    skipped('GameScene.create PixelDungeon.lastClass (needs HeroClass)')
+
+    super.create()
+    Camera.main.setZoom(PixelScene.defaultZoom + PixelDungeon.zoom())
+
+    GameScene.scene = this
+
+    this.terrain = new Group()
+    this.add(this.terrain)
+
+    const waterTex = Dungeon.level.waterTex()
+    if (waterTex === null) {
+      throw new Error('GameScene: the current level has no water texture')
+    }
+    this.water = new SkinnedBlock(
+      Level.WIDTH * DungeonTilemap.SIZE,
+      Level.HEIGHT * DungeonTilemap.SIZE,
+      waterTex,
+    )
+    this.terrain.add(this.water)
+
+    this.ripples = new Group()
+    this.terrain.add(this.ripples)
+
+    this.tiles = new DungeonTilemap()
+    this.terrain.add(this.tiles)
+
+    skipped('GameScene.create Level.addVisuals (wind, flow, sinks)')
+
+    this.plants = new Group()
+    this.add(this.plants)
+
+    this.heaps = new Group()
+    this.add(this.heaps)
+
+    this.emitters = new Group()
+    this.effects = new Group()
+    this.emoicons = new Group()
+
+    this.mobs = new Group()
+    this.add(this.mobs)
+
+    for (const mob of Dungeon.level.mobs) {
+      this.addMobSprite(mob)
+      if (Statistics.amuletObtained && Dungeon.hero !== null) {
+        mob.beckon(Dungeon.hero.pos)
+      }
+    }
+
+    skipped('GameScene.create plant/heap/blob sprites')
+
+    this.add(this.emitters)
+    this.add(this.effects)
+
+    this.gases = new Group()
+    this.add(this.gases)
+
+    this.fog = new FogOfWar(Level.WIDTH, Level.HEIGHT)
+    this.fog.updateVisibility(Dungeon.visible, Dungeon.level.visited, Dungeon.level.mapped)
+    this.add(this.fog)
+
+    this.brightness(PixelDungeon.brightness())
+
+    this.spells = new Group()
+    this.add(this.spells)
+
+    this.statuses = new Group()
+    this.add(this.statuses)
+
+    this.add(this.emoicons)
+
+    this.hero = new HeroSprite()
+    if (Dungeon.hero !== null) {
+      this.hero.place(Dungeon.hero.pos)
+    }
+    this.hero.updateArmor()
+    this.mobs.add(this.hero)
+
+    skipped('GameScene.create HealthIndicator')
+
+    GameScene.cellSelector = new CellSelector(this.tiles)
+    this.add(GameScene.cellSelector)
+
+    skipped('GameScene.create HUD (status pane, toolbar, log, attack and busy indicators)')
+    skipped('GameScene.create arrival sequence (InterlevelScene mode, welcome, dropped items)')
+
+    Camera.main.target = this.hero
+  }
+
+  public override destroy(): void {
+    GameScene.scene = null
+    skipped('GameScene.destroy Badges.saveGlobal')
+
+    super.destroy()
+  }
+
+  public override pause(): void {
+    // Upstream saves the game whenever the app is backgrounded.
+    skipped('GameScene.pause Dungeon.saveAll')
+  }
+
+  public override update(): void {
+    if (Dungeon.hero === null) {
+      return
+    }
+
+    super.update()
+
+    this.water.offset(0, -5 * Game.elapsed)
+
+    Actor.process()
+
+    skipped('GameScene.update log line')
+
+    if (GameScene.cellSelector !== null) {
+      GameScene.cellSelector.enabled = Dungeon.hero.ready
+    }
+  }
+
+  private addMobSprite(mob: Mob): void {
+    const sprite = mob.createSprite()
+    sprite.visible = Dungeon.visible[mob.pos]
+    this.mobs.add(sprite)
+    sprite.link(mob)
+  }
+
+  /** Upstream `add( Mob )`: put a mob on the level, into the turn order, on screen. */
+  public static addMob(mob: Mob): void {
+    Dungeon.level.mobs.add(mob)
+    Actor.add(mob)
+    Actor.occupyCell(mob)
+    GameScene.scene?.addMobSprite(mob)
+  }
+
+  /** Upstream `add( Mob, float delay )`. */
+  public static addMobDelayed(mob: Mob, delay: number): void {
+    Dungeon.level.mobs.add(mob)
+    Actor.addDelayed(mob, delay)
+    Actor.occupyCell(mob)
+    GameScene.scene?.addMobSprite(mob)
+  }
+
+  public brightness(value: boolean): void {
+    this.water.rm =
+      this.water.gm =
+      this.water.bm =
+      this.tiles.rm =
+      this.tiles.gm =
+      this.tiles.bm =
+        value ? 1.5 : 1.0
+    if (value) {
+      this.fog.am = +2
+      this.fog.aa = -1
+    } else {
+      this.fog.am = +1
+      this.fog.aa = 0
+    }
+  }
+
+  public static afterObserve(): void {
+    const scene = GameScene.scene
+    if (scene !== null) {
+      scene.fog.updateVisibility(Dungeon.visible, Dungeon.level.visited, Dungeon.level.mapped)
+
+      for (const mob of Dungeon.level.mobs) {
+        if (mob.sprite !== null) {
+          mob.sprite.visible = Dungeon.visible[mob.pos]
+        }
+      }
+    }
+  }
+
+  public static updateMap(): void {
+    if (GameScene.scene !== null) {
+      GameScene.scene.tiles.updated.set(0, 0, Level.WIDTH, Level.HEIGHT)
+    }
+  }
+
+  /** Upstream `updateMap( int cell )`. */
+  public static updateMapCell(cell: number): void {
+    if (GameScene.scene !== null) {
+      GameScene.scene.tiles.updated.union(cell % Level.WIDTH, idiv(cell, Level.WIDTH))
+    }
+  }
+
+  public static discoverTile(pos: number, oldValue: number): void {
+    if (GameScene.scene !== null) {
+      GameScene.scene.tiles.discover(pos, oldValue)
+    }
+  }
+
+  public static handleCell(cell: number): void {
+    GameScene.cellSelector?.select(cell)
+  }
+
+  public static selectCell(listener: CellSelectorListener): void {
+    if (GameScene.cellSelector !== null) {
+      GameScene.cellSelector.listener = listener
+    }
+    // Upstream shows listener.prompt() in a toast.
+    if (listener.prompt() !== null) {
+      skipped('GameScene.selectCell prompt toast')
+    }
+  }
+
+  private static cancelCellSelector(): boolean {
+    const selector = GameScene.cellSelector
+    if (
+      selector !== null &&
+      selector.listener !== null &&
+      selector.listener !== GameScene.defaultCellListener
+    ) {
+      selector.cancel()
+      return true
+    } else {
+      return false
+    }
+  }
+
+  public static cancel(): boolean {
+    const hero = Dungeon.hero
+    if (hero !== null && (hero.curAction !== null || hero.restoreHealth)) {
+      hero.curAction = null
+      hero.restoreHealth = false
+      return true
+    } else {
+      return GameScene.cancelCellSelector()
+    }
+  }
+
+  public static ready(): void {
+    GameScene.selectCell(GameScene.defaultCellListener)
+    skipped('GameScene.ready QuickSlot.cancel')
+  }
+
+  /** The hero acts on whatever cell is tapped. */
+  private static readonly defaultCellListener: CellSelectorListener = {
+    onSelect(cell: number | null): void {
+      const hero = Dungeon.hero
+      if (hero !== null && hero.handle(cell ?? -1)) {
+        hero.next()
+      }
+    },
+    prompt(): string | null {
+      return null
+    },
+  }
+}

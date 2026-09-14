@@ -110,9 +110,22 @@ export class Texture {
   }
 
   /**
-   * A single-channel alpha texture — upstream's `pixels( int, int, byte[] )`,
-   * used for the fog of war and for `Gradient`.
+   * Upstream `pixels( int, int, int[] )`: packed 32-bit pixels uploaded as
+   * GL_RGBA through an IntBuffer.
+   *
+   * On Android's little-endian hardware an int `0xAARRGGBB` sits in memory as
+   * the bytes BB GG RR AA, which GL reads as R=BB, G=GG, B=RR — red and blue
+   * swap. Upstream relies on that: `handMade` pre-swaps bitmaps to undo it, and
+   * FogOfWar passes its colours raw and so renders them swapped. Viewing the
+   * ints through a Uint32Array reproduces the exact same byte order, so callers
+   * see the same colours they would on a device.
    */
+  public pixelsInt(w: number, h: number, pixels: ArrayLike<number>): void {
+    const ints = pixels instanceof Uint32Array ? pixels : Uint32Array.from(pixels, (v) => v >>> 0)
+    this.pixels(w, h, new Uint8Array(ints.buffer, ints.byteOffset, ints.byteLength))
+  }
+
+  /** A single-channel alpha texture — upstream's `pixels( int, int, byte[] )`. */
   public alphaPixels(w: number, h: number, pixels: Uint8Array): void {
     this.bind()
 

@@ -17,128 +17,193 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { idiv } from '@/java/lang'
-import { Gradient } from '@/watabou/gltextures/Gradient'
+import '@/pixeldungeon/registry'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
-import type { Touch } from '@/watabou/input/Touchscreen'
-import { BitmapText, Font } from '@/watabou/noosa/BitmapText'
 import { Camera } from '@/watabou/noosa/Camera'
-import { ColorBlock } from '@/watabou/noosa/ColorBlock'
 import { Game } from '@/watabou/noosa/Game'
-import { Image } from '@/watabou/noosa/Image'
-import { Animation, MovieClip } from '@/watabou/noosa/MovieClip'
-import { NinePatch } from '@/watabou/noosa/NinePatch'
-import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
-import { PixelParticle, Shrinking } from '@/watabou/noosa/particles/PixelParticle'
-import { Music } from '@/watabou/noosa/audio/Music'
-import { Sample } from '@/watabou/noosa/audio/Sample'
-import { Scene } from '@/watabou/noosa/Scene'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { TouchArea } from '@/watabou/noosa/TouchArea'
-import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
-import { Random } from '@/watabou/utils/Random'
+import { GameMath } from '@/watabou/utils/misc'
+import { PathFinder } from '@/watabou/utils/PathFinder'
+import { Actor } from '@/pixeldungeon/actors/Actor'
+import { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Assets } from '@/pixeldungeon/Assets'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { GLog } from '@/pixeldungeon/utils/GLog'
+import { Level } from '@/pixeldungeon/levels/Level'
+import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
+import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
+import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 
 /**
- * Temporary entry point.
+ * Temporary entry point — vertical-slice milestone 4: a walkable level.
  *
- * This stands in for `com.watabou.pixeldungeon.PixelDungeon` and its TitleScene
- * until those are ported. It exercises the engine end to end — bitmap fonts,
- * nine-patch chrome, frame animation, particles, tweeners and touch input — and
- * should be deleted once the real scenes land.
+ * Stands in for the parts of the startup path that are not ported yet:
+ * TitleScene (the first scene), Dungeon.init (fresh game state) and
+ * InterlevelScene (building a level, then Dungeon.switchLevel). Everything else
+ * is the real port: generation, GameScene, the hero and its sprite, tap-to-walk
+ * through CellSelector, doors, grass and field of view.
+ *
+ * The keyboard shortcuts and wheel zoom below are demo scaffolding, not part of
+ * the port. Tapping and dragging go through the ported CellSelector.
  */
-const PRELOAD = ['banners.png', 'font1x.png', 'chrome.png', 'rat.png']
-const SOUNDS = ['snd_click.mp3']
-const THEME = 'theme.mp3'
 
-/** A stand-in for the game's FlameParticle, to exercise the emitter. */
-const SPARKS = new (class extends Factory {
-  public emit(emitter: Emitter, index: number, x: number, y: number): void {
-    const p = emitter.recycle(Shrinking) as PixelParticle
-    p.reset(x, y, 0xffdd66, 3, Random.FloatRange(0.4, 0.8))
-    p.speed.polar(Random.FloatRange(-Math.PI, 0), Random.FloatRange(20, 50))
-    p.acc.set(0, 40)
+const PRELOAD = [
+  Assets.TILES_SEWERS,
+  Assets.WATER_SEWERS,
+  Assets.WARRIOR,
+  Assets.MAGE,
+  Assets.ROGUE,
+  Assets.HUNTRESS,
+  // Sewers bestiary: TextureCache.get is synchronous, so a mob's texture has to
+  // be in the cache before its sprite is built.
+  Assets.RAT,
+  Assets.GNOLL,
+  Assets.CRAB,
+  ...GameScene.ASSETS,
+]
+
+/** Shows the whole layout under the fog, so the generated level is visible at once. */
+let revealMap = true
+
+function newLevel(depth: number): void {
+  Dungeon.depth = depth
+  Dungeon.visible = new Array<boolean>(Level.LENGTH).fill(false)
+
+  if (Dungeon.hero === null) {
+    Dungeon.hero = new Hero()
   }
 
-  public override lightMode(): boolean {
-    return true
+  Actor.clear()
+
+  const level = new SewerLevel()
+  Dungeon.level = level
+  level.create()
+
+  level.mapped.fill(revealMap)
+  Dungeon.switchLevel(level, level.entrance)
+
+  updateHint()
+}
+
+function updateHint(): void {
+  const hint = document.getElementById('demo-hint')
+  if (hint === null) {
+    return
   }
-})()
+  const feeling = Dungeon.level.feeling === 'NONE' ? '' : ` · feeling: ${Dungeon.level.feeling.toLowerCase()}`
+  hint.textContent =
+    `Sewers, depth ${Dungeon.depth}${feeling}\n` +
+    `tap to walk · drag or two-finger scroll to pan · pinch or wheel to zoom\n` +
+    `R new level · 1-4 depth · M ${revealMap ? 'hide' : 'reveal'} map`
+}
 
-class BootScene extends Scene {
-  public override create(): void {
-    super.create()
+function installHint(): void {
+  const hint = document.createElement('div')
+  hint.id = 'demo-hint'
+  Object.assign(hint.style, {
+    position: 'fixed',
+    left: '12px',
+    bottom: '12px',
+    padding: '8px 10px',
+    font: '12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace',
+    color: '#d8d2c4',
+    background: 'rgba(0, 0, 0, 0.6)',
+    whiteSpace: 'pre',
+    pointerEvents: 'none',
+    borderRadius: '4px',
+  })
+  document.body.append(hint)
+}
 
-    // Integer zoom keeps the pixel art crisp, the way PixelScene does.
-    const zoom = Math.max(2, Math.floor(Game.density * 2))
-    Camera.reset(Camera.createFullscreen(zoom))
+/** Demo-only zoom and shortcuts. Tap and drag are handled by the ported CellSelector. */
+function installControls(canvas: HTMLCanvasElement): void {
+  let snapTimer = 0
+
+  const zoomTo = (value: number): void => {
     const cam = Camera.main
-
-    this.add(new ColorBlock(cam.width, cam.height, 0xff1a1a1a))
-
-    const banner = new Image('banners.png')
-    banner.x = idiv(cam.width - banner.width, 2)
-    banner.y = 8
-    this.add(banner)
-
-    // Fonts are authored with fully transparent pixels as the glyph separator.
-    const fontTex = TextureCache.get('font1x.png')
-    if (fontTex.bmp === null) {
-      throw new Error('font texture has no readable bitmap')
+    const next = GameMath.gate(PixelScene.minZoom, value, PixelScene.maxZoom)
+    if (next !== cam.zoom) {
+      cam.setZoom(next)
     }
-    const font = Font.colorMarked(fontTex, fontTex.bmp, fontTex.height, 0x00000000, Font.LATIN_FULL)
-    font.baseLine = 6
-    font.tracking = -1
-
-    // Window chrome: the game's Chrome.Type.WINDOW is a 22x22 patch, 7px margin.
-    const panel = NinePatch.regionUniform('chrome.png', 0, 0, 22, 22, 7)
-    panel.size(130, 26)
-    panel.x = idiv(cam.width - 130, 2)
-    panel.y = banner.y + banner.height + 8
-    this.add(panel)
-
-    const label = new BitmapText('Tap anywhere for sparks', font)
-    label.measure()
-    label.x = panel.x + idiv(130 - label.width, 2)
-    label.y = panel.y + 9
-    this.add(label)
-
-    // A gradient strip: a 1px-tall texture stretched, sampled LINEAR.
-    const bar = new Image(new Gradient([0xff2a1a4a, 0xffc86432, 0xffffe08a]))
-    bar.scale.set(6, 6)
-    bar.x = idiv(cam.width - 3 * 6, 2)
-    bar.y = panel.y + 32
-    this.add(bar)
-
-    // A rat, animated from its 16x15 sprite grid.
-    const rat = new MovieClip('rat.png')
-    const frames = TextureFilm.grid('rat.png', 16, 15)
-    rat.play(new Animation(10, true).framesFrom(frames, 6, 7, 8, 9, 10))
-    rat.x = idiv(cam.width - 16, 2)
-    rat.y = panel.y + 48
-    this.add(rat)
-
-    // Fade the banner in, to exercise the tweeners.
-    banner.setAlpha(0)
-    this.add(new AlphaTweener(banner, 1, 1.5))
-
-    const emitter = new Emitter()
-    // An idle emitter reaps itself on its first update (autoKill + no living
-    // particles). The game always creates emitters on demand and bursts at once;
-    // this one is long-lived, so it has to opt out.
-    emitter.autoKill = false
-    this.add(emitter)
-
-    this.add(
-      new (class extends TouchArea {
-        protected override onClick(touch: Touch): void {
-          const p = cam.screenToCamera(touch.start.x, touch.start.y)
-          emitter.pos(p.x, p.y)
-          emitter.burst(SPARKS, 12)
-          Sample.INSTANCE.play('snd_click.mp3')
-        }
-      })(0, 0, cam.width, cam.height),
-    )
   }
+
+  /**
+   * Pixel art only looks right at whole zoom levels, so a pinch settles onto one
+   * once it stops — the same rounding CellSelector does when a pinch ends, and
+   * it persists the choice the same way.
+   */
+  const snapZoomSoon = (): void => {
+    window.clearTimeout(snapTimer)
+    snapTimer = window.setTimeout(() => {
+      zoomTo(Math.round(Camera.main.zoom))
+      PixelDungeon.setZoom(Math.round(Camera.main.zoom - PixelScene.defaultZoom))
+    }, 150)
+  }
+
+  /**
+   * A mouse wheel reports coarse, discrete notches; a trackpad reports a stream
+   * of small pixel deltas, often with some sideways drift. There is no flag that
+   * says which device it is, so this is a heuristic — but only the zoom step
+   * size rides on it, and a trackpad pinch is identified exactly (ctrlKey).
+   */
+  const isMouseWheel = (e: WheelEvent): boolean =>
+    e.deltaMode !== WheelEvent.DOM_DELTA_PIXEL || (Math.abs(e.deltaY) >= 40 && Number.isInteger(e.deltaY))
+
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      // Without this the browser zooms the whole page on a pinch.
+      e.preventDefault()
+      const cam = Camera.main
+
+      if (e.ctrlKey) {
+        // Trackpad pinch, which browsers report as ctrl + wheel. A gesture fires
+        // dozens of small deltas, so the per-event factor has to stay gentle:
+        // this doubles the zoom over roughly 140px of accumulated pinch.
+        zoomTo(cam.zoom * Math.exp(-e.deltaY * 0.005))
+        snapZoomSoon()
+        return
+      }
+
+      if (isMouseWheel(e)) {
+        zoomTo(cam.zoom + (e.deltaY < 0 ? 1 : -1))
+        PixelDungeon.setZoom(Math.round(Camera.main.zoom - PixelScene.defaultZoom))
+        return
+      }
+
+      // Two-finger scroll: pan, as dragging does.
+      cam.target = null
+      cam.scroll.offset((e.deltaX * Game.density) / cam.zoom, (e.deltaY * Game.density) / cam.zoom)
+    },
+    { passive: false },
+  )
+
+  window.addEventListener('keydown', (e) => {
+    switch (e.key) {
+      case 'r':
+      case 'R':
+        newLevel(Dungeon.depth)
+        Game.switchScene(GameScene)
+        break
+      case '1':
+      case '2':
+      case '3':
+      case '4':
+        newLevel(Number(e.key))
+        Game.switchScene(GameScene)
+        break
+      case 'm':
+      case 'M':
+        revealMap = !revealMap
+        Dungeon.level.mapped.fill(revealMap)
+        Dungeon.observe()
+        updateHint()
+        break
+      default:
+        return
+    }
+    e.preventDefault()
+  })
 }
 
 async function main(): Promise<void> {
@@ -149,11 +214,54 @@ async function main(): Promise<void> {
 
   await TextureCache.preload(PRELOAD)
 
-  Sample.INSTANCE.load(...SOUNDS)
-  // Refused until the first gesture; the audio layer retries it then.
-  Music.INSTANCE.play(THEME, true)
+  PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
 
-  new Game(BootScene).start(canvas)
+  installHint()
+  newLevel(1)
+
+  new PixelDungeon(GameScene).start(canvas)
+  installControls(canvas)
+
+  installDevHandle()
+}
+
+/**
+ * Dev-only handle on the running game, for poking at it from the console.
+ *
+ * Importing `/src/...` from the console instead would load a *second* copy of
+ * the module graph — the dev server serves the page's modules under HMR-stamped
+ * URLs — leaving you with a different Dungeon, a different Actor list and a
+ * GameScene with no scene in it.
+ *
+ * `stepFrame` drives one frame by hand, which a hidden tab otherwise never gets
+ * (browsers give background tabs no animation frames); the step is a duration in
+ * milliseconds, because the frame length is what animations advance on.
+ */
+function installDevHandle(): void {
+  if (!import.meta.env.DEV) {
+    return
+  }
+
+  Object.assign(window, {
+    PD: {
+      Game,
+      Actor,
+      Dungeon,
+      Level,
+      GameScene,
+      GLog,
+      newLevel,
+      stepFrame: (frames = 1, ms = 33): void => {
+        // `step`/`stepFrame` are protected upstream too; this is scaffolding
+        // reaching in, not a change to the port's shape.
+        const loop = Game.instance as unknown as { step: number; stepFrame(): void }
+        for (let i = 0; i < frames; i++) {
+          loop.step = ms
+          loop.stepFrame()
+        }
+      },
+    },
+  })
 }
 
 void main()

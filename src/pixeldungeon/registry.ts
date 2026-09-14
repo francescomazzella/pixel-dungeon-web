@@ -33,10 +33,14 @@
  * No upstream counterpart — Java finds these on the classpath.
  */
 
-// Persisted classes go here as they are ported, grouped by package:
-//
-//   import './actors/Actor'
-//   import './items/Item'
-//   ...
+// actors
+import './actors/buffs/Amok'
+import './actors/buffs/Sleep'
+import './actors/buffs/Terror'
+import './actors/mobs/Crab'
+import './actors/mobs/Gnoll'
+import './actors/mobs/Rat'
 
-export {}
+// levels
+import './levels/Room'
+import './levels/SewerLevel'

@@ -27,21 +27,32 @@ export class TouchArea extends Visual implements Listener<Touch | null> {
 
   protected touch: Touch | null = null
 
-  constructor(x: number, y: number, width: number, height: number) {
-    super(x, y, width, height)
-    this.target = this
+  /**
+   * Upstream has two constructors: `TouchArea( Visual target )`, which tracks
+   * another visual's bounds, and `TouchArea( x, y, width, height )`, which is
+   * its own invisible target. TypeScript allows one, so it takes either form.
+   */
+  constructor(xOrTarget: number | Visual, y = 0, width = 0, height = 0) {
+    super(
+      typeof xOrTarget === 'number' ? xOrTarget : 0,
+      typeof xOrTarget === 'number' ? y : 0,
+      typeof xOrTarget === 'number' ? width : 0,
+      typeof xOrTarget === 'number' ? height : 0,
+    )
 
-    this.visible = false
+    if (typeof xOrTarget === 'number') {
+      this.target = this
+      this.visible = false
+    } else {
+      this.target = xOrTarget
+    }
 
     Touchscreen.event.add(this)
   }
 
   /** Upstream `TouchArea( Visual target )`. */
   public static forTarget(target: Visual): TouchArea {
-    const area = new TouchArea(0, 0, 0, 0)
-    area.target = target
-    area.visible = true
-    return area
+    return new TouchArea(target)
   }
 
   public onSignal(touch: Touch | null): void {

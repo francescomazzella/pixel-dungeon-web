@@ -15,84 +15,366 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-
+import { idiv } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
-import { MovieClip } from '@/watabou/noosa/MovieClip'
+import type { Emitter } from '@/watabou/noosa/particles/Emitter'
+import { Game } from '@/watabou/noosa/Game'
+import { Animation, MovieClip, type AnimationListener } from '@/watabou/noosa/MovieClip'
+import { PosTweener } from '@/watabou/noosa/tweeners/PosTweener'
+import { Tweener, type TweenerListener } from '@/watabou/noosa/tweeners/Tweener'
+import type { Visual } from '@/watabou/noosa/Visual'
+import type { Callback } from '@/watabou/utils/misc'
 import { PointF } from '@/watabou/utils/PointF'
+import { Random } from '@/watabou/utils/Random'
 import type { Char } from '@/pixeldungeon/actors/Char'
+import { late } from '@/pixeldungeon/late'
 
 /** Upstream `CharSprite.State`. */
 export type CharSpriteState = 'BURNING' | 'LEVITATING' | 'INVISIBLE' | 'PARALYSED' | 'FROZEN' | 'ILLUMINATED'
 
 /**
- * PARTIAL PORT — vertical slice.
+ * A creature on the map: its animations, its movement between cells, and the
+ * visual states buffs put it in.
  *
- * Only what `Actor` and `Char` touch while walking a level is implemented:
- * `isMoving`, position/visibility, and the state set. The visual effects
- * (status text, blood bursts, flashes, the emitters behind each state) are
- * stubbed; see PORTING.md.
+ * PARTIAL PORT — vertical slice. Ported: placement, walking and jumping, the
+ * animation hand-offs back to the Char, flashing, and the paralysed/frozen
+ * pause. Not ported: floating status text, blood and splash bursts, the emitter
+ * behind each state, and the sleep/alert icons.
+ *
+ * This is a sprite base class, so it imports nothing from the game logic or
+ * scenes: `Level`, `DungeonTilemap` (and, once the effects are ported,
+ * GameScene) are reached through `late` at call time. See `@/pixeldungeon/late`.
  */
-export class CharSprite extends MovieClip {
+export class CharSprite extends MovieClip implements TweenerListener, AnimationListener {
   public static readonly DEFAULT = 0xffffff
   public static readonly POSITIVE = 0x00ff00
   public static readonly NEGATIVE = 0xff0000
   public static readonly WARNING = 0xff8800
   public static readonly NEUTRAL = 0xffff00
 
-  public isMoving = false
+  private static readonly MOVE_INTERVAL = 0.1
+  private static readonly FLASH_INTERVAL = 0.05
+
+  protected idleAnim: Animation | null = null
+  protected runAnim: Animation | null = null
+  protected attackAnim: Animation | null = null
+  protected operateAnim: Animation | null = null
+  protected zapAnim: Animation | null = null
+  protected dieAnim: Animation | null = null
+
+  protected animCallback: Callback | null = null
+
+  protected motion: Tweener | null = null
+
+  protected burning: Emitter | null = null
+  protected levitation: Emitter | null = null
+
+  private jumpTweener: Tweener | null = null
+  private jumpCallback: Callback | null = null
+
+  private flashTime = 0
+
+  protected sleeping = false
 
   public ch: Char | null = null
 
-  protected states = new Set<CharSpriteState>()
+  public isMoving = false
+
+  constructor() {
+    super()
+    this.listener = this
+  }
 
   public link(ch: Char): void {
     this.ch = ch
     ch.sprite = this
+
+    this.place(ch.pos)
+    this.turnTo(ch.pos, Random.Int(late.Level.LENGTH))
+
+    ch.updateSpriteState()
   }
 
-  public add(state: CharSpriteState): void {
-    this.states.add(state)
-    skipped(`CharSprite.add(${state}) visual effect`)
+  /** Where the sprite's top-left goes so it stands centred at the bottom of `cell`. */
+  public worldToCamera(cell: number): PointF {
+    const csize = late.DungeonTilemap.SIZE
+
+    return new PointF(
+      ((cell % late.Level.WIDTH) + 0.5) * csize - this.width * 0.5,
+      (idiv(cell, late.Level.WIDTH) + 1.0) * csize - this.height,
+    )
   }
 
-  public remove(state: CharSpriteState): void {
-    this.states.delete(state)
+  public place(cell: number): void {
+    this.setPoint(this.worldToCamera(cell))
   }
 
-  public has(state: CharSpriteState): boolean {
-    return this.states.has(state)
-  }
-
-  public showStatus(color: number, text: string): void {
-    skipped('CharSprite.showStatus floating text')
+  public showStatus(color: number, text: string, ...args: unknown[]): void {
+    skipped('CharSprite.showStatus (FloatingText)')
   }
 
   public idle(): void {
-    skipped('CharSprite.idle animation')
+    this.play(this.idleAnim)
   }
 
-  public die(): void {
-    skipped('CharSprite.die animation')
+  public move(from: number, to: number): void {
+    this.play(this.runAnim)
+
+    const motion = new PosTweener(this, this.worldToCamera(to), CharSprite.MOVE_INTERVAL)
+    motion.listener = this
+    this.motion = motion
+    this.parent?.add(motion)
+
+    this.isMoving = true
+
+    this.turnTo(from, to)
+
+    if (this.visible && late.Level.water[from] && this.ch !== null && !this.ch.flying) {
+      skipped('CharSprite.move water ripple (GameScene.ripple)')
+    }
+
+    this.ch?.onMotionComplete()
   }
 
-  public flash(): void {
-    skipped('CharSprite.flash')
+  public interruptMotion(): void {
+    if (this.motion !== null) {
+      this.onComplete(this.motion)
+    }
   }
 
-  public bloodBurstA(from: PointF, damage: number): void {
-    skipped('CharSprite.bloodBurstA')
+  /** Upstream `attack( int cell )` and `attack( int cell, Callback )`. */
+  public attack(cell: number, callback: Callback | null = null): void {
+    if (callback !== null) {
+      this.animCallback = callback
+    }
+    if (this.ch !== null) {
+      this.turnTo(this.ch.pos, cell)
+    }
+    this.play(this.attackAnim)
+  }
+
+  public operate(cell: number): void {
+    if (this.ch !== null) {
+      this.turnTo(this.ch.pos, cell)
+    }
+    this.play(this.operateAnim)
+  }
+
+  public zap(cell: number): void {
+    if (this.ch !== null) {
+      this.turnTo(this.ch.pos, cell)
+    }
+    this.play(this.zapAnim)
   }
 
   public turnTo(from: number, to: number): void {
-    skipped('CharSprite.turnTo')
+    const fx = from % late.Level.WIDTH
+    const tx = to % late.Level.WIDTH
+    if (tx > fx) {
+      this.flipHorizontal = false
+    } else if (tx < fx) {
+      this.flipHorizontal = true
+    }
   }
 
-  public attack(cell: number, callback: () => void): void {
-    notPorted('CharSprite.attack')
+  public jump(from: number, to: number, callback: Callback): void {
+    this.jumpCallback = callback
+
+    const distance = late.Level.distance(from, to)
+    const jump = new JumpTweener(this, this.worldToCamera(to), distance * 4, distance * 0.1)
+    jump.listener = this
+    this.jumpTweener = jump
+    this.parent?.add(jump)
+
+    this.turnTo(from, to)
   }
 
-  public override destroy(): void {
-    super.destroy()
-    this.ch = null
+  public die(): void {
+    this.sleeping = false
+    this.play(this.dieAnim)
+
+    skipped('CharSprite.die emo icon')
+  }
+
+  public emitter(): Emitter {
+    notPorted('CharSprite.emitter (GameScene.emitter)')
+  }
+
+  public centerEmitter(): Emitter {
+    notPorted('CharSprite.centerEmitter (GameScene.emitter)')
+  }
+
+  public bottomEmitter(): Emitter {
+    notPorted('CharSprite.bottomEmitter (GameScene.emitter)')
+  }
+
+  public burst(color: number, n: number): void {
+    skipped('CharSprite.burst (Splash)')
+  }
+
+  public bloodBurstA(from: PointF, damage: number): void {
+    skipped('CharSprite.bloodBurstA (Splash)')
+  }
+
+  public blood(): number {
+    return 0xffbb0000
+  }
+
+  public flash(): void {
+    this.ra = this.ba = this.ga = 1
+    this.flashTime = CharSprite.FLASH_INTERVAL
+  }
+
+  public add(state: CharSpriteState): void {
+    switch (state) {
+      case 'BURNING':
+        skipped('CharSprite.add(BURNING) flame emitter')
+        break
+      case 'LEVITATING':
+        skipped('CharSprite.add(LEVITATING) jet emitter')
+        break
+      case 'INVISIBLE':
+        skipped('CharSprite.add(INVISIBLE) PotionOfInvisibility.melt')
+        break
+      case 'PARALYSED':
+        this.paused = true
+        break
+      case 'FROZEN':
+        skipped('CharSprite.add(FROZEN) IceBlock')
+        this.paused = true
+        break
+      case 'ILLUMINATED':
+        skipped('CharSprite.add(ILLUMINATED) TorchHalo')
+        break
+    }
+  }
+
+  public remove(state: CharSpriteState): void {
+    switch (state) {
+      case 'BURNING':
+        if (this.burning !== null) {
+          this.burning.on = false
+          this.burning = null
+        }
+        break
+      case 'LEVITATING':
+        if (this.levitation !== null) {
+          this.levitation.on = false
+          this.levitation = null
+        }
+        break
+      case 'INVISIBLE':
+        this.setAlpha(1)
+        break
+      case 'PARALYSED':
+        this.paused = false
+        break
+      case 'FROZEN':
+        this.paused = false
+        break
+      case 'ILLUMINATED':
+        break
+    }
+  }
+
+  public override update(): void {
+    super.update()
+
+    if (this.paused && this.listener !== null) {
+      this.listener.onComplete(this.curAnim as Animation)
+    }
+
+    if (this.flashTime > 0 && (this.flashTime -= Game.elapsed) <= 0) {
+      this.resetColor()
+    }
+
+    if (this.burning !== null) {
+      this.burning.visible = this.visible
+    }
+    if (this.levitation !== null) {
+      this.levitation.visible = this.visible
+    }
+    if (this.sleeping) {
+      this.showSleep()
+    } else {
+      this.hideSleep()
+    }
+  }
+
+  public showSleep(): void {
+    skipped('CharSprite.showSleep (EmoIcon)')
+  }
+
+  public hideSleep(): void {}
+
+  public showAlert(): void {
+    skipped('CharSprite.showAlert (EmoIcon)')
+  }
+
+  public hideAlert(): void {}
+
+  /**
+   * Upstream overloads `onComplete( Tweener )` and `onComplete( Animation )` to
+   * serve as both listener kinds. TypeScript cannot overload by type, so one
+   * method dispatches on its argument — and still satisfies both interfaces.
+   */
+  public onComplete(arg: Tweener | Animation | null): void {
+    if (arg instanceof Tweener) {
+      if (arg === this.jumpTweener) {
+        if (this.visible && this.ch !== null && late.Level.water[this.ch.pos] && !this.ch.flying) {
+          skipped('CharSprite jump landing ripple (GameScene.ripple)')
+        }
+        if (this.jumpCallback !== null) {
+          this.jumpCallback.call()
+        }
+      } else if (arg === this.motion) {
+        this.isMoving = false
+
+        this.motion.killAndErase()
+        this.motion = null
+      }
+      return
+    }
+
+    const anim = arg
+    if (this.animCallback !== null) {
+      const callback = this.animCallback
+      this.animCallback = null
+      callback.call()
+    } else {
+      if (anim !== null && anim === this.attackAnim) {
+        this.idle()
+        this.ch?.onAttackComplete()
+      } else if (anim !== null && anim === this.operateAnim) {
+        this.idle()
+        this.ch?.onOperateComplete()
+      }
+    }
+  }
+}
+
+/** A tween along a parabola, `height` pixels high at its midpoint. */
+class JumpTweener extends Tweener {
+  public visual: Visual
+
+  public start: PointF
+  public end: PointF
+
+  public height: number
+
+  constructor(visual: Visual, pos: PointF, height: number, time: number) {
+    super(visual, time)
+
+    this.visual = visual
+    this.start = visual.point()
+    this.end = pos
+
+    this.height = height
+  }
+
+  protected override updateValues(progress: number): void {
+    this.visual.setPoint(
+      PointF.inter(this.start, this.end, progress).offset(0, -this.height * 4 * progress * (1 - progress)),
+    )
   }
 }

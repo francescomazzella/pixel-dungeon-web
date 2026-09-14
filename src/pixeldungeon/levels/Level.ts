@@ -15,16 +15,28 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-
-import { idiv } from '@/java/lang'
+import { idiv, toInt } from '@/java/lang'
+import type { NoArgType } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
+import { Random } from '@/watabou/utils/Random'
+import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
-import type { NoArgType } from '@/java/lang'
 import { Challenges } from '@/pixeldungeon/Challenges'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { ShadowCaster } from '@/pixeldungeon/mechanics/ShadowCaster'
+import { GLog } from '@/pixeldungeon/utils/GLog'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import { Assets } from '@/pixeldungeon/Assets'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
+import { Statistics } from '@/pixeldungeon/Statistics'
+import { Chasm } from './features/Chasm'
+import { Door } from './features/Door'
+import { HighGrass } from './features/HighGrass'
+import { Painter } from './painters/Painter'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { Terrain } from './Terrain'
 
 export type Feeling = 'NONE' | 'CHASM' | 'WATER' | 'GRASS'
@@ -32,11 +44,13 @@ export type Feeling = 'NONE' | 'CHASM' | 'WATER' | 'GRASS'
 /**
  * PARTIAL PORT — vertical slice.
  *
- * The grid and its derived flag maps are ported in full; level *generation*,
- * item and mob population, and field of view are not yet.
+ * Ported: the grid and its derived flag maps (with water/chasm tile stitching),
+ * the generation pipeline in `create`, wall cleanup, field of view, and cell
+ * helpers. Not ported: item/plant/heap population, respawning, traps and the
+ * tile descriptions.
  *
- * Cells are a single index, `y * WIDTH + x`. Note that `pos / WIDTH` is integer
- * division upstream — see `idiv`.
+ * Cells are a single index, `y * WIDTH + x`. `pos / WIDTH` is integer division
+ * upstream — see `idiv`.
  */
 export abstract class Level implements Bundlable {
   public static readonly WIDTH = 32
@@ -54,7 +68,17 @@ export abstract class Level implements Bundlable {
     -1 + Level.WIDTH,
     -1 - Level.WIDTH,
   ]
-  public static readonly NEIGHBOURS9: readonly number[] = [0, ...Level.NEIGHBOURS8]
+  public static readonly NEIGHBOURS9: readonly number[] = [
+    0,
+    +1,
+    -1,
+    +Level.WIDTH,
+    -Level.WIDTH,
+    +1 + Level.WIDTH,
+    +1 - Level.WIDTH,
+    -1 + Level.WIDTH,
+    -1 - Level.WIDTH,
+  ]
 
   protected static readonly TIME_TO_RESPAWN = 50
 
@@ -93,6 +117,11 @@ export abstract class Level implements Bundlable {
   public color1 = 0x004400
   public color2 = 0x88cc44
 
+  protected static pitRoomNeeded = false
+  protected static weakFloorCreated = false
+
+  private static readonly TXT_HIDDEN_PLATE_CLICKS = 'A hidden pressure plate clicks!'
+
   private static readonly MAP = 'map'
   private static readonly VISITED = 'visited'
   private static readonly MAPPED = 'mapped'
@@ -100,13 +129,212 @@ export abstract class Level implements Bundlable {
   private static readonly EXIT = 'exit'
 
   public create(): void {
-    notPorted('Level.create (level generation)')
+    Level.resizingNeeded = false
+
+    this.map = new Array<number>(Level.LENGTH).fill(0)
+    this.visited = new Array<boolean>(Level.LENGTH).fill(false)
+    this.mapped = new Array<boolean>(Level.LENGTH).fill(false)
+
+    this.mobs = new Set<Mob>()
+    this.blobs = new Map<NoArgType<Blob>, Blob>()
+
+    if (!Dungeon.bossLevel()) {
+      // Upstream queues food, strength potions and upgrade/enchantment scrolls
+      // here via Generator — the items package is not ported yet.
+      skipped('Level.create item quota spawning')
+
+      if (Dungeon.depth > 1) {
+        switch (Random.Int(10)) {
+          case 0:
+            if (!Dungeon.bossLevelAt(Dungeon.depth + 1)) {
+              this.feeling = 'CHASM'
+            }
+            break
+          case 1:
+            this.feeling = 'WATER'
+            break
+          case 2:
+            this.feeling = 'GRASS'
+            break
+        }
+      }
+    }
+
+    const pitNeeded = Dungeon.depth > 1 && Level.weakFloorCreated
+
+    do {
+      this.map.fill(this.feeling === 'CHASM' ? Terrain.CHASM : Terrain.WALL)
+
+      Level.pitRoomNeeded = pitNeeded
+      Level.weakFloorCreated = false
+    } while (!this.build())
+    this.decorate()
+
+    this.buildFlagMaps()
+    this.cleanWalls()
+
+    this.createMobs()
+    this.createItems()
   }
 
-  /** Derives the boolean grids from `map`, then seals the outer border. */
+  public reset(): void {
+    for (const mob of [...this.mobs]) {
+      if (!mob.reset()) {
+        this.mobs.delete(mob)
+      }
+    }
+    this.createMobs()
+  }
+
+  public restoreFromBundle(bundle: Bundle): void {
+    this.mobs = new Set<Mob>()
+    this.blobs = new Map<NoArgType<Blob>, Blob>()
+
+    this.map = bundle.getIntArray(Level.MAP) ?? this.map
+    this.visited = bundle.getBooleanArray(Level.VISITED) ?? this.visited
+    this.mapped = bundle.getBooleanArray(Level.MAPPED) ?? this.mapped
+
+    this.entrance = bundle.getInt(Level.ENTRANCE)
+    this.exit = bundle.getInt(Level.EXIT)
+
+    Level.weakFloorCreated = false
+
+    this.adjustMapSize()
+
+    skipped('Level.restoreFromBundle heaps/plants/mobs/blobs')
+
+    this.buildFlagMaps()
+    this.cleanWalls()
+  }
+
+  public storeInBundle(bundle: Bundle): void {
+    bundle.put(Level.MAP, this.map)
+    bundle.put(Level.VISITED, this.visited)
+    bundle.put(Level.MAPPED, this.mapped)
+    bundle.put(Level.ENTRANCE, this.entrance)
+    bundle.put(Level.EXIT, this.exit)
+    skipped('Level.storeInBundle heaps/plants/mobs/blobs')
+  }
+
+  public tunnelTile(): number {
+    return this.feeling === 'CHASM' ? Terrain.EMPTY_SP : Terrain.EMPTY
+  }
+
+  /** For levels saved before 1.6.3, which used a smaller map. */
+  private adjustMapSize(): void {
+    if (this.map.length < Level.LENGTH) {
+      Level.resizingNeeded = true
+      Level.loadedMapSize = toInt(Math.sqrt(this.map.length))
+
+      const map = new Array<number>(Level.LENGTH).fill(Terrain.WALL)
+      const visited = new Array<boolean>(Level.LENGTH).fill(false)
+      const mapped = new Array<boolean>(Level.LENGTH).fill(false)
+
+      const size = Level.loadedMapSize
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size; j++) {
+          map[i * Level.WIDTH + j] = this.map[i * size + j]
+          visited[i * Level.WIDTH + j] = this.visited[i * size + j]
+          mapped[i * Level.WIDTH + j] = this.mapped[i * size + j]
+        }
+      }
+
+      this.map = map
+      this.visited = visited
+      this.mapped = mapped
+
+      this.entrance = this.adjustPos(this.entrance)
+      this.exit = this.adjustPos(this.exit)
+    } else {
+      Level.resizingNeeded = false
+    }
+  }
+
+  public adjustPos(pos: number): number {
+    return idiv(pos, Level.loadedMapSize) * Level.WIDTH + (pos % Level.loadedMapSize)
+  }
+
+  public tilesTex(): string | null {
+    return null
+  }
+
+  public waterTex(): string | null {
+    return null
+  }
+
+  protected abstract build(): boolean
+
+  protected abstract decorate(): void
+
+  protected abstract createMobs(): void
+
+  protected abstract createItems(): void
+
+  public nMobs(): number {
+    return 0
+  }
+
+  /**
+   * Upstream returns an anonymous `Actor` subclass closing over the level; a
+   * local class does the same here.
+   */
+  public respawner(): Actor | null {
+    const level = this
+    // A class *expression*, not a declaration. Level sits in an import cycle
+    // (Level -> Actor -> Dungeon -> Level), and when the graph is entered at
+    // Actor, a class declaration nested in a method resolves `extends` against a
+    // binding that is still undefined, while an expression reads it live at call
+    // time. See PORTING.md, "Subclass through a class expression inside a cycle".
+    const Respawner = class extends Actor {
+      protected override act(): boolean {
+        if (level.mobs.size < level.nMobs()) {
+          // Bestiary imports every Mob subclass, and those reach Actor; importing
+          // it here would make loading Actor first evaluate Char before Actor
+          // exists (PORTING.md, "A base class must not import its subclass").
+          const mob = late.Bestiary.mutable(Dungeon.depth)
+          mob.state = mob.WANDERING
+          mob.pos = level.randomRespawnCell()
+          if (Dungeon.hero !== null && Dungeon.hero.isAlive() && mob.pos !== -1) {
+            GameScene.addMob(mob)
+            if (Statistics.amuletObtained) {
+              mob.beckon(Dungeon.hero.pos)
+            }
+          }
+        }
+
+        this.spend(
+          Dungeon.nightMode || Statistics.amuletObtained ? Level.TIME_TO_RESPAWN / 2 : Level.TIME_TO_RESPAWN,
+        )
+        return true
+      }
+    }
+
+    return new Respawner()
+  }
+
+  public randomRespawnCell(): number {
+    let cell: number
+    do {
+      cell = Random.Int(Level.LENGTH)
+    } while (!Level.passable[cell] || Dungeon.visible[cell] || Actor.findChar(cell) !== null)
+    return cell
+  }
+
+  public randomDestination(): number {
+    let cell: number
+    do {
+      cell = Random.Int(Level.LENGTH)
+    } while (!Level.passable[cell])
+    return cell
+  }
+
+  /** Derives the boolean grids from `map`, seals the border, and stitches water and chasm tiles. */
   protected buildFlagMaps(): void {
-    for (let i = 0; i < Level.LENGTH; i++) {
-      const flags = Terrain.flags[this.map[i]]
+    const { map } = this
+    const { WIDTH, LENGTH } = Level
+
+    for (let i = 0; i < LENGTH; i++) {
+      const flags = Terrain.flags[map[i]]
       Level.passable[i] = (flags & Terrain.PASSABLE) !== 0
       Level.losBlocking[i] = (flags & Terrain.LOS_BLOCKING) !== 0
       Level.flamable[i] = (flags & Terrain.FLAMABLE) !== 0
@@ -119,25 +347,278 @@ export abstract class Level implements Bundlable {
 
     // The border is never walkable — this is what keeps PathFinder's neighbour
     // lookups from running off the ends of the arrays.
-    const lastRow = Level.LENGTH - Level.WIDTH
-    for (let i = 0; i < Level.WIDTH; i++) {
+    const lastRow = LENGTH - WIDTH
+    for (let i = 0; i < WIDTH; i++) {
       Level.passable[i] = Level.avoid[i] = false
       Level.passable[lastRow + i] = Level.avoid[lastRow + i] = false
     }
-    for (let i = Level.WIDTH; i < lastRow; i += Level.WIDTH) {
+    for (let i = WIDTH; i < lastRow; i += WIDTH) {
       Level.passable[i] = Level.avoid[i] = false
-      Level.passable[i + Level.WIDTH - 1] = Level.avoid[i + Level.WIDTH - 1] = false
+      Level.passable[i + WIDTH - 1] = Level.avoid[i + WIDTH - 1] = false
     }
 
-    // Upstream then rewrites water and chasm tiles to their stitched variants
-    // via getWaterTile/getPitTile; that needs the tile-visual rules.
-    skipped('Level.buildFlagMaps water/pit tile stitching')
+    for (let i = WIDTH; i < LENGTH - WIDTH; i++) {
+      if (Level.water[i]) {
+        map[i] = this.getWaterTile(i)
+      }
+
+      if (Level.pit[i]) {
+        if (!Level.pit[i - WIDTH]) {
+          const c = map[i - WIDTH]
+          if (c === Terrain.EMPTY_SP || c === Terrain.STATUE_SP) {
+            map[i] = Terrain.CHASM_FLOOR_SP
+          } else if (Level.water[i - WIDTH]) {
+            map[i] = Terrain.CHASM_WATER
+          } else if ((Terrain.flags[c] & Terrain.UNSTITCHABLE) !== 0) {
+            map[i] = Terrain.CHASM_WALL
+          } else {
+            map[i] = Terrain.CHASM_FLOOR
+          }
+        }
+      }
+    }
+  }
+
+  /** Picks the water tile whose shoreline matches the four neighbours. */
+  private getWaterTile(pos: number): number {
+    let t = Terrain.WATER_TILES
+    for (let j = 0; j < Level.NEIGHBOURS4.length; j++) {
+      if ((Terrain.flags[this.map[pos + Level.NEIGHBOURS4[j]]] & Terrain.UNSTITCHABLE) !== 0) {
+        t += 1 << j
+      }
+    }
+    return t
+  }
+
+  public destroy(pos: number): void {
+    if ((Terrain.flags[this.map[pos]] & Terrain.UNSTITCHABLE) === 0) {
+      Level.set(pos, Terrain.EMBERS)
+    } else {
+      let flood = false
+      for (let j = 0; j < Level.NEIGHBOURS4.length; j++) {
+        if (Level.water[pos + Level.NEIGHBOURS4[j]]) {
+          flood = true
+          break
+        }
+      }
+      if (flood) {
+        Level.set(pos, this.getWaterTile(pos))
+      } else {
+        Level.set(pos, Terrain.EMBERS)
+      }
+    }
+  }
+
+  /**
+   * Marks which cells can ever be seen: anything with a non-wall neighbour that
+   * is not entirely surrounded by chasm. Solid rock deep inside the walls stays
+   * undiscoverable, so the fog of war never reveals it.
+   */
+  private cleanWalls(): void {
+    const { map } = this
+    const { LENGTH, NEIGHBOURS9 } = Level
+
+    for (let i = 0; i < LENGTH; i++) {
+      let d = false
+
+      for (let j = 0; j < NEIGHBOURS9.length; j++) {
+        const n = i + NEIGHBOURS9[j]
+        if (n >= 0 && n < LENGTH && map[n] !== Terrain.WALL && map[n] !== Terrain.WALL_DECO) {
+          d = true
+          break
+        }
+      }
+
+      if (d) {
+        d = false
+
+        for (let j = 0; j < NEIGHBOURS9.length; j++) {
+          const n = i + NEIGHBOURS9[j]
+          if (n >= 0 && n < LENGTH && !Level.pit[n]) {
+            d = true
+            break
+          }
+        }
+      }
+
+      Level.discoverable[i] = d
+    }
+  }
+
+  /** Writes a cell on the current level and updates its flags in place. */
+  public static set(cell: number, terrain: number): void {
+    Painter.set(Dungeon.level, cell, terrain)
+
+    const flags = Terrain.flags[terrain]
+    Level.passable[cell] = (flags & Terrain.PASSABLE) !== 0
+    Level.losBlocking[cell] = (flags & Terrain.LOS_BLOCKING) !== 0
+    Level.flamable[cell] = (flags & Terrain.FLAMABLE) !== 0
+    Level.secret[cell] = (flags & Terrain.SECRET) !== 0
+    Level.solid[cell] = (flags & Terrain.SOLID) !== 0
+    Level.avoid[cell] = (flags & Terrain.AVOID) !== 0
+    Level.pit[cell] = (flags & Terrain.PIT) !== 0
+    Level.water[cell] = terrain === Terrain.WATER || terrain >= Terrain.WATER_TILES
+  }
+
+  public pitCell(): number {
+    return this.randomRespawnCell()
+  }
+
+  /**
+   * Something has stepped on `cell`: open a door, flatten grass, spring a trap.
+   *
+   * PARTIAL — trap *effects* need blobs and buffs, so a sprung trap warns and is
+   * then spent (hidden plate message, sound, INACTIVE_TRAP) exactly as upstream
+   * would leave it. Wells, alchemy pots and plants are not ported.
+   */
+  public press(cell: number, ch: Char | null): void {
+    if (Level.pit[cell] && ch === (Dungeon.hero as Char | null)) {
+      Chasm.heroFall(cell)
+      return
+    }
+
+    let trap = false
+
+    switch (this.map[cell]) {
+      case Terrain.SECRET_TOXIC_TRAP:
+      case Terrain.SECRET_FIRE_TRAP:
+      case Terrain.SECRET_PARALYTIC_TRAP:
+      case Terrain.SECRET_POISON_TRAP:
+      case Terrain.SECRET_ALARM_TRAP:
+      case Terrain.SECRET_LIGHTNING_TRAP:
+      case Terrain.SECRET_GRIPPING_TRAP:
+      case Terrain.SECRET_SUMMONING_TRAP:
+        GLog.i(Level.TXT_HIDDEN_PLATE_CLICKS)
+      // falls through
+      case Terrain.TOXIC_TRAP:
+      case Terrain.FIRE_TRAP:
+      case Terrain.PARALYTIC_TRAP:
+      case Terrain.POISON_TRAP:
+      case Terrain.ALARM_TRAP:
+      case Terrain.LIGHTNING_TRAP:
+      case Terrain.GRIPPING_TRAP:
+      case Terrain.SUMMONING_TRAP:
+        trap = true
+        skipped(`Level.press trap effect for terrain ${this.map[cell]} (needs levels/traps)`)
+        break
+
+      case Terrain.HIGH_GRASS:
+        HighGrass.trample(this, cell, ch)
+        break
+
+      case Terrain.WELL:
+        skipped('Level.press WellWater.affectCell')
+        break
+
+      case Terrain.ALCHEMY:
+        if (ch === null) {
+          skipped('Level.press Alchemy.transmute')
+        }
+        break
+
+      case Terrain.DOOR:
+        Door.enter(cell)
+        break
+    }
+
+    if (trap) {
+      Sample.INSTANCE.play(Assets.SND_TRAP)
+      if (ch === (Dungeon.hero as Char | null)) {
+        Dungeon.hero?.interrupt()
+      }
+      Level.set(cell, Terrain.INACTIVE_TRAP)
+      GameScene.updateMapCell(cell)
+    }
+
+    skipped('Level.press plant activation')
+  }
+
+  /**
+   * A mob stepped on `cell`. Unlike the hero it does not set off hidden traps —
+   * only ones already sprung — and it opens doors as it passes.
+   */
+  public mobPress(mob: Mob): void {
+    const cell = mob.pos
+
+    if (Level.pit[cell] && !mob.flying) {
+      Chasm.mobFall(mob)
+      return
+    }
+
+    let trap = true
+    switch (this.map[cell]) {
+      case Terrain.TOXIC_TRAP:
+      case Terrain.FIRE_TRAP:
+      case Terrain.PARALYTIC_TRAP:
+      case Terrain.POISON_TRAP:
+      case Terrain.ALARM_TRAP:
+      case Terrain.LIGHTNING_TRAP:
+      case Terrain.GRIPPING_TRAP:
+      case Terrain.SUMMONING_TRAP:
+        skipped(`Level.mobPress trap effect for terrain ${this.map[cell]} (needs levels/traps)`)
+        break
+
+      case Terrain.DOOR:
+        Door.enter(cell)
+      // falls through
+      default:
+        trap = false
+    }
+
+    if (trap) {
+      if (Dungeon.visible[cell]) {
+        Sample.INSTANCE.play(Assets.SND_TRAP)
+      }
+      Level.set(cell, Terrain.INACTIVE_TRAP)
+      GameScene.updateMapCell(cell)
+    }
+
+    skipped('Level.mobPress plant activation')
   }
 
   public updateFieldOfView(c: Char): boolean[] {
-    // Needs ShadowCaster plus the Blindness/Shadows/MindVision buffs.
-    skipped('Level.updateFieldOfView (ShadowCaster + vision buffs)')
-    return Level.fieldOfView
+    const { WIDTH, HEIGHT, LENGTH, fieldOfView } = Level
+
+    const cx = c.pos % WIDTH
+    const cy = idiv(c.pos, WIDTH)
+
+    // Upstream: sighted unless Blindness or Shadows is active. Neither buff is
+    // ported yet, so only the alive check applies.
+    skipped('Level.updateFieldOfView Blindness/Shadows')
+    const sighted = c.isAlive()
+    if (sighted) {
+      ShadowCaster.castShadow(cx, cy, fieldOfView, c.viewDistance)
+    } else {
+      fieldOfView.fill(false)
+    }
+
+    // Upstream widens this with MindVision's distance.
+    const sense = 1
+
+    if ((sighted && sense > 1) || !sighted) {
+      const ax = Math.max(0, cx - sense)
+      const bx = Math.min(cx + sense, WIDTH - 1)
+      const ay = Math.max(0, cy - sense)
+      const by = Math.min(cy + sense, HEIGHT - 1)
+
+      const len = bx - ax + 1
+      let pos = ax + ay * WIDTH
+      for (let y = ay; y <= by; y++, pos += WIDTH) {
+        fieldOfView.fill(true, pos, pos + len)
+      }
+
+      for (let i = 0; i < LENGTH; i++) {
+        fieldOfView[i] = fieldOfView[i] && Level.discoverable[i]
+      }
+    }
+
+    if (c.isAlive()) {
+      // Upstream reveals mobs under MindVision, mobs two cells from a Huntress,
+      // and heaps under Awareness.
+      skipped('Level.updateFieldOfView MindVision/Huntress/Awareness reveals')
+    }
+
+    return fieldOfView
   }
 
   public static distance(a: number, b: number): number {
@@ -152,24 +633,6 @@ export abstract class Level implements Bundlable {
     const diff = Math.abs(a - b)
     return diff === 1 || diff === Level.WIDTH || diff === Level.WIDTH + 1 || diff === Level.WIDTH - 1
   }
-
-  public storeInBundle(bundle: Bundle): void {
-    bundle.put(Level.MAP, this.map)
-    bundle.put(Level.VISITED, this.visited)
-    bundle.put(Level.MAPPED, this.mapped)
-    bundle.put(Level.ENTRANCE, this.entrance)
-    bundle.put(Level.EXIT, this.exit)
-    skipped('Level.storeInBundle heaps/plants/mobs/blobs')
-  }
-
-  public restoreFromBundle(bundle: Bundle): void {
-    this.map = bundle.getIntArray(Level.MAP) ?? this.map
-    this.visited = bundle.getBooleanArray(Level.VISITED) ?? this.visited
-    this.mapped = bundle.getBooleanArray(Level.MAPPED) ?? this.mapped
-    this.entrance = bundle.getInt(Level.ENTRANCE)
-    this.exit = bundle.getInt(Level.EXIT)
-    skipped('Level.restoreFromBundle heaps/plants/mobs/blobs')
-
-    this.buildFlagMaps()
-  }
 }
+
+bindLate('Level', Level)

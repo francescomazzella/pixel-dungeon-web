@@ -23,7 +23,7 @@ import { Statistics } from '@/pixeldungeon/Statistics'
 import { Level } from '@/pixeldungeon/levels/Level'
 import type { Blob } from './blobs/Blob'
 import type { Buff } from './buffs/Buff'
-import { Char } from './Char'
+import type { Char } from './Char'
 import type { Mob } from './mobs/Mob'
 
 /** Java's `Float.MAX_VALUE`, used as the "never acts again" sentinel. */
@@ -65,6 +65,18 @@ export abstract class Actor implements Bundlable {
   }
 
   protected onAdd(): void {}
+
+  /**
+   * Upstream tests `actor instanceof Char` in several places. In ES modules a
+   * base class cannot import its own subclass at runtime — directly, or through
+   * a module it imports (Actor -> Dungeon -> Char was the second case) — or
+   * Char's `extends Actor` runs before Actor exists. So Char identifies itself
+   * by overriding this, and anything inside the cycle uses it instead of
+   * `instanceof Char`. No upstream counterpart.
+   */
+  public asChar(): Char | null {
+    return null
+  }
 
   protected onRemove(): void {}
 
@@ -193,14 +205,16 @@ export abstract class Actor implements Bundlable {
           Actor.current = actor
         }
 
-        if (actor instanceof Char) {
-          chars[actor.pos] = actor
+        const ch = actor.asChar()
+        if (ch !== null) {
+          chars[ch.pos] = ch
         }
       }
 
       if (Actor.current !== null) {
         const current = Actor.current
-        if (current instanceof Char && current.sprite !== null && current.sprite.isMoving) {
+        const currentChar = current.asChar()
+        if (currentChar !== null && currentChar.sprite !== null && currentChar.sprite.isMoving) {
           // If it's character's turn to act, but its sprite
           // is moving, wait till the movement is over
           Actor.current = null
@@ -239,9 +253,10 @@ export abstract class Actor implements Bundlable {
     actor.time += time
     actor.onAdd()
 
-    if (actor instanceof Char) {
-      Actor.chars()[actor.pos] = actor
-      for (const buff of actor.buffs()) {
+    const ch = actor.asChar()
+    if (ch !== null) {
+      Actor.chars()[ch.pos] = ch
+      for (const buff of ch.buffs()) {
         Actor.all.add(buff as Actor)
         ;(buff as Actor).onAdd()
       }

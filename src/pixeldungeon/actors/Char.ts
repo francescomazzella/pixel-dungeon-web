@@ -16,16 +16,25 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import type { NoArgType, Type } from '@/java/lang'
+import { idiv, type NoArgType, type Type } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
+import { Camera } from '@/watabou/noosa/Camera'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import { GameMath } from '@/watabou/utils/misc'
+import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { late } from '@/pixeldungeon/late'
+import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
+import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
+import { GLog } from '@/pixeldungeon/utils/GLog'
+import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Level } from '@/pixeldungeon/levels/Level'
+import { Door } from '@/pixeldungeon/levels/features/Door'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
-import type { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { Actor } from './Actor'
-import { Buff } from './buffs/Buff'
+import type { Buff } from './buffs/Buff'
 
 /**
  * PARTIAL PORT — vertical slice.
@@ -38,6 +47,9 @@ export abstract class Char extends Actor {
   protected static readonly TXT_HIT = '%s hit %s'
   protected static readonly TXT_KILL = '%s killed you...'
   protected static readonly TXT_DEFEAT = '%s defeated %s'
+
+  private static readonly TXT_YOU_MISSED = '%s %s your attack'
+  private static readonly TXT_SMB_MISSED = "%s %s %s's attack"
 
   private static readonly TXT_OUT_OF_PARALYSIS = 'The pain snapped %s out of paralysis'
 
@@ -64,6 +76,10 @@ export abstract class Char extends Actor {
   protected override act(): boolean {
     Dungeon.level.updateFieldOfView(this)
     return false
+  }
+
+  public override asChar(): Char {
+    return this
   }
 
   private static readonly POS = 'pos'
@@ -94,8 +110,75 @@ export abstract class Char extends Actor {
     }
   }
 
+  /** One melee exchange: roll to hit, roll damage against armour, apply it. */
   public attack(enemy: Char): boolean {
-    notPorted('Char.attack (needs weapons, Bestiary and the damage buffs)')
+    const visibleFight = Dungeon.visible[this.pos] || Dungeon.visible[enemy.pos]
+
+    if (Char.hit(this, enemy, false)) {
+      if (visibleFight) {
+        GLog.i(Char.TXT_HIT, this.name, enemy.name)
+      }
+
+      // Upstream: a Sniper firing a ranged weapon ignores armour entirely.
+      skipped('Char.attack Sniper ranged bonus')
+      const dr = Random.IntRange(0, enemy.dr())
+
+      const dmg = this.damageRoll()
+      let effectiveDamage = Math.max(dmg - dr, 0)
+
+      effectiveDamage = this.attackProc(enemy, effectiveDamage)
+      effectiveDamage = enemy.defenseProc(this, effectiveDamage)
+      enemy.damage(effectiveDamage, this)
+
+      if (visibleFight) {
+        Sample.INSTANCE.play(Assets.SND_HIT, 1, 1, Random.FloatRange(0.8, 1.25))
+      }
+
+      if (enemy === (Dungeon.hero as Char | null)) {
+        Dungeon.hero?.interrupt()
+        // `HT / 4` is integer division upstream.
+        const quarter = idiv(enemy.HT, 4)
+        if (quarter > 0 && effectiveDamage > quarter) {
+          Camera.main.shake(GameMath.gate(1, effectiveDamage / quarter, 5), 0.3)
+        }
+      }
+
+      if (this.sprite !== null) {
+        enemy.sprite?.bloodBurstA(this.sprite.center(), effectiveDamage)
+      }
+      enemy.sprite?.flash()
+
+      if (!enemy.isAlive() && visibleFight) {
+        if (enemy === (Dungeon.hero as Char | null)) {
+          // Upstream's killerGlyph branch is commented out (its own FIXME).
+          if (late.Bestiary.isBoss(this)) {
+            Dungeon.fail(Utils.format(ResultDescriptions.BOSS, this.name, Dungeon.depth))
+          } else {
+            Dungeon.fail(Utils.format(ResultDescriptions.MOB, Utils.indefinite(this.name), Dungeon.depth))
+          }
+
+          GLog.n(Char.TXT_KILL, this.name)
+        } else {
+          GLog.i(Char.TXT_DEFEAT, this.name, enemy.name)
+        }
+      }
+
+      return true
+    } else {
+      if (visibleFight) {
+        const defense = enemy.defenseVerb()
+        enemy.sprite?.showStatus(CharSprite.NEUTRAL, defense)
+        if (this === (Dungeon.hero as Char | null)) {
+          GLog.i(Char.TXT_YOU_MISSED, enemy.name, defense)
+        } else {
+          GLog.i(Char.TXT_SMB_MISSED, enemy.name, defense, this.name)
+        }
+
+        Sample.INSTANCE.play(Assets.SND_MISS)
+      }
+
+      return false
+    }
   }
 
   public static hit(attacker: Char, defender: Char, magic: boolean): boolean {
@@ -251,13 +334,13 @@ export abstract class Char extends Actor {
     skipped('Char.move (Vertigo)')
 
     if (Dungeon.level.map[this.pos] === Terrain.OPEN_DOOR) {
-      skipped('Char.move Door.leave')
+      Door.leave(this.pos)
     }
 
     this.pos = step
 
     if (this.flying && Dungeon.level.map[this.pos] === Terrain.DOOR) {
-      skipped('Char.move Door.enter')
+      Door.enter(this.pos)
     }
 
     if (this !== (Dungeon.hero as unknown as Char) && this.sprite !== null) {
