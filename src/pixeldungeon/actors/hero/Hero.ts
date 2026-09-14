@@ -31,6 +31,8 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { Actor } from '../Actor'
 import { Belongings } from './Belongings'
+import type { Heap } from '@/pixeldungeon/items/Heap'
+import type { Item } from '@/pixeldungeon/items/Item'
 import { Char } from '../Char'
 import { Mob } from '../mobs/Mob'
 import {
@@ -73,6 +75,9 @@ export class Hero extends Char {
   private static readonly TXT_NEW_LEVEL =
     'Welcome to level %d! Now you are healthier and more focused. ' +
     "It's easier for you to hit enemies and dodge their attacks."
+
+  public static readonly TXT_YOU_NOW_HAVE = 'You now have %s'
+  private static readonly TXT_SOMETHING_ELSE = 'There is something else here'
 
   private static readonly TIME_TO_REST = 1
   private static readonly TIME_TO_SEARCH = 2
@@ -184,7 +189,7 @@ export class Hero extends Char {
       } else if (action instanceof Buy) {
         notPorted('Hero.actBuy (needs shops)')
       } else if (action instanceof PickUp) {
-        notPorted('Hero.actPickUp (needs items)')
+        return this.actPickUp(action)
       } else if (action instanceof OpenChest) {
         notPorted('Hero.actOpenChest (needs items)')
       } else if (action instanceof Unlock) {
@@ -288,6 +293,39 @@ export class Hero extends Char {
         this.becomeReady()
         return false
       }
+    }
+  }
+
+  private actPickUp(action: PickUp): boolean {
+    const dst = action.dst
+    if (this.pos === dst) {
+      const heap = Dungeon.level.heaps.get(this.pos)
+      if (heap !== null) {
+        const item = heap.pickUp()
+        if (item.doPickUp(this)) {
+          // Upstream announces an identified Scroll of Upgrade or Potion of
+          // Strength in the highlight colour; those items are not ported yet.
+          skipped('Hero.actPickUp important-item highlight')
+          GLog.i(Hero.TXT_YOU_NOW_HAVE, item.getName())
+
+          if (!heap.isEmpty()) {
+            GLog.i(Hero.TXT_SOMETHING_ELSE)
+          }
+          this.curAction = null
+        } else {
+          Dungeon.level.drop(item, this.pos).sprite?.drop()
+          this.becomeReady()
+        }
+      } else {
+        this.becomeReady()
+      }
+
+      return false
+    } else if (this.getCloser(dst)) {
+      return true
+    } else {
+      this.becomeReady()
+      return false
     }
   }
 
@@ -452,6 +490,7 @@ export class Hero extends Char {
     }
 
     let ch: Char | null
+    let heap: Heap | null
 
     if (Dungeon.level.map[cell] === Terrain.ALCHEMY && cell !== this.pos) {
       this.curAction = new Cook(cell)
@@ -460,10 +499,25 @@ export class Hero extends Char {
       skipped('Hero.handle NPC check')
       this.curAction = new Attack(ch)
     } else if (
+      Level.fieldOfView[cell] &&
+      (heap = Dungeon.level.heaps.get(cell)) !== null &&
+      heap.type !== 'HIDDEN'
+    ) {
+      switch (heap.type) {
+        case 'HEAP':
+          this.curAction = new PickUp(cell)
+          break
+        case 'FOR_SALE':
+          this.curAction =
+            heap.size() === 1 && (heap.peek() as Item).price() > 0 ? new Buy(cell) : new PickUp(cell)
+          break
+        default:
+          this.curAction = new OpenChest(cell)
+      }
+    } else if (
       Dungeon.level.map[cell] === Terrain.LOCKED_DOOR ||
       Dungeon.level.map[cell] === Terrain.LOCKED_EXIT
     ) {
-      // Upstream checks for a visible heap here first; heaps are not ported.
       this.curAction = new Unlock(cell)
     } else if (cell === Dungeon.level.exit) {
       this.curAction = new Descend(cell)

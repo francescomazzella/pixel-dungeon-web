@@ -142,6 +142,43 @@ describe('dropping items', () => {
   })
 })
 
+describe('picking items up', () => {
+  it('takes the top item of the heap the hero is standing on', () => {
+    const level = newGame()
+    const hero = Dungeon.hero as Hero
+    const sword = new Pebble()
+    const dagger = new Pebble()
+    level.drop(sword, hero.pos)
+    level.drop(dagger, hero.pos)
+
+    hero.handle(hero.pos)
+
+    expect(hero.belongings.backpack.items).toContain(dagger)
+    expect(level.heaps.get(hero.pos)?.size()).toBe(1)
+
+    hero.handle(hero.pos)
+
+    expect(hero.belongings.backpack.items).toContain(sword)
+    expect(level.heaps.get(hero.pos)).toBeNull()
+  })
+
+  it('puts the item back when the pack is full', () => {
+    const level = newGame()
+    const hero = Dungeon.hero as Hero
+    const backpack = hero.belongings.backpack
+    for (let i = 0; i < backpack.size; i++) {
+      new Pebble().collect(backpack)
+    }
+
+    const overflow = new Pebble()
+    level.drop(overflow, hero.pos)
+    hero.handle(hero.pos)
+
+    expect(backpack.items).not.toContain(overflow)
+    expect(level.heaps.get(hero.pos)?.peek()).toBe(overflow)
+  })
+})
+
 describe('the backpack', () => {
   it('collects an item, and stacks a second of the same kind', () => {
     newGame()
