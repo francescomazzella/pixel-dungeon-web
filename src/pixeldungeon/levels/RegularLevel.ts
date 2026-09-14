@@ -20,6 +20,8 @@ import { skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Graph } from '@/watabou/utils/misc'
 import { Random } from '@/watabou/utils/Random'
+import { Generator } from '@/pixeldungeon/items/Generator'
+import type { HeapType } from '@/pixeldungeon/items/Heap'
 import { Rect } from '@/watabou/utils/Rect'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Bestiary } from '@/pixeldungeon/actors/mobs/Bestiary'
@@ -561,9 +563,35 @@ export abstract class RegularLevel extends Level {
   }
 
   protected override createItems(): void {
-    // Upstream drops 3+ random heaps and chests, the queued quota items, and
+    let nItems = 3
+    while (Random.Float() < 0.4) {
+      nItems++
+    }
+
+    for (let i = 0; i < nItems; i++) {
+      let type: HeapType
+      switch (Random.Int(20)) {
+        case 0:
+          type = 'SKELETON'
+          break
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+          type = 'CHEST'
+          break
+        case 5:
+          type = Dungeon.depth > 1 ? 'MIMIC' : 'CHEST'
+          break
+        default:
+          type = 'HEAP'
+      }
+      this.drop(Generator.random(), this.randomDropCell()).type = type
+    }
+
+    // Upstream also drops the level's queued quota items and, if there are any,
     // the previous hero's bones.
-    skipped('RegularLevel.createItems (needs items and Heap)')
+    skipped('RegularLevel.createItems itemsToSpawn / Bones')
   }
 
   protected randomRoom(type: RoomType, tries: number): Room | null {

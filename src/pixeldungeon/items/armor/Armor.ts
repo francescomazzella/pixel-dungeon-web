@@ -194,6 +194,11 @@ export class Armor extends EquipableItem {
       }
     }
 
+    if (Random.Int(10) === 0) {
+      // Upstream inscribes a glyph here; the glyphs package is not ported.
+      skipped('Armor.random glyph')
+    }
+
     return this
   }
 

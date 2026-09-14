@@ -36,7 +36,8 @@ export class Crab extends Mob {
     this.EXP = 3
     this.maxLvl = 9
 
-    // Upstream: loot = new MysteryMeat(), lootChance = 0.167 — items are not ported.
+    // Upstream drops a MysteryMeat; the food package is not ported.
+    skipped('Crab loot (needs MysteryMeat)')
     this.lootChance = 0.167
   }
 

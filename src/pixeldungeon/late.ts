@@ -20,6 +20,7 @@
 import type { Bestiary } from './actors/mobs/Bestiary'
 import type { Dungeon } from './Dungeon'
 import type { HeroClasses } from './actors/hero/HeroClass'
+import type { Generator } from './items/Generator'
 import type { DungeonTilemap } from './DungeonTilemap'
 import type { Level } from './levels/Level'
 
@@ -52,6 +53,8 @@ interface LateBound {
   Bestiary: typeof Bestiary
   /** HeroSprite picks its sheet by class; HeroClass imports the starting items. */
   HeroClasses: typeof HeroClasses
+  /** Item sorts the pack by category; Generator imports every item class. */
+  Generator: typeof Generator
 }
 
 const bound: Partial<LateBound> = {}
@@ -79,6 +82,9 @@ export const late: LateBound = {
   },
   get HeroClasses() {
     return need('HeroClasses')
+  },
+  get Generator() {
+    return need('Generator')
   },
 }
 

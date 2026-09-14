@@ -149,6 +149,13 @@ export function format(fmt: string, ...args: unknown[]): string {
  * relies on `newInstance()` to build them. TS constructor values fill the same
  * role, and `instanceof` covers `Class.isInstance`.
  */
+/**
+ * A `Class<T>` value that may be abstract — good for `instanceof` and as a map
+ * key, but not for `newInstance()`. Java's `Class<? extends T>` does not
+ * distinguish the two; TypeScript's `new` signature does.
+ */
+export type AbstractType<T = unknown> = abstract new (...args: never[]) => T
+
 export interface Type<T = unknown> {
   new (...args: never[]): T
   readonly prototype: T

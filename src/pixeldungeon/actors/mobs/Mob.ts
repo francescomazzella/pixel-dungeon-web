@@ -27,6 +27,8 @@ import { Sleep } from '@/pixeldungeon/actors/buffs/Sleep'
 import { Terror } from '@/pixeldungeon/actors/buffs/Terror'
 import { Challenges } from '@/pixeldungeon/Challenges'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Generator, type Category } from '@/pixeldungeon/items/Generator'
+import type { Item } from '@/pixeldungeon/items/Item'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -363,7 +365,18 @@ export abstract class Mob extends Char {
 
   protected dropLoot(): void {
     if (this.loot !== null && Random.Float() < this.lootChance) {
-      skipped('Mob.dropLoot (needs items and Heap)')
+      // `loot` is a Category name, an item class, or a ready-made item.
+      const loot = this.loot
+      let item: Item
+      if (typeof loot === 'string') {
+        item = Generator.random(loot as Category)
+      } else if (typeof loot === 'function') {
+        item = Generator.random(loot as NoArgType<Item>)
+      } else {
+        item = loot as Item
+      }
+
+      Dungeon.level.drop(item, this.pos).sprite?.drop()
     }
   }
 

@@ -42,7 +42,12 @@ import './actors/mobs/Gnoll'
 import './actors/mobs/Rat'
 
 // items
+import './items/Gold'
 import './items/armor/ClothArmor'
+import './items/armor/LeatherArmor'
+import './items/armor/MailArmor'
+import './items/armor/PlateArmor'
+import './items/armor/ScaleArmor'
 import './items/weapon/melee/BattleAxe'
 import './items/weapon/melee/Dagger'
 import './items/weapon/melee/Glaive'

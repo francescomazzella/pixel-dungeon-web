@@ -25,6 +25,7 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Bag } from '@/pixeldungeon/items/bags/Bag'
+import { late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -162,10 +163,9 @@ export class Item implements Bundlable {
     }
   }
 
-  /** Upstream sorts the backpack by `Generator.Category.order`. */
-  private static itemComparator(_lhs: Item, _rhs: Item): number {
-    skipped('Item.itemComparator (needs Generator.Category.order)')
-    return 0
+  /** Upstream keeps the backpack in `Generator.Category` order. */
+  private static itemComparator(lhs: Item, rhs: Item): number {
+    return late.Generator.order(lhs) - late.Generator.order(rhs)
   }
 
   public detach(container: Bag): Item | null {

@@ -1,0 +1,213 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { INT_MAX, type AbstractType, type NoArgType } from '@/java/lang'
+import { notPorted, skipped } from '@/java/notPorted'
+import { Random } from '@/watabou/utils/Random'
+import { bindLate } from '@/pixeldungeon/late'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Armor } from '@/pixeldungeon/items/armor/Armor'
+import { ClothArmor } from '@/pixeldungeon/items/armor/ClothArmor'
+import { LeatherArmor } from '@/pixeldungeon/items/armor/LeatherArmor'
+import { MailArmor } from '@/pixeldungeon/items/armor/MailArmor'
+import { PlateArmor } from '@/pixeldungeon/items/armor/PlateArmor'
+import { ScaleArmor } from '@/pixeldungeon/items/armor/ScaleArmor'
+import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
+import { BattleAxe } from '@/pixeldungeon/items/weapon/melee/BattleAxe'
+import { Dagger } from '@/pixeldungeon/items/weapon/melee/Dagger'
+import { Glaive } from '@/pixeldungeon/items/weapon/melee/Glaive'
+import { Knuckles } from '@/pixeldungeon/items/weapon/melee/Knuckles'
+import { Longsword } from '@/pixeldungeon/items/weapon/melee/Longsword'
+import { Mace } from '@/pixeldungeon/items/weapon/melee/Mace'
+import { Quarterstaff } from '@/pixeldungeon/items/weapon/melee/Quarterstaff'
+import { ShortSword } from '@/pixeldungeon/items/weapon/melee/ShortSword'
+import { Spear } from '@/pixeldungeon/items/weapon/melee/Spear'
+import { Sword } from '@/pixeldungeon/items/weapon/melee/Sword'
+import { WarHammer } from '@/pixeldungeon/items/weapon/melee/WarHammer'
+import { Gold } from './Gold'
+import { Item } from './Item'
+
+/** Upstream `Generator.Category`, in declaration order — `order()` sorts the pack by it. */
+export const CATEGORIES = [
+  'WEAPON',
+  'ARMOR',
+  'POTION',
+  'SCROLL',
+  'WAND',
+  'RING',
+  'SEED',
+  'FOOD',
+  'GOLD',
+  'MISC',
+] as const
+
+export type Category = (typeof CATEGORIES)[number]
+
+interface CategoryTable {
+  /** How likely this category is, before the halving each roll applies. */
+  prob: number
+  /** The class every member of the category extends; `order()` tests against it. */
+  superClass: AbstractType<Item> | null
+  classes: NoArgType<Item>[]
+  probs: number[]
+}
+
+/**
+ * Rolls random items.
+ *
+ * PARTIAL PORT — vertical slice. Weapons, armour and gold are real; the potion,
+ * scroll, wand, ring, seed, food and misc packages are not ported, so those
+ * categories carry no classes and rolling one throws. The missile weapons are
+ * likewise absent from the weapon table.
+ */
+export class Generator {
+  private static readonly tables: Record<Category, CategoryTable> = {
+    WEAPON: {
+      prob: 15,
+      superClass: Weapon,
+      // Upstream also lists Dart, Javelin, IncendiaryDart, CurareDart, Shuriken,
+      // Boomerang and Tamahawk; the missiles package is not ported.
+      classes: [
+        Dagger,
+        Knuckles,
+        Quarterstaff,
+        Spear,
+        Mace,
+        Sword,
+        Longsword,
+        BattleAxe,
+        WarHammer,
+        Glaive,
+        ShortSword,
+      ],
+      probs: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+    },
+    ARMOR: {
+      prob: 10,
+      superClass: Armor,
+      classes: [ClothArmor, LeatherArmor, MailArmor, ScaleArmor, PlateArmor],
+      probs: [1, 1, 1, 1, 1],
+    },
+    POTION: { prob: 50, superClass: null, classes: [], probs: [] },
+    SCROLL: { prob: 40, superClass: null, classes: [], probs: [] },
+    WAND: { prob: 4, superClass: null, classes: [], probs: [] },
+    RING: { prob: 2, superClass: null, classes: [], probs: [] },
+    SEED: { prob: 5, superClass: null, classes: [], probs: [] },
+    FOOD: { prob: 0, superClass: null, classes: [], probs: [] },
+    GOLD: { prob: 50, superClass: Gold, classes: [Gold], probs: [1] },
+    MISC: { prob: 5, superClass: Item, classes: [], probs: [] },
+  }
+
+  private static categoryProbs = new Map<Category, number>()
+
+  public static reset(): void {
+    for (const category of CATEGORIES) {
+      Generator.categoryProbs.set(category, Generator.tables[category].prob)
+    }
+  }
+
+  /**
+   * Upstream's `order( Item )`, which sorts the backpack: the index of the first
+   * category the item belongs to.
+   */
+  public static order(item: Item): number {
+    for (let i = 0; i < CATEGORIES.length; i++) {
+      const superClass = Generator.tables[CATEGORIES[i]].superClass
+      if (superClass !== null && item instanceof superClass) {
+        return i
+      }
+    }
+
+    return item.asBag() !== null ? INT_MAX : INT_MAX - 1
+  }
+
+  /** Upstream `random()`, `random( Category )` and `random( Class )` in one. */
+  public static random(what?: Category | NoArgType<Item>): Item {
+    if (what === undefined) {
+      if (Generator.categoryProbs.size === 0) {
+        Generator.reset()
+      }
+      return Generator.random(Generator.randomCategory())
+    }
+
+    if (typeof what !== 'string') {
+      return new what().random()
+    }
+
+    const cat = what
+    const table = Generator.tables[cat]
+
+    Generator.categoryProbs.set(cat, (Generator.categoryProbs.get(cat) ?? table.prob) / 2)
+
+    switch (cat) {
+      case 'ARMOR':
+        return Generator.randomArmor()
+      case 'WEAPON':
+        return Generator.randomWeapon()
+      default:
+        if (table.classes.length === 0) {
+          notPorted(`Generator.random(${cat}) (that item package is not ported)`)
+        }
+        return new table.classes[Random.chances(table.probs)]().random()
+    }
+  }
+
+  private static randomCategory(): Category {
+    const categories = [...CATEGORIES].filter(
+      (cat) => Generator.tables[cat].classes.length > 0 || cat === 'WEAPON' || cat === 'ARMOR',
+    )
+    if (categories.length < CATEGORIES.length) {
+      skipped('Generator.random skips the categories whose items are not ported')
+    }
+
+    const chances = categories.map((cat) => Generator.categoryProbs.get(cat) ?? 0)
+    return categories[Random.chances(chances)]
+  }
+
+  /** Rolls two and keeps the one closer to the strength the hero can expect. */
+  public static randomArmor(): Armor {
+    const curStr = Hero.STARTING_STR + Dungeon.potionOfStrength
+
+    const table = Generator.tables.ARMOR
+    const a1 = new table.classes[Random.chances(table.probs)]() as Armor
+    const a2 = new table.classes[Random.chances(table.probs)]() as Armor
+
+    a1.random()
+    a2.random()
+
+    return Math.abs(curStr - a1.STR) < Math.abs(curStr - a2.STR) ? a1 : a2
+  }
+
+  public static randomWeapon(): Weapon {
+    const curStr = Hero.STARTING_STR + Dungeon.potionOfStrength
+
+    const table = Generator.tables.WEAPON
+    const w1 = new table.classes[Random.chances(table.probs)]() as Weapon
+    const w2 = new table.classes[Random.chances(table.probs)]() as Weapon
+
+    w1.random()
+    w2.random()
+
+    return Math.abs(curStr - w1.STR) < Math.abs(curStr - w2.STR) ? w1 : w2
+  }
+}
+
+// Item sorts the backpack through `late`; see late.ts.
+bindLate('Generator', Generator)

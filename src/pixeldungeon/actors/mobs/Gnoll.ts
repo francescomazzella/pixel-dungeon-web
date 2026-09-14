@@ -20,6 +20,7 @@ import { registerClass } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
 import { GnollSprite } from '@/pixeldungeon/sprites/GnollSprite'
 import type { Char } from '../Char'
+import { Gold } from '@/pixeldungeon/items/Gold'
 import { Mob } from './Mob'
 
 export class Gnoll extends Mob {
@@ -35,7 +36,7 @@ export class Gnoll extends Mob {
     this.EXP = 2
     this.maxLvl = 8
 
-    // Upstream: loot = Gold.class, lootChance = 0.5 — items are not ported.
+    this.loot = Gold
     this.lootChance = 0.5
   }
 
