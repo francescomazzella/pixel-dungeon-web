@@ -19,6 +19,7 @@
 
 import type { Bestiary } from './actors/mobs/Bestiary'
 import type { Dungeon } from './Dungeon'
+import type { HeroClasses } from './actors/hero/HeroClass'
 import type { DungeonTilemap } from './DungeonTilemap'
 import type { Level } from './levels/Level'
 
@@ -49,6 +50,8 @@ interface LateBound {
   DungeonTilemap: typeof DungeonTilemap
   /** Char asks whether it killed a boss; Bestiary imports every Mob subclass. */
   Bestiary: typeof Bestiary
+  /** HeroSprite picks its sheet by class; HeroClass imports the starting items. */
+  HeroClasses: typeof HeroClasses
 }
 
 const bound: Partial<LateBound> = {}
@@ -73,6 +76,9 @@ export const late: LateBound = {
   },
   get Bestiary() {
     return need('Bestiary')
+  },
+  get HeroClasses() {
+    return need('HeroClasses')
   },
 }
 

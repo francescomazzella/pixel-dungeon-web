@@ -41,6 +41,20 @@ import './actors/mobs/Crab'
 import './actors/mobs/Gnoll'
 import './actors/mobs/Rat'
 
+// items
+import './items/armor/ClothArmor'
+import './items/weapon/melee/BattleAxe'
+import './items/weapon/melee/Dagger'
+import './items/weapon/melee/Glaive'
+import './items/weapon/melee/Knuckles'
+import './items/weapon/melee/Longsword'
+import './items/weapon/melee/Mace'
+import './items/weapon/melee/Quarterstaff'
+import './items/weapon/melee/ShortSword'
+import './items/weapon/melee/Spear'
+import './items/weapon/melee/Sword'
+import './items/weapon/melee/WarHammer'
+
 // levels
 import './levels/Room'
 import './levels/SewerLevel'

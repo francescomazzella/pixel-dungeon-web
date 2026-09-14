@@ -22,6 +22,8 @@ import { skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Bag } from '@/pixeldungeon/items/bags/Bag'
+import type { KindOfWeapon } from '@/pixeldungeon/items/KindOfWeapon'
+import type { Armor } from '@/pixeldungeon/items/armor/Armor'
 import type { Hero } from './Hero'
 
 /**
@@ -31,9 +33,8 @@ import type { Hero } from './Hero'
  * everything in it. Not ported: keys, wand charging, curse removal and the
  * random-unequipped pick, which need those item packages.
  *
- * Upstream types `weapon`, `armor` and the two rings as `KindOfWeapon`, `Armor`
- * and `Ring`. Those classes are not ported yet, so the fields hold `Item` for
- * now and are narrowed when the equipment lands.
+ * Upstream types the two rings as `Ring`; that class is not ported yet, so they
+ * hold `Item` until it lands.
  */
 export class Belongings implements Iterable<Item> {
   public static readonly BACKPACK_SIZE = 19
@@ -42,8 +43,8 @@ export class Belongings implements Iterable<Item> {
 
   public backpack: Bag
 
-  public weapon: Item | null = null
-  public armor: Item | null = null
+  public weapon: KindOfWeapon | null = null
+  public armor: Armor | null = null
   public ring1: Item | null = null
   public ring2: Item | null = null
 
@@ -72,8 +73,8 @@ export class Belongings implements Iterable<Item> {
     this.backpack.clear()
     this.backpack.restoreFromBundle(bundle)
 
-    this.weapon = bundle.get(Belongings.WEAPON) as Item | null
-    this.armor = bundle.get(Belongings.ARMOR) as Item | null
+    this.weapon = bundle.get(Belongings.WEAPON) as KindOfWeapon | null
+    this.armor = bundle.get(Belongings.ARMOR) as Armor | null
     this.ring1 = bundle.get(Belongings.RING1) as Item | null
     this.ring2 = bundle.get(Belongings.RING2) as Item | null
 

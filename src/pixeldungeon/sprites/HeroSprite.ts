@@ -22,7 +22,8 @@ import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import type { Callback } from '@/watabou/utils/misc'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
-import { HeroClasses, type HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
+import type { HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
+import { late } from '@/pixeldungeon/late'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { CharSprite } from './CharSprite'
@@ -51,7 +52,7 @@ export class HeroSprite extends CharSprite {
     }
     this.link(hero)
 
-    this.setTexture(HeroClasses.spritesheet(hero.heroClass))
+    this.setTexture(late.HeroClasses.spritesheet(hero.heroClass))
     this.updateArmor()
 
     this.idle()
@@ -143,7 +144,7 @@ export class HeroSprite extends CharSprite {
     if (patch === undefined) {
       throw new Error(`HeroSprite.avatar: no armour tier ${armorTier}`)
     }
-    const avatar = new Image(HeroClasses.spritesheet(cl))
+    const avatar = new Image(late.HeroClasses.spritesheet(cl))
     const frame = avatar.texture.uvRect(1, 0, HeroSprite.FRAME_WIDTH, HeroSprite.FRAME_HEIGHT)
     frame.offset(patch.left, patch.top)
     avatar.frame(frame)

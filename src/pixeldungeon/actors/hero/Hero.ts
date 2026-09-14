@@ -124,8 +124,8 @@ export class Hero extends Char {
 
   /** The worn armour's tier, which picks the sprite row. 0 while nothing is worn. */
   public tier(): number {
-    skipped('Hero.tier (needs Belongings and armour)')
-    return 0
+    const armor = this.belongings.armor
+    return armor === null ? 0 : armor.tier
   }
 
   public override speed(): number {
@@ -330,9 +330,9 @@ export class Hero extends Char {
   }
 
   public attackDelay(): number {
-    // Upstream takes this from the equipped weapon.
-    skipped('Hero.attackDelay (needs weapons)')
-    return 1
+    // Upstream prefers a readied missile weapon; those are not ported.
+    const wep = this.belongings.weapon
+    return wep !== null ? wep.speedFactor(this) : 1
   }
 
   /**
@@ -340,8 +340,15 @@ export class Hero extends Char {
    * ranged weapon used in melee, and the wielded weapon's accuracy factor.
    */
   public override attackSkill(_target: Char): number {
-    skipped('Hero.attackSkill rings / weapon accuracy')
-    return this.attackSkillBase
+    // Upstream also multiplies in RingOfAccuracy bonuses and halves the accuracy
+    // of a ranged weapon used in melee.
+    skipped('Hero.attackSkill rings / ranged-in-melee penalty')
+    const accuracy = 1
+
+    const wep = this.belongings.weapon
+    return wep !== null
+      ? toInt(this.attackSkillBase * accuracy * wep.acuracyFactor(this))
+      : toInt(this.attackSkillBase * accuracy)
   }
 
   /**
@@ -349,12 +356,20 @@ export class Hero extends Char {
    * the Freerunner rogue's doubled evasion.
    */
   public override defenseSkill(_enemy: Char): number {
-    skipped('Hero.defenseSkill rings / armour encumbrance')
+    // Upstream also multiplies in RingOfEvasion bonuses and the Freerunner
+    // rogue's doubled evasion.
+    skipped('Hero.defenseSkill rings / freerunner')
     let evasion = 1
     if (this.paralysed) {
       evasion /= 2
     }
-    return toInt(this.defenseSkillBase * evasion)
+
+    const armor = this.belongings.armor
+    const aEnc = armor !== null ? armor.STR - this.STR : 0
+
+    return aEnc > 0
+      ? toInt((this.defenseSkillBase * evasion) / Math.pow(1.5, aEnc))
+      : toInt((this.defenseSkillBase - aEnc) * evasion)
   }
 
   /**
@@ -362,14 +377,43 @@ export class Hero extends Char {
    * and multiplies by Fury. `STR()` upstream drops 2 while weakened.
    */
   public override damageRoll(): number {
-    skipped('Hero.damageRoll weapon / RingOfForce / Fury')
-    return Random.IntRange(1, this.STR > 10 ? this.STR - 9 : 1)
+    // Upstream adds RingOfForce and multiplies by Fury.
+    skipped('Hero.damageRoll RingOfForce / Fury')
+
+    const wep = this.belongings.weapon
+    return wep !== null ? wep.damageRoll(this) : Random.IntRange(1, this.STR > 10 ? this.STR - 9 : 1)
+  }
+
+  public override attackProc(enemy: Char, damage: number): number {
+    const wep = this.belongings.weapon
+    if (wep !== null) {
+      wep.proc(this, enemy, damage)
+
+      // Upstream's gladiator combo, battlemage wand charge and sniper's mark.
+      skipped('Hero.attackProc subclass procs')
+    }
+
+    return damage
+  }
+
+  public override defenseProc(enemy: Char, damage: number): number {
+    // Upstream applies RingOfThorns and Earthroot armour first.
+    skipped('Hero.defenseProc thorns / earthroot')
+
+    const armor = this.belongings.armor
+    if (armor !== null) {
+      damage = armor.proc(enemy, this, damage)
+    }
+
+    return damage
   }
 
   /** Upstream takes the worn armour's DR plus Barkskin. */
   public override dr(): number {
-    skipped('Hero.dr armour / Barkskin')
-    return 0
+    // Upstream adds Barkskin on top of the worn armour.
+    skipped('Hero.dr Barkskin')
+    const armor = this.belongings.armor
+    return armor !== null ? Math.max(armor.DR(), 0) : 0
   }
 
   /** Interrupts whatever the hero was doing when a new enemy comes into view. */

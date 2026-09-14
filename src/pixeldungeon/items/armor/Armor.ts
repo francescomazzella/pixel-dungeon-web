@@ -1,0 +1,203 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { toInt } from '@/java/lang'
+import { notPorted, skipped } from '@/java/notPorted'
+import type { Bundle } from '@/watabou/utils/Bundle'
+import { Random } from '@/watabou/utils/Random'
+import type { Char } from '@/pixeldungeon/actors/Char'
+import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { EquipableItem } from '@/pixeldungeon/items/EquipableItem'
+import type { Item } from '@/pixeldungeon/items/Item'
+import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
+import { GLog } from '@/pixeldungeon/utils/GLog'
+import { Utils } from '@/pixeldungeon/utils/Utils'
+
+/**
+ * Worn armour: its damage reduction, its strength requirement, and the glyph on
+ * it.
+ *
+ * PARTIAL PORT — vertical slice. The `armor/glyphs` package is not ported, so
+ * `Glyph.random()` throws and `inscribe()` never runs.
+ */
+/*
+ * `TXT_TO_STRING` and `TXT_BROKEN` are class constants upstream, but Item
+ * declares its own private statics of those names and TypeScript will not let a
+ * subclass redeclare them. They live at module scope instead, which keeps
+ * upstream's text and its visibility.
+ */
+const TXT_TO_STRING = '%s :%d'
+const TXT_BROKEN = 'broken %s :%d'
+
+export class Armor extends EquipableItem {
+  private static readonly HITS_TO_KNOW = 10
+
+  private static readonly TXT_EQUIP_CURSED = 'your %s constricts around you painfully'
+  private static readonly TXT_IDENTIFY = 'you are now familiar enough with your %s to identify it. It is %s.'
+
+  public tier: number
+  public STR: number
+
+  private hitsToKnow = Armor.HITS_TO_KNOW
+
+  constructor(tier: number) {
+    super()
+
+    this.tier = tier
+    this.STR = this.typicalSTR()
+  }
+
+  private static readonly UNFAMILIRIARITY = 'unfamiliarity'
+  private static readonly GLYPH = 'glyph'
+
+  public override storeInBundle(bundle: Bundle): void {
+    super.storeInBundle(bundle)
+    bundle.put(Armor.UNFAMILIRIARITY, this.hitsToKnow)
+    skipped('Armor.storeInBundle glyph')
+  }
+
+  public override restoreFromBundle(bundle: Bundle): void {
+    super.restoreFromBundle(bundle)
+    if ((this.hitsToKnow = bundle.getInt(Armor.UNFAMILIRIARITY)) === 0) {
+      this.hitsToKnow = Armor.HITS_TO_KNOW
+    }
+    skipped('Armor.restoreFromBundle glyph')
+  }
+
+  public override actions(hero: Hero): string[] {
+    const actions = super.actions(hero)
+    actions.push(this.isEquipped(hero) ? Armor.AC_UNEQUIP : Armor.AC_EQUIP)
+    return actions
+  }
+
+  public override doEquip(hero: Hero): boolean {
+    this.detach(hero.belongings.backpack)
+
+    const current = hero.belongings.armor as Armor | null
+    if (current === null || current.doUnequip(hero, true, false)) {
+      hero.belongings.armor = this
+
+      this.cursedKnown = true
+      if (this.cursed) {
+        Armor.equipCursed(hero)
+        GLog.n(Armor.TXT_EQUIP_CURSED, this.toString())
+      }
+
+      ;(hero.sprite as HeroSprite | null)?.updateArmor()
+
+      hero.spendAndNext(this.time2equip(hero))
+      return true
+    } else {
+      this.collect(hero.belongings.backpack)
+      return false
+    }
+  }
+
+  public override doUnequip(hero: Hero, collect: boolean, single = true): boolean {
+    if (super.doUnequip(hero, collect, single)) {
+      hero.belongings.armor = null
+      ;(hero.sprite as HeroSprite | null)?.updateArmor()
+
+      return true
+    } else {
+      return false
+    }
+  }
+
+  public override isEquipped(hero: Hero): boolean {
+    return hero.belongings.armor === this
+  }
+
+  public DR(): number {
+    // Upstream adds one tier of DR for an inscribed glyph.
+    return this.tier * (2 + this.effectiveLevel())
+  }
+
+  public override upgrade(): Item {
+    this.STR--
+    return super.upgrade()
+  }
+
+  public override degrade(): Item {
+    this.STR++
+    return super.degrade()
+  }
+
+  public override maxDurability(lvl: number = this.getLevel()): number {
+    return 6 * (lvl < 16 ? 16 - lvl : 1)
+  }
+
+  public proc(_attacker: Char, _defender: Char, damage: number): number {
+    // Upstream lets the glyph change the damage here.
+    if (!this.levelKnown) {
+      if (--this.hitsToKnow <= 0) {
+        this.levelKnown = true
+        GLog.w(Armor.TXT_IDENTIFY, this.getName(), this.toString())
+        skipped('Armor.proc Badges.validateItemLevelAquired')
+      }
+    }
+
+    this.use()
+
+    return damage
+  }
+
+  public typicalSTR(): number {
+    return 7 + this.tier * 2
+  }
+
+  public override toString(): string {
+    return this.levelKnown
+      ? Utils.format(this.isBroken() ? TXT_BROKEN : TXT_TO_STRING, super.toString(), this.STR)
+      : super.toString()
+  }
+
+  public override info(): string {
+    skipped('Armor.info (needs the item window)')
+    return this.desc()
+  }
+
+  public override price(): number {
+    return this.considerState(20 * (1 << (this.tier - 1)))
+  }
+
+  public override random(): Item {
+    if (Random.Float() < 0.4) {
+      let n = 1
+      if (Random.Int(3) === 0) {
+        n++
+        if (Random.Int(3) === 0) {
+          n++
+        }
+      }
+      if (Random.Int(2) === 0) {
+        this.upgradeBy(n)
+      } else {
+        this.degradeBy(n)
+        this.cursed = true
+      }
+    }
+
+    return this
+  }
+
+  public inscribe(): Armor {
+    notPorted('Armor.inscribe (needs the glyphs package)')
+  }
+}

@@ -25,6 +25,7 @@ import { GameMath } from '@/watabou/utils/misc'
 import { PathFinder } from '@/watabou/utils/PathFinder'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -72,6 +73,8 @@ function newLevel(depth: number): void {
 
   if (Dungeon.hero === null) {
     Dungeon.hero = new Hero()
+    // Upstream does this in Dungeon.init, which is not ported yet.
+    HeroClasses.initHero('WARRIOR', Dungeon.hero)
   }
 
   Actor.clear()

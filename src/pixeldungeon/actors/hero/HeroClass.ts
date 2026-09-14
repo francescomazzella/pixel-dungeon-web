@@ -15,8 +15,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-import { notPorted } from '@/java/notPorted'
+import { skipped } from '@/java/notPorted'
 import { Assets } from '@/pixeldungeon/Assets'
+import { bindLate } from '@/pixeldungeon/late'
+import { ClothArmor } from '@/pixeldungeon/items/armor/ClothArmor'
+import { Dagger } from '@/pixeldungeon/items/weapon/melee/Dagger'
+import { Knuckles } from '@/pixeldungeon/items/weapon/melee/Knuckles'
+import { ShortSword } from '@/pixeldungeon/items/weapon/melee/ShortSword'
 import type { Hero } from './Hero'
 
 /** Upstream `HeroClass`, in declaration order — the order `ordinal()` and saves use. */
@@ -28,14 +33,77 @@ export type HeroClass = (typeof HERO_CLASSES)[number]
  * PARTIAL PORT — vertical slice.
  *
  * Upstream is an enum with methods; here the enum is a string union and the
- * methods are statics taking the value. Only `spritesheet` is ported — starting
- * kit, perks and descriptions need the items package.
+ * methods are statics taking the value.
+ *
+ * PARTIAL PORT — vertical slice: each class is armed and armoured, but the food,
+ * keyring, darts, wand, ring and starting scrolls of `initCommon` and the class
+ * initialisers need the item packages that are not ported yet.
  */
 export class HeroClasses {
   private constructor() {}
 
   public static initHero(cl: HeroClass, hero: Hero): void {
-    notPorted(`HeroClass.initHero(${cl}) (needs items)`)
+    hero.heroClass = cl
+
+    HeroClasses.initCommon(hero)
+
+    switch (cl) {
+      case 'WARRIOR':
+        HeroClasses.initWarrior(hero)
+        break
+      case 'MAGE':
+        HeroClasses.initMage(hero)
+        break
+      case 'ROGUE':
+        HeroClasses.initRogue(hero)
+        break
+      case 'HUNTRESS':
+        HeroClasses.initHuntress(hero)
+        break
+    }
+
+    skipped('HeroClass.initHero TomeOfMastery for an unlocked mastery badge')
+
+    hero.updateAwareness()
+  }
+
+  private static initCommon(hero: Hero): void {
+    hero.belongings.armor = new ClothArmor()
+    hero.belongings.armor.identify()
+
+    skipped('HeroClass.initCommon Food and Keyring')
+  }
+
+  private static initWarrior(hero: Hero): void {
+    hero.STR = hero.STR + 1
+
+    hero.belongings.weapon = new ShortSword()
+    hero.belongings.weapon.identify()
+
+    skipped('HeroClass.initWarrior darts, quickslot and PotionOfStrength')
+  }
+
+  private static initMage(hero: Hero): void {
+    hero.belongings.weapon = new Knuckles()
+    hero.belongings.weapon.identify()
+
+    skipped('HeroClass.initMage WandOfMagicMissile and ScrollOfIdentify')
+  }
+
+  private static initRogue(hero: Hero): void {
+    hero.belongings.weapon = new Dagger()
+    hero.belongings.weapon.identify()
+
+    skipped('HeroClass.initRogue RingOfShadows, darts and ScrollOfMagicMapping')
+  }
+
+  private static initHuntress(hero: Hero): void {
+    hero.HP = hero.HT -= 5
+
+    hero.belongings.weapon = new Dagger()
+    hero.belongings.weapon.identify()
+
+    skipped('HeroClass.initHuntress Boomerang')
   }
 
   public static spritesheet(cl: HeroClass): string {
@@ -55,3 +123,6 @@ export class HeroClasses {
     return HERO_CLASSES.indexOf(cl)
   }
 }
+
+// HeroSprite reaches HeroClasses through `late`; see late.ts.
+bindLate('HeroClasses', HeroClasses)
