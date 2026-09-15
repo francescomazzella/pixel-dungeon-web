@@ -107,12 +107,12 @@ of them.
 | `levels/painters`           |    25 | 2,181 |   ◐    | 6 of 25: Painter, Standard, Entrance, Exit, Tunnel, Passage                  |
 | `levels/traps`              |     8 |   396 |   ☐    |
 | `plants`                    |     9 |   911 |   ☐    |
-| `effects`                   |    27 | 3,397 |   ☐    |
+| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox                                                                    |
 | `effects/particles`         |    19 | 1,334 |   ☐    |
 | `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                         |
-| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector; GameScene sliced (no HUD, no item sprites)         |
-| `ui`                        |    29 | 3,628 |   ☐    |
-| `windows`                   |    30 | 4,107 |   ☐    |
+| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector; GameScene with the HUD (no arrival sequence yet)   |
+| `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags     |
+| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndTabbed, IconTitle                                        |
 
 ### Done so far
 
@@ -147,6 +147,17 @@ of them.
   `Weapon`, `MeleeWeapon` and all eleven melee weapons, `Armor` and all five
   suits), `Level.heaps`/`drop`, `Hero.actPickUp`, and the combat hooks that read
   what the hero wields and wears.
+
+- HUD: `StatusPane`, `GameLog`, `Toolbar`, `QuickSlot`, `ItemSlot`, the attack,
+  danger, loot, resume, buff, busy and health indicators, `Compass`, `Icons`,
+  `Window`, `RedButton`, `HealthBar`, `ShadowBox`, and the `WndBag`/`WndItem`
+  windows with `WndTabbed` and `IconTitle`; `Hero.rest` and `Hero.search`.
+
+**Milestone reached (2026-09-15): a HUD.** The game is playable without a
+console: health, experience, depth and buffs up top; the log over the toolbar;
+wait, search, examine, backpack and quickslot along the bottom; tags for
+enemies in view, loot underfoot and interrupted actions; and a backpack window
+whose items open their own window of actions.
 
 **Milestone reached (2026-09-14): a furnished dungeon.** Levels generate with
 gold, chests and gear in them; the hero picks items up into a backpack (gold
@@ -190,7 +201,7 @@ stub is the main risk of this approach:
 - `skipped( what )` — warns once, then continues. For per-turn or per-frame
   hooks the slice can safely skip.
 
-`pnpm stubs` lists every one with its file and line. **160 open** as of 2026-09-14. Treat that number as the debt to burn down; it should fall, not
+`pnpm stubs` lists every one with its file and line. **164 open** as of 2026-09-15. Treat that number as the debt to burn down; it should fall, not
 grow, once the slice is walkable.
 
 A file marked ◐ above is present at its real path with its real class shape —
@@ -221,10 +232,14 @@ only some method bodies are stubbed.
    enchantments and glyphs) are still `notPorted`, and `Generator` rolls only
    what exists.
 
-**Next phase: the HUD** (`ui`, `windows`), which is how any of this becomes
-legible without a console — the status bar, the log, the backpack window and
-the item actions that `Item.execute` already dispatches. Then the remaining
-item packages, each of which unlocks a `Generator` category.
+7. ~~The HUD~~ — done: status pane, log, toolbar, quickslot, the tags, and the
+   backpack and item windows. Still stubbed: the menu (`WndGame`), hero
+   (`WndHero`) and examine windows, the catalogue, and the effects the HUD
+   triggers (level-up stars, blood, the searched-cell flash).
+
+**Next phase:** the remaining item packages — potions, scrolls, food — each of
+which unlocks a `Generator` category and gives the backpack something to do;
+or the examine and hero windows, which finish the toolbar.
 
 **Special rooms paint as STANDARD for now.** They appear on almost every level
 (any dead-end room gets a 1-in-2 chance), so a throwing stub would fail nearly
@@ -236,7 +251,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 219 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 246 tests, ~2s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
