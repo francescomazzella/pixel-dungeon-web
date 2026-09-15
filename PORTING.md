@@ -112,7 +112,7 @@ of them.
 | `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                         |
 | `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector; GameScene with the HUD (no arrival sequence yet)   |
 | `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags     |
-| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndTabbed, IconTitle                                        |
+| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfoCell/Item/Mob, WndMessage, WndTitledMessage |
 
 ### Done so far
 
@@ -152,6 +152,10 @@ of them.
   danger, loot, resume, buff, busy and health indicators, `Compass`, `Icons`,
   `Window`, `RedButton`, `HealthBar`, `ShadowBox`, and the `WndBag`/`WndItem`
   windows with `WndTabbed` and `IconTitle`; `Hero.rest` and `Hero.search`.
+
+- Examine and hero windows: `WndInfoCell`, `WndInfoMob`, `WndInfoItem`,
+  `WndMessage`, `WndTitledMessage`, `WndHero` with `LabeledTab`, `HighlightedText`;
+  `Level.tileName`/`tileDesc`, `Hero.className`.
 
 **Milestone reached (2026-09-15): a HUD.** The game is playable without a
 console: health, experience, depth and buffs up top; the log over the toolbar;
@@ -201,7 +205,7 @@ stub is the main risk of this approach:
 - `skipped( what )` — warns once, then continues. For per-turn or per-frame
   hooks the slice can safely skip.
 
-`pnpm stubs` lists every one with its file and line. **164 open** as of 2026-09-15. Treat that number as the debt to burn down; it should fall, not
+`pnpm stubs` lists every one with its file and line. **161 open** as of 2026-09-16. Treat that number as the debt to burn down; it should fall, not
 grow, once the slice is walkable.
 
 A file marked ◐ above is present at its real path with its real class shape —
@@ -237,9 +241,12 @@ only some method bodies are stubbed.
    (`WndHero`) and examine windows, the catalogue, and the effects the HUD
    triggers (level-up stars, blood, the searched-cell flash).
 
+8. ~~Examine and hero windows~~ — done: the toolbar's examine tool and the
+   avatar open real windows. Still stubbed: the menu (`WndGame`), Catalogus,
+   Journal, trade and plant windows.
+
 **Next phase:** the remaining item packages — potions, scrolls, food — each of
-which unlocks a `Generator` category and gives the backpack something to do;
-or the examine and hero windows, which finish the toolbar.
+which unlocks a `Generator` category and gives the backpack something to do.
 
 **Special rooms paint as STANDARD for now.** They appear on almost every level
 (any dead-end room gets a 1-in-2 chance), so a throwing stub would fail nearly
@@ -251,7 +258,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 246 tests, ~2s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 262 tests, ~2s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
