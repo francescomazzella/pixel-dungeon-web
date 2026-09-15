@@ -29,3 +29,32 @@ export const HERO_SUBCLASSES = [
 ] as const
 
 export type HeroSubClass = (typeof HERO_SUBCLASSES)[number]
+
+/** Upstream `HeroSubClass`'s methods, as statics taking the value. */
+export class HeroSubClasses {
+  private constructor() {}
+
+  /** Upstream returns null for NONE. */
+  public static title(sub: HeroSubClass): string | null {
+    switch (sub) {
+      case 'NONE':
+        return null
+      case 'GLADIATOR':
+        return 'gladiator'
+      case 'BERSERKER':
+        return 'berserker'
+      case 'WARLOCK':
+        return 'warlock'
+      case 'BATTLEMAGE':
+        return 'battlemage'
+      case 'ASSASSIN':
+        return 'assassin'
+      case 'FREERUNNER':
+        return 'freerunner'
+      case 'SNIPER':
+        return 'sniper'
+      case 'WARDEN':
+        return 'warden'
+    }
+  }
+}

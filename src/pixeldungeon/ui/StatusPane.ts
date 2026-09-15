@@ -37,6 +37,8 @@ import { Compass } from './Compass'
 import { DangerIndicator } from './DangerIndicator'
 import { LootIndicator } from './LootIndicator'
 import { ResumeButton } from './ResumeButton'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
+import { WndHero } from '@/pixeldungeon/windows/WndHero'
 
 /**
  * The strip across the top: avatar, health and experience bars, level, depth,
@@ -44,7 +46,7 @@ import { ResumeButton } from './ResumeButton'
  *
  * PARTIAL PORT — vertical slice. Not ported: the low-health blood emitter and
  * the level-up star burst (need the effects package), the iron-key count (needs
- * keys), and the hero and menu windows.
+ * keys), and the menu window.
  */
 export class StatusPane extends Component {
   private shield!: NinePatch
@@ -239,7 +241,7 @@ class AvatarArea extends TouchArea {
     if (sprite !== null && !sprite.isVisible()) {
       Camera.main.focusOnVisual(sprite)
     }
-    skipped('StatusPane avatar opens WndHero')
+    GameScene.show(new WndHero())
   }
 }
 

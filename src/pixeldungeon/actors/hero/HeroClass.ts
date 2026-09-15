@@ -106,6 +106,19 @@ export class HeroClasses {
     skipped('HeroClass.initHuntress Boomerang')
   }
 
+  public static title(cl: HeroClass): string {
+    switch (cl) {
+      case 'WARRIOR':
+        return 'warrior'
+      case 'MAGE':
+        return 'mage'
+      case 'ROGUE':
+        return 'rogue'
+      case 'HUNTRESS':
+        return 'huntress'
+    }
+  }
+
   public static spritesheet(cl: HeroClass): string {
     switch (cl) {
       case 'WARRIOR':

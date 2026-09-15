@@ -31,6 +31,7 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { Actor } from '../Actor'
 import { Belongings } from './Belongings'
+import { late } from '@/pixeldungeon/late'
 import type { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { AttackIndicator } from '@/pixeldungeon/ui/AttackIndicator'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
@@ -52,7 +53,7 @@ import {
   Unlock,
 } from './HeroAction'
 import type { HeroClass } from './HeroClass'
-import type { HeroSubClass } from './HeroSubClass'
+import { type HeroSubClass, HeroSubClasses } from './HeroSubClass'
 
 /**
  * The player.
@@ -129,6 +130,13 @@ export class Hero extends Char {
   }
 
   /** The worn armour's tier, which picks the sprite row. 0 while nothing is worn. */
+  public className(): string {
+    // HeroClasses through `late`: HeroClass imports the starting items.
+    return this.subClass === 'NONE'
+      ? late.HeroClasses.title(this.heroClass)
+      : (HeroSubClasses.title(this.subClass) as string)
+  }
+
   public tier(): number {
     const armor = this.belongings.armor
     return armor === null ? 0 : armor.tier

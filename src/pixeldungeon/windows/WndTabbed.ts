@@ -21,9 +21,11 @@ import { toInt } from '@/java/lang'
 import { Game } from '@/watabou/noosa/Game'
 import type { NinePatch } from '@/watabou/noosa/NinePatch'
 import { Sample } from '@/watabou/noosa/audio/Sample'
+import type { BitmapText } from '@/watabou/noosa/BitmapText'
 import { Button } from '@/watabou/noosa/ui/Button'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Chrome } from '@/pixeldungeon/Chrome'
+import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { Window } from '@/pixeldungeon/ui/Window'
 
 /**
@@ -152,5 +154,39 @@ export class Tab extends Button {
   protected override onClick(): void {
     Sample.INSTANCE.play(Assets.SND_CLICK, 0.7, 0.7, 1.2)
     this.owner.onClick(this)
+  }
+}
+
+/** Upstream `WndTabbed.LabeledTab`: a tab with a text label. */
+export class LabeledTab extends Tab {
+  private btLabel!: BitmapText
+
+  constructor(owner: WndTabbed, label: string) {
+    super(owner)
+
+    this.btLabel.setText(label)
+    this.btLabel.measure()
+  }
+
+  protected override createChildren(): void {
+    super.createChildren()
+
+    this.btLabel = PixelScene.createText(null, 9)
+    this.add(this.btLabel)
+  }
+
+  protected override layout(): void {
+    super.layout()
+
+    this.btLabel.x = PixelScene.alignUI(this.x + (this.width - this.btLabel.getWidth()) / 2)
+    this.btLabel.y = PixelScene.alignUI(this.y + (this.height - this.btLabel.baseLine()) / 2) - 1
+    if (!this.selected) {
+      this.btLabel.y -= 2
+    }
+  }
+
+  public override select(value: boolean): void {
+    super.select(value)
+    this.btLabel.am = this.selected ? 1.0 : 0.6
   }
 }

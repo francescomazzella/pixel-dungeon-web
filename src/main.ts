@@ -69,6 +69,7 @@ const PRELOAD = [
   Assets.ICONS,
   Assets.CHROME,
   Assets.BUFFS_SMALL,
+  Assets.BUFFS_LARGE,
   Assets.TOOLBAR,
   Assets.SHADOW,
   ...GameScene.ASSETS,

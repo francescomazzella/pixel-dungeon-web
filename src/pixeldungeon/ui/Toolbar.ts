@@ -34,13 +34,19 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
 import { GoldIndicator } from './GoldIndicator'
 import { QuickSlot } from './QuickSlot'
+import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import { WndBag } from '@/pixeldungeon/windows/WndBag'
+import { WndHero } from '@/pixeldungeon/windows/WndHero'
+import { WndInfoCell } from '@/pixeldungeon/windows/WndInfoCell'
+import { WndInfoItem } from '@/pixeldungeon/windows/WndInfoItem'
+import { WndInfoMob } from '@/pixeldungeon/windows/WndInfoMob'
+import { WndMessage } from '@/pixeldungeon/windows/WndMessage'
 
 /**
  * The bar along the bottom: wait, search, examine, backpack and the quickslots.
  *
- * PARTIAL PORT — vertical slice: the catalogue and the examine results need
- * windows that are not ported yet.
+ * PARTIAL PORT — vertical slice: the catalogue, the trade window and plant info
+ * need packages that are not ported yet.
  */
 export class Toolbar extends Component {
   private btnWait!: Tool
@@ -136,32 +142,40 @@ export class Toolbar extends Component {
       }
 
       if (cell < 0 || cell > Level.LENGTH || (!Dungeon.level.visited[cell] && !Dungeon.level.mapped[cell])) {
-        skipped('Toolbar informer WndMessage "You don\'t know what is there."')
+        GameScene.show(new WndMessage("You don't know what is there."))
         return
       }
 
       if (!Dungeon.visible[cell]) {
-        skipped('Toolbar informer WndInfoCell')
+        GameScene.show(new WndInfoCell(cell))
         return
       }
 
       if (cell === (Dungeon.hero as Hero).pos) {
-        skipped('Toolbar informer WndHero')
+        GameScene.show(new WndHero())
         return
       }
 
-      if (Actor.findChar(cell) !== null) {
-        skipped('Toolbar informer WndInfoMob')
+      const mob = Actor.findChar(cell) as Mob | null
+      if (mob !== null) {
+        GameScene.show(new WndInfoMob(mob))
         return
       }
 
       const heap = Dungeon.level.heaps.get(cell)
       if (heap !== null && heap.type !== 'HIDDEN') {
-        skipped('Toolbar informer WndInfoItem / WndTradeItem')
+        if (heap.type === 'FOR_SALE' && heap.size() === 1 && (heap.peek() as Item).price() > 0) {
+          skipped('Toolbar informer WndTradeItem (needs shops)')
+        } else {
+          GameScene.show(new WndInfoItem(heap))
+        }
         return
       }
 
-      skipped('Toolbar informer WndInfoPlant / WndInfoCell')
+      // Upstream shows WndInfoPlant for a plant here; plants are not ported.
+      skipped('Toolbar informer WndInfoPlant')
+
+      GameScene.show(new WndInfoCell(cell))
     },
 
     prompt(): string {

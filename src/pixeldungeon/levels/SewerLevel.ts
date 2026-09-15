@@ -98,6 +98,26 @@ export class SewerLevel extends RegularLevel {
     }
   }
 
+  public override tileName(tile: number): string {
+    switch (tile) {
+      case Terrain.WATER:
+        return 'Murky water'
+      default:
+        return super.tileName(tile)
+    }
+  }
+
+  public override tileDesc(tile: number): string {
+    switch (tile) {
+      case Terrain.EMPTY_DECO:
+        return 'Wet yellowish moss covers the floor.'
+      case Terrain.BOOKSHELF:
+        return 'The bookshelf is packed with cheap useless books. Might it burn?'
+      default:
+        return super.tileDesc(tile)
+    }
+  }
+
   protected override createMobs(): void {
     super.createMobs()
 
