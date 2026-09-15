@@ -30,6 +30,7 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { bindLate } from '@/pixeldungeon/late'
 import { Item } from './Item'
 
 /** A pile of coins; picked up straight into the purse rather than the pack. */
@@ -105,3 +106,6 @@ export class Gold extends Item {
 }
 
 registerClass('com.watabou.pixeldungeon.items.Gold', Gold)
+
+// WndBag builds and checks for Gold through `late`; see late.ts.
+bindLate('Gold', Gold)

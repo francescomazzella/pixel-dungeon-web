@@ -101,7 +101,9 @@ export class Item implements Bundlable {
   }
 
   public doThrow(_hero: Hero): void {
-    notPorted('Item.doThrow (needs MissileSprite)')
+    // The backpack's THROW button reaches this now, so it warns rather than
+    // throwing: an exception inside an input handler would stall the game loop.
+    skipped('Item.doThrow (needs MissileSprite)')
   }
 
   public execute(hero: Hero, action: string = this.defaultAction): void {

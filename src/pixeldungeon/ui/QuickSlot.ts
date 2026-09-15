@@ -44,7 +44,6 @@ export type QuickSlotValue = Item | NoArgType<Item> | null
  * The toolbar slot that uses an item in one tap, auto-targeting the nearest
  * enemy in a clear line for things that are thrown or zapped.
  *
- * PARTIAL PORT — vertical slice: choosing the slot's item needs WndBag.
  */
 export class QuickSlot extends Button {
   private static readonly TXT_SELECT_ITEM = 'Select an item for the quickslot'
@@ -133,11 +132,11 @@ export class QuickSlot extends Button {
   }
 
   protected override onClick(): void {
-    skipped(`QuickSlot.onClick GameScene.selectItem "${QuickSlot.TXT_SELECT_ITEM}" (needs WndBag)`)
+    GameScene.selectItem(this, 'QUICKSLOT', QuickSlot.TXT_SELECT_ITEM)
   }
 
   protected override onLongClick(): boolean {
-    skipped(`QuickSlot.onLongClick GameScene.selectItem "${QuickSlot.TXT_SELECT_ITEM}" (needs WndBag)`)
+    GameScene.selectItem(this, 'QUICKSLOT', QuickSlot.TXT_SELECT_ITEM)
     return true
   }
 

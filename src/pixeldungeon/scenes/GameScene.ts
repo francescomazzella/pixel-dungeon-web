@@ -34,6 +34,8 @@ import { StatusPane } from '@/pixeldungeon/ui/StatusPane'
 import { AttackIndicator } from '@/pixeldungeon/ui/AttackIndicator'
 import { QuickSlot } from '@/pixeldungeon/ui/QuickSlot'
 import { Toolbar } from '@/pixeldungeon/ui/Toolbar'
+import type { Window } from '@/pixeldungeon/ui/Window'
+import { WndBag, type WndBagListener, type WndBagMode } from '@/pixeldungeon/windows/WndBag'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -264,6 +266,21 @@ export class GameScene extends PixelScene {
 
   public static pickUp(item: Item): void {
     GameScene.scene?.toolbar.pickup(item)
+  }
+
+  public static show(wnd: Window): void {
+    GameScene.cancelCellSelector()
+    GameScene.scene?.add(wnd)
+  }
+
+  public static selectItem(listener: WndBagListener, mode: WndBagMode, title: string): WndBag {
+    GameScene.cancelCellSelector()
+
+    const wnd =
+      mode === 'SEED' ? WndBag.seedPouch(listener, mode, title) : WndBag.lastBag(listener, mode, title)
+    GameScene.scene?.add(wnd)
+
+    return wnd
   }
 
   private addMobSprite(mob: Mob): void {

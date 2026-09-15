@@ -70,6 +70,7 @@ const PRELOAD = [
   Assets.CHROME,
   Assets.BUFFS_SMALL,
   Assets.TOOLBAR,
+  Assets.SHADOW,
   ...GameScene.ASSETS,
 ]
 

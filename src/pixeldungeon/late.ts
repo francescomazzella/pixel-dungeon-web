@@ -22,6 +22,7 @@ import type { Dungeon } from './Dungeon'
 import type { HeroClasses } from './actors/hero/HeroClass'
 import type { Generator } from './items/Generator'
 import type { Armor } from './items/armor/Armor'
+import type { Gold } from './items/Gold'
 import type { Weapon } from './items/weapon/Weapon'
 import type { MeleeWeapon } from './items/weapon/melee/MeleeWeapon'
 import type { QuickSlot } from './ui/QuickSlot'
@@ -69,6 +70,8 @@ interface LateBound {
   Armor: typeof Armor
   Weapon: typeof Weapon
   MeleeWeapon: typeof MeleeWeapon
+  /** WndBag shows the gold total as a Gold item, for the same reason. */
+  Gold: typeof Gold
 }
 
 const bound: Partial<LateBound> = {}
@@ -111,6 +114,9 @@ export const late: LateBound = {
   },
   get MeleeWeapon() {
     return need('MeleeWeapon')
+  },
+  get Gold() {
+    return need('Gold')
   },
 }
 

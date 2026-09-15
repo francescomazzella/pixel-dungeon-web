@@ -539,14 +539,20 @@ nothing to do with the missing feature.
   to call `onAttackComplete`) waits forever. Each resume also starts with a
   zero-length frame, on purpose (`onResume` resets the clock) — so tweens never
   advance during a screenshot of a hidden tab.
-- **A hidden tab's canvas shows a stale frame.** `stepFrame()` updates but does
-  not draw, so without the dev handle's own draw a screenshot shows the last
-  frame the browser rendered — possibly from before a resize rebuilt the
-  scene. Clicks aimed from such a screenshot land on the old layout: the loot
-  tag had moved after a resize and a real tap missed it. `window.PD.stepFrame`
-  now draws its last frame; to aim a click at a UI element regardless, compute
-  its CSS position from its camera (`camera.x + element.x * camera.zoom`,
-  scaled by `canvas.clientWidth / canvas.width`).
+- **A hidden tab never draws, and automated clicks drift.** `stepFrame()`
+  updates but does not draw, and a background tab gets no animation frames, so
+  `window.PD.stepFrame` draws its last frame itself — otherwise a screenshot
+  shows whatever the canvas held before. The browser tool's screenshots also
+  change size between captures (1349, 1337 and 1388 px wide for one 1336 px
+  viewport) and its clicks are placed relative to them, so a click aimed from a
+  screenshot drifts (measured: requested x=1171, delivered x=1160). Reliable
+  instead: compute the element's CSS position from its camera,
+  `rect.left + (camera.x + (element.x - camera.scroll.x) * camera.zoom) * canvas.clientWidth / canvas.width`,
+  and dispatch `pointerdown`/`pointerup` on the canvas there, shadowing
+  `canvas.setPointerCapture` with a no-op meanwhile — a synthetic pointer has
+  no live pointer to capture, and the game's listener would throw before
+  reaching Touchscreen. And do not drive a tab someone is also clicking in:
+  their clicks open and close windows under the script.
 - **Never `import('/src/...')` from the console.** The dev server serves the
   page's own modules under HMR-stamped URLs (`?t=...`), so an un-stamped import
   fetches and evaluates a _second copy of the whole module graph_: a different

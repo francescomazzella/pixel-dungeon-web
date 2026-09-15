@@ -1,0 +1,143 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { toInt } from '@/java/lang'
+import type { Touch } from '@/watabou/input/Touchscreen'
+import { type Key, Keys } from '@/watabou/input/Keys'
+import { Camera } from '@/watabou/noosa/Camera'
+import { Game } from '@/watabou/noosa/Game'
+import { Group } from '@/watabou/noosa/Group'
+import type { NinePatch } from '@/watabou/noosa/NinePatch'
+import { TouchArea } from '@/watabou/noosa/TouchArea'
+import type { Listener } from '@/watabou/utils/Signal'
+import { Chrome } from '@/pixeldungeon/Chrome'
+import { ShadowBox } from '@/pixeldungeon/effects/ShadowBox'
+import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
+
+/**
+ * A modal panel: its own centred camera, a shadow behind it, and a blocker that
+ * closes it when the player taps outside. Escape stands in for Android's back
+ * key (see Keys).
+ */
+export class Window extends Group implements Listener<Key> {
+  protected width: number
+  protected height: number
+
+  protected blocker!: TouchArea
+  protected shadow!: ShadowBox
+  protected chrome: NinePatch
+
+  public static readonly TITLE_COLOR = 0xffff44
+
+  /** Upstream `Window()`, `Window( w, h )` and `Window( w, h, chrome )`. */
+  constructor(width = 0, height = 0, chrome: NinePatch = Chrome.get('WINDOW') as NinePatch) {
+    super()
+
+    const wnd = this
+    this.blocker = new (class extends TouchArea {
+      protected override onClick(touch: Touch): void {
+        if (!wnd.chrome.overlapsScreenPoint(toInt(touch.current.x), toInt(touch.current.y))) {
+          wnd.onBackPressed()
+        }
+      }
+    })(0, 0, PixelScene.uiCamera.width, PixelScene.uiCamera.height)
+    this.blocker.camera = PixelScene.uiCamera
+    this.add(this.blocker)
+
+    this.chrome = chrome
+
+    this.width = width
+    this.height = height
+
+    this.shadow = new ShadowBox()
+    this.shadow.am = 0.5
+    this.shadow.camera = PixelScene.uiCamera.visible ? PixelScene.uiCamera : Camera.main
+    this.add(this.shadow)
+
+    chrome.x = -chrome.getMarginLeft()
+    chrome.y = -chrome.getMarginTop()
+    chrome.size(width - chrome.x + chrome.getMarginRight(), height - chrome.y + chrome.getMarginBottom())
+    this.add(chrome)
+
+    const camera = new Camera(0, 0, toInt(chrome.width), toInt(chrome.height), PixelScene.defaultZoom)
+    camera.x = toInt((Game.width - camera.width * camera.zoom) / 2)
+    camera.y = toInt((Game.height - camera.height * camera.zoom) / 2)
+    camera.scroll.set(chrome.x, chrome.y)
+    Camera.add(camera)
+    this.camera = camera
+
+    this.shadow.boxRect(camera.x / camera.zoom, camera.y / camera.zoom, chrome.width, chrome.height)
+
+    Keys.event.add(this)
+  }
+
+  protected windowCamera(): Camera {
+    return this.camera as Camera
+  }
+
+  public resize(w: number, h: number): void {
+    this.width = w
+    this.height = h
+
+    const chrome = this.chrome
+    chrome.size(this.width + chrome.marginHor(), this.height + chrome.marginVer())
+
+    const camera = this.windowCamera()
+    camera.resize(toInt(chrome.width), toInt(chrome.height))
+    camera.x = toInt((Game.width - camera.screenWidth) / 2)
+    camera.y = toInt((Game.height - camera.screenHeight) / 2)
+
+    this.shadow.boxRect(camera.x / camera.zoom, camera.y / camera.zoom, chrome.width, chrome.height)
+  }
+
+  public hide(): void {
+    this.parent?.erase(this)
+    this.destroy()
+  }
+
+  public override destroy(): void {
+    super.destroy()
+
+    if (this.camera !== null) {
+      Camera.remove(this.camera)
+    }
+    Keys.event.remove(this)
+  }
+
+  public onSignal(key: Key): void {
+    if (key.pressed) {
+      switch (key.code) {
+        case Keys.BACK:
+          this.onBackPressed()
+          break
+        case Keys.MENU:
+          this.onMenuPressed()
+          break
+      }
+    }
+
+    Keys.event.cancel()
+  }
+
+  public onBackPressed(): void {
+    this.hide()
+  }
+
+  public onMenuPressed(): void {}
+}

@@ -34,12 +34,13 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
 import { GoldIndicator } from './GoldIndicator'
 import { QuickSlot } from './QuickSlot'
+import { WndBag } from '@/pixeldungeon/windows/WndBag'
 
 /**
  * The bar along the bottom: wait, search, examine, backpack and the quickslots.
  *
- * PARTIAL PORT — vertical slice: every button that opens a window (the backpack,
- * the catalogue, and all the examine results) needs the windows package.
+ * PARTIAL PORT — vertical slice: the catalogue and the examine results need
+ * windows that are not ported yet.
  */
 export class Toolbar extends Component {
   private btnWait!: Tool
@@ -270,7 +271,7 @@ class InventoryTool extends Tool {
   }
 
   protected override onClick(): void {
-    skipped('Toolbar inventory opens WndBag')
+    GameScene.show(new WndBag((Dungeon.hero as Hero).belongings.backpack, null, 'ALL', null))
   }
 
   protected override onLongClick(): boolean {
