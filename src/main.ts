@@ -30,6 +30,7 @@ import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Statistics } from '@/pixeldungeon/Statistics'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
@@ -80,6 +81,10 @@ let revealMap = true
 
 function newLevel(depth: number): void {
   Dungeon.depth = depth
+  // Upstream Dungeon.newLevel records the deepest floor reached; WndHero shows it.
+  if (depth > Statistics.deepestFloor) {
+    Statistics.deepestFloor = depth
+  }
   Dungeon.visible = new Array<boolean>(Level.LENGTH).fill(false)
 
   if (Dungeon.hero === null) {
