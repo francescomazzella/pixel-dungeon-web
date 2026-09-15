@@ -31,6 +31,9 @@ import { BusyIndicator } from '@/pixeldungeon/ui/BusyIndicator'
 import { GameLog } from '@/pixeldungeon/ui/GameLog'
 import { HealthIndicator } from '@/pixeldungeon/ui/HealthIndicator'
 import { StatusPane } from '@/pixeldungeon/ui/StatusPane'
+import { AttackIndicator } from '@/pixeldungeon/ui/AttackIndicator'
+import { QuickSlot } from '@/pixeldungeon/ui/QuickSlot'
+import { Toolbar } from '@/pixeldungeon/ui/Toolbar'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -64,6 +67,7 @@ export class GameScene extends PixelScene {
   private fog: FogOfWar = null as unknown as FogOfWar
   private hero: HeroSprite = null as unknown as HeroSprite
   private log: GameLog = null as unknown as GameLog
+  private toolbar: Toolbar = null as unknown as Toolbar
 
   private static cellSelector: CellSelector | null = null
 
@@ -175,12 +179,24 @@ export class GameScene extends PixelScene {
     sb.setSize(PixelScene.uiCamera.width, 0)
     this.add(sb)
 
-    skipped('GameScene.create Toolbar and AttackIndicator')
+    this.toolbar = new Toolbar()
+    this.toolbar.camera = PixelScene.uiCamera
+    this.toolbar.setRect(
+      0,
+      PixelScene.uiCamera.height - this.toolbar.getHeight(),
+      PixelScene.uiCamera.width,
+      this.toolbar.getHeight(),
+    )
+    this.add(this.toolbar)
+
+    const attack = new AttackIndicator()
+    attack.camera = PixelScene.uiCamera
+    attack.setPos(PixelScene.uiCamera.width - attack.getWidth(), this.toolbar.top() - attack.getHeight())
+    this.add(attack)
 
     this.log = new GameLog()
     this.log.camera = PixelScene.uiCamera
-    // Upstream sits the log on the toolbar, left of the attack indicator.
-    this.log.setRect(0, PixelScene.uiCamera.height, PixelScene.uiCamera.width, 0)
+    this.log.setRect(0, this.toolbar.top(), attack.left(), 0)
     this.add(this.log)
 
     const busy = new BusyIndicator()
@@ -246,9 +262,8 @@ export class GameScene extends PixelScene {
     GameScene.scene?.addDiscardedSprite(heap)
   }
 
-  /** Upstream flies the item up to the toolbar's pickup slot. */
-  public static pickUp(_item: Item): void {
-    skipped('GameScene.pickUp (needs Toolbar)')
+  public static pickUp(item: Item): void {
+    GameScene.scene?.toolbar.pickup(item)
   }
 
   private addMobSprite(mob: Mob): void {
@@ -364,7 +379,7 @@ export class GameScene extends PixelScene {
 
   public static ready(): void {
     GameScene.selectCell(GameScene.defaultCellListener)
-    skipped('GameScene.ready QuickSlot.cancel')
+    QuickSlot.cancel()
   }
 
   /** The hero acts on whatever cell is tapped. */

@@ -22,6 +22,7 @@ import { skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
+import { bindLate } from '@/pixeldungeon/late'
 
 /** A weapon swung in melee; its damage comes from its tier. */
 export class MeleeWeapon extends Weapon {
@@ -103,3 +104,6 @@ export class MeleeWeapon extends Weapon {
     return this
   }
 }
+
+// ItemSlot checks for MeleeWeapon through `late`; see late.ts.
+bindLate('MeleeWeapon', MeleeWeapon)

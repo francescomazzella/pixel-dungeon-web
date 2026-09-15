@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-import { toInt } from '@/java/lang'
+import { idiv, toInt } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -32,6 +32,7 @@ import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { Actor } from '../Actor'
 import { Belongings } from './Belongings'
 import type { Buff } from '@/pixeldungeon/actors/buffs/Buff'
+import { AttackIndicator } from '@/pixeldungeon/ui/AttackIndicator'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import type { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
@@ -79,6 +80,9 @@ export class Hero extends Char {
     "It's easier for you to hit enemies and dodge their attacks."
 
   public static readonly TXT_YOU_NOW_HAVE = 'You now have %s'
+  private static readonly TXT_NOTICED_SMTH = 'You noticed something'
+  private static readonly TXT_WAIT = '...'
+  private static readonly TXT_SEARCH = 'search'
   private static readonly TXT_SOMETHING_ELSE = 'There is something else here'
 
   private static readonly TIME_TO_REST = 1
@@ -163,7 +167,7 @@ export class Hero extends Char {
     }
 
     this.checkVisibleMobs()
-    skipped('Hero.act AttackIndicator')
+    AttackIndicator.updateState()
 
     if (this.curAction === null) {
       if (this.restoreHealth) {
@@ -623,8 +627,10 @@ export class Hero extends Char {
   }
 
   public override onAttackComplete(): void {
-    // Upstream also updates the attack indicator and dispels invisibility.
-    skipped('Hero.onAttackComplete AttackIndicator / Invisibility')
+    AttackIndicator.target(this.enemy)
+
+    // Upstream also dispels the hero's invisibility here.
+    skipped('Hero.onAttackComplete Invisibility.dispel')
 
     if (this.enemy !== null) {
       this.attack(this.enemy)
@@ -643,9 +649,100 @@ export class Hero extends Char {
     return false
   }
 
+  public rest(tillHealthy: boolean): void {
+    this.spendAndNext(Hero.TIME_TO_REST)
+    if (!tillHealthy) {
+      this.sprite?.showStatus(CharSprite.DEFAULT, Hero.TXT_WAIT)
+    }
+    this.restoreHealth = tillHealthy
+  }
+
+  /**
+   * Looks for secret doors and traps around the hero — every step, by chance, or
+   * on purpose from the toolbar, which also opens hidden heaps.
+   */
   public search(intentional: boolean): boolean {
-    skipped('Hero.search (secret doors and traps)')
-    return false
+    let smthFound = false
+
+    // Upstream widens the radius, or narrows it, by the RingOfDetection bonuses.
+    const positive = 0
+    const negative = 0
+    let distance = 1 + positive + negative
+
+    let level = intentional ? 2 * this.awareness - this.awareness * this.awareness : this.awareness
+    if (distance <= 0) {
+      level /= 2 - distance
+      distance = 1
+    }
+
+    const cx = this.pos % Level.WIDTH
+    const cy = idiv(this.pos, Level.WIDTH)
+    let ax = cx - distance
+    if (ax < 0) {
+      ax = 0
+    }
+    let bx = cx + distance
+    if (bx >= Level.WIDTH) {
+      bx = Level.WIDTH - 1
+    }
+    let ay = cy - distance
+    if (ay < 0) {
+      ay = 0
+    }
+    let by = cy + distance
+    if (by >= Level.HEIGHT) {
+      by = Level.HEIGHT - 1
+    }
+
+    for (let y = ay; y <= by; y++) {
+      for (let x = ax, p = ax + y * Level.WIDTH; x <= bx; x++, p++) {
+        if (Dungeon.visible[p]) {
+          if (intentional) {
+            skipped('Hero.search CheckedCell effect')
+          }
+
+          if (Level.secret[p] && (intentional || Random.Float() < level)) {
+            const oldValue = Dungeon.level.map[p]
+
+            GameScene.discoverTile(p, oldValue)
+
+            Level.set(p, Terrain.discover(oldValue))
+
+            GameScene.updateMapCell(p)
+
+            skipped('Hero.search ScrollOfMagicMapping.discover')
+
+            smthFound = true
+          }
+
+          if (intentional) {
+            const heap = Dungeon.level.heaps.get(p)
+            if (heap !== null && heap.type === 'HIDDEN') {
+              heap.open(this)
+              smthFound = true
+            }
+          }
+        }
+      }
+    }
+
+    if (intentional) {
+      this.sprite?.showStatus(CharSprite.DEFAULT, Hero.TXT_SEARCH)
+      this.sprite?.operate(this.pos)
+      if (smthFound) {
+        this.spendAndNext(Random.Float() < level ? Hero.TIME_TO_SEARCH : Hero.TIME_TO_SEARCH * 2)
+      } else {
+        this.spendAndNext(Hero.TIME_TO_SEARCH)
+      }
+    }
+
+    if (smthFound) {
+      GLog.w(Hero.TXT_NOTICED_SMTH)
+      Sample.INSTANCE.play(Assets.SND_SECRET)
+      this.interrupt()
+    }
+
+    return smthFound
   }
 
   public override next(): void {

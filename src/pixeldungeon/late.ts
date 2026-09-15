@@ -21,6 +21,10 @@ import type { Bestiary } from './actors/mobs/Bestiary'
 import type { Dungeon } from './Dungeon'
 import type { HeroClasses } from './actors/hero/HeroClass'
 import type { Generator } from './items/Generator'
+import type { Armor } from './items/armor/Armor'
+import type { Weapon } from './items/weapon/Weapon'
+import type { MeleeWeapon } from './items/weapon/melee/MeleeWeapon'
+import type { QuickSlot } from './ui/QuickSlot'
 import type { DungeonTilemap } from './DungeonTilemap'
 import type { Level } from './levels/Level'
 
@@ -55,6 +59,16 @@ interface LateBound {
   HeroClasses: typeof HeroClasses
   /** Item sorts the pack by category; Generator imports every item class. */
   Generator: typeof Generator
+  /** Item refreshes the quickslot; QuickSlot is reached from GameScene. */
+  QuickSlot: typeof QuickSlot
+  /**
+   * ItemSlot labels armour and weapons with their strength. It is reached from
+   * GameScene, which Item imports, so a direct import would put Item's own
+   * subclasses on a cycle back to Item.
+   */
+  Armor: typeof Armor
+  Weapon: typeof Weapon
+  MeleeWeapon: typeof MeleeWeapon
 }
 
 const bound: Partial<LateBound> = {}
@@ -85,6 +99,18 @@ export const late: LateBound = {
   },
   get Generator() {
     return need('Generator')
+  },
+  get QuickSlot() {
+    return need('QuickSlot')
+  },
+  get Armor() {
+    return need('Armor')
+  },
+  get Weapon() {
+    return need('Weapon')
+  },
+  get MeleeWeapon() {
+    return need('MeleeWeapon')
   },
 }
 

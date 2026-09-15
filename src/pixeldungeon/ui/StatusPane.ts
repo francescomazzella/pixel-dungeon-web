@@ -35,6 +35,7 @@ import { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { BuffIndicator } from './BuffIndicator'
 import { Compass } from './Compass'
 import { DangerIndicator } from './DangerIndicator'
+import { LootIndicator } from './LootIndicator'
 import { ResumeButton } from './ResumeButton'
 
 /**
@@ -43,7 +44,7 @@ import { ResumeButton } from './ResumeButton'
  *
  * PARTIAL PORT — vertical slice. Not ported: the low-health blood emitter and
  * the level-up star burst (need the effects package), the iron-key count (needs
- * keys), the loot tag (needs ItemSlot), and the hero and menu windows.
+ * keys), and the hero and menu windows.
  */
 export class StatusPane extends Component {
   private shield!: NinePatch
@@ -62,6 +63,7 @@ export class StatusPane extends Component {
   private keys!: BitmapText
 
   private danger!: DangerIndicator
+  private loot!: LootIndicator
   private resume!: ResumeButton
   private buffs!: BuffIndicator
   private compass!: Compass
@@ -113,7 +115,8 @@ export class StatusPane extends Component {
     this.danger = new DangerIndicator()
     this.add(this.danger)
 
-    skipped('StatusPane LootIndicator (needs ItemSlot)')
+    this.loot = new LootIndicator()
+    this.add(this.loot)
 
     this.resume = new ResumeButton()
     this.add(this.resume)
@@ -157,7 +160,10 @@ export class StatusPane extends Component {
       pos = this.danger.bottom() + 1
     }
 
-    // Upstream places the loot tag here.
+    if (this.tagLoot) {
+      this.loot.setPos(this.width - this.loot.getWidth(), pos)
+      pos = this.loot.bottom() + 1
+    }
 
     if (this.tagResume) {
       this.resume.setPos(this.width - this.resume.getWidth(), pos)
@@ -165,13 +171,19 @@ export class StatusPane extends Component {
   }
 
   private tagDanger = false
+  private tagLoot = false
   private tagResume = false
 
   public override update(): void {
     super.update()
 
-    if (this.tagDanger !== this.danger.visible || this.tagResume !== this.resume.visible) {
+    if (
+      this.tagDanger !== this.danger.visible ||
+      this.tagLoot !== this.loot.visible ||
+      this.tagResume !== this.resume.visible
+    ) {
       this.tagDanger = this.danger.visible
+      this.tagLoot = this.loot.visible
       this.tagResume = this.resume.visible
 
       this.layoutTags()

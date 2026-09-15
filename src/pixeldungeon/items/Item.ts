@@ -154,7 +154,7 @@ export class Item implements Bundlable {
       skipped('Item.collect Badges.validateItemLevelAquired')
 
       items.push(this)
-      skipped('Item.collect QuickSlot.refresh')
+      late.QuickSlot.refresh()
       items.sort(Item.itemComparator)
       return true
     } else {
@@ -189,7 +189,7 @@ export class Item implements Bundlable {
         const index = container.items.indexOf(this)
         container.items.splice(index, 1)
         item.onDetach()
-        skipped('Item.detachAll QuickSlot.refresh')
+        late.QuickSlot.refresh()
         return this
       } else {
         const bag = item.asBag()
@@ -428,7 +428,15 @@ export class Item implements Bundlable {
   }
 
   public updateQuickslot(): void {
-    skipped('Item.updateQuickslot (needs QuickSlot)')
+    const quickSlot = late.QuickSlot
+    if (this.stackable) {
+      const cl = this.constructor
+      if (quickSlot.primaryValue === cl || quickSlot.secondaryValue === cl) {
+        quickSlot.refresh()
+      }
+    } else if (quickSlot.primaryValue === this || quickSlot.secondaryValue === this) {
+      quickSlot.refresh()
+    }
   }
 
   private static readonly QUANTITY = 'quantity'
@@ -447,7 +455,7 @@ export class Item implements Bundlable {
     if (this.isUpgradable()) {
       bundle.put(Item.DURABILITY, this.durability)
     }
-    skipped('Item.storeInBundle QuickSlot.save')
+    late.QuickSlot.saveItem(bundle, this)
   }
 
   public restoreFromBundle(bundle: Bundle): void {
@@ -468,7 +476,7 @@ export class Item implements Bundlable {
       this.durability = bundle.getInt(Item.DURABILITY)
     }
 
-    skipped('Item.restoreFromBundle QuickSlot.restore')
+    late.QuickSlot.restoreItem(bundle, this)
   }
 
   public cast(_user: Hero, _dst: number): void {

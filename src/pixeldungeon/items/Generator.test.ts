@@ -100,13 +100,23 @@ describe('the generator', () => {
 
 describe('level loot', () => {
   it('scatters items through a generated level', () => {
-    const level = newGame()
+    // At least three drops per level, but two can land on one cell and merge,
+    // so a single level may show fewer heaps (about 3% do). Check every level
+    // has valid loot, and that the drops are there on average.
+    let total = 0
+    const levels = 60
+    for (let i = 0; i < levels; i++) {
+      const level = newGame()
 
-    expect(level.heaps.size()).toBeGreaterThanOrEqual(3)
-    for (const heap of level.heaps.values()) {
-      expect(heap.isEmpty()).toBe(false)
-      expect(Level.passable[heap.pos]).toBe(true)
+      expect(level.heaps.size()).toBeGreaterThanOrEqual(1)
+      for (const heap of level.heaps.values()) {
+        expect(heap.isEmpty()).toBe(false)
+        expect(Level.passable[heap.pos]).toBe(true)
+      }
+      total += level.heaps.size()
     }
+
+    expect(total / levels).toBeGreaterThan(3)
   })
 
   it('leaves gold behind when a gnoll dies', () => {

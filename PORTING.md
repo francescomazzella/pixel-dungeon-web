@@ -539,6 +539,14 @@ nothing to do with the missing feature.
   to call `onAttackComplete`) waits forever. Each resume also starts with a
   zero-length frame, on purpose (`onResume` resets the clock) — so tweens never
   advance during a screenshot of a hidden tab.
+- **A hidden tab's canvas shows a stale frame.** `stepFrame()` updates but does
+  not draw, so without the dev handle's own draw a screenshot shows the last
+  frame the browser rendered — possibly from before a resize rebuilt the
+  scene. Clicks aimed from such a screenshot land on the old layout: the loot
+  tag had moved after a resize and a real tap missed it. `window.PD.stepFrame`
+  now draws its last frame; to aim a click at a UI element regardless, compute
+  its CSS position from its camera (`camera.x + element.x * camera.zoom`,
+  scaled by `canvas.clientWidth / canvas.width`).
 - **Never `import('/src/...')` from the console.** The dev server serves the
   page's own modules under HMR-stamped URLs (`?t=...`), so an un-stamped import
   fetches and evaluates a _second copy of the whole module graph_: a different

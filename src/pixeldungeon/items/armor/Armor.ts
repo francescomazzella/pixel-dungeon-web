@@ -24,6 +24,7 @@ import { Random } from '@/watabou/utils/Random'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { EquipableItem } from '@/pixeldungeon/items/EquipableItem'
+import { bindLate } from '@/pixeldungeon/late'
 import type { Item } from '@/pixeldungeon/items/Item'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -206,3 +207,6 @@ export class Armor extends EquipableItem {
     notPorted('Armor.inscribe (needs the glyphs package)')
   }
 }
+
+// ItemSlot checks for Armor through `late`; see late.ts.
+bindLate('Armor', Armor)

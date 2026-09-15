@@ -21,6 +21,7 @@ import { skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { late } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { EquipableItem } from './EquipableItem'
 
@@ -48,7 +49,7 @@ export abstract class KindOfWeapon extends EquipableItem {
       hero.belongings.weapon = this
       this.activate(hero)
 
-      skipped('KindOfWeapon.doEquip QuickSlot.refresh')
+      late.QuickSlot.refresh()
 
       this.cursedKnown = true
       if (this.cursed) {

@@ -24,6 +24,7 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { KindOfWeapon } from '@/pixeldungeon/items/KindOfWeapon'
+import { bindLate } from '@/pixeldungeon/late'
 import { Glowing as GlowingImpl, type Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
@@ -225,3 +226,6 @@ export abstract class Weapon extends KindOfWeapon {
     return this.enchantment?.glowing() ?? null
   }
 }
+
+// ItemSlot checks for Weapon through `late`; see late.ts.
+bindLate('Weapon', Weapon)

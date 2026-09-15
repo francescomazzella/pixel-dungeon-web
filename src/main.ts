@@ -21,6 +21,8 @@ import '@/pixeldungeon/registry'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
+import { NoosaScript } from '@/watabou/noosa/NoosaScript'
+import { gl } from '@/watabou/gl/context'
 import { GameMath } from '@/watabou/utils/misc'
 import { PathFinder } from '@/watabou/utils/PathFinder'
 import { Actor } from '@/pixeldungeon/actors/Actor'
@@ -67,6 +69,7 @@ const PRELOAD = [
   Assets.ICONS,
   Assets.CHROME,
   Assets.BUFFS_SMALL,
+  Assets.TOOLBAR,
   ...GameScene.ASSETS,
 ]
 
@@ -267,11 +270,19 @@ function installDevHandle(): void {
       stepFrame: (frames = 1, ms = 33): void => {
         // `step`/`stepFrame` are protected upstream too; this is scaffolding
         // reaching in, not a change to the port's shape.
-        const loop = Game.instance as unknown as { step: number; stepFrame(): void }
+        const loop = Game.instance as unknown as { step: number; stepFrame(): void; draw(): void }
         for (let i = 0; i < frames; i++) {
           loop.step = ms
           loop.stepFrame()
         }
+
+        // stepFrame() updates but never draws, and a hidden tab never runs
+        // onDrawFrame, so draw the last frame too — otherwise a screenshot shows
+        // whatever was on the canvas before, layout and all.
+        NoosaScript.get().resetCamera()
+        gl.scissor(0, 0, Game.width, Game.height)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+        loop.draw()
       },
     },
   })
