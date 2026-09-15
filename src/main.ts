@@ -61,6 +61,12 @@ const PRELOAD = [
   Assets.GNOLL,
   Assets.CRAB,
   Assets.ITEMS,
+  Assets.STATUS,
+  Assets.HP_BAR,
+  Assets.XP_BAR,
+  Assets.ICONS,
+  Assets.CHROME,
+  Assets.BUFFS_SMALL,
   ...GameScene.ASSETS,
 ]
 
@@ -105,9 +111,12 @@ function installHint(): void {
   const hint = document.createElement('div')
   hint.id = 'demo-hint'
   Object.assign(hint.style, {
+    // Top centre, under the status pane: the bottom edge belongs to the game log
+    // and, once ported, the toolbar.
     position: 'fixed',
-    left: '12px',
-    bottom: '12px',
+    top: '64px',
+    left: '50%',
+    transform: 'translateX(-50%)',
     padding: '8px 10px',
     font: '12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace',
     color: '#d8d2c4',

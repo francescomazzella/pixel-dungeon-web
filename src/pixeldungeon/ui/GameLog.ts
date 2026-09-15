@@ -1,0 +1,144 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { toInt } from '@/java/lang'
+import type { BitmapTextMultiline } from '@/watabou/noosa/BitmapTextMultiline'
+import { Component } from '@/watabou/noosa/ui/Component'
+import type { Listener } from '@/watabou/utils/Signal'
+import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
+import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
+import { GLog } from '@/pixeldungeon/utils/GLog'
+import { Utils } from '@/pixeldungeon/utils/Utils'
+
+interface Entry {
+  text: string
+  color: number
+}
+
+/**
+ * The last few messages, above the toolbar. Consecutive messages of the same
+ * colour share an entry until it would pass three lines. Entries outlive the
+ * scene, so the log survives a scene rebuild.
+ */
+export class GameLog extends Component implements Listener<string> {
+  private static readonly MAX_LINES = 3
+
+  /** Java's `matches()` anchors both ends, and its `.` skips line breaks. */
+  private static readonly PUNCTUATION = /^.*[.,;?! ]$/
+
+  private lastEntry: BitmapTextMultiline | null = null
+  private lastColor = 0
+
+  private static entries: Entry[] = []
+
+  constructor() {
+    super()
+    GLog.update.add(this)
+
+    this.recreateLines()
+  }
+
+  private recreateLines(): void {
+    for (const entry of GameLog.entries) {
+      this.lastEntry = PixelScene.createMultiline(entry.text, 6)
+      this.lastEntry.hardlightColor((this.lastColor = entry.color))
+      this.add(this.lastEntry)
+    }
+  }
+
+  public newLine(): void {
+    this.lastEntry = null
+  }
+
+  public onSignal(text: string): void {
+    let color = CharSprite.DEFAULT
+    if (text.startsWith(GLog.POSITIVE)) {
+      text = text.substring(GLog.POSITIVE.length)
+      color = CharSprite.POSITIVE
+    } else if (text.startsWith(GLog.NEGATIVE)) {
+      text = text.substring(GLog.NEGATIVE.length)
+      color = CharSprite.NEGATIVE
+    } else if (text.startsWith(GLog.WARNING)) {
+      text = text.substring(GLog.WARNING.length)
+      color = CharSprite.WARNING
+    } else if (text.startsWith(GLog.HIGHLIGHT)) {
+      text = text.substring(GLog.HIGHLIGHT.length)
+      color = CharSprite.NEUTRAL
+    }
+
+    text = Utils.capitalize(text) + (GameLog.PUNCTUATION.test(text) ? '' : '.')
+
+    if (this.lastEntry !== null && color === this.lastColor && this.lastEntry.nLines < GameLog.MAX_LINES) {
+      const lastMessage = this.lastEntry.getText()
+      this.lastEntry.setText(lastMessage.length === 0 ? text : lastMessage + ' ' + text)
+      this.lastEntry.measure()
+
+      GameLog.entries[GameLog.entries.length - 1].text = this.lastEntry.getText()
+    } else {
+      this.lastEntry = PixelScene.createMultiline(text, 6)
+      this.lastEntry.hardlightColor(color)
+      this.lastColor = color
+      this.add(this.lastEntry)
+
+      GameLog.entries.push({ text, color })
+    }
+
+    if (this.length > 0) {
+      let nLines: number
+      do {
+        nLines = 0
+        for (let i = 0; i < this.length; i++) {
+          nLines += (this.members[i] as BitmapTextMultiline).nLines
+        }
+
+        if (nLines > GameLog.MAX_LINES) {
+          this.remove(this.members[0] as BitmapTextMultiline)
+
+          GameLog.entries.shift()
+        }
+      } while (nLines > GameLog.MAX_LINES)
+      if (GameLog.entries.length === 0) {
+        this.lastEntry = null
+      }
+    }
+
+    this.layout()
+  }
+
+  protected override layout(): void {
+    let pos = this.y
+    for (let i = this.length - 1; i >= 0; i--) {
+      const entry = this.members[i] as BitmapTextMultiline
+      entry.maxWidth = toInt(this.width)
+      entry.measure()
+      entry.x = this.x
+      entry.y = pos - entry.getHeight()
+      pos -= entry.getHeight()
+    }
+  }
+
+  public override destroy(): void {
+    GLog.update.remove(this)
+    super.destroy()
+  }
+
+  public static wipe(): void {
+    GameLog.entries.length = 0
+  }
+}

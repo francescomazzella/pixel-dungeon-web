@@ -30,7 +30,10 @@ import { Component } from './Component'
 export class Button extends Component {
   public static longClick = 1
 
-  protected hotArea: TouchArea = null as unknown as TouchArea
+  // No initializer: Component's constructor runs createChildren() before this
+  // class's field initializers, which would reset the hot area to null. See
+  // PORTING.md, "Fields assigned in createChildren".
+  protected hotArea!: TouchArea
 
   protected pressed = false
   protected pressTime = 0

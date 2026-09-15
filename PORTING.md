@@ -495,6 +495,25 @@ first on purpose and then calls `respawner()`. `imports.test.ts` cannot catch
 it, because the module _loads_ fine — it is only calling the method that
 fails.
 
+### Fields assigned in createChildren
+
+`Component`'s constructor calls `createChildren()`, so it runs **before** the
+subclass's field initializers. That bites twice:
+
+- **A write gets undone.** `protected hotArea: TouchArea = null` in `Button`
+  was reset to `null` right after `createChildren()` built the hot area — no
+  `Button` had ever been constructed in the running game, so nothing had
+  crashed yet. Declare such fields without an initializer
+  (`protected hotArea!: TouchArea`); with `useDefineForClassFields: false` that
+  emits no assignment at all.
+- **A read sees `undefined`.** Java zero-fills every field before any
+  constructor runs, so upstream `StatusPane` reads `lastTier` (declared
+  `= 0`) inside `createChildren()` and gets `0`. Here it is `undefined`. Use
+  the Java default directly at that call site.
+
+`src/watabou/noosa/ui/Component.test.ts` pins both. The same order applies to
+anything else a base constructor calls virtually.
+
 ### The stub that must still roll the dice
 
 Where a slice skips an effect that upstream rolls for — `MeleeWeapon.random`'s

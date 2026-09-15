@@ -27,6 +27,10 @@ import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import type { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
+import { BusyIndicator } from '@/pixeldungeon/ui/BusyIndicator'
+import { GameLog } from '@/pixeldungeon/ui/GameLog'
+import { HealthIndicator } from '@/pixeldungeon/ui/HealthIndicator'
+import { StatusPane } from '@/pixeldungeon/ui/StatusPane'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -59,6 +63,7 @@ export class GameScene extends PixelScene {
   private tiles: DungeonTilemap = null as unknown as DungeonTilemap
   private fog: FogOfWar = null as unknown as FogOfWar
   private hero: HeroSprite = null as unknown as HeroSprite
+  private log: GameLog = null as unknown as GameLog
 
   private static cellSelector: CellSelector | null = null
 
@@ -160,12 +165,29 @@ export class GameScene extends PixelScene {
     this.hero.updateArmor()
     this.mobs.add(this.hero)
 
-    skipped('GameScene.create HealthIndicator')
+    this.add(new HealthIndicator())
 
     GameScene.cellSelector = new CellSelector(this.tiles)
     this.add(GameScene.cellSelector)
 
-    skipped('GameScene.create HUD (status pane, toolbar, log, attack and busy indicators)')
+    const sb = new StatusPane()
+    sb.camera = PixelScene.uiCamera
+    sb.setSize(PixelScene.uiCamera.width, 0)
+    this.add(sb)
+
+    skipped('GameScene.create Toolbar and AttackIndicator')
+
+    this.log = new GameLog()
+    this.log.camera = PixelScene.uiCamera
+    // Upstream sits the log on the toolbar, left of the attack indicator.
+    this.log.setRect(0, PixelScene.uiCamera.height, PixelScene.uiCamera.width, 0)
+    this.add(this.log)
+
+    const busy = new BusyIndicator()
+    busy.camera = PixelScene.uiCamera
+    busy.x = 1
+    busy.y = sb.bottom() + 1
+    this.add(busy)
     skipped('GameScene.create arrival sequence (InterlevelScene mode, welcome, dropped items)')
 
     Camera.main.target = this.hero
@@ -194,7 +216,9 @@ export class GameScene extends PixelScene {
 
     Actor.process()
 
-    skipped('GameScene.update log line')
+    if (Dungeon.hero.ready && !Dungeon.hero.paralysed) {
+      this.log.newLine()
+    }
 
     if (GameScene.cellSelector !== null) {
       GameScene.cellSelector.enabled = Dungeon.hero.ready

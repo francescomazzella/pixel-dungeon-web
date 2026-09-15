@@ -31,6 +31,8 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { Actor } from '../Actor'
 import { Belongings } from './Belongings'
+import type { Buff } from '@/pixeldungeon/actors/buffs/Buff'
+import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import type { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Char } from '../Char'
@@ -226,6 +228,31 @@ export class Hero extends Char {
       this.lastAction = this.curAction
     }
     this.curAction = null
+  }
+
+  /** Upstream `visibleEnemies()`; renamed, the list itself is the `visibleEnemies` field. */
+  public countVisibleEnemies(): number {
+    return this.visibleEnemies.length
+  }
+
+  public visibleEnemy(index: number): Mob {
+    return this.visibleEnemies[index % this.visibleEnemies.length]
+  }
+
+  public override add(buff: Buff): void {
+    super.add(buff)
+
+    // Upstream announces each hero buff here ("You are charmed!", ...) and lights
+    // up the sprite for Light; those buffs are not ported.
+    skipped('Hero.add(Buff) announcements')
+
+    BuffIndicator.refreshHero()
+  }
+
+  public override remove(buff: Buff): void {
+    super.remove(buff)
+
+    BuffIndicator.refreshHero()
   }
 
   public resume(): void {
