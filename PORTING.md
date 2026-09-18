@@ -76,43 +76,43 @@ of them.
 
 ### Game — `src/pixeldungeon/`
 
-| Package                     | Files | Lines | Status | Notes                                                                        |
-| --------------------------- | ----: | ----: | :----: | ---------------------------------------------------------------------------- |
-| _(root)_                    |    15 | 3,200 |   ◐    | 10 of 15 — leaves, DungeonTilemap, FogOfWar; Dungeon and PixelDungeon sliced |
-| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                          |
-| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                       |
-| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement and buffs                              |
-| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob sliced                                                                  |
-| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff; Amok, Terror, Sleep (what the mob AI reads)               |
-| `actors/hero`               |     5 | 2,116 |   ◐    | Hero, Belongings, HeroClass (starting kit), HeroAction, HeroSubClass         |
-| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; Bestiary, Rat, Gnoll, Crab                                      |
+| Package                     | Files | Lines | Status | Notes                                                                                                         |
+| --------------------------- | ----: | ----: | :----: | ------------------------------------------------------------------------------------------------------------- |
+| _(root)_                    |    15 | 3,200 |   ◐    | 10 of 15 — leaves, DungeonTilemap, FogOfWar; Dungeon and PixelDungeon sliced                                  |
+| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                           |
+| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                        |
+| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement and buffs                                                               |
+| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob sliced                                                                                                   |
+| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff; amok, terror, sleep, levitation, invisibility, mind vision, roots, awareness, gas immunity |
+| `actors/hero`               |     5 | 2,116 |   ◐    | Hero, Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                          |
+| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; Bestiary, Rat, Gnoll, Crab                                                                       |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
-| `items`                     |    18 | 3,144 |   ◐    | Item, Heap, Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler  |
-| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                  |
+| `items`                     |    18 | 3,144 |   ◐    | Item, Heap, Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler                                   |
+| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                   |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
-| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack); the pouches need their item kinds                        |
+| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack); the pouches need their item kinds                                                         |
 | `items/food`                |     6 |   416 |   ☐    |
 | `items/keys`                |     4 |   200 |   ☐    |
-| `items/potions`             |    13 | 1,051 |   ◐    | Potion and its colour system; healing, strength, experience                  |
+| `items/potions`             |    13 | 1,051 |   ◐    | Potion and its colours; all but the four gas and flame potions                                                |
 | `items/quest`               |     7 |   533 |   ☐    |
 | `items/rings`               |    13 |   982 |   ☐    |
 | `items/scrolls`             |    15 | 1,362 |   ☐    |
 | `items/wands`               |    14 | 1,816 |   ☐    |
-| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                             |
+| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                              |
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
-| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                           |
+| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                            |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, mob press: Level, Room, RegularLevel, SewerLevel      |
-| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part); Chasm stubbed                                |
-| `levels/painters`           |    25 | 2,181 |   ◐    | 6 of 25: Painter, Standard, Entrance, Exit, Tunnel, Passage                  |
+| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, mob press: Level, Room, RegularLevel, SewerLevel                                       |
+| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part); Chasm stubbed                                                                 |
+| `levels/painters`           |    25 | 2,181 |   ◐    | 6 of 25: Painter, Standard, Entrance, Exit, Tunnel, Passage                                                   |
 | `levels/traps`              |     8 |   396 |   ☐    |
 | `plants`                    |     9 |   911 |   ☐    |
-| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox                                                                    |
+| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox                                                                                                     |
 | `effects/particles`         |    19 | 1,334 |   ☐    |
-| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                         |
-| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector; GameScene with the HUD (no arrival sequence yet)   |
-| `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags     |
-| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions |
+| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                                                          |
+| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector; GameScene with the HUD (no arrival sequence yet)                                    |
+| `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags                                      |
+| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions                                  |
 
 ### Done so far
 
@@ -153,6 +153,9 @@ of them.
   `Window`, `RedButton`, `HealthBar`, `ShadowBox`, and the `WndBag`/`WndItem`
   windows with `WndTabbed` and `IconTitle`; `Hero.rest` and `Hero.search`.
 
+- Buffs: `Levitation`, `Invisibility`, `MindVision`, `Roots`, `Awareness` and
+  `GasesImmunity`, the five potions they unlock, `Char`'s buff reactions, and the
+  mind-vision reveal in `Level.updateFieldOfView`.
 - Potions: `Potion` with `ItemStatusHandler` (the per-game colours, saved and
   restored), healing, strength and experience, `WndOptions`, and the POTION
   category in `Generator`.
@@ -208,7 +211,7 @@ stub is the main risk of this approach:
 - `skipped( what )` — warns once, then continues. For per-turn or per-frame
   hooks the slice can safely skip.
 
-`pnpm stubs` lists every one with its file and line. **167 open** as of 2026-09-18. Treat that number as the debt to burn down; it should fall, not
+`pnpm stubs` lists every one with its file and line. **165 open** as of 2026-09-18. Treat that number as the debt to burn down; it should fall, not
 grow, once the slice is walkable.
 
 A file marked ◐ above is present at its real path with its real class shape —
@@ -248,14 +251,12 @@ only some method bodies are stubbed.
    avatar open real windows. Still stubbed: the menu (`WndGame`), Catalogus,
    Journal, trade and plant windows.
 
-9. ~~Potions, first slice~~ — done: the base, the colour system, and the three
-   that need nothing else. The other nine wait on buffs (levitation,
-   invisibility, mind vision, might, purity) or blobs (toxic gas, paralytic
-   gas, liquid flame, frost).
+9. ~~Potions~~ and ~~the buffs they need~~ — done but for the four that need
+   gases or fire: toxic gas, paralytic gas, liquid flame and frost.
 
-**Next phase:** the buffs those potions need, which also fill the buff bar and
-the hero window's Buffs tab; then the blobs, which bring gases and fire; then
-scrolls and food.
+**Next phase:** the blobs, which bring the gases and fire the last four potions
+need and put `Blob` to work; then scrolls, then food and hunger. Throwing items
+also still needs `MissileSprite`.
 
 **Special rooms paint as STANDARD for now.** They appear on almost every level
 (any dead-end room gets a 1-in-2 chance), so a throwing stub would fail nearly
@@ -267,7 +268,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 279 tests, ~2s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 298 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
