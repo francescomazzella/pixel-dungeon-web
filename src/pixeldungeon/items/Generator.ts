@@ -42,6 +42,10 @@ import { Spear } from '@/pixeldungeon/items/weapon/melee/Spear'
 import { Sword } from '@/pixeldungeon/items/weapon/melee/Sword'
 import { WarHammer } from '@/pixeldungeon/items/weapon/melee/WarHammer'
 import { Gold } from './Gold'
+import { Potion } from './potions/Potion'
+import { PotionOfExperience } from './potions/PotionOfExperience'
+import { PotionOfHealing } from './potions/PotionOfHealing'
+import { PotionOfStrength } from './potions/PotionOfStrength'
 import { Item } from './Item'
 
 /** Upstream `Generator.Category`, in declaration order — `order()` sorts the pack by it. */
@@ -72,9 +76,9 @@ interface CategoryTable {
 /**
  * Rolls random items.
  *
- * PARTIAL PORT — vertical slice. Weapons, armour and gold are real; the potion,
- * scroll, wand, ring, seed, food and misc packages are not ported, so those
- * categories carry no classes and rolling one throws. The missile weapons are
+ * PARTIAL PORT — vertical slice. Weapons, armour, gold and three potions are
+ * real; the scroll, wand, ring, seed, food and misc packages are not ported, so
+ * those categories carry no classes and rolling one throws. The missile weapons are
  * likewise absent from the weapon table.
  */
 export class Generator {
@@ -105,7 +109,16 @@ export class Generator {
       classes: [ClothArmor, LeatherArmor, MailArmor, ScaleArmor, PlateArmor],
       probs: [1, 1, 1, 1, 1],
     },
-    POTION: { prob: 50, superClass: null, classes: [], probs: [] },
+    POTION: {
+      prob: 50,
+      superClass: Potion,
+      // Upstream's full table is {45, 4, 15, 10, 15, 10, 0, 20, 12, 10, 0, 10}
+      // over healing, experience, toxic gas, paralytic gas, liquid flame,
+      // levitation, strength, mind vision, purity, invisibility, might, frost.
+      // Strength and might are 0 there too: the level spawns those on a quota.
+      classes: [PotionOfHealing, PotionOfExperience, PotionOfStrength],
+      probs: [45, 4, 0],
+    },
     SCROLL: { prob: 40, superClass: null, classes: [], probs: [] },
     WAND: { prob: 4, superClass: null, classes: [], probs: [] },
     RING: { prob: 2, superClass: null, classes: [], probs: [] },

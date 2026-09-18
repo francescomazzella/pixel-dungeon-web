@@ -44,6 +44,11 @@ import './actors/mobs/Rat'
 // items
 import './items/Gold'
 import './items/armor/ClothArmor'
+// The kind list decides which colour each potion wears; Potion reads it through `late`.
+import './items/potions/PotionKinds'
+import './items/potions/PotionOfExperience'
+import './items/potions/PotionOfHealing'
+import './items/potions/PotionOfStrength'
 import './items/armor/LeatherArmor'
 import './items/armor/MailArmor'
 import './items/armor/PlateArmor'

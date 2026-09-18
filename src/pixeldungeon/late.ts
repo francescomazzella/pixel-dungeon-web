@@ -23,6 +23,7 @@ import type { HeroClasses } from './actors/hero/HeroClass'
 import type { Generator } from './items/Generator'
 import type { Armor } from './items/armor/Armor'
 import type { Gold } from './items/Gold'
+import type { PotionKinds } from './items/potions/PotionKinds'
 import type { Weapon } from './items/weapon/Weapon'
 import type { MeleeWeapon } from './items/weapon/melee/MeleeWeapon'
 import type { QuickSlot } from './ui/QuickSlot'
@@ -72,6 +73,8 @@ interface LateBound {
   MeleeWeapon: typeof MeleeWeapon
   /** WndBag shows the gold total as a Gold item, for the same reason. */
   Gold: typeof Gold
+  /** Potion reads its kind list from here; the list imports every potion. */
+  PotionKinds: typeof PotionKinds
 }
 
 const bound: Partial<LateBound> = {}
@@ -117,6 +120,9 @@ export const late: LateBound = {
   },
   get Gold() {
     return need('Gold')
+  },
+  get PotionKinds() {
+    return need('PotionKinds')
   },
 }
 

@@ -27,6 +27,7 @@ import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Armor } from './armor/Armor'
 import { Generator } from './Generator'
 import { Gold } from './Gold'
+import { Potion } from './potions/Potion'
 import { Item } from './Item'
 import { Weapon } from './weapon/Weapon'
 
@@ -62,7 +63,9 @@ describe('the generator', () => {
     for (let i = 0; i < 200; i++) {
       const item = Generator.random()
       expect(item).toBeInstanceOf(Item)
-      expect(item instanceof Weapon || item instanceof Armor || item instanceof Gold).toBe(true)
+      expect(
+        item instanceof Weapon || item instanceof Armor || item instanceof Gold || item instanceof Potion,
+      ).toBe(true)
     }
   })
 

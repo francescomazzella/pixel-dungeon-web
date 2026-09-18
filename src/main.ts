@@ -30,6 +30,10 @@ import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Potion } from '@/pixeldungeon/items/potions/Potion'
+import { PotionOfExperience } from '@/pixeldungeon/items/potions/PotionOfExperience'
+import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
+import { PotionOfStrength } from '@/pixeldungeon/items/potions/PotionOfStrength'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Level } from '@/pixeldungeon/levels/Level'
@@ -114,7 +118,7 @@ function updateHint(): void {
   hint.textContent =
     `Sewers, depth ${Dungeon.depth}${feeling}\n` +
     `tap to walk · drag or two-finger scroll to pan · pinch or wheel to zoom\n` +
-    `R new level · 1-4 depth · M ${revealMap ? 'hide' : 'reveal'} map`
+    `R new level · 1-4 depth · P potions · M ${revealMap ? 'hide' : 'reveal'} map`
 }
 
 function installHint(): void {
@@ -215,6 +219,18 @@ function installControls(canvas: HTMLCanvasElement): void {
         newLevel(Number(e.key))
         Game.switchScene(GameScene)
         break
+      case 'p':
+      case 'P': {
+        // Demo only: one of each ported potion, unidentified, for testing.
+        const hero = Dungeon.hero
+        if (hero !== null) {
+          for (const Kind of [PotionOfHealing, PotionOfExperience, PotionOfStrength]) {
+            new Kind().collect(hero.belongings.backpack)
+          }
+          GLog.i('Demo: three potions added to your pack')
+        }
+        break
+      }
       case 'm':
       case 'M':
         revealMap = !revealMap
@@ -238,6 +254,9 @@ async function main(): Promise<void> {
   await TextureCache.preload(PRELOAD)
 
   PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
+
+  // Upstream Dungeon.init picks this game's potion colours.
+  Potion.initColors()
 
   installHint()
   newLevel(1)
