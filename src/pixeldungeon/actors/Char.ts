@@ -35,6 +35,15 @@ import { Door } from '@/pixeldungeon/levels/features/Door'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { Actor } from './Actor'
 import type { Buff } from './buffs/Buff'
+// The buffs Char reacts to when one is attached or removed. These import Char
+// as a type only, so they add no runtime edge back.
+import { Amok } from './buffs/Amok'
+import { Invisibility } from './buffs/Invisibility'
+import { Levitation } from './buffs/Levitation'
+import { MindVision } from './buffs/MindVision'
+import { Roots } from './buffs/Roots'
+import { Sleep } from './buffs/Sleep'
+import { Terror } from './buffs/Terror'
 
 /**
  * PARTIAL PORT — vertical slice.
@@ -293,10 +302,27 @@ export abstract class Char extends Actor {
     this.buffSet.add(buff)
     Actor.add(buff)
 
-    if (this.sprite !== null) {
-      // Upstream branches over ~15 concrete buffs to pick a status message and
-      // sprite state here.
-      skipped('Char.add buff sprite reactions')
+    const sprite = this.sprite
+    if (sprite !== null) {
+      // Upstream also reacts to Poison, Slow, Paralysis, Cripple, Bleeding,
+      // Vertigo, Burning and Frost, none of them ported.
+      if (buff instanceof Amok) {
+        sprite.showStatus(CharSprite.NEGATIVE, 'amok')
+      } else if (buff instanceof MindVision) {
+        sprite.showStatus(CharSprite.POSITIVE, 'mind')
+        sprite.showStatus(CharSprite.POSITIVE, 'vision')
+      } else if (buff instanceof Terror) {
+        sprite.showStatus(CharSprite.NEGATIVE, 'frightened')
+      } else if (buff instanceof Roots) {
+        sprite.showStatus(CharSprite.NEGATIVE, 'rooted')
+      } else if (buff instanceof Sleep) {
+        sprite.idle()
+      } else if (buff instanceof Levitation) {
+        sprite.add('LEVITATING')
+      } else if (buff instanceof Invisibility) {
+        sprite.showStatus(CharSprite.POSITIVE, 'invisible')
+        sprite.add('INVISIBLE')
+      }
     }
   }
 
@@ -305,7 +331,14 @@ export abstract class Char extends Actor {
     this.buffSet.delete(buff)
     Actor.remove(buff)
 
-    skipped('Char.remove buff sprite reactions')
+    const sprite = this.sprite
+    if (sprite !== null) {
+      if (buff instanceof Levitation) {
+        sprite.remove('LEVITATING')
+      } else if (buff instanceof Invisibility && this.invisible <= 0) {
+        sprite.remove('INVISIBLE')
+      }
+    }
   }
 
   /** Upstream `remove( Class<? extends Buff> )`. */

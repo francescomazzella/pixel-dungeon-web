@@ -22,9 +22,6 @@ import { registerClass } from '@/java/registry'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { GLog } from '@/pixeldungeon/utils/GLog'
-// Importing the kind list here means anything that can build a potion has it
-// loaded: Potion reads it through `late` to assign this game's colours.
-import './PotionKinds'
 import { Potion } from './Potion'
 
 export class PotionOfHealing extends Potion {

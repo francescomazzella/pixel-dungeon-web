@@ -21,6 +21,9 @@ import { Bundle } from '@/watabou/utils/Bundle'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+// Loading the kind list is what lets Potion assign colours; the app does this
+// from registry.ts and Generator.
+import './PotionKinds'
 import { Potion } from './Potion'
 import { PotionOfExperience } from './PotionOfExperience'
 import { PotionOfHealing } from './PotionOfHealing'

@@ -32,7 +32,13 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Potion } from '@/pixeldungeon/items/potions/Potion'
 import { PotionOfExperience } from '@/pixeldungeon/items/potions/PotionOfExperience'
+import '@/pixeldungeon/items/potions/PotionKinds'
 import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
+import { PotionOfInvisibility } from '@/pixeldungeon/items/potions/PotionOfInvisibility'
+import { PotionOfLevitation } from '@/pixeldungeon/items/potions/PotionOfLevitation'
+import { PotionOfMight } from '@/pixeldungeon/items/potions/PotionOfMight'
+import { PotionOfMindVision } from '@/pixeldungeon/items/potions/PotionOfMindVision'
+import { PotionOfPurity } from '@/pixeldungeon/items/potions/PotionOfPurity'
 import { PotionOfStrength } from '@/pixeldungeon/items/potions/PotionOfStrength'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -224,7 +230,16 @@ function installControls(canvas: HTMLCanvasElement): void {
         // Demo only: one of each ported potion, unidentified, for testing.
         const hero = Dungeon.hero
         if (hero !== null) {
-          for (const Kind of [PotionOfHealing, PotionOfExperience, PotionOfStrength]) {
+          for (const Kind of [
+            PotionOfHealing,
+            PotionOfExperience,
+            PotionOfStrength,
+            PotionOfLevitation,
+            PotionOfMindVision,
+            PotionOfPurity,
+            PotionOfInvisibility,
+            PotionOfMight,
+          ]) {
             new Kind().collect(hero.belongings.backpack)
           }
           GLog.i('Demo: three potions added to your pack')

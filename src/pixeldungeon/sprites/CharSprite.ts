@@ -20,6 +20,7 @@ import { notPorted, skipped } from '@/java/notPorted'
 import type { Emitter } from '@/watabou/noosa/particles/Emitter'
 import { Game } from '@/watabou/noosa/Game'
 import { Animation, MovieClip, type AnimationListener } from '@/watabou/noosa/MovieClip'
+import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
 import { PosTweener } from '@/watabou/noosa/tweeners/PosTweener'
 import { Tweener, type TweenerListener } from '@/watabou/noosa/tweeners/Tweener'
 import type { Visual } from '@/watabou/noosa/Visual'
@@ -225,6 +226,9 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
     this.flashTime = CharSprite.FLASH_INTERVAL
   }
 
+  /** Upstream's PotionOfInvisibility.ALPHA. */
+  private static readonly INVISIBLE_ALPHA = 0.4
+
   public add(state: CharSpriteState): void {
     switch (state) {
       case 'BURNING':
@@ -234,7 +238,13 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
         skipped('CharSprite.add(LEVITATING) jet emitter')
         break
       case 'INVISIBLE':
-        skipped('CharSprite.add(INVISIBLE) PotionOfInvisibility.melt')
+        // Upstream calls PotionOfInvisibility.melt; a sprite base class cannot
+        // import an item, so the same fade lives here.
+        if (this.parent !== null) {
+          this.parent.add(new AlphaTweener(this, CharSprite.INVISIBLE_ALPHA, 0.4))
+        } else {
+          this.setAlpha(CharSprite.INVISIBLE_ALPHA)
+        }
         break
       case 'PARALYSED':
         this.paused = true

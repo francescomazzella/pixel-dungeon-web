@@ -44,7 +44,14 @@ import { WarHammer } from '@/pixeldungeon/items/weapon/melee/WarHammer'
 import { Gold } from './Gold'
 import { Potion } from './potions/Potion'
 import { PotionOfExperience } from './potions/PotionOfExperience'
+// The kind list assigns each potion its colour; load it before building one.
+import './potions/PotionKinds'
 import { PotionOfHealing } from './potions/PotionOfHealing'
+import { PotionOfInvisibility } from './potions/PotionOfInvisibility'
+import { PotionOfLevitation } from './potions/PotionOfLevitation'
+import { PotionOfMight } from './potions/PotionOfMight'
+import { PotionOfMindVision } from './potions/PotionOfMindVision'
+import { PotionOfPurity } from './potions/PotionOfPurity'
 import { PotionOfStrength } from './potions/PotionOfStrength'
 import { Item } from './Item'
 
@@ -116,8 +123,17 @@ export class Generator {
       // over healing, experience, toxic gas, paralytic gas, liquid flame,
       // levitation, strength, mind vision, purity, invisibility, might, frost.
       // Strength and might are 0 there too: the level spawns those on a quota.
-      classes: [PotionOfHealing, PotionOfExperience, PotionOfStrength],
-      probs: [45, 4, 0],
+      classes: [
+        PotionOfHealing,
+        PotionOfExperience,
+        PotionOfLevitation,
+        PotionOfStrength,
+        PotionOfMindVision,
+        PotionOfPurity,
+        PotionOfInvisibility,
+        PotionOfMight,
+      ],
+      probs: [45, 4, 10, 0, 20, 12, 10, 0],
     },
     SCROLL: { prob: 40, superClass: null, classes: [], probs: [] },
     WAND: { prob: 4, superClass: null, classes: [], probs: [] },

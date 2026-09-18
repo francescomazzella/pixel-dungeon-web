@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-import { idiv, toInt } from '@/java/lang'
+import { idiv, toInt, type Type } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -33,6 +33,8 @@ import { Actor } from '../Actor'
 import { Belongings } from './Belongings'
 import { late } from '@/pixeldungeon/late'
 import type { Buff } from '@/pixeldungeon/actors/buffs/Buff'
+import { GasesImmunity } from '@/pixeldungeon/actors/buffs/GasesImmunity'
+import { Invisibility } from '@/pixeldungeon/actors/buffs/Invisibility'
 import { AttackIndicator } from '@/pixeldungeon/ui/AttackIndicator'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import type { Heap } from '@/pixeldungeon/items/Heap'
@@ -130,6 +132,10 @@ export class Hero extends Char {
   }
 
   /** The worn armour's tier, which picks the sprite row. 0 while nothing is worn. */
+  public override immunities(): Set<Type> {
+    return this.buff(GasesImmunity) === null ? super.immunities() : GasesImmunity.IMMUNITIES
+  }
+
   public className(): string {
     // HeroClasses through `late`: HeroClass imports the starting items.
     return this.subClass === 'NONE'
@@ -637,8 +643,7 @@ export class Hero extends Char {
   public override onAttackComplete(): void {
     AttackIndicator.target(this.enemy)
 
-    // Upstream also dispels the hero's invisibility here.
-    skipped('Hero.onAttackComplete Invisibility.dispel')
+    Invisibility.dispel()
 
     if (this.enemy !== null) {
       this.attack(this.enemy)

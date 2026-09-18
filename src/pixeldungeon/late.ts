@@ -24,6 +24,8 @@ import type { Generator } from './items/Generator'
 import type { Armor } from './items/armor/Armor'
 import type { Gold } from './items/Gold'
 import type { PotionKinds } from './items/potions/PotionKinds'
+import type { Awareness } from './actors/buffs/Awareness'
+import type { MindVision } from './actors/buffs/MindVision'
 import type { Weapon } from './items/weapon/Weapon'
 import type { MeleeWeapon } from './items/weapon/melee/MeleeWeapon'
 import type { QuickSlot } from './ui/QuickSlot'
@@ -75,6 +77,13 @@ interface LateBound {
   Gold: typeof Gold
   /** Potion reads its kind list from here; the list imports every potion. */
   PotionKinds: typeof PotionKinds
+  /**
+   * Level's field of view asks whether these are active. A buff extends Actor,
+   * and Level sits in the Actor/Char/Level cluster, so importing one here makes
+   * `class Buff extends Actor` run before Actor exists.
+   */
+  MindVision: typeof MindVision
+  Awareness: typeof Awareness
 }
 
 const bound: Partial<LateBound> = {}
@@ -124,6 +133,24 @@ export const late: LateBound = {
   get PotionKinds() {
     return need('PotionKinds')
   },
+  get MindVision() {
+    return need('MindVision')
+  },
+  get Awareness() {
+    return need('Awareness')
+  },
+}
+
+/**
+ * The binding if its module has loaded, else null.
+ *
+ * `late.X` throws when unbound, which is right for a class that must be there.
+ * Some lookups are asked speculatively — Level's field of view asks about
+ * Awareness on every observe, whether or not anything can grant it — and those
+ * use this instead.
+ */
+export function optionalLate<K extends keyof LateBound>(name: K): LateBound[K] | null {
+  return (bound[name] as LateBound[K] | undefined) ?? null
 }
 
 export function bindLate<K extends keyof LateBound>(name: K, value: LateBound[K]): void {

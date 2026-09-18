@@ -24,6 +24,7 @@ import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
+import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { SparseArray } from '@/watabou/utils/SparseArray'
@@ -39,7 +40,7 @@ import { Chasm } from './features/Chasm'
 import { Door } from './features/Door'
 import { HighGrass } from './features/HighGrass'
 import { Painter } from './painters/Painter'
-import { bindLate, late } from '@/pixeldungeon/late'
+import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
 import { Terrain } from './Terrain'
 
 export type Feeling = 'NONE' | 'CHASM' | 'WATER' | 'GRASS'
@@ -776,8 +777,15 @@ export abstract class Level implements Bundlable {
       fieldOfView.fill(false)
     }
 
-    // Upstream widens this with MindVision's distance.
-    const sense = 1
+    let sense = 1
+    if (c.isAlive()) {
+      const mindVision = optionalLate('MindVision')
+      if (mindVision !== null) {
+        for (const b of c.buffsOf(mindVision)) {
+          sense = Math.max(b.distance, sense)
+        }
+      }
+    }
 
     if ((sighted && sense > 1) || !sighted) {
       const ax = Math.max(0, cx - sense)
@@ -797,9 +805,37 @@ export abstract class Level implements Bundlable {
     }
 
     if (c.isAlive()) {
-      // Upstream reveals mobs under MindVision, mobs two cells from a Huntress,
-      // and heaps under Awareness.
-      skipped('Level.updateFieldOfView MindVision/Huntress/Awareness reveals')
+      const reveal = (p: number): void => {
+        fieldOfView[p] = true
+        fieldOfView[p + 1] = true
+        fieldOfView[p - 1] = true
+        fieldOfView[p + WIDTH + 1] = true
+        fieldOfView[p + WIDTH - 1] = true
+        fieldOfView[p - WIDTH + 1] = true
+        fieldOfView[p - WIDTH - 1] = true
+        fieldOfView[p + WIDTH] = true
+        fieldOfView[p - WIDTH] = true
+      }
+
+      const mindVisionKind = optionalLate('MindVision')
+      if (mindVisionKind !== null && c.buff(mindVisionKind) !== null) {
+        for (const mob of this.mobs) {
+          reveal(mob.pos)
+        }
+      } else if (c === (Dungeon.hero as Char | null) && (c as Hero).heroClass === 'HUNTRESS') {
+        for (const mob of this.mobs) {
+          if (Level.distance(c.pos, mob.pos) === 2) {
+            reveal(mob.pos)
+          }
+        }
+      }
+
+      const awareness = optionalLate('Awareness')
+      if (awareness !== null && c.buff(awareness) !== null) {
+        for (const heap of this.heaps.values()) {
+          reveal(heap.pos)
+        }
+      }
     }
 
     return fieldOfView

@@ -23,6 +23,11 @@ import { bindLate } from '@/pixeldungeon/late'
 import type { Potion } from './Potion'
 import { PotionOfExperience } from './PotionOfExperience'
 import { PotionOfHealing } from './PotionOfHealing'
+import { PotionOfInvisibility } from './PotionOfInvisibility'
+import { PotionOfLevitation } from './PotionOfLevitation'
+import { PotionOfMight } from './PotionOfMight'
+import { PotionOfMindVision } from './PotionOfMindVision'
+import { PotionOfPurity } from './PotionOfPurity'
 import { PotionOfStrength } from './PotionOfStrength'
 
 /**
@@ -37,12 +42,21 @@ export class PotionKinds {
   private constructor() {}
 
   public static all(): NoArgType<Potion>[] {
-    // Upstream also lists ToxicGas, LiquidFlame, ParalyticGas, Levitation,
-    // MindVision, Purity, Invisibility, Might and Frost, between Experience and
-    // Strength; each needs buffs or blobs that are not ported.
-    skipped('PotionKinds.all (nine potions still unported)')
+    // Upstream's order, minus the four that need blobs: ToxicGas and
+    // LiquidFlame (after Experience), ParalyticGas (after Strength) and Frost
+    // (last). The order matters: it is what assigns the colours.
+    skipped('PotionKinds.all (four gas and flame potions still unported)')
 
-    return [PotionOfHealing, PotionOfExperience, PotionOfStrength]
+    return [
+      PotionOfHealing,
+      PotionOfExperience,
+      PotionOfStrength,
+      PotionOfLevitation,
+      PotionOfMindVision,
+      PotionOfPurity,
+      PotionOfInvisibility,
+      PotionOfMight,
+    ]
   }
 }
 
