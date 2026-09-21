@@ -19,7 +19,11 @@
 
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Char } from '@/pixeldungeon/actors/Char'
+import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { FrozenCarpaccio } from '@/pixeldungeon/items/food/FrozenCarpaccio'
+import { MysteryMeat } from '@/pixeldungeon/items/food/MysteryMeat'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { Buff } from './Buff'
 import { Burning } from './Burning'
@@ -35,8 +39,17 @@ export class Frost extends FlavourBuff {
       target.paralysed = true
       Buff.detachFrom(target, Burning)
 
-      // Upstream also turns the hero's mystery meat into frozen carpaccio.
-      skipped('Frost.attachTo (needs MysteryMeat)')
+      if (target === (Dungeon.hero as Char | null)) {
+        const hero = target as Hero
+        let item = hero.belongings.randomUnequipped()
+        if (item instanceof MysteryMeat) {
+          item = item.detach(hero.belongings.backpack)
+          const carpaccio = new FrozenCarpaccio()
+          if (!carpaccio.collect(hero.belongings.backpack)) {
+            Dungeon.level.drop(carpaccio, target.pos).sprite?.drop()
+          }
+        }
+      }
 
       return true
     } else {

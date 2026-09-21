@@ -23,7 +23,7 @@ import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
-import { optionalLate } from '@/pixeldungeon/late'
+import { late, optionalLate } from '@/pixeldungeon/late'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { Speck } from '@/pixeldungeon/effects/Speck'
@@ -41,9 +41,9 @@ export type HeapType =
  * The items lying on one cell.
  *
  * PARTIAL PORT — vertical slice. Ported: the stack itself, its image and glow,
- * dropping, picking up, and opening. Not ported: burning and freezing (need
- * Scroll, MysteryMeat and the particle effects), alchemy (`transmute`), and the
- * mimics and wraiths that some container types spawn.
+ * dropping, picking up, opening, and burning and freezing (scrolls and meat).
+ * Not ported: dewdrops evaporating, alchemy (`transmute`), and the mimics and
+ * wraiths that some container types spawn.
  */
 export class Heap implements Bundlable {
   private static readonly FADE_TIME = 0.6
@@ -186,8 +186,16 @@ export class Heap implements Bundlable {
         burnt = true
       }
     }
-    // Upstream also evaporates dewdrops and chargrills mystery meat.
-    skipped('Heap.burn Dewdrop and MysteryMeat')
+    // The meats come through `late` too, for the same reason.
+    const meat = optionalLate('MysteryMeat')
+    for (const item of [...this.items]) {
+      if (meat !== null && item instanceof meat) {
+        this.replace(item, late.ChargrilledMeat.cook(item))
+        burnt = true
+      }
+    }
+    // Upstream also evaporates dewdrops, which are not ported.
+    skipped('Heap.burn Dewdrop')
 
     if (burnt || evaporated) {
       if (Dungeon.visible[this.pos]) {
@@ -214,8 +222,22 @@ export class Heap implements Bundlable {
       return
     }
 
-    // Upstream turns mystery meat into frozen carpaccio; food is not ported.
-    skipped('Heap.freeze contents (needs MysteryMeat)')
+    let frozen = false
+    const meat = optionalLate('MysteryMeat')
+    for (const item of [...this.items]) {
+      if (meat !== null && item instanceof meat) {
+        this.replace(item, late.FrozenCarpaccio.cook(item))
+        frozen = true
+      }
+    }
+
+    if (frozen) {
+      if (this.isEmpty()) {
+        this.destroy()
+      } else if (this.sprite !== null) {
+        this.sprite.view(this.image(), this.glowing())
+      }
+    }
   }
 
   public static burnFX(pos: number): void {

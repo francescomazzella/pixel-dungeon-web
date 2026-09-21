@@ -26,6 +26,9 @@ import type { Gold } from './items/Gold'
 import type { PotionKinds } from './items/potions/PotionKinds'
 import type { ScrollKinds } from './items/scrolls/ScrollKinds'
 import type { Scroll } from './items/scrolls/Scroll'
+import type { ChargrilledMeat } from './items/food/ChargrilledMeat'
+import type { FrozenCarpaccio } from './items/food/FrozenCarpaccio'
+import type { MysteryMeat } from './items/food/MysteryMeat'
 import type { Amok } from './actors/buffs/Amok'
 import type { Awareness } from './actors/buffs/Awareness'
 import type { Blindness } from './actors/buffs/Blindness'
@@ -88,6 +91,10 @@ interface LateBound {
   ScrollKinds: typeof ScrollKinds
   /** Heap burns scrolls; Level imports Heap, and Scroll imports a buff. */
   Scroll: typeof Scroll
+  /** Heap cooks mystery meat in fire and frost, for the same reason. */
+  MysteryMeat: typeof MysteryMeat
+  ChargrilledMeat: typeof ChargrilledMeat
+  FrozenCarpaccio: typeof FrozenCarpaccio
   /**
    * Level's field of view asks whether these are active. A buff extends Actor,
    * and Level sits in the Actor/Char/Level cluster, so importing one here makes
@@ -163,6 +170,15 @@ export const late: LateBound = {
   },
   get Scroll() {
     return need('Scroll')
+  },
+  get MysteryMeat() {
+    return need('MysteryMeat')
+  },
+  get ChargrilledMeat() {
+    return need('ChargrilledMeat')
+  },
+  get FrozenCarpaccio() {
+    return need('FrozenCarpaccio')
   },
   get MindVision() {
     return need('MindVision')

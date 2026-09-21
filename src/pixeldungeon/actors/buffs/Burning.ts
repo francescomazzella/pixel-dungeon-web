@@ -30,6 +30,8 @@ import { Fire } from '@/pixeldungeon/actors/blobs/Fire'
 import type { Doom, Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Heap } from '@/pixeldungeon/items/Heap'
 import { Scroll } from '@/pixeldungeon/items/scrolls/Scroll'
+import { ChargrilledMeat } from '@/pixeldungeon/items/food/ChargrilledMeat'
+import { MysteryMeat } from '@/pixeldungeon/items/food/MysteryMeat'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
@@ -78,9 +80,15 @@ export class Burning extends Buff implements Doom {
           GLog.w(Burning.TXT_BURNS_UP, String(item))
 
           Heap.burnFX(target.pos)
-        } else if (item !== null) {
-          // Upstream also chargrills mystery meat, which is not ported.
-          skipped('Burning.act MysteryMeat')
+        } else if (item instanceof MysteryMeat) {
+          item = item.detach(hero.belongings.backpack)
+          const steak = new ChargrilledMeat()
+          if (!steak.collect(hero.belongings.backpack)) {
+            Dungeon.level.drop(steak, target.pos).sprite?.drop()
+          }
+          GLog.w(Burning.TXT_BURNS_UP, String(item))
+
+          Heap.burnFX(target.pos)
         }
       } else {
         // Upstream: a thief carrying a stolen scroll loses it.

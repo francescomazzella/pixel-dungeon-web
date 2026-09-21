@@ -60,6 +60,12 @@ import './actors/mobs/Rat'
 
 // items
 import './items/Gold'
+import './items/food/ChargrilledMeat'
+import './items/food/Food'
+import './items/food/FrozenCarpaccio'
+import './items/food/MysteryMeat'
+import './items/food/OverpricedRation'
+import './items/food/Pasty'
 import './items/armor/ClothArmor'
 // The kind list decides which colour each potion wears; Potion reads it through `late`.
 import './items/potions/PotionKinds'

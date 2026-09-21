@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { Food } from '@/pixeldungeon/items/food/Food'
 import { skipped } from '@/java/notPorted'
 import { Assets } from '@/pixeldungeon/Assets'
 import { bindLate } from '@/pixeldungeon/late'
@@ -35,7 +36,7 @@ export type HeroClass = (typeof HERO_CLASSES)[number]
  * Upstream is an enum with methods; here the enum is a string union and the
  * methods are statics taking the value.
  *
- * PARTIAL PORT — vertical slice: each class is armed and armoured, but the food,
+ * PARTIAL PORT — vertical slice: each class is armed, armoured and fed, but the
  * keyring, darts, wand, ring and starting scrolls of `initCommon` and the class
  * initialisers need the item packages that are not ported yet.
  */
@@ -71,7 +72,9 @@ export class HeroClasses {
     hero.belongings.armor = new ClothArmor()
     hero.belongings.armor.identify()
 
-    skipped('HeroClass.initCommon Food and Keyring')
+    // Upstream collects into Dungeon.hero's pack, which is this hero's.
+    new Food().identify().collect(hero.belongings.backpack)
+    skipped('HeroClass.initCommon Keyring (needs keys)')
   }
 
   private static initWarrior(hero: Hero): void {

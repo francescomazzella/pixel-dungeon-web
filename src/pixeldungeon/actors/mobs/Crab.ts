@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { MysteryMeat } from '@/pixeldungeon/items/food/MysteryMeat'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
@@ -36,8 +37,7 @@ export class Crab extends Mob {
     this.EXP = 3
     this.maxLvl = 9
 
-    // Upstream drops a MysteryMeat; the food package is not ported.
-    skipped('Crab loot (needs MysteryMeat)')
+    this.loot = new MysteryMeat()
     this.lootChance = 0.167
   }
 

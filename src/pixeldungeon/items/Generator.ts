@@ -41,6 +41,9 @@ import { ShortSword } from '@/pixeldungeon/items/weapon/melee/ShortSword'
 import { Spear } from '@/pixeldungeon/items/weapon/melee/Spear'
 import { Sword } from '@/pixeldungeon/items/weapon/melee/Sword'
 import { WarHammer } from '@/pixeldungeon/items/weapon/melee/WarHammer'
+import { Food } from './food/Food'
+import { MysteryMeat } from './food/MysteryMeat'
+import { Pasty } from './food/Pasty'
 import { Gold } from './Gold'
 import { Potion } from './potions/Potion'
 import { PotionOfExperience } from './potions/PotionOfExperience'
@@ -102,8 +105,8 @@ interface CategoryTable {
 /**
  * Rolls random items.
  *
- * PARTIAL PORT — vertical slice. Weapons, armour, gold, potions and scrolls
- * are real; the wand, ring, seed, food and misc packages are not ported, so
+ * PARTIAL PORT — vertical slice. Weapons, armour, gold, potions, scrolls and
+ * food are real; the wand, ring, seed and misc packages are not ported, so
  * those categories carry no classes and rolling one throws. The missile weapons are
  * likewise absent from the weapon table.
  */
@@ -178,7 +181,13 @@ export class Generator {
     WAND: { prob: 4, superClass: null, classes: [], probs: [] },
     RING: { prob: 2, superClass: null, classes: [], probs: [] },
     SEED: { prob: 5, superClass: null, classes: [], probs: [] },
-    FOOD: { prob: 0, superClass: null, classes: [], probs: [] },
+    FOOD: {
+      // 0: food is never rolled at random; each level spawns one on a quota.
+      prob: 0,
+      superClass: Food,
+      classes: [Food, Pasty, MysteryMeat],
+      probs: [4, 1, 0],
+    },
     GOLD: { prob: 50, superClass: Gold, classes: [Gold], probs: [1] },
     MISC: { prob: 5, superClass: Item, classes: [], probs: [] },
   }
