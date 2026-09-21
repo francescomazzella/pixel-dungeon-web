@@ -25,8 +25,11 @@ import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Blindness } from './Blindness'
+import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { Buff } from './Buff'
 import { GasesImmunity } from './GasesImmunity'
+import { Hunger } from './Hunger'
+import { Regeneration } from './Regeneration'
 import { Invisibility } from './Invisibility'
 import { Levitation } from './Levitation'
 import { MindVision } from './MindVision'
@@ -180,5 +183,49 @@ describe('blindness', () => {
     buff.detach()
     Dungeon.level.updateFieldOfView(hero)
     expect(seen()).toBe(before)
+  })
+})
+
+describe('hunger', () => {
+  /** A buff's turn; `act` is protected upstream too. */
+  const turn = (buff: Buff): void => {
+    ;(buff as unknown as { act(): boolean }).act()
+  }
+
+  it('comes with living, and fills up to hungry and then starving', () => {
+    const hero = newGame()
+    hero.live()
+    const hunger = hero.buff(Hunger) as Hunger
+    expect(hero.buff(Regeneration)).not.toBeNull()
+
+    expect(hunger.icon()).toBe(BuffIndicator.NONE)
+    for (let i = 0; i < 26; i++) {
+      turn(hunger)
+    }
+    expect(hunger.icon()).toBe(BuffIndicator.HUNGER)
+    expect(hero.isStarving()).toBe(false)
+
+    for (let i = 0; i < 10; i++) {
+      turn(hunger)
+    }
+    expect(hero.isStarving()).toBe(true)
+    expect(hunger.icon()).toBe(BuffIndicator.STARVATION)
+
+    hunger.satisfy(Hunger.HUNGRY)
+    expect(hero.isStarving()).toBe(false)
+  })
+
+  it('stops regeneration while starving', () => {
+    const hero = newGame()
+    hero.live()
+    const regeneration = hero.buff(Regeneration) as Regeneration
+    hero.HP = 1
+
+    turn(regeneration)
+    expect(hero.HP).toBe(2)
+
+    ;(hero.buff(Hunger) as Hunger).satisfy(-Hunger.STARVING)
+    turn(regeneration)
+    expect(hero.HP).toBe(2)
   })
 })

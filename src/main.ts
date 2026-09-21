@@ -109,6 +109,7 @@ function newLevel(depth: number): void {
     Dungeon.hero = new Hero()
     // Upstream does this in Dungeon.init, which is not ported yet.
     HeroClasses.initHero('WARRIOR', Dungeon.hero)
+    Dungeon.hero.live()
   }
 
   Actor.clear()

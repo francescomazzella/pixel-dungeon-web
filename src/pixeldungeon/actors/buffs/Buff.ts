@@ -16,7 +16,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import type { NoArgType, Type } from '@/java/lang'
 import { Actor } from '../Actor'
 import type { Char } from '../Char'
@@ -51,8 +50,7 @@ export class Buff extends Actor {
   }
 
   public icon(): number {
-    // BuffIndicator.NONE; the indicator UI is not ported yet.
-    skipped('Buff.icon / BuffIndicator')
+    // BuffIndicator.NONE, spelled out: the UI sits downstream of every Actor.
     return -1
   }
 

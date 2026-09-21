@@ -32,14 +32,17 @@ import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { Actor } from '../Actor'
 import { Belongings } from './Belongings'
 import { late } from '@/pixeldungeon/late'
-import type { Buff } from '@/pixeldungeon/actors/buffs/Buff'
+import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Blindness } from '@/pixeldungeon/actors/buffs/Blindness'
 import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
 import { GasesImmunity } from '@/pixeldungeon/actors/buffs/GasesImmunity'
+import { Hunger } from '@/pixeldungeon/actors/buffs/Hunger'
+import { Regeneration } from '@/pixeldungeon/actors/buffs/Regeneration'
 import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
 import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
 import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
 import { Invisibility } from '@/pixeldungeon/actors/buffs/Invisibility'
+import { Speck } from '@/pixeldungeon/effects/Speck'
 import { AttackIndicator } from '@/pixeldungeon/ui/AttackIndicator'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import type { Heap } from '@/pixeldungeon/items/Heap'
@@ -83,6 +86,10 @@ export class Hero extends Char {
   public static readonly STARTING_STR = 10
 
   private static readonly TXT_LEVEL_UP = 'level up!'
+  private static readonly TXT_LOCKED_CHEST = "This chest is locked and you don't have matching key"
+
+  /** Upstream `Key.TIME_TO_UNLOCK`; the keys package is not ported. */
+  private static readonly TIME_TO_UNLOCK = 1
   private static readonly TXT_NEW_LEVEL =
     'Welcome to level %d! Now you are healthier and more focused. ' +
     "It's easier for you to hit enemies and dodge their attacks."
@@ -216,7 +223,7 @@ export class Hero extends Char {
       } else if (action instanceof PickUp) {
         return this.actPickUp(action)
       } else if (action instanceof OpenChest) {
-        notPorted('Hero.actOpenChest (needs items)')
+        return this.actOpenChest(action)
       } else if (action instanceof Unlock) {
         notPorted('Hero.actUnlock (needs keys)')
       } else if (action instanceof Descend) {
@@ -308,6 +315,49 @@ export class Hero extends Char {
       }
       this.becomeReady()
 
+      return false
+    }
+  }
+
+  /**
+   * PARTIAL: keys are not ported, so a locked or crystal chest is always
+   * "locked and you don't have matching key".
+   */
+  private actOpenChest(action: OpenChest): boolean {
+    const dst = action.dst
+    if (Level.adjacent(this.pos, dst) || this.pos === dst) {
+      const heap = Dungeon.level.heaps.get(dst)
+      if (heap !== null && heap.type !== 'HEAP' && heap.type !== 'FOR_SALE') {
+        if (heap.type === 'LOCKED_CHEST' || heap.type === 'CRYSTAL_CHEST') {
+          skipped('Hero.actOpenChest golden keys (needs keys)')
+          GLog.w(Hero.TXT_LOCKED_CHEST)
+          this.becomeReady()
+          return false
+        }
+
+        switch (heap.type) {
+          case 'TOMB':
+            Sample.INSTANCE.play(Assets.SND_TOMB)
+            Camera.main.shake(1, 0.5)
+            break
+          case 'SKELETON':
+            break
+          default:
+            Sample.INSTANCE.play(Assets.SND_UNLOCK)
+        }
+
+        // Upstream: Key.TIME_TO_UNLOCK.
+        this.spend(Hero.TIME_TO_UNLOCK)
+        this.sprite?.operate(dst)
+      } else {
+        this.becomeReady()
+      }
+
+      return false
+    } else if (this.getCloser(dst)) {
+      return true
+    } else {
+      this.becomeReady()
       return false
     }
   }
@@ -533,7 +583,13 @@ export class Hero extends Char {
     }
 
     if (this.subClass === 'WARLOCK') {
-      skipped('Hero.earnExp Warlock soul mark healing (needs Hunger)')
+      const value = Math.min(this.HT - this.HP, 1 + idiv(Dungeon.depth - 1, 5))
+      if (value > 0) {
+        this.HP += value
+        this.sprite?.emitter()?.burst(Speck.factory(Speck.HEALING), 1)
+      }
+
+      ;(this.buff(Hunger) as Hunger).satisfy(10)
     }
   }
 
@@ -674,12 +730,31 @@ export class Hero extends Char {
   }
 
   public override onOperateComplete(): void {
-    notPorted('Hero.onOperateComplete (needs items)')
+    if (this.curAction instanceof Unlock) {
+      // Upstream spends the key and opens the door; keys are not ported, so
+      // actUnlock never gets this far.
+      skipped('Hero.onOperateComplete Unlock (needs keys)')
+    } else if (this.curAction instanceof OpenChest) {
+      // Upstream also spends the key here; only unlocked chests get this far.
+      const heap = Dungeon.level.heaps.get(this.curAction.dst) as Heap
+      if (heap.type === 'SKELETON') {
+        Sample.INSTANCE.play(Assets.SND_BONES)
+      }
+      heap.open(this)
+    }
+    this.curAction = null
+
+    super.onOperateComplete()
   }
 
   public isStarving(): boolean {
-    skipped('Hero.isStarving (needs Hunger)')
-    return false
+    return (this.buff(Hunger) as Hunger).isStarving()
+  }
+
+  /** Upstream calls this from Dungeon.init, and again when a saved hero is restored. */
+  public live(): void {
+    Buff.affect(this, Regeneration)
+    Buff.affect(this, Hunger)
   }
 
   public rest(tillHealthy: boolean): void {
