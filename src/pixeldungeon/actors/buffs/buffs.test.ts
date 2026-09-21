@@ -24,6 +24,7 @@ import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
+import { Blindness } from './Blindness'
 import { Buff } from './Buff'
 import { GasesImmunity } from './GasesImmunity'
 import { Invisibility } from './Invisibility'
@@ -160,5 +161,24 @@ describe('gas immunity', () => {
 
     buff.detach()
     expect(hero.immunities()).not.toBe(GasesImmunity.IMMUNITIES)
+  })
+})
+
+describe('blindness', () => {
+  it('shrinks sight to the cells next to him, and gives it back', () => {
+    const hero = newGame()
+    const seen = (): number => Level.fieldOfView.filter(Boolean).length
+
+    Dungeon.level.updateFieldOfView(hero)
+    const before = seen()
+
+    const buff = Buff.affectFor(hero, Blindness, 5) as Blindness
+    Dungeon.level.updateFieldOfView(hero)
+    expect(seen()).toBeLessThanOrEqual(9)
+    expect(seen()).toBeLessThan(before)
+
+    buff.detach()
+    Dungeon.level.updateFieldOfView(hero)
+    expect(seen()).toBe(before)
   })
 })

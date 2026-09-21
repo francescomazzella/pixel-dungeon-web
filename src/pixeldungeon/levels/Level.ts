@@ -800,10 +800,10 @@ export abstract class Level implements Bundlable {
     const cx = c.pos % WIDTH
     const cy = idiv(c.pos, WIDTH)
 
-    // Upstream: sighted unless Blindness or Shadows is active. Neither buff is
-    // ported yet, so only the alive check applies.
-    skipped('Level.updateFieldOfView Blindness/Shadows')
-    const sighted = c.isAlive()
+    // Upstream also counts Shadows, which is not ported.
+    skipped('Level.updateFieldOfView Shadows')
+    const blindness = optionalLate('Blindness')
+    const sighted = (blindness === null || c.buff(blindness) === null) && c.isAlive()
     if (sighted) {
       ShadowCaster.castShadow(cx, cy, fieldOfView, c.viewDistance)
     } else {

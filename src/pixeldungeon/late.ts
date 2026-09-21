@@ -24,8 +24,11 @@ import type { Generator } from './items/Generator'
 import type { Armor } from './items/armor/Armor'
 import type { Gold } from './items/Gold'
 import type { PotionKinds } from './items/potions/PotionKinds'
+import type { Amok } from './actors/buffs/Amok'
 import type { Awareness } from './actors/buffs/Awareness'
+import type { Blindness } from './actors/buffs/Blindness'
 import type { MindVision } from './actors/buffs/MindVision'
+import type { Rage } from './actors/buffs/Rage'
 import type { Weapon } from './items/weapon/Weapon'
 import type { MeleeWeapon } from './items/weapon/melee/MeleeWeapon'
 import type { QuickSlot } from './ui/QuickSlot'
@@ -86,6 +89,10 @@ interface LateBound {
    */
   MindVision: typeof MindVision
   Awareness: typeof Awareness
+  Blindness: typeof Blindness
+  /** Dungeon.findPath lets these walk through traps, as flying does. */
+  Amok: typeof Amok
+  Rage: typeof Rage
   /**
    * CharSprite borrows a pooled emitter from the scene. GameScene builds the
    * sprites, so importing it here is exactly the cycle this module exists for.
@@ -150,6 +157,15 @@ export const late: LateBound = {
   },
   get Awareness() {
     return need('Awareness')
+  },
+  get Blindness() {
+    return need('Blindness')
+  },
+  get Amok() {
+    return need('Amok')
+  },
+  get Rage() {
+    return need('Rage')
   },
   get GameScene() {
     return need('GameScene')

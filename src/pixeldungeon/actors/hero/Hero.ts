@@ -33,7 +33,12 @@ import { Actor } from '../Actor'
 import { Belongings } from './Belongings'
 import { late } from '@/pixeldungeon/late'
 import type { Buff } from '@/pixeldungeon/actors/buffs/Buff'
+import { Blindness } from '@/pixeldungeon/actors/buffs/Blindness'
+import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
 import { GasesImmunity } from '@/pixeldungeon/actors/buffs/GasesImmunity'
+import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
+import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
+import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
 import { Invisibility } from '@/pixeldungeon/actors/buffs/Invisibility'
 import { AttackIndicator } from '@/pixeldungeon/ui/AttackIndicator'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
@@ -260,9 +265,24 @@ export class Hero extends Char {
   public override add(buff: Buff): void {
     super.add(buff)
 
-    // Upstream announces each hero buff here ("You are charmed!", ...) and lights
-    // up the sprite for Light; those buffs are not ported.
-    skipped('Hero.add(Buff) announcements')
+    // Upstream's chain, in its order. Ooze, Weakness, Fury, Charm, Cripple,
+    // Bleeding, Vertigo and Light are not ported.
+    if (this.sprite !== null) {
+      if (buff instanceof Burning) {
+        GLog.w('You catch fire!')
+        this.interrupt()
+      } else if (buff instanceof Paralysis) {
+        GLog.w('You are paralysed!')
+        this.interrupt()
+      } else if (buff instanceof Poison) {
+        GLog.w('You are poisoned!')
+        this.interrupt()
+      } else if (buff instanceof Roots) {
+        GLog.w("You can't move!")
+      } else if (buff instanceof Blindness) {
+        GLog.w('You are blinded!')
+      }
+    }
 
     BuffIndicator.refreshHero()
   }

@@ -18,7 +18,7 @@
 
 import { notPorted, skipped } from '@/java/notPorted'
 import type { Item } from '@/pixeldungeon/items/Item'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, optionalLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
 import { Level } from './levels/Level'
 import { GameScene } from './scenes/GameScene'
@@ -163,9 +163,10 @@ export class Dungeon {
     }
     const passable = Dungeon.passable
 
-    // Upstream also lets Amok and Rage path through AVOID cells, as flying does.
-    skipped('Dungeon.findPath Amok/Rage')
-    if (ch.flying) {
+    // Amok and Rage come through `late`: they are Actors, and Actor imports Dungeon.
+    const amok = optionalLate('Amok')
+    const rage = optionalLate('Rage')
+    if (ch.flying || (amok !== null && ch.buff(amok) !== null) || (rage !== null && ch.buff(rage) !== null)) {
       BArray.or(pass, Level.avoid, passable)
     } else {
       for (let i = 0; i < Level.LENGTH; i++) {

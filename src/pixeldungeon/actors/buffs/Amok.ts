@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import { FlavourBuff } from './FlavourBuff'
 
 /** Sends a creature berserk: it attacks whatever is nearest, friend or foe. */
@@ -26,3 +27,6 @@ export class Amok extends FlavourBuff {
 }
 
 registerClass('com.watabou.pixeldungeon.actors.buffs.Amok', Amok)
+
+// Dungeon.findPath reads this through `late`; see late.ts.
+bindLate('Amok', Amok)
