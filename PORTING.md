@@ -83,7 +83,7 @@ of them.
 | `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                          |
 | `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                         |
 | `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic and paralytic gas, fire, freezing                           |
-| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and fifteen buffs: the AI's, the potions', the blobs', blindness and rage     |
+| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and seventeen buffs, hunger and regeneration among them                       |
 | `actors/hero`               |     5 | 2,116 |   ◐    | Hero, Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                            |
 | `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; Bestiary, Rat, Gnoll, Crab                                                         |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
@@ -91,7 +91,7 @@ of them.
 | `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                     |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
 | `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack); the pouches need their item kinds                                           |
-| `items/food`                |     6 |   416 |   ☐    |
+| `items/food`                |     6 |   416 |   ☑    | all six: ration, pasty, mystery meat, chargrilled, carpaccio, overpriced ration                 |
 | `items/keys`                |     4 |   200 |   ☐    |
 | `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                            |
 | `items/quest`               |     7 |   533 |   ☐    |
@@ -102,7 +102,7 @@ of them.
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
 | `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                              |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, mob press: Level, Room, RegularLevel, SewerLevel                         |
+| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, mob press, item quota: Level, Room, RegularLevel, SewerLevel             |
 | `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part); Chasm stubbed                                                   |
 | `levels/painters`           |    25 | 2,181 |   ◐    | 6 of 25: Painter, Standard, Entrance, Exit, Tunnel, Passage                                     |
 | `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects |
@@ -180,6 +180,12 @@ of them.
   `Blindness` and `Rage`, the effects they show (`Flare`, `SpellSprite`,
   `Identification`, shadow and energy particles), `Hero.add`'s announcements,
   and fire burning scrolls in the pack and on the floor.
+
+- Food and hunger: `Hunger` and `Regeneration` (attached by `Hero.live`), all
+  six foods, fire and frost cooking mystery meat, the starting ration, crab
+  loot, the FOOD table, and the level's item quota (a meal per floor, strength
+  potions and upgrade and enchantment scrolls on schedule). Also
+  `Hero.actOpenChest` and `onOperateComplete`, so chests and skeletons open.
 
 **Milestone reached (2026-09-21): the dungeon fights dirty.** Gas clouds
 spread and thin out, fire burns down grass and spreads along it, and both are
@@ -288,9 +294,15 @@ only some method bodies are stubbed.
     Mirror Image (needs the `MirrorImage` npc), Enchantment (needs the
     enchantments and glyphs), Recharging (needs wands).
 
-**Next phase:** food and hunger. Throwing items still needs `MissileSprite`,
-and the alarm, lightning, gripping and summoning traps need their own effects
-and buffs.
+12. ~~Food and hunger~~ — done: the hero gets hungry, starves, eats, and
+    heals over time; every floor carries its meal and its quota items.
+
+**Next phase:** the rest of the Sewers — the rare depth-3/4 mobs (`Swarm`,
+`Skeleton`, `Thief`), keys and locked doors, and the stairs
+(`InterlevelScene`, `Dungeon.saveLevel`/`loadLevel`), which turn the
+one-floor demo into a descent; then Goo on depth 5. Throwing items still needs
+`MissileSprite`, and the alarm, lightning, gripping and summoning traps need
+their own effects and buffs.
 
 **Special rooms paint as STANDARD for now.** They appear on almost every level
 (any dead-end room gets a 1-in-2 chance), so a throwing stub would fail nearly
@@ -302,7 +314,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 375 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 391 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
