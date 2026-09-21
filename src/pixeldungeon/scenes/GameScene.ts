@@ -24,7 +24,9 @@ import { SkinnedBlock } from '@/watabou/noosa/SkinnedBlock'
 import { Music } from '@/watabou/noosa/audio/Music'
 import { Emitter } from '@/watabou/noosa/particles/Emitter'
 import { Actor } from '@/pixeldungeon/actors/Actor'
+import type { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
+import { BlobEmitter } from '@/pixeldungeon/effects/BlobEmitter'
 import type { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
@@ -144,13 +146,18 @@ export class GameScene extends PixelScene {
       this.addHeapSprite(heap)
     }
 
-    skipped('GameScene.create plant/blob sprites')
+    skipped('GameScene.create plant sprites')
 
     this.add(this.emitters)
     this.add(this.effects)
 
     this.gases = new Group()
     this.add(this.gases)
+
+    for (const blob of Dungeon.level.blobs.values()) {
+      blob.emitter = null
+      this.addBlobSprite(blob)
+    }
 
     this.fog = new FogOfWar(Level.WIDTH, Level.HEIGHT)
     this.fog.updateVisibility(Dungeon.visible, Dungeon.level.visited, Dungeon.level.mapped)
@@ -283,6 +290,18 @@ export class GameScene extends PixelScene {
     GameScene.scene?.add(wnd)
 
     return wnd
+  }
+
+  private addBlobSprite(gas: Blob): void {
+    if (gas.emitter === null) {
+      this.gases.add(new BlobEmitter(gas))
+    }
+  }
+
+  /** Upstream `add( Blob )`. */
+  public static addBlob(gas: Blob): void {
+    Actor.add(gas)
+    GameScene.scene?.addBlobSprite(gas)
   }
 
   private addMobSprite(mob: Mob): void {

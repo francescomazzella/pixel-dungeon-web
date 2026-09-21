@@ -34,12 +34,19 @@
  */
 
 // actors
+import './actors/blobs/Fire'
+import './actors/blobs/ParalyticGas'
+import './actors/blobs/ToxicGas'
 import './actors/buffs/Amok'
 import './actors/buffs/Awareness'
+import './actors/buffs/Burning'
+import './actors/buffs/Frost'
 import './actors/buffs/GasesImmunity'
 import './actors/buffs/Invisibility'
 import './actors/buffs/Levitation'
 import './actors/buffs/MindVision'
+import './actors/buffs/Paralysis'
+import './actors/buffs/Poison'
 import './actors/buffs/Roots'
 import './actors/buffs/Sleep'
 import './actors/buffs/Terror'

@@ -761,4 +761,36 @@ export class Hero extends Char {
   public override next(): void {
     super.next()
   }
+
+  /**
+   * PARTIAL PORT: upstream auto-drinks a dew vial, resurrects from an ankh,
+   * leaves bones, drops the pack around the corpse and shows the game-over
+   * screen. What is ported is the part that makes a death say why it happened.
+   */
+  public override die(cause: unknown): void {
+    this.curAction = null
+
+    skipped('Hero.die (DewVial, Ankh, Bones, WndResurrect, gameOver)')
+
+    Actor.fixTime()
+    super.die(cause)
+
+    if (isDoom(cause)) {
+      cause.onDeath()
+    }
+  }
+}
+
+/**
+ * Upstream `Hero.Doom`: something that killed the hero and wants to say so.
+ *
+ * Java asks `cause instanceof Hero.Doom`; TypeScript interfaces leave nothing
+ * behind at runtime, so the check is structural.
+ */
+export interface Doom {
+  onDeath(): void
+}
+
+export function isDoom(cause: unknown): cause is Doom {
+  return typeof (cause as Doom | null)?.onDeath === 'function'
 }

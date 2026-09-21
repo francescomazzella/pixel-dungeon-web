@@ -20,8 +20,10 @@
 import type { Type } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
+import { ToxicGas } from '@/pixeldungeon/actors/blobs/ToxicGas'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { Paralysis } from './Paralysis'
 
 /** Briefly immune to what gases do. */
 export class GasesImmunity extends FlavourBuff {
@@ -35,11 +37,21 @@ export class GasesImmunity extends FlavourBuff {
     return 'Immune to gases'
   }
 
-  /** Upstream lists Paralysis, ToxicGas and Vertigo; none is ported yet. */
-  public static readonly IMMUNITIES: Set<Type> = (() => {
-    skipped('GasesImmunity.IMMUNITIES (needs Paralysis, ToxicGas, Vertigo)')
-    return new Set<Type>()
-  })()
+  private static immunities: Set<Type> | null = null
+
+  /**
+   * Upstream lists Paralysis, ToxicGas and Vertigo, and builds the set in a
+   * static block. Built on first use instead: the classes in it sit on a cycle
+   * back to this module, so reading them at module-evaluation time would be
+   * the hazard PORTING.md describes.
+   */
+  public static get IMMUNITIES(): Set<Type> {
+    if (GasesImmunity.immunities === null) {
+      skipped('GasesImmunity.IMMUNITIES (Vertigo not ported)')
+      GasesImmunity.immunities = new Set<Type>([Paralysis, ToxicGas])
+    }
+    return GasesImmunity.immunities
+  }
 }
 
 registerClass('com.watabou.pixeldungeon.actors.buffs.GasesImmunity', GasesImmunity)

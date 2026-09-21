@@ -20,8 +20,13 @@
 import { notPorted, skipped } from '@/java/notPorted'
 import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
 import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
+import { Speck } from '@/pixeldungeon/effects/Speck'
+import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
 import type { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import type { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
@@ -160,11 +165,37 @@ export class Heap implements Bundlable {
   }
 
   public burn(): void {
-    notPorted('Heap.burn (needs Scroll, MysteryMeat and the fire effects)')
+    if (this.type === 'MIMIC') {
+      skipped('Heap.burn mimic (needs Mimic)')
+    }
+    if (this.type !== 'HEAP') {
+      return
+    }
+
+    // Upstream burns up scrolls, evaporates dewdrops and chargrills mystery
+    // meat. None of those items are ported, so nothing in a heap burns yet.
+    skipped('Heap.burn contents (needs Scroll, Dewdrop and MysteryMeat)')
   }
 
   public freeze(): void {
-    notPorted('Heap.freeze (needs MysteryMeat and Frost)')
+    if (this.type === 'MIMIC') {
+      skipped('Heap.freeze mimic (needs Mimic)')
+    }
+    if (this.type !== 'HEAP') {
+      return
+    }
+
+    // Upstream turns mystery meat into frozen carpaccio; food is not ported.
+    skipped('Heap.freeze contents (needs MysteryMeat)')
+  }
+
+  public static burnFX(pos: number): void {
+    CellEmitter.get(pos)?.burst(ElmoParticle.FACTORY, 6)
+    Sample.INSTANCE.play(Assets.SND_BURNING)
+  }
+
+  public static evaporateFX(pos: number): void {
+    CellEmitter.get(pos)?.burst(Speck.factory(Speck.STEAM), 5)
   }
 
   public transmute(): Item | null {

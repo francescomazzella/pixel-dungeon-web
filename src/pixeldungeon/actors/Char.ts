@@ -34,11 +34,15 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { Door } from '@/pixeldungeon/levels/features/Door'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { Actor } from './Actor'
-import type { Buff } from './buffs/Buff'
 // The buffs Char reacts to when one is attached or removed. These import Char
 // as a type only, so they add no runtime edge back.
 import { Amok } from './buffs/Amok'
+import { Buff } from './buffs/Buff'
+import { Burning } from './buffs/Burning'
+import { Frost } from './buffs/Frost'
 import { Invisibility } from './buffs/Invisibility'
+import { Paralysis } from './buffs/Paralysis'
+import { Poison } from './buffs/Poison'
 import { Levitation } from './buffs/Levitation'
 import { MindVision } from './buffs/MindVision'
 import { Roots } from './buffs/Roots'
@@ -235,9 +239,23 @@ export abstract class Char extends Actor {
       return
     }
 
-    // Upstream also detaches Frost, checks immunities/resistances by source
-    // class, and can shake off Paralysis. Those need the concrete buffs.
-    skipped('Char.damage (Frost/Paralysis, immunities, resistances)')
+    Buff.detachFrom(this, Frost)
+
+    const srcClass = (src as object).constructor as Type
+    if (this.immunities().has(srcClass)) {
+      dmg = 0
+    } else if (this.resistances().has(srcClass)) {
+      dmg = Random.IntRange(0, dmg)
+    }
+
+    if (this.buff(Paralysis) !== null) {
+      if (Random.Int(dmg) >= Random.Int(this.HP)) {
+        Buff.detachFrom(this, Paralysis)
+        if (Dungeon.visible[this.pos]) {
+          GLog.i(Char.TXT_OUT_OF_PARALYSIS, this.name)
+        }
+      }
+    }
 
     this.HP -= dmg
     if (dmg > 0 || src instanceof Char) {
@@ -304,22 +322,33 @@ export abstract class Char extends Actor {
 
     const sprite = this.sprite
     if (sprite !== null) {
-      // Upstream also reacts to Poison, Slow, Paralysis, Cripple, Bleeding,
-      // Vertigo, Burning and Frost, none of them ported.
-      if (buff instanceof Amok) {
+      // The chain is upstream's, in its order; Slow, Cripple, Bleeding and
+      // Vertigo are not ported.
+      if (buff instanceof Poison) {
+        skipped('Char.add(Poison) splash (needs PoisonParticle)')
+        sprite.showStatus(CharSprite.NEGATIVE, 'poisoned')
+      } else if (buff instanceof Amok) {
         sprite.showStatus(CharSprite.NEGATIVE, 'amok')
       } else if (buff instanceof MindVision) {
         sprite.showStatus(CharSprite.POSITIVE, 'mind')
         sprite.showStatus(CharSprite.POSITIVE, 'vision')
+      } else if (buff instanceof Paralysis) {
+        sprite.add('PARALYSED')
+        sprite.showStatus(CharSprite.NEGATIVE, 'paralysed')
       } else if (buff instanceof Terror) {
         sprite.showStatus(CharSprite.NEGATIVE, 'frightened')
       } else if (buff instanceof Roots) {
         sprite.showStatus(CharSprite.NEGATIVE, 'rooted')
       } else if (buff instanceof Sleep) {
         sprite.idle()
+      } else if (buff instanceof Burning) {
+        sprite.add('BURNING')
       } else if (buff instanceof Levitation) {
         sprite.add('LEVITATING')
+      } else if (buff instanceof Frost) {
+        sprite.add('FROZEN')
       } else if (buff instanceof Invisibility) {
+        // Upstream stays quiet for Shadows, which is not ported.
         sprite.showStatus(CharSprite.POSITIVE, 'invisible')
         sprite.add('INVISIBLE')
       }
@@ -333,10 +362,16 @@ export abstract class Char extends Actor {
 
     const sprite = this.sprite
     if (sprite !== null) {
-      if (buff instanceof Levitation) {
+      if (buff instanceof Burning) {
+        sprite.remove('BURNING')
+      } else if (buff instanceof Levitation) {
         sprite.remove('LEVITATING')
       } else if (buff instanceof Invisibility && this.invisible <= 0) {
         sprite.remove('INVISIBLE')
+      } else if (buff instanceof Paralysis) {
+        sprite.remove('PARALYSED')
+      } else if (buff instanceof Frost) {
+        sprite.remove('FROZEN')
       }
     }
   }
