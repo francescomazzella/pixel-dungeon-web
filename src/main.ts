@@ -32,14 +32,18 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Potion } from '@/pixeldungeon/items/potions/Potion'
 import { PotionOfExperience } from '@/pixeldungeon/items/potions/PotionOfExperience'
+import { PotionOfFrost } from '@/pixeldungeon/items/potions/PotionOfFrost'
 import '@/pixeldungeon/items/potions/PotionKinds'
 import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
 import { PotionOfInvisibility } from '@/pixeldungeon/items/potions/PotionOfInvisibility'
 import { PotionOfLevitation } from '@/pixeldungeon/items/potions/PotionOfLevitation'
+import { PotionOfLiquidFlame } from '@/pixeldungeon/items/potions/PotionOfLiquidFlame'
 import { PotionOfMight } from '@/pixeldungeon/items/potions/PotionOfMight'
 import { PotionOfMindVision } from '@/pixeldungeon/items/potions/PotionOfMindVision'
+import { PotionOfParalyticGas } from '@/pixeldungeon/items/potions/PotionOfParalyticGas'
 import { PotionOfPurity } from '@/pixeldungeon/items/potions/PotionOfPurity'
 import { PotionOfStrength } from '@/pixeldungeon/items/potions/PotionOfStrength'
+import { PotionOfToxicGas } from '@/pixeldungeon/items/potions/PotionOfToxicGas'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Level } from '@/pixeldungeon/levels/Level'
@@ -83,6 +87,7 @@ const PRELOAD = [
   Assets.BUFFS_LARGE,
   Assets.TOOLBAR,
   Assets.SHADOW,
+  Assets.SPECKS,
   ...GameScene.ASSETS,
 ]
 
@@ -227,22 +232,27 @@ function installControls(canvas: HTMLCanvasElement): void {
         break
       case 'p':
       case 'P': {
-        // Demo only: one of each ported potion, unidentified, for testing.
+        // Demo only: one of each potion, unidentified, for testing.
         const hero = Dungeon.hero
         if (hero !== null) {
-          for (const Kind of [
+          const kinds = [
             PotionOfHealing,
             PotionOfExperience,
+            PotionOfToxicGas,
+            PotionOfLiquidFlame,
             PotionOfStrength,
+            PotionOfParalyticGas,
             PotionOfLevitation,
             PotionOfMindVision,
             PotionOfPurity,
             PotionOfInvisibility,
             PotionOfMight,
-          ]) {
+            PotionOfFrost,
+          ]
+          for (const Kind of kinds) {
             new Kind().collect(hero.belongings.backpack)
           }
-          GLog.i('Demo: three potions added to your pack')
+          GLog.i('Demo: %d potions added to your pack', kinds.length)
         }
         break
       }

@@ -44,15 +44,19 @@ import { WarHammer } from '@/pixeldungeon/items/weapon/melee/WarHammer'
 import { Gold } from './Gold'
 import { Potion } from './potions/Potion'
 import { PotionOfExperience } from './potions/PotionOfExperience'
+import { PotionOfFrost } from './potions/PotionOfFrost'
 // The kind list assigns each potion its colour; load it before building one.
 import './potions/PotionKinds'
 import { PotionOfHealing } from './potions/PotionOfHealing'
 import { PotionOfInvisibility } from './potions/PotionOfInvisibility'
 import { PotionOfLevitation } from './potions/PotionOfLevitation'
+import { PotionOfLiquidFlame } from './potions/PotionOfLiquidFlame'
 import { PotionOfMight } from './potions/PotionOfMight'
 import { PotionOfMindVision } from './potions/PotionOfMindVision'
+import { PotionOfParalyticGas } from './potions/PotionOfParalyticGas'
 import { PotionOfPurity } from './potions/PotionOfPurity'
 import { PotionOfStrength } from './potions/PotionOfStrength'
+import { PotionOfToxicGas } from './potions/PotionOfToxicGas'
 import { Item } from './Item'
 
 /** Upstream `Generator.Category`, in declaration order — `order()` sorts the pack by it. */
@@ -119,21 +123,22 @@ export class Generator {
     POTION: {
       prob: 50,
       superClass: Potion,
-      // Upstream's full table is {45, 4, 15, 10, 15, 10, 0, 20, 12, 10, 0, 10}
-      // over healing, experience, toxic gas, paralytic gas, liquid flame,
-      // levitation, strength, mind vision, purity, invisibility, might, frost.
-      // Strength and might are 0 there too: the level spawns those on a quota.
+      // Strength and might are 0: the level spawns those on a quota.
       classes: [
         PotionOfHealing,
         PotionOfExperience,
+        PotionOfToxicGas,
+        PotionOfParalyticGas,
+        PotionOfLiquidFlame,
         PotionOfLevitation,
         PotionOfStrength,
         PotionOfMindVision,
         PotionOfPurity,
         PotionOfInvisibility,
         PotionOfMight,
+        PotionOfFrost,
       ],
-      probs: [45, 4, 10, 0, 20, 12, 10, 0],
+      probs: [45, 4, 15, 10, 15, 10, 0, 20, 12, 10, 0, 10],
     },
     SCROLL: { prob: 40, superClass: null, classes: [], probs: [] },
     WAND: { prob: 4, superClass: null, classes: [], probs: [] },

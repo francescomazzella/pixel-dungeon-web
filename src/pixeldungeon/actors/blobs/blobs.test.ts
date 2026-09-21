@@ -29,6 +29,9 @@ import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
+import { PotionOfFrost } from '@/pixeldungeon/items/potions/PotionOfFrost'
+import { PotionOfLiquidFlame } from '@/pixeldungeon/items/potions/PotionOfLiquidFlame'
+import { PotionOfToxicGas } from '@/pixeldungeon/items/potions/PotionOfToxicGas'
 import { Blob } from './Blob'
 import { Fire } from './Fire'
 import { Freezing } from './Freezing'
@@ -272,5 +275,38 @@ describe('Freezing', () => {
 
     paralysis.detach()
     expect(hero.paralysed).toBe(false)
+  })
+})
+
+describe('the potions that make them', () => {
+  it('lays down a cloud of toxic gas where the flask lands', () => {
+    newGame()
+    const cell = openCell()
+
+    new PotionOfToxicGas().shatter(cell)
+
+    const gas = Dungeon.level.blobs.get(ToxicGas) as ToxicGas
+    expect(gas.cur[cell]).toBe(1000)
+  })
+
+  it('starts a fire where the flask lands', () => {
+    newGame()
+    const cell = openCell()
+
+    new PotionOfLiquidFlame().shatter(cell)
+
+    const fire = Dungeon.level.blobs.get(Fire) as Fire
+    expect(fire.cur[cell]).toBe(2)
+  })
+
+  it('freezes everything within sight of the flask, and puts out the fire', () => {
+    const hero = newGame()
+    Actor.occupyCell(hero)
+
+    const fire = Blob.seed(hero.pos, 4, Fire)
+    new PotionOfFrost().shatter(hero.pos)
+
+    expect(hero.buff(Frost)).not.toBeNull()
+    expect(fire.cur[hero.pos]).toBe(0)
   })
 })

@@ -18,17 +18,20 @@
  */
 
 import type { NoArgType } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { bindLate } from '@/pixeldungeon/late'
 import type { Potion } from './Potion'
 import { PotionOfExperience } from './PotionOfExperience'
+import { PotionOfFrost } from './PotionOfFrost'
 import { PotionOfHealing } from './PotionOfHealing'
 import { PotionOfInvisibility } from './PotionOfInvisibility'
 import { PotionOfLevitation } from './PotionOfLevitation'
+import { PotionOfLiquidFlame } from './PotionOfLiquidFlame'
 import { PotionOfMight } from './PotionOfMight'
 import { PotionOfMindVision } from './PotionOfMindVision'
+import { PotionOfParalyticGas } from './PotionOfParalyticGas'
 import { PotionOfPurity } from './PotionOfPurity'
 import { PotionOfStrength } from './PotionOfStrength'
+import { PotionOfToxicGas } from './PotionOfToxicGas'
 
 /**
  * The potion kinds, in upstream's order — which is what decides who gets which
@@ -42,20 +45,20 @@ export class PotionKinds {
   private constructor() {}
 
   public static all(): NoArgType<Potion>[] {
-    // Upstream's order, minus the four that need blobs: ToxicGas and
-    // LiquidFlame (after Experience), ParalyticGas (after Strength) and Frost
-    // (last). The order matters: it is what assigns the colours.
-    skipped('PotionKinds.all (four gas and flame potions still unported)')
-
+    // Upstream's order, which is what assigns the colours.
     return [
       PotionOfHealing,
       PotionOfExperience,
+      PotionOfToxicGas,
+      PotionOfLiquidFlame,
       PotionOfStrength,
+      PotionOfParalyticGas,
       PotionOfLevitation,
       PotionOfMindVision,
       PotionOfPurity,
       PotionOfInvisibility,
       PotionOfMight,
+      PotionOfFrost,
     ]
   }
 }
