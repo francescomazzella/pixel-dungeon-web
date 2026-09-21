@@ -76,43 +76,43 @@ of them.
 
 ### Game — `src/pixeldungeon/`
 
-| Package                     | Files | Lines | Status | Notes                                                                                               |
-| --------------------------- | ----: | ----: | :----: | --------------------------------------------------------------------------------------------------- |
-| _(root)_                    |    15 | 3,200 |   ◐    | 10 of 15 — leaves, DungeonTilemap, FogOfWar; Dungeon and PixelDungeon sliced                        |
-| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                 |
-| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                              |
-| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                             |
-| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic and paralytic gas, fire, freezing                               |
-| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and thirteen buffs: the AI's, the potions', and burning, frost, paralysis, poison |
-| `actors/hero`               |     5 | 2,116 |   ◐    | Hero, Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                |
-| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; Bestiary, Rat, Gnoll, Crab                                                             |
+| Package                     | Files | Lines | Status | Notes                                                                                           |
+| --------------------------- | ----: | ----: | :----: | ----------------------------------------------------------------------------------------------- |
+| _(root)_                    |    15 | 3,200 |   ◐    | 10 of 15 — leaves, DungeonTilemap, FogOfWar; Dungeon and PixelDungeon sliced                    |
+| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                             |
+| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                          |
+| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                         |
+| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic and paralytic gas, fire, freezing                           |
+| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and fifteen buffs: the AI's, the potions', the blobs', blindness and rage     |
+| `actors/hero`               |     5 | 2,116 |   ◐    | Hero, Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                            |
+| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; Bestiary, Rat, Gnoll, Crab                                                         |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
-| `items`                     |    18 | 3,144 |   ◐    | Item, Heap, Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler                         |
-| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                         |
+| `items`                     |    18 | 3,144 |   ◐    | Item, Heap, Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler                     |
+| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                     |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
-| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack); the pouches need their item kinds                                               |
+| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack); the pouches need their item kinds                                           |
 | `items/food`                |     6 |   416 |   ☐    |
 | `items/keys`                |     4 |   200 |   ☐    |
-| `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                                |
+| `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                            |
 | `items/quest`               |     7 |   533 |   ☐    |
 | `items/rings`               |    13 |   982 |   ☐    |
-| `items/scrolls`             |    15 | 1,362 |   ☐    |
-| `items/wands`               |    14 | 1,816 |   ☐    |
-| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                    |
+| `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial    |
+| `items/wands`               |    14 | 1,816 |   ◐    | WandOfBlink.appear only (the teleport scroll's)                                                 |
+| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                |
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
-| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                  |
+| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                              |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, mob press: Level, Room, RegularLevel, SewerLevel                             |
-| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part); Chasm stubbed                                                       |
-| `levels/painters`           |    25 | 2,181 |   ◐    | 6 of 25: Painter, Standard, Entrance, Exit, Tunnel, Passage                                         |
-| `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects     |
+| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, mob press: Level, Room, RegularLevel, SewerLevel                         |
+| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part); Chasm stubbed                                                   |
+| `levels/painters`           |    25 | 2,181 |   ◐    | 6 of 25: Painter, Standard, Entrance, Exit, Tunnel, Passage                                     |
+| `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects |
 | `plants`                    |     9 |   911 |   ☐    |
-| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter                                                          |
-| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo and poison                                                                        |
-| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                                                |
-| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector; GameScene with the HUD (no arrival sequence yet)                          |
-| `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags                            |
-| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions                        |
+| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification                  |
+| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow and energy                                                    |
+| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                                            |
+| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector; GameScene with the HUD (no arrival sequence yet)                      |
+| `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags                        |
+| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions                    |
 
 ### Done so far
 
@@ -174,6 +174,12 @@ of them.
   poison traps. With them `Char.damage` is whole (frost, paralysis, immunities,
   resistances) and `Hero.die` calls back into whatever killed the hero
   (`Hero.Doom`).
+
+- Scrolls: `Scroll` with its per-game runes (`ScrollKinds`), `InventoryScroll`,
+  the twelve scrolls and `ScrollOfWipeOut`, the SCROLL table in `Generator`,
+  `Blindness` and `Rage`, the effects they show (`Flare`, `SpellSprite`,
+  `Identification`, shadow and energy particles), `Hero.add`'s announcements,
+  and fire burning scrolls in the pack and on the floor.
 
 **Milestone reached (2026-09-21): the dungeon fights dirty.** Gas clouds
 spread and thin out, fire burns down grass and spreads along it, and both are
@@ -278,9 +284,13 @@ only some method bodies are stubbed.
     remaining blobs (`Web`, `Regrowth`, `Foliage`, the well waters, `Alchemy`,
     `SacrificialFire`, `ConfusionGas`) need plants, wells and quest rooms.
 
-**Next phase:** scrolls, then food and hunger. Throwing items still needs
-`MissileSprite`, and the alarm, lightning, gripping and summoning traps need
-their own effects and buffs.
+11. ~~Scrolls~~ — done: all twelve read, identify and generate. Partial:
+    Mirror Image (needs the `MirrorImage` npc), Enchantment (needs the
+    enchantments and glyphs), Recharging (needs wands).
+
+**Next phase:** food and hunger. Throwing items still needs `MissileSprite`,
+and the alarm, lightning, gripping and summoning traps need their own effects
+and buffs.
 
 **Special rooms paint as STANDARD for now.** They appear on almost every level
 (any dead-end room gets a 1-in-2 chance), so a throwing stub would fail nearly
@@ -292,7 +302,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 339 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 375 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
