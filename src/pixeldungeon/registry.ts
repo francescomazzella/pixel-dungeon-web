@@ -75,6 +75,8 @@ import './items/armor/LeatherArmor'
 import './items/armor/MailArmor'
 import './items/armor/PlateArmor'
 import './items/armor/ScaleArmor'
+// Level springs traps through `late`; this is what binds them.
+import './levels/traps/Traps'
 import './items/weapon/melee/BattleAxe'
 import './items/weapon/melee/Dagger'
 import './items/weapon/melee/Glaive'

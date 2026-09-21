@@ -24,11 +24,14 @@ import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
 import { Frost } from '@/pixeldungeon/actors/buffs/Frost'
 import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
+import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
+// Level reaches the traps through `late`; loading this is what binds them.
+import '@/pixeldungeon/levels/traps/Traps'
 import { PotionOfFrost } from '@/pixeldungeon/items/potions/PotionOfFrost'
 import { PotionOfLiquidFlame } from '@/pixeldungeon/items/potions/PotionOfLiquidFlame'
 import { PotionOfToxicGas } from '@/pixeldungeon/items/potions/PotionOfToxicGas'
@@ -308,5 +311,29 @@ describe('the potions that make them', () => {
 
     expect(hero.buff(Frost)).not.toBeNull()
     expect(fire.cur[hero.pos]).toBe(0)
+  })
+})
+
+describe('the traps that make them', () => {
+  it('fills the room with toxic gas and is spent', () => {
+    const hero = newGame()
+    const cell = openCell()
+
+    Level.set(cell, Terrain.TOXIC_TRAP)
+    Dungeon.level.press(cell, hero)
+
+    const gas = Dungeon.level.blobs.get(ToxicGas) as ToxicGas
+    expect(gas.cur[cell]).toBe(320)
+    expect(Dungeon.level.map[cell]).toBe(Terrain.INACTIVE_TRAP)
+  })
+
+  it('poisons whoever stepped on it', () => {
+    const hero = newGame()
+    const cell = openCell()
+
+    Level.set(cell, Terrain.POISON_TRAP)
+    Dungeon.level.press(cell, hero)
+
+    expect(hero.buff(Poison)).not.toBeNull()
   })
 })

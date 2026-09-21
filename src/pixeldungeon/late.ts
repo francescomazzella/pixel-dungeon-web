@@ -32,6 +32,7 @@ import type { QuickSlot } from './ui/QuickSlot'
 import type { DungeonTilemap } from './DungeonTilemap'
 import type { GameScene } from './scenes/GameScene'
 import type { Level } from './levels/Level'
+import type { Traps } from './levels/traps/Traps'
 
 /**
  * Late-bound class references for sprite base classes.
@@ -90,6 +91,11 @@ interface LateBound {
    * sprites, so importing it here is exactly the cycle this module exists for.
    */
   GameScene: typeof GameScene
+  /**
+   * Level springs traps, and three of them seed a Blob — an Actor, which Level
+   * sits upstream of. See levels/traps/Traps.ts.
+   */
+  Traps: typeof Traps
 }
 
 const bound: Partial<LateBound> = {}
@@ -147,6 +153,9 @@ export const late: LateBound = {
   },
   get GameScene() {
     return need('GameScene')
+  },
+  get Traps() {
+    return need('Traps')
   },
 }
 

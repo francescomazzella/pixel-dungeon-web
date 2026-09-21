@@ -25,6 +25,8 @@ import { Sample } from '@/watabou/noosa/audio/Sample'
 import { GameMath } from '@/watabou/utils/misc'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
+import { PoisonParticle } from '@/pixeldungeon/effects/particles/PoisonParticle'
 import { late } from '@/pixeldungeon/late'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
@@ -325,7 +327,7 @@ export abstract class Char extends Actor {
       // The chain is upstream's, in its order; Slow, Cripple, Bleeding and
       // Vertigo are not ported.
       if (buff instanceof Poison) {
-        skipped('Char.add(Poison) splash (needs PoisonParticle)')
+        CellEmitter.center(this.pos)?.burst(PoisonParticle.SPLASH, 5)
         sprite.showStatus(CharSprite.NEGATIVE, 'poisoned')
       } else if (buff instanceof Amok) {
         sprite.showStatus(CharSprite.NEGATIVE, 'amok')

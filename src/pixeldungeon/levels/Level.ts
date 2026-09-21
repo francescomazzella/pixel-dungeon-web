@@ -615,9 +615,9 @@ export abstract class Level implements Bundlable {
   /**
    * Something has stepped on `cell`: open a door, flatten grass, spring a trap.
    *
-   * PARTIAL — trap *effects* need blobs and buffs, so a sprung trap warns and is
-   * then spent (hidden plate message, sound, INACTIVE_TRAP) exactly as upstream
-   * would leave it. Wells, alchemy pots and plants are not ported.
+   * PARTIAL — the gas, fire and poison traps do what they do upstream; the
+   * alarm, lightning, gripping and summoning ones are still only sprung and
+   * spent. Wells, alchemy pots and plants are not ported.
    */
   /**
    * Puts an item on the floor, merging it into whatever is already there.
@@ -656,6 +656,23 @@ export abstract class Level implements Bundlable {
     return heap
   }
 
+  /**
+   * Upstream calls the trap class directly; here the traps are reached through
+   * `late`, so a trap only fires once its module has loaded (registry.ts).
+   */
+  private static trap(
+    name: 'FireTrap' | 'ParalyticTrap' | 'PoisonTrap' | 'ToxicTrap',
+    cell: number,
+    ch: Char | null,
+  ): void {
+    const traps = optionalLate('Traps')
+    if (traps === null) {
+      skipped(`Level.press ${name} (levels/traps not loaded)`)
+      return
+    }
+    traps[name].trigger(cell, ch)
+  }
+
   public press(cell: number, ch: Char | null): void {
     if (Level.pit[cell] && ch === (Dungeon.hero as Char | null)) {
       Chasm.heroFall(cell)
@@ -676,9 +693,25 @@ export abstract class Level implements Bundlable {
         GLog.i(Level.TXT_HIDDEN_PLATE_CLICKS)
       // falls through
       case Terrain.TOXIC_TRAP:
+        trap = true
+        Level.trap('ToxicTrap', cell, ch)
+        break
+
       case Terrain.FIRE_TRAP:
+        trap = true
+        Level.trap('FireTrap', cell, ch)
+        break
+
       case Terrain.PARALYTIC_TRAP:
+        trap = true
+        Level.trap('ParalyticTrap', cell, ch)
+        break
+
       case Terrain.POISON_TRAP:
+        trap = true
+        Level.trap('PoisonTrap', cell, ch)
+        break
+
       case Terrain.ALARM_TRAP:
       case Terrain.LIGHTNING_TRAP:
       case Terrain.GRIPPING_TRAP:
