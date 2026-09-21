@@ -30,6 +30,7 @@ import type { Weapon } from './items/weapon/Weapon'
 import type { MeleeWeapon } from './items/weapon/melee/MeleeWeapon'
 import type { QuickSlot } from './ui/QuickSlot'
 import type { DungeonTilemap } from './DungeonTilemap'
+import type { GameScene } from './scenes/GameScene'
 import type { Level } from './levels/Level'
 
 /**
@@ -84,6 +85,11 @@ interface LateBound {
    */
   MindVision: typeof MindVision
   Awareness: typeof Awareness
+  /**
+   * CharSprite borrows a pooled emitter from the scene. GameScene builds the
+   * sprites, so importing it here is exactly the cycle this module exists for.
+   */
+  GameScene: typeof GameScene
 }
 
 const bound: Partial<LateBound> = {}
@@ -138,6 +144,9 @@ export const late: LateBound = {
   },
   get Awareness() {
     return need('Awareness')
+  },
+  get GameScene() {
+    return need('GameScene')
   },
 }
 

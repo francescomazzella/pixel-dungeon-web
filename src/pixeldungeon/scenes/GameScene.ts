@@ -22,6 +22,7 @@ import { Game } from '@/watabou/noosa/Game'
 import { Group } from '@/watabou/noosa/Group'
 import { SkinnedBlock } from '@/watabou/noosa/SkinnedBlock'
 import { Music } from '@/watabou/noosa/audio/Music'
+import { Emitter } from '@/watabou/noosa/particles/Emitter'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import type { Heap } from '@/pixeldungeon/items/Heap'
@@ -40,6 +41,7 @@ import { Statistics } from '@/pixeldungeon/Statistics'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
+import { bindLate } from '@/pixeldungeon/late'
 import { FogOfWar } from '@/pixeldungeon/FogOfWar'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
@@ -355,6 +357,18 @@ export class GameScene extends PixelScene {
     }
   }
 
+  /** A pooled emitter for one effect; it kills itself once its particles are gone. */
+  public static emitter(): Emitter | null {
+    const scene = GameScene.scene
+    if (scene !== null) {
+      const emitter = scene.emitters.recycle(Emitter) as Emitter
+      emitter.revive()
+      return emitter
+    } else {
+      return null
+    }
+  }
+
   public static handleCell(cell: number): void {
     GameScene.cellSelector?.select(cell)
   }
@@ -412,3 +426,6 @@ export class GameScene extends PixelScene {
     },
   }
 }
+
+// CharSprite borrows emitters from the scene; see late.ts.
+bindLate('GameScene', GameScene)

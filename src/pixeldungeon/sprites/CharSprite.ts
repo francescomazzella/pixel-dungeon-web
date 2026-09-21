@@ -16,8 +16,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import { idiv } from '@/java/lang'
-import { notPorted, skipped } from '@/java/notPorted'
+import { skipped } from '@/java/notPorted'
 import type { Emitter } from '@/watabou/noosa/particles/Emitter'
+import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Game } from '@/watabou/noosa/Game'
 import { Animation, MovieClip, type AnimationListener } from '@/watabou/noosa/MovieClip'
 import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
@@ -28,6 +29,9 @@ import type { Callback } from '@/watabou/utils/misc'
 import { PointF } from '@/watabou/utils/PointF'
 import { Random } from '@/watabou/utils/Random'
 import type { Char } from '@/pixeldungeon/actors/Char'
+import { Assets } from '@/pixeldungeon/Assets'
+import { Speck } from '@/pixeldungeon/effects/Speck'
+import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { late } from '@/pixeldungeon/late'
 
 /** Upstream `CharSprite.State`. */
@@ -197,16 +201,22 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
     skipped('CharSprite.die emo icon')
   }
 
-  public emitter(): Emitter {
-    notPorted('CharSprite.emitter (GameScene.emitter)')
+  public emitter(): Emitter | null {
+    const emitter = late.GameScene.emitter()
+    emitter?.posTarget(this)
+    return emitter
   }
 
-  public centerEmitter(): Emitter {
-    notPorted('CharSprite.centerEmitter (GameScene.emitter)')
+  public centerEmitter(): Emitter | null {
+    const emitter = late.GameScene.emitter()
+    emitter?.posPoint(this.center())
+    return emitter
   }
 
-  public bottomEmitter(): Emitter {
-    notPorted('CharSprite.bottomEmitter (GameScene.emitter)')
+  public bottomEmitter(): Emitter | null {
+    const emitter = late.GameScene.emitter()
+    emitter?.pos(this.x, this.y + this.height, this.width, 0)
+    return emitter
   }
 
   public burst(color: number, n: number): void {
@@ -232,10 +242,15 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
   public add(state: CharSpriteState): void {
     switch (state) {
       case 'BURNING':
-        skipped('CharSprite.add(BURNING) flame emitter')
+        this.burning = this.emitter()
+        this.burning?.pour(FlameParticle.FACTORY, 0.06)
+        if (this.visible) {
+          Sample.INSTANCE.play(Assets.SND_BURNING)
+        }
         break
       case 'LEVITATING':
-        skipped('CharSprite.add(LEVITATING) jet emitter')
+        this.levitation = this.emitter()
+        this.levitation?.pour(Speck.factory(Speck.JET), 0.02)
         break
       case 'INVISIBLE':
         // Upstream calls PotionOfInvisibility.melt; a sprite base class cannot
