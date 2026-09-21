@@ -24,6 +24,8 @@ import type { Generator } from './items/Generator'
 import type { Armor } from './items/armor/Armor'
 import type { Gold } from './items/Gold'
 import type { PotionKinds } from './items/potions/PotionKinds'
+import type { ScrollKinds } from './items/scrolls/ScrollKinds'
+import type { Scroll } from './items/scrolls/Scroll'
 import type { Amok } from './actors/buffs/Amok'
 import type { Awareness } from './actors/buffs/Awareness'
 import type { Blindness } from './actors/buffs/Blindness'
@@ -82,6 +84,10 @@ interface LateBound {
   Gold: typeof Gold
   /** Potion reads its kind list from here; the list imports every potion. */
   PotionKinds: typeof PotionKinds
+  /** Scroll reads its kind list from here, for the same reason. */
+  ScrollKinds: typeof ScrollKinds
+  /** Heap burns scrolls; Level imports Heap, and Scroll imports a buff. */
+  Scroll: typeof Scroll
   /**
    * Level's field of view asks whether these are active. A buff extends Actor,
    * and Level sits in the Actor/Char/Level cluster, so importing one here makes
@@ -151,6 +157,12 @@ export const late: LateBound = {
   },
   get PotionKinds() {
     return need('PotionKinds')
+  },
+  get ScrollKinds() {
+    return need('ScrollKinds')
+  },
+  get Scroll() {
+    return need('Scroll')
   },
   get MindVision() {
     return need('MindVision')

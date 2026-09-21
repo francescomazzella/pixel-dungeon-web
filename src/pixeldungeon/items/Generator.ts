@@ -45,8 +45,10 @@ import { Gold } from './Gold'
 import { Potion } from './potions/Potion'
 import { PotionOfExperience } from './potions/PotionOfExperience'
 import { PotionOfFrost } from './potions/PotionOfFrost'
-// The kind list assigns each potion its colour; load it before building one.
+// The kind lists assign each potion its colour and each scroll its rune;
+// load them before building one.
 import './potions/PotionKinds'
+import './scrolls/ScrollKinds'
 import { PotionOfHealing } from './potions/PotionOfHealing'
 import { PotionOfInvisibility } from './potions/PotionOfInvisibility'
 import { PotionOfLevitation } from './potions/PotionOfLevitation'
@@ -57,6 +59,19 @@ import { PotionOfParalyticGas } from './potions/PotionOfParalyticGas'
 import { PotionOfPurity } from './potions/PotionOfPurity'
 import { PotionOfStrength } from './potions/PotionOfStrength'
 import { PotionOfToxicGas } from './potions/PotionOfToxicGas'
+import { Scroll } from './scrolls/Scroll'
+import { ScrollOfChallenge } from './scrolls/ScrollOfChallenge'
+import { ScrollOfEnchantment } from './scrolls/ScrollOfEnchantment'
+import { ScrollOfIdentify } from './scrolls/ScrollOfIdentify'
+import { ScrollOfLullaby } from './scrolls/ScrollOfLullaby'
+import { ScrollOfMagicMapping } from './scrolls/ScrollOfMagicMapping'
+import { ScrollOfMirrorImage } from './scrolls/ScrollOfMirrorImage'
+import { ScrollOfPsionicBlast } from './scrolls/ScrollOfPsionicBlast'
+import { ScrollOfRecharging } from './scrolls/ScrollOfRecharging'
+import { ScrollOfRemoveCurse } from './scrolls/ScrollOfRemoveCurse'
+import { ScrollOfTeleportation } from './scrolls/ScrollOfTeleportation'
+import { ScrollOfTerror } from './scrolls/ScrollOfTerror'
+import { ScrollOfUpgrade } from './scrolls/ScrollOfUpgrade'
 import { Item } from './Item'
 
 /** Upstream `Generator.Category`, in declaration order — `order()` sorts the pack by it. */
@@ -87,8 +102,8 @@ interface CategoryTable {
 /**
  * Rolls random items.
  *
- * PARTIAL PORT — vertical slice. Weapons, armour, gold and three potions are
- * real; the scroll, wand, ring, seed, food and misc packages are not ported, so
+ * PARTIAL PORT — vertical slice. Weapons, armour, gold, potions and scrolls
+ * are real; the wand, ring, seed, food and misc packages are not ported, so
  * those categories carry no classes and rolling one throws. The missile weapons are
  * likewise absent from the weapon table.
  */
@@ -140,7 +155,26 @@ export class Generator {
       ],
       probs: [45, 4, 15, 10, 15, 10, 0, 20, 12, 10, 0, 10],
     },
-    SCROLL: { prob: 40, superClass: null, classes: [], probs: [] },
+    SCROLL: {
+      prob: 40,
+      superClass: Scroll,
+      // Upgrade is 0: the level spawns those on a quota.
+      classes: [
+        ScrollOfIdentify,
+        ScrollOfTeleportation,
+        ScrollOfRemoveCurse,
+        ScrollOfRecharging,
+        ScrollOfMagicMapping,
+        ScrollOfChallenge,
+        ScrollOfTerror,
+        ScrollOfLullaby,
+        ScrollOfPsionicBlast,
+        ScrollOfMirrorImage,
+        ScrollOfUpgrade,
+        ScrollOfEnchantment,
+      ],
+      probs: [30, 10, 15, 10, 15, 12, 8, 8, 4, 6, 0, 1],
+    },
     WAND: { prob: 4, superClass: null, classes: [], probs: [] },
     RING: { prob: 2, superClass: null, classes: [], probs: [] },
     SEED: { prob: 5, superClass: null, classes: [], probs: [] },

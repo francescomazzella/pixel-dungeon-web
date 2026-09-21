@@ -19,6 +19,7 @@
 
 import type { Type } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
+import { Random } from '@/watabou/utils/Random'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Bag } from '@/pixeldungeon/items/bags/Bag'
@@ -90,6 +91,10 @@ export class Belongings implements Iterable<Item> {
     }
 
     return null
+  }
+
+  public randomUnequipped(): Item | null {
+    return Random.elementOf(this.backpack.items)
   }
 
   /** The hero's own equipment, then everything in the backpack. */

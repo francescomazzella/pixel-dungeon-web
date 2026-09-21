@@ -27,7 +27,9 @@ import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import { Fire } from '@/pixeldungeon/actors/blobs/Fire'
-import type { Doom } from '@/pixeldungeon/actors/hero/Hero'
+import type { Doom, Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Heap } from '@/pixeldungeon/items/Heap'
+import { Scroll } from '@/pixeldungeon/items/scrolls/Scroll'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
@@ -37,6 +39,7 @@ import { Buff } from './Buff'
 
 /** On fire: damage every turn, and it sets the floor alight under you. */
 export class Burning extends Buff implements Doom {
+  private static readonly TXT_BURNS_UP = '%s burns up!'
   private static readonly TXT_BURNED_TO_DEATH = 'You burned to death...'
 
   private static readonly DURATION = 8
@@ -59,11 +62,30 @@ export class Burning extends Buff implements Doom {
     const target = this.target
 
     if (target.isAlive()) {
-      // Upstream lights the hero up while burning, and burns a scroll or cooks
-      // mystery meat out of the pack; a thief loses the scroll it stole.
-      skipped('Burning.act (Light, Scroll, MysteryMeat, Thief)')
+      const hero = target === (Dungeon.hero as Char | null) ? (target as Hero) : null
+
+      if (hero !== null) {
+        // Upstream lights the hero up while he burns.
+        skipped('Burning.act Light')
+      }
 
       target.damage(Random.IntBetween(1, 5), this)
+
+      if (hero !== null) {
+        let item = hero.belongings.randomUnequipped()
+        if (item instanceof Scroll) {
+          item = item.detach(hero.belongings.backpack)
+          GLog.w(Burning.TXT_BURNS_UP, String(item))
+
+          Heap.burnFX(target.pos)
+        } else if (item !== null) {
+          // Upstream also chargrills mystery meat, which is not ported.
+          skipped('Burning.act MysteryMeat')
+        }
+      } else {
+        // Upstream: a thief carrying a stolen scroll loses it.
+        skipped('Burning.act Thief')
+      }
     } else {
       this.detach()
     }

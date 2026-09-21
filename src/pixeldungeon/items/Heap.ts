@@ -23,6 +23,7 @@ import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { optionalLate } from '@/pixeldungeon/late'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { Speck } from '@/pixeldungeon/effects/Speck'
@@ -172,9 +173,37 @@ export class Heap implements Bundlable {
       return
     }
 
-    // Upstream burns up scrolls, evaporates dewdrops and chargrills mystery
-    // meat. None of those items are ported, so nothing in a heap burns yet.
-    skipped('Heap.burn contents (needs Scroll, Dewdrop and MysteryMeat)')
+    let burnt = false
+    const evaporated = false
+
+    // Scroll comes through `late`: Level imports Heap, and Scroll imports a
+    // buff, so a direct import would close Actor -> Dungeon -> Level -> Heap
+    // -> Scroll -> Blindness -> Buff -> Actor. No scroll module, no scrolls.
+    const scroll = optionalLate('Scroll')
+    for (const item of [...this.items]) {
+      if (scroll !== null && item instanceof scroll) {
+        this.items.splice(this.items.indexOf(item), 1)
+        burnt = true
+      }
+    }
+    // Upstream also evaporates dewdrops and chargrills mystery meat.
+    skipped('Heap.burn Dewdrop and MysteryMeat')
+
+    if (burnt || evaporated) {
+      if (Dungeon.visible[this.pos]) {
+        if (burnt) {
+          Heap.burnFX(this.pos)
+        } else {
+          Heap.evaporateFX(this.pos)
+        }
+      }
+
+      if (this.isEmpty()) {
+        this.destroy()
+      } else if (this.sprite !== null) {
+        this.sprite.view(this.image(), this.glowing())
+      }
+    }
   }
 
   public freeze(): void {

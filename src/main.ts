@@ -31,6 +31,8 @@ import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Potion } from '@/pixeldungeon/items/potions/Potion'
+import { Scroll } from '@/pixeldungeon/items/scrolls/Scroll'
+import { ScrollKinds } from '@/pixeldungeon/items/scrolls/ScrollKinds'
 import { PotionOfExperience } from '@/pixeldungeon/items/potions/PotionOfExperience'
 import { PotionOfFrost } from '@/pixeldungeon/items/potions/PotionOfFrost'
 import '@/pixeldungeon/items/potions/PotionKinds'
@@ -130,7 +132,7 @@ function updateHint(): void {
   hint.textContent =
     `Sewers, depth ${Dungeon.depth}${feeling}\n` +
     `tap to walk · drag or two-finger scroll to pan · pinch or wheel to zoom\n` +
-    `R new level · 1-4 depth · P potions · M ${revealMap ? 'hide' : 'reveal'} map`
+    `R new level · 1-4 depth · P potions · S scrolls · M ${revealMap ? 'hide' : 'reveal'} map`
 }
 
 function installHint(): void {
@@ -257,6 +259,19 @@ function installControls(canvas: HTMLCanvasElement): void {
         }
         break
       }
+      case 's':
+      case 'S': {
+        // Demo only: one of each scroll, unidentified, for testing.
+        const hero = Dungeon.hero
+        if (hero !== null) {
+          const kinds = ScrollKinds.all()
+          for (const Kind of kinds) {
+            new Kind().collect(hero.belongings.backpack)
+          }
+          GLog.i('Demo: %d scrolls added to your pack', kinds.length)
+        }
+        break
+      }
       case 'm':
       case 'M':
         revealMap = !revealMap
@@ -281,8 +296,9 @@ async function main(): Promise<void> {
 
   PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
 
-  // Upstream Dungeon.init picks this game's potion colours.
+  // Upstream Dungeon.init picks this game's potion colours and scroll runes.
   Potion.initColors()
+  Scroll.initLabels()
 
   installHint()
   newLevel(1)

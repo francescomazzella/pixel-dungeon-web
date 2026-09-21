@@ -28,6 +28,7 @@ import { Armor } from './armor/Armor'
 import { Generator } from './Generator'
 import { Gold } from './Gold'
 import { Potion } from './potions/Potion'
+import { Scroll } from './scrolls/Scroll'
 import { Item } from './Item'
 import { Weapon } from './weapon/Weapon'
 
@@ -64,7 +65,11 @@ describe('the generator', () => {
       const item = Generator.random()
       expect(item).toBeInstanceOf(Item)
       expect(
-        item instanceof Weapon || item instanceof Armor || item instanceof Gold || item instanceof Potion,
+        item instanceof Weapon ||
+          item instanceof Armor ||
+          item instanceof Gold ||
+          item instanceof Potion ||
+          item instanceof Scroll,
       ).toBe(true)
     }
   })
