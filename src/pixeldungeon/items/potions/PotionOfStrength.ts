@@ -19,6 +19,7 @@
 
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -54,3 +55,6 @@ export class PotionOfStrength extends Potion {
 }
 
 registerClass('com.watabou.pixeldungeon.items.potions.PotionOfStrength', PotionOfStrength)
+
+// Level queues this on a quota through `late`; see late.ts.
+bindLate('PotionOfStrength', PotionOfStrength)

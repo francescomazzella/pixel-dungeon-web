@@ -26,6 +26,7 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Armor } from './armor/Armor'
 import { Generator } from './Generator'
+import { Food } from './food/Food'
 import { Gold } from './Gold'
 import { Potion } from './potions/Potion'
 import { Scroll } from './scrolls/Scroll'
@@ -142,5 +143,20 @@ describe('level loot', () => {
     guts.dropLoot()
 
     expect(level.heaps.get(gnoll.pos)?.peek()).toBeInstanceOf(Gold)
+  })
+
+  it('puts a meal on every level, and the strength and upgrades on schedule', () => {
+    Dungeon.potionOfStrength = 0
+    Dungeon.scrollsOfUpgrade = 0
+
+    for (let depth = 1; depth <= 4; depth++) {
+      const level = newGame(depth)
+      const items = [...level.heaps.values()].flatMap((heap) => heap.items)
+      expect(items.some((item) => item instanceof Food)).toBe(true)
+    }
+
+    // Upstream's quota: two of each by the end of the fourth and fifth floors.
+    expect(Dungeon.potionOfStrength).toBeGreaterThanOrEqual(2)
+    expect(Dungeon.scrollsOfUpgrade).toBeGreaterThanOrEqual(1)
   })
 })

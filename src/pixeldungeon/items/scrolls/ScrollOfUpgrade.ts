@@ -18,6 +18,7 @@
  */
 
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -68,3 +69,6 @@ export class ScrollOfUpgrade extends InventoryScroll {
 }
 
 registerClass('com.watabou.pixeldungeon.items.scrolls.ScrollOfUpgrade', ScrollOfUpgrade)
+
+// Level queues this on a quota through `late`; see late.ts.
+bindLate('ScrollOfUpgrade', ScrollOfUpgrade)

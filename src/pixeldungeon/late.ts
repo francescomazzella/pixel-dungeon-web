@@ -26,6 +26,9 @@ import type { Gold } from './items/Gold'
 import type { PotionKinds } from './items/potions/PotionKinds'
 import type { ScrollKinds } from './items/scrolls/ScrollKinds'
 import type { Scroll } from './items/scrolls/Scroll'
+import type { ScrollOfEnchantment } from './items/scrolls/ScrollOfEnchantment'
+import type { ScrollOfUpgrade } from './items/scrolls/ScrollOfUpgrade'
+import type { PotionOfStrength } from './items/potions/PotionOfStrength'
 import type { ChargrilledMeat } from './items/food/ChargrilledMeat'
 import type { FrozenCarpaccio } from './items/food/FrozenCarpaccio'
 import type { MysteryMeat } from './items/food/MysteryMeat'
@@ -95,6 +98,10 @@ interface LateBound {
   MysteryMeat: typeof MysteryMeat
   ChargrilledMeat: typeof ChargrilledMeat
   FrozenCarpaccio: typeof FrozenCarpaccio
+  /** Level.create queues these on a quota; see there. */
+  PotionOfStrength: typeof PotionOfStrength
+  ScrollOfUpgrade: typeof ScrollOfUpgrade
+  ScrollOfEnchantment: typeof ScrollOfEnchantment
   /**
    * Level's field of view asks whether these are active. A buff extends Actor,
    * and Level sits in the Actor/Char/Level cluster, so importing one here makes
@@ -179,6 +186,15 @@ export const late: LateBound = {
   },
   get FrozenCarpaccio() {
     return need('FrozenCarpaccio')
+  },
+  get PotionOfStrength() {
+    return need('PotionOfStrength')
+  },
+  get ScrollOfUpgrade() {
+    return need('ScrollOfUpgrade')
+  },
+  get ScrollOfEnchantment() {
+    return need('ScrollOfEnchantment')
   },
   get MindVision() {
     return need('MindVision')

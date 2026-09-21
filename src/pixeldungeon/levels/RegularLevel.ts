@@ -29,6 +29,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Level } from './Level'
 import { Painter } from './painters/Painter'
 import { Door, Room, type RoomType } from './Room'
+import { late } from '@/pixeldungeon/late'
 import { Terrain } from './Terrain'
 
 /**
@@ -589,9 +590,18 @@ export abstract class RegularLevel extends Level {
       this.drop(Generator.random(), this.randomDropCell()).type = type
     }
 
-    // Upstream also drops the level's queued quota items and, if there are any,
-    // the previous hero's bones.
-    skipped('RegularLevel.createItems itemsToSpawn / Bones')
+    for (const item of this.itemsToSpawn) {
+      let cell = this.randomDropCell()
+      if (item instanceof late.ScrollOfUpgrade) {
+        while (this.map[cell] === Terrain.FIRE_TRAP || this.map[cell] === Terrain.SECRET_FIRE_TRAP) {
+          cell = this.randomDropCell()
+        }
+      }
+      this.drop(item, cell).type = 'HEAP'
+    }
+
+    // Upstream drops the previous hero's bones here, if there are any.
+    skipped('RegularLevel.createItems Bones')
   }
 
   protected randomRoom(type: RoomType, tries: number): Room | null {

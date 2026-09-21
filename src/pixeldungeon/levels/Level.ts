@@ -118,7 +118,9 @@ export abstract class Level implements Bundlable {
 
   public heaps = new SparseArray<Heap>()
 
-  // Not ported yet: plants, itemsToSpawn.
+  // Not ported yet: plants.
+
+  protected itemsToSpawn: Item[] = []
 
   public color1 = 0x004400
   public color2 = 0x88cc44
@@ -144,11 +146,24 @@ export abstract class Level implements Bundlable {
     this.mobs = new Set<Mob>()
     this.heaps = new SparseArray<Heap>()
     this.blobs = new Map<NoArgType<Blob>, Blob>()
+    this.itemsToSpawn = []
 
     if (!Dungeon.bossLevel()) {
-      // Upstream queues food, strength potions and upgrade/enchantment scrolls
-      // here via Generator — the items package is not ported yet.
-      skipped('Level.create item quota spawning')
+      // The quota items come through `late`: they are Items whose modules
+      // reach buffs, and buffs are Actors, which Level sits upstream of.
+      this.addItemToSpawn(late.Generator.random('FOOD'))
+      if (Dungeon.posNeeded()) {
+        this.addItemToSpawn(new late.PotionOfStrength())
+        Dungeon.potionOfStrength++
+      }
+      if (Dungeon.souNeeded()) {
+        this.addItemToSpawn(new late.ScrollOfUpgrade())
+        Dungeon.scrollsOfUpgrade++
+      }
+      if (Dungeon.soeNeeded()) {
+        this.addItemToSpawn(new late.ScrollOfEnchantment())
+        Dungeon.scrollsOfEnchantment++
+      }
 
       if (Dungeon.depth > 1) {
         switch (Random.Int(10)) {
@@ -626,6 +641,12 @@ export abstract class Level implements Bundlable {
    * challenges, and diverts a drop onto an alchemy pot to a neighbouring cell;
    * neither the challenge items nor Gold are ported yet.
    */
+  public addItemToSpawn(item: Item | null): void {
+    if (item !== null) {
+      this.itemsToSpawn.push(item)
+    }
+  }
+
   public drop(item: Item, cell: number): Heap {
     skipped('Level.drop challenge substitutions / alchemy pot')
 
