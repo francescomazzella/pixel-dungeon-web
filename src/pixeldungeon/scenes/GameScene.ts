@@ -20,6 +20,7 @@ import { skipped } from '@/java/notPorted'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
 import { Group } from '@/watabou/noosa/Group'
+import type { Visual } from '@/watabou/noosa/Visual'
 import { SkinnedBlock } from '@/watabou/noosa/SkinnedBlock'
 import { Music } from '@/watabou/noosa/audio/Music'
 import { Emitter } from '@/watabou/noosa/particles/Emitter'
@@ -27,6 +28,7 @@ import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import { BlobEmitter } from '@/pixeldungeon/effects/BlobEmitter'
+import { SpellSprite } from '@/pixeldungeon/effects/SpellSprite'
 import type { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
@@ -374,6 +376,20 @@ export class GameScene extends PixelScene {
     if (GameScene.scene !== null) {
       GameScene.scene.tiles.discover(pos, oldValue)
     }
+  }
+
+  /** The whole screen flashes this colour and fades back. */
+  public static flash(color: number): void {
+    // `>>> 0` keeps the ARGB value unsigned, as Java's int reads it.
+    GameScene.scene?.fadeIn((0xff000000 | color) >>> 0, true)
+  }
+
+  public static spellSprite(): SpellSprite | null {
+    return (GameScene.scene?.spells.recycle(SpellSprite) as SpellSprite | undefined) ?? null
+  }
+
+  public static effect(effect: Visual): void {
+    GameScene.scene?.effects.add(effect)
   }
 
   /** A pooled emitter for one effect; it kills itself once its particles are gone. */

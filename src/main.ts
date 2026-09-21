@@ -88,6 +88,7 @@ const PRELOAD = [
   Assets.TOOLBAR,
   Assets.SHADOW,
   Assets.SPECKS,
+  Assets.SPELL_ICONS,
   ...GameScene.ASSETS,
 ]
 
