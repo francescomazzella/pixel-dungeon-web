@@ -18,6 +18,7 @@
  */
 
 import { notPorted, skipped } from '@/java/notPorted'
+import { registerClass } from '@/java/registry'
 import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
 import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -280,3 +281,5 @@ export class Heap implements Bundlable {
     bundle.put(Heap.ITEMS, this.items)
   }
 }
+
+registerClass('com.watabou.pixeldungeon.items.Heap', Heap)

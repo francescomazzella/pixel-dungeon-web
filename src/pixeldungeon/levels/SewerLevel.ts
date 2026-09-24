@@ -17,6 +17,7 @@
  */
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -134,3 +135,6 @@ export class SewerLevel extends RegularLevel {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.SewerLevel', SewerLevel)
+
+// Dungeon.newLevel builds this through `late`; see late.ts.
+bindLate('SewerLevel', SewerLevel)

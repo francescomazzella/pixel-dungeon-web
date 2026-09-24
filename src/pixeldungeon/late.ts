@@ -43,6 +43,7 @@ import type { QuickSlot } from './ui/QuickSlot'
 import type { DungeonTilemap } from './DungeonTilemap'
 import type { GameScene } from './scenes/GameScene'
 import type { Level } from './levels/Level'
+import type { SewerLevel } from './levels/SewerLevel'
 import type { Traps } from './levels/traps/Traps'
 
 /**
@@ -123,6 +124,11 @@ interface LateBound {
    * sits upstream of. See levels/traps/Traps.ts.
    */
   Traps: typeof Traps
+  /**
+   * Dungeon.newLevel builds these; the level classes reach the painters and
+   * rooms, which are downstream of Dungeon.
+   */
+  SewerLevel: typeof SewerLevel
 }
 
 const bound: Partial<LateBound> = {}
@@ -216,6 +222,9 @@ export const late: LateBound = {
   },
   get Traps() {
     return need('Traps')
+  },
+  get SewerLevel() {
+    return need('SewerLevel')
   },
 }
 

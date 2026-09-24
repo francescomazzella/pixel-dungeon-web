@@ -135,6 +135,10 @@ export abstract class Level implements Bundlable {
   private static readonly MAPPED = 'mapped'
   private static readonly ENTRANCE = 'entrance'
   private static readonly EXIT = 'exit'
+  private static readonly HEAPS = 'heaps'
+  private static readonly PLANTS = 'plants'
+  private static readonly MOBS = 'mobs'
+  private static readonly BLOBS = 'blobs'
 
   public create(): void {
     Level.resizingNeeded = false
@@ -224,7 +228,30 @@ export abstract class Level implements Bundlable {
 
     this.adjustMapSize()
 
-    skipped('Level.restoreFromBundle heaps/plants/mobs/blobs')
+    for (const h of bundle.getCollection(Level.HEAPS)) {
+      const heap = h as Heap
+      if (Level.resizingNeeded) {
+        heap.pos = this.adjustPos(heap.pos)
+      }
+      this.heaps.put(heap.pos, heap)
+    }
+
+    skipped('Level.restoreFromBundle plants')
+
+    for (const m of bundle.getCollection(Level.MOBS)) {
+      const mob = m as Mob | null
+      if (mob !== null) {
+        if (Level.resizingNeeded) {
+          mob.pos = this.adjustPos(mob.pos)
+        }
+        this.mobs.add(mob)
+      }
+    }
+
+    for (const b of bundle.getCollection(Level.BLOBS)) {
+      const blob = b as Blob
+      this.blobs.set(blob.constructor as NoArgType<Blob>, blob)
+    }
 
     this.buildFlagMaps()
     this.cleanWalls()
@@ -236,7 +263,11 @@ export abstract class Level implements Bundlable {
     bundle.put(Level.MAPPED, this.mapped)
     bundle.put(Level.ENTRANCE, this.entrance)
     bundle.put(Level.EXIT, this.exit)
-    skipped('Level.storeInBundle heaps/plants/mobs/blobs')
+    bundle.put(Level.HEAPS, this.heaps.values())
+    bundle.put(Level.PLANTS, [] as Bundlable[])
+    skipped('Level.storeInBundle plants')
+    bundle.put(Level.MOBS, this.mobs)
+    bundle.put(Level.BLOBS, this.blobs.values())
   }
 
   public tunnelTile(): number {
@@ -655,7 +686,9 @@ export abstract class Level implements Bundlable {
       heap = new Heap()
       heap.pos = cell
 
-      if (this.map[cell] === Terrain.CHASM || Level.pit[cell]) {
+      // Dungeon.level is null while Dungeon.newLevel builds this level, and the
+      // static flag maps still describe the previous one.
+      if (this.map[cell] === Terrain.CHASM || ((Dungeon.level as Level | null) !== null && Level.pit[cell])) {
         Dungeon.dropToChasm(item)
         GameScene.discard(heap)
       } else {
@@ -672,7 +705,9 @@ export abstract class Level implements Bundlable {
 
     heap.drop(item)
 
-    this.press(cell, null)
+    if ((Dungeon.level as Level | null) !== null) {
+      this.press(cell, null)
+    }
 
     return heap
   }

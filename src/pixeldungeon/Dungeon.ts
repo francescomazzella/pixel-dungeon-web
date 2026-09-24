@@ -18,7 +18,7 @@
 
 import { notPorted, skipped } from '@/java/notPorted'
 import type { Item } from '@/pixeldungeon/items/Item'
-import { bindLate, optionalLate } from '@/pixeldungeon/late'
+import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
 import { Level } from './levels/Level'
 import { GameScene } from './scenes/GameScene'
@@ -27,6 +27,11 @@ import { PathFinder } from '@/watabou/utils/PathFinder'
 import { Actor } from './actors/Actor'
 import type { Char } from './actors/Char'
 import type { Hero } from './actors/hero/Hero'
+import type { HeroClass } from './actors/hero/HeroClass'
+import { readFile, writeFile } from '@/java/files'
+import { Bundle } from '@/watabou/utils/Bundle'
+import { Statistics } from './Statistics'
+import { Utils } from './utils/Utils'
 
 /**
  * PARTIAL PORT — vertical slice.
@@ -223,12 +228,123 @@ export class Dungeon {
     return PathFinder.getStepBack(cur, from, passable)
   }
 
-  public static saveAll(): void {
-    notPorted('Dungeon.saveAll')
+  private static readonly RG_GAME_FILE = 'game.dat'
+  private static readonly RG_DEPTH_FILE = 'depth%d.dat'
+
+  private static readonly WR_GAME_FILE = 'warrior.dat'
+  private static readonly WR_DEPTH_FILE = 'warrior%d.dat'
+
+  private static readonly MG_GAME_FILE = 'mage.dat'
+  private static readonly MG_DEPTH_FILE = 'mage%d.dat'
+
+  private static readonly RN_GAME_FILE = 'ranger.dat'
+  private static readonly RN_DEPTH_FILE = 'ranger%d.dat'
+
+  private static readonly LEVEL = 'level'
+
+  /**
+   * PARTIAL: only the Sewers' four regular floors are ported; the boss floor
+   * and everything below need their own level classes.
+   */
+  public static newLevel(): Level {
+    Dungeon.level = null as unknown as Level
+    Actor.clear()
+
+    Dungeon.depth++
+    if (Dungeon.depth > Statistics.deepestFloor) {
+      Statistics.deepestFloor = Dungeon.depth
+
+      if (Statistics.qualifiedForNoKilling) {
+        Statistics.completedWithNoKilling = true
+      } else {
+        Statistics.completedWithNoKilling = false
+      }
+    }
+
+    Dungeon.visible.fill(false)
+
+    let level: Level
+    switch (Dungeon.depth) {
+      case 1:
+      case 2:
+      case 3:
+      case 4:
+        level = new late.SewerLevel()
+        break
+      default:
+        // Undo the step down, so a failed descent leaves the hero where he was.
+        Dungeon.depth--
+        notPorted(`Dungeon.newLevel for depth ${Dungeon.depth + 1} (only the Sewers are ported)`)
+    }
+
+    level.create()
+
+    Statistics.qualifiedForNoKilling = !Dungeon.bossLevel()
+
+    return level
   }
 
-  public static loadLevel(): Level {
-    notPorted('Dungeon.loadLevel')
+  public static resetLevel(): void {
+    Actor.clear()
+
+    Dungeon.visible.fill(false)
+
+    Dungeon.level.reset()
+    Dungeon.switchLevel(Dungeon.level, Dungeon.level.entrance)
+  }
+
+  public static gameFile(cl: HeroClass): string {
+    switch (cl) {
+      case 'WARRIOR':
+        return Dungeon.WR_GAME_FILE
+      case 'MAGE':
+        return Dungeon.MG_GAME_FILE
+      case 'HUNTRESS':
+        return Dungeon.RN_GAME_FILE
+      default:
+        return Dungeon.RG_GAME_FILE
+    }
+  }
+
+  private static depthFile(cl: HeroClass): string {
+    switch (cl) {
+      case 'WARRIOR':
+        return Dungeon.WR_DEPTH_FILE
+      case 'MAGE':
+        return Dungeon.MG_DEPTH_FILE
+      case 'HUNTRESS':
+        return Dungeon.RN_DEPTH_FILE
+      default:
+        return Dungeon.RG_DEPTH_FILE
+    }
+  }
+
+  public static saveAll(): void {
+    notPorted('Dungeon.saveAll (needs saveGame: the hero, badges, quests)')
+  }
+
+  /** Upstream writes through `Game.instance.openFileOutput`; see java/files.ts. */
+  public static saveLevel(): void {
+    const bundle = new Bundle()
+    bundle.put(Dungeon.LEVEL, Dungeon.level)
+
+    writeFile(
+      Utils.format(Dungeon.depthFile((Dungeon.hero as Hero).heroClass), Dungeon.depth),
+      Bundle.write(bundle),
+    )
+  }
+
+  public static loadLevel(cl: HeroClass): Level {
+    Dungeon.level = null as unknown as Level
+    Actor.clear()
+
+    const name = Utils.format(Dungeon.depthFile(cl), Dungeon.depth)
+    const bundle = Bundle.read(readFile(name))
+    if (bundle === null) {
+      throw new Error(`Dungeon.loadLevel: ${name} is not a bundle`)
+    }
+
+    return bundle.get(Dungeon.LEVEL) as Level
   }
 }
 
