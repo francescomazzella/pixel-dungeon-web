@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import { idiv } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
+import { notPorted, skipped } from '@/java/notPorted'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
 import { Group } from '@/watabou/noosa/Group'
@@ -45,9 +45,14 @@ import { Statistics } from '@/pixeldungeon/Statistics'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { FogOfWar } from '@/pixeldungeon/FogOfWar'
 import { Level } from '@/pixeldungeon/levels/Level'
+import type { RegularLevel } from '@/pixeldungeon/levels/RegularLevel'
+import { Chasm } from '@/pixeldungeon/levels/features/Chasm'
+import { GLog } from '@/pixeldungeon/utils/GLog'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import { Random } from '@/watabou/utils/Random'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { CellSelector, type CellSelectorListener } from './CellSelector'
@@ -59,11 +64,18 @@ import { PixelScene } from './PixelScene'
  * PARTIAL PORT — vertical slice, render only. Ported: the layer stack (water,
  * terrain, fog), camera zoom, brightness and fog refresh. Not ported: every
  * sprite (hero, mobs, heaps, plants, gases), the HUD (status pane, toolbar,
- * log, attack and busy indicators), cell selection, and the arrival sequence.
+ * log, attack and busy indicators), cell selection. The arrival sequence is
+ * ported for descending, ascending and falling.
  */
 export class GameScene extends PixelScene {
   private static readonly TXT_WELCOME = 'Welcome to the level %d of Pixel Dungeon!'
   private static readonly TXT_WELCOME_BACK = 'Welcome back to the level %d of Pixel Dungeon!'
+  private static readonly TXT_NIGHT_MODE = 'Be cautious, since the dungeon is even more dangerous at night!'
+
+  private static readonly TXT_CHASM = 'Your steps echo across the dungeon.'
+  private static readonly TXT_WATER = 'You hear the water splashing around you.'
+  private static readonly TXT_GRASS = 'The smell of vegetation is thick in the air.'
+  private static readonly TXT_SECRETS = 'The atmosphere hints that this floor hides many secrets.'
 
   public static scene: GameScene | null = null
 
@@ -217,9 +229,64 @@ export class GameScene extends PixelScene {
     busy.x = 1
     busy.y = sb.bottom() + 1
     this.add(busy)
-    skipped('GameScene.create arrival sequence (InterlevelScene mode, welcome, dropped items)')
+    // InterlevelScene comes through `late`: Actor reaches this scene through
+    // Dungeon, and InterlevelScene reaches the hero and his buffs.
+    const InterlevelScene = late.InterlevelScene
+
+    switch (InterlevelScene.mode) {
+      case 'RESURRECT':
+        notPorted('GameScene.create arrival after resurrection (needs Ankh)')
+        break
+      case 'RETURN':
+        notPorted('GameScene.create arrival after returning (needs the quests)')
+        break
+      case 'FALL':
+        Chasm.heroLand()
+        break
+      case 'DESCEND':
+        // Upstream opens the chapter's story window on the first floor of each
+        // region, and awards the no-killing badge.
+        skipped('GameScene.create WndStory chapters and Badges.validateNoKilling')
+        break
+      default:
+    }
+
+    // Upstream lands the items that fell through a chasm onto this floor.
+    skipped('GameScene.create Dungeon.droppedItems')
 
     Camera.main.target = this.hero
+
+    if (InterlevelScene.mode !== 'NONE') {
+      if (Dungeon.depth < Statistics.deepestFloor) {
+        GLog.h(GameScene.TXT_WELCOME_BACK, Dungeon.depth)
+      } else {
+        GLog.h(GameScene.TXT_WELCOME, Dungeon.depth)
+        Sample.INSTANCE.play(Assets.SND_DESCEND)
+      }
+      switch (Dungeon.level.feeling) {
+        case 'CHASM':
+          GLog.w(GameScene.TXT_CHASM)
+          break
+        case 'WATER':
+          GLog.w(GameScene.TXT_WATER)
+          break
+        case 'GRASS':
+          GLog.w(GameScene.TXT_GRASS)
+          break
+        default:
+      }
+      // Upstream asks `level instanceof RegularLevel`; every ported level is one.
+      if ((Dungeon.level as RegularLevel).secretDoors > Random.IntRange(3, 4)) {
+        GLog.w(GameScene.TXT_SECRETS)
+      }
+      if (Dungeon.nightMode && !Dungeon.bossLevel()) {
+        GLog.w(GameScene.TXT_NIGHT_MODE)
+      }
+
+      InterlevelScene.mode = 'NONE'
+
+      this.fadeIn()
+    }
   }
 
   public override destroy(): void {

@@ -28,6 +28,9 @@ import { Chasm } from '@/pixeldungeon/levels/features/Chasm'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
+import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
+import { WndMessage } from '@/pixeldungeon/windows/WndMessage'
+import { Game } from '@/watabou/noosa/Game'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { Actor } from '../Actor'
 import { Belongings } from './Belongings'
@@ -86,6 +89,7 @@ export class Hero extends Char {
   public static readonly STARTING_STR = 10
 
   private static readonly TXT_LEVEL_UP = 'level up!'
+  private static readonly TXT_LEAVE = 'One does not simply leave Pixel Dungeon.'
   private static readonly TXT_LOCKED_CHEST = "This chest is locked and you don't have matching key"
 
   /** Upstream `Key.TIME_TO_UNLOCK`; the keys package is not ported. */
@@ -362,12 +366,19 @@ export class Hero extends Char {
     }
   }
 
-  /** The walk to the exit is ported; taking the stairs needs InterlevelScene. */
   private actDescend(action: Descend): boolean {
     const stairs = action.dst
     if (this.pos === stairs && this.pos === Dungeon.level.exit) {
-      skipped('Hero.actDescend level change (needs InterlevelScene)')
-      this.becomeReady()
+      this.curAction = null
+
+      const hunger = this.buff(Hunger)
+      if (hunger !== null && !hunger.isStarving()) {
+        hunger.satisfy(-Hunger.STARVING / 10)
+      }
+
+      InterlevelScene.mode = 'DESCEND'
+      Game.switchScene(InterlevelScene)
+
       return false
     } else if (this.getCloser(stairs)) {
       return true
@@ -377,12 +388,26 @@ export class Hero extends Char {
     }
   }
 
-  /** The walk to the entrance is ported; taking the stairs needs InterlevelScene. */
   private actAscend(action: Ascend): boolean {
     const stairs = action.dst
     if (this.pos === stairs && this.pos === Dungeon.level.entrance) {
-      skipped('Hero.actAscend level change or leave-the-dungeon message')
-      this.becomeReady()
+      if (Dungeon.depth === 1) {
+        // Upstream lets a hero carrying the Amulet out; it is not ported.
+        skipped('Hero.actAscend Amulet (the win)')
+        GameScene.show(new WndMessage(Hero.TXT_LEAVE))
+        this.becomeReady()
+      } else {
+        this.curAction = null
+
+        const hunger = this.buff(Hunger)
+        if (hunger !== null && !hunger.isStarving()) {
+          hunger.satisfy(-Hunger.STARVING / 10)
+        }
+
+        InterlevelScene.mode = 'ASCEND'
+        Game.switchScene(InterlevelScene)
+      }
+
       return false
     } else if (this.getCloser(stairs)) {
       return true

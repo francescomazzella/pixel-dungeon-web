@@ -28,7 +28,7 @@ import { Actor } from './actors/Actor'
 import type { Char } from './actors/Char'
 import type { Hero } from './actors/hero/Hero'
 import type { HeroClass } from './actors/hero/HeroClass'
-import { readFile, writeFile } from '@/java/files'
+import { deleteFile, readFile, writeFile } from '@/java/files'
 import { Bundle } from '@/watabou/utils/Bundle'
 import { Statistics } from './Statistics'
 import { Utils } from './utils/Utils'
@@ -321,6 +321,19 @@ export class Dungeon {
 
   public static saveAll(): void {
     notPorted('Dungeon.saveAll (needs saveGame: the hero, badges, quests)')
+  }
+
+  public static deleteGame(cl: HeroClass, deleteLevels: boolean): void {
+    deleteFile(Dungeon.gameFile(cl))
+
+    if (deleteLevels) {
+      let depth = 1
+      while (deleteFile(Utils.format(Dungeon.depthFile(cl), depth))) {
+        depth++
+      }
+    }
+
+    skipped('Dungeon.deleteGame GamesInProgress')
   }
 
   /** Upstream writes through `Game.instance.openFileOutput`; see java/files.ts. */

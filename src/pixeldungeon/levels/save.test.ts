@@ -26,6 +26,7 @@ import { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import { ToxicGas } from '@/pixeldungeon/actors/blobs/ToxicGas'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
+import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
 import { Level } from './Level'
 
 function newGame(): Hero {
@@ -104,5 +105,30 @@ describe('a saved level', () => {
     expect(Dungeon.depth).toBe(1)
     expect(back.map).toEqual(firstMap)
     expect(hero.pos).toBe(back.exit)
+  })
+
+  it('is what the stairs take the hero down to and back up from', () => {
+    const hero = newGame()
+    const first = Dungeon.level
+    const firstMap = [...first.map]
+
+    // The scene's own level changes, run without drawing the scene: these
+    // are what its first update does.
+    const scene = InterlevelScene.prototype as unknown as { descend(): void; ascend(): void }
+
+    scene.descend.call(null)
+    expect(Dungeon.depth).toBe(2)
+    expect(hero.pos).toBe(Dungeon.level.entrance)
+    const secondMap = [...Dungeon.level.map]
+
+    scene.ascend.call(null)
+    expect(Dungeon.depth).toBe(1)
+    expect(Dungeon.level.map).toEqual(firstMap)
+    expect(hero.pos).toBe(Dungeon.level.exit)
+
+    // Going back down finds the same second floor, not a new one.
+    scene.descend.call(null)
+    expect(Dungeon.depth).toBe(2)
+    expect(Dungeon.level.map).toEqual(secondMap)
   })
 })

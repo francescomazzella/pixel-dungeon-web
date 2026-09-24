@@ -42,6 +42,7 @@ import type { MeleeWeapon } from './items/weapon/melee/MeleeWeapon'
 import type { QuickSlot } from './ui/QuickSlot'
 import type { DungeonTilemap } from './DungeonTilemap'
 import type { GameScene } from './scenes/GameScene'
+import type { InterlevelScene } from './scenes/InterlevelScene'
 import type { Level } from './levels/Level'
 import type { SewerLevel } from './levels/SewerLevel'
 import type { Traps } from './levels/traps/Traps'
@@ -129,6 +130,8 @@ interface LateBound {
    * rooms, which are downstream of Dungeon.
    */
   SewerLevel: typeof SewerLevel
+  /** Chasm sends a falling hero down through it; Level imports Chasm. */
+  InterlevelScene: typeof InterlevelScene
 }
 
 const bound: Partial<LateBound> = {}
@@ -225,6 +228,9 @@ export const late: LateBound = {
   },
   get SewerLevel() {
     return need('SewerLevel')
+  },
+  get InterlevelScene() {
+    return need('InterlevelScene')
   },
 }
 

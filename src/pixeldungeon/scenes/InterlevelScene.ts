@@ -1,0 +1,279 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { notPorted, skipped } from '@/java/notPorted'
+import { FileNotFoundError } from '@/java/files'
+import type { BitmapText } from '@/watabou/noosa/BitmapText'
+import { Camera } from '@/watabou/noosa/Camera'
+import { Game } from '@/watabou/noosa/Game'
+import { Music } from '@/watabou/noosa/audio/Music'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import { Assets } from '@/pixeldungeon/Assets'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Actor } from '@/pixeldungeon/actors/Actor'
+import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Generator } from '@/pixeldungeon/items/Generator'
+import { bindLate } from '@/pixeldungeon/late'
+import { Statistics } from '@/pixeldungeon/Statistics'
+import type { Level } from '@/pixeldungeon/levels/Level'
+import { WndError } from '@/pixeldungeon/windows/WndError'
+import { GameScene } from './GameScene'
+import { PixelScene } from './PixelScene'
+
+/** Upstream `InterlevelScene.Mode`. */
+export type InterlevelMode = 'DESCEND' | 'ASCEND' | 'CONTINUE' | 'RESURRECT' | 'RETURN' | 'FALL' | 'NONE'
+
+type Phase = 'FADE_IN' | 'STATIC' | 'FADE_OUT'
+
+/**
+ * The black screen between two floors, which saves the one the hero leaves and
+ * builds or loads the one he arrives at.
+ *
+ * Upstream does that work on a background thread while the message fades in.
+ * There are no threads here; it runs on the scene's first update instead, and
+ * the phases carry on exactly as they would once the thread had finished.
+ *
+ * PARTIAL PORT: descending, ascending and falling. Continuing a saved game,
+ * resurrecting and returning need the game save, the ankh and the quests.
+ */
+export class InterlevelScene extends PixelScene {
+  private static readonly TIME_TO_FADE = 0.3
+
+  private static readonly TXT_DESCENDING = 'Descending...'
+  private static readonly TXT_ASCENDING = 'Ascending...'
+  private static readonly TXT_LOADING = 'Loading...'
+  private static readonly TXT_RESURRECTING = 'Resurrecting...'
+  private static readonly TXT_RETURNING = 'Returning...'
+  private static readonly TXT_FALLING = 'Falling...'
+
+  private static readonly ERR_FILE_NOT_FOUND = 'File not found. For some reason.'
+  private static readonly ERR_GENERIC = 'Something went wrong...'
+
+  public static mode: InterlevelMode = 'NONE'
+
+  public static returnDepth = 0
+  public static returnPos = 0
+
+  public static noStory = false
+
+  public static fallIntoPit = false
+
+  private phase: Phase = 'FADE_IN'
+  private timeLeft = 0
+
+  private message: BitmapText = null as unknown as BitmapText
+
+  /** Upstream's `thread.isAlive()`, inverted. */
+  private done = false
+  private error: string | null = null
+
+  public override create(): void {
+    super.create()
+
+    let text = ''
+    switch (InterlevelScene.mode) {
+      case 'DESCEND':
+        text = InterlevelScene.TXT_DESCENDING
+        break
+      case 'ASCEND':
+        text = InterlevelScene.TXT_ASCENDING
+        break
+      case 'CONTINUE':
+        text = InterlevelScene.TXT_LOADING
+        break
+      case 'RESURRECT':
+        text = InterlevelScene.TXT_RESURRECTING
+        break
+      case 'RETURN':
+        text = InterlevelScene.TXT_RETURNING
+        break
+      case 'FALL':
+        text = InterlevelScene.TXT_FALLING
+        break
+      default:
+    }
+
+    this.message = PixelScene.createText(text, 9)
+    this.message.measure()
+    this.message.x = (Camera.main.width - this.message.getWidth()) / 2
+    this.message.y = (Camera.main.height - this.message.getHeight()) / 2
+    this.add(this.message)
+
+    this.phase = 'FADE_IN'
+    this.timeLeft = InterlevelScene.TIME_TO_FADE
+  }
+
+  /** Upstream's thread body. */
+  private run(): void {
+    try {
+      Generator.reset()
+
+      switch (InterlevelScene.mode) {
+        case 'DESCEND':
+          this.descend()
+          break
+        case 'ASCEND':
+          this.ascend()
+          break
+        case 'CONTINUE':
+          notPorted('InterlevelScene.restore (needs Dungeon.loadGame)')
+          break
+        case 'RESURRECT':
+          notPorted('InterlevelScene.resurrect (needs Ankh)')
+          break
+        case 'RETURN':
+          notPorted('InterlevelScene.returnTo (needs the quests)')
+          break
+        case 'FALL':
+          this.fall()
+          break
+        default:
+      }
+
+      if (Dungeon.depth % 5 === 0) {
+        Sample.INSTANCE.load(Assets.SND_BOSS)
+      }
+    } catch (e) {
+      console.error(e)
+      this.error =
+        e instanceof FileNotFoundError ? InterlevelScene.ERR_FILE_NOT_FOUND : InterlevelScene.ERR_GENERIC
+    }
+
+    this.done = true
+
+    if (this.phase === 'STATIC' && this.error === null) {
+      this.phase = 'FADE_OUT'
+      this.timeLeft = InterlevelScene.TIME_TO_FADE
+    }
+  }
+
+  public override update(): void {
+    super.update()
+
+    if (!this.done) {
+      this.run()
+    }
+
+    const p = this.timeLeft / InterlevelScene.TIME_TO_FADE
+
+    switch (this.phase) {
+      case 'FADE_IN':
+        this.message.setAlpha(1 - p)
+        if ((this.timeLeft -= Game.elapsed) <= 0) {
+          if (this.done && this.error === null) {
+            this.phase = 'FADE_OUT'
+            this.timeLeft = InterlevelScene.TIME_TO_FADE
+          } else {
+            this.phase = 'STATIC'
+          }
+        }
+        break
+
+      case 'FADE_OUT':
+        this.message.setAlpha(p)
+
+        if (
+          InterlevelScene.mode === 'CONTINUE' ||
+          (InterlevelScene.mode === 'DESCEND' && Dungeon.depth === 1)
+        ) {
+          Music.INSTANCE.volume(p)
+        }
+        if ((this.timeLeft -= Game.elapsed) <= 0) {
+          Game.switchScene(GameScene)
+        }
+        break
+
+      case 'STATIC':
+        if (this.error !== null) {
+          this.add(
+            new (class extends WndError {
+              public override onBackPressed(): void {
+                super.onBackPressed()
+                InterlevelScene.backToSafety()
+              }
+            })(this.error),
+          )
+          this.error = null
+        }
+        break
+    }
+  }
+
+  /**
+   * Upstream leaves for StartScene, which is not ported. The level the hero was
+   * leaving was saved first, so put him back on it instead.
+   */
+  private static backToSafety(): void {
+    skipped('InterlevelScene error exits to StartScene (not ported); reloading the last floor')
+    const hero = Dungeon.hero as Hero
+    const level = Dungeon.loadLevel(hero.heroClass)
+    Dungeon.switchLevel(level, hero.pos)
+    InterlevelScene.mode = 'NONE'
+    Game.switchScene(GameScene)
+  }
+
+  private descend(): void {
+    Actor.fixTime()
+
+    if (Dungeon.hero === null) {
+      notPorted('InterlevelScene.descend into a new game (needs Dungeon.init)')
+    } else {
+      Dungeon.saveLevel()
+    }
+
+    let level: Level
+    if (Dungeon.depth >= Statistics.deepestFloor) {
+      level = Dungeon.newLevel()
+    } else {
+      Dungeon.depth++
+      level = Dungeon.loadLevel((Dungeon.hero as Hero).heroClass)
+    }
+    Dungeon.switchLevel(level, level.entrance)
+  }
+
+  private fall(): void {
+    Actor.fixTime()
+    Dungeon.saveLevel()
+
+    let level: Level
+    if (Dungeon.depth >= Statistics.deepestFloor) {
+      level = Dungeon.newLevel()
+    } else {
+      Dungeon.depth++
+      level = Dungeon.loadLevel((Dungeon.hero as Hero).heroClass)
+    }
+    Dungeon.switchLevel(level, InterlevelScene.fallIntoPit ? level.pitCell() : level.randomRespawnCell())
+  }
+
+  private ascend(): void {
+    Actor.fixTime()
+
+    Dungeon.saveLevel()
+    Dungeon.depth--
+    const level = Dungeon.loadLevel((Dungeon.hero as Hero).heroClass)
+    Dungeon.switchLevel(level, level.exit)
+  }
+
+  protected override onBackPressed(): void {
+    // Do nothing
+  }
+}
+
+// Chasm reaches this through `late`; see late.ts.
+bindLate('InterlevelScene', InterlevelScene)

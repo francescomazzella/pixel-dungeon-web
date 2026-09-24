@@ -49,7 +49,6 @@ import { PotionOfToxicGas } from '@/pixeldungeon/items/potions/PotionOfToxicGas'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
@@ -98,13 +97,6 @@ const PRELOAD = [
 let revealMap = true
 
 function newLevel(depth: number): void {
-  Dungeon.depth = depth
-  // Upstream Dungeon.newLevel records the deepest floor reached; WndHero shows it.
-  if (depth > Statistics.deepestFloor) {
-    Statistics.deepestFloor = depth
-  }
-  Dungeon.visible = new Array<boolean>(Level.LENGTH).fill(false)
-
   if (Dungeon.hero === null) {
     Dungeon.hero = new Hero()
     // Upstream does this in Dungeon.init, which is not ported yet.
@@ -112,12 +104,14 @@ function newLevel(depth: number): void {
     Dungeon.hero.live()
   }
 
-  Actor.clear()
+  // A demo jump starts the dungeon over from this floor: forget the floors
+  // saved so far, so the stairs build fresh ones instead of loading old ones.
+  Dungeon.deleteGame(Dungeon.hero.heroClass, true)
+  Statistics.deepestFloor = depth - 1
+  Dungeon.depth = depth - 1
+  Dungeon.visible = new Array<boolean>(Level.LENGTH).fill(false)
 
-  const level = new SewerLevel()
-  Dungeon.level = level
-  level.create()
-
+  const level = Dungeon.newLevel()
   level.mapped.fill(revealMap)
   Dungeon.switchLevel(level, level.entrance)
 
