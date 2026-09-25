@@ -83,9 +83,9 @@ of them.
 | `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                             |
 | `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                            |
 | `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic and paralytic gas, fire, freezing                              |
-| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and seventeen buffs, hunger and regeneration among them                          |
+| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and eighteen buffs, hunger, regeneration and ooze among them                     |
 | `actors/hero`               |     5 | 2,116 |   ◐    | Hero, Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                               |
-| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; Bestiary, Rat, Gnoll, Crab                                                            |
+| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the whole Sewers bestiary: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, and Goo          |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
 | `items`                     |    18 | 3,144 |   ◐    | Item, Heap, Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler                        |
 | `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                        |
@@ -102,9 +102,9 @@ of them.
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
 | `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                 |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, mob press, item quota, save and load: Level, Room, RegularLevel, SewerLevel |
+| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel |
 | `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part), Chasm (falling; jumping needs its window)                          |
-| `levels/painters`           |    25 | 2,181 |   ◐    | 6 of 25: Painter, Standard, Entrance, Exit, Tunnel, Passage                                        |
+| `levels/painters`           |    25 | 2,181 |   ◐    | 7 of 25: Painter, Standard, Entrance, Exit, BossExit, Tunnel, Passage                              |
 | `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects    |
 | `plants`                    |     9 |   911 |   ☐    |
 | `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification                     |
@@ -193,6 +193,10 @@ of them.
   `GameScene`'s arrival sequence. Saved floors go through `src/java/files.ts`,
   which stands in for Android's private files: `localStorage` plus an
   in-memory copy.
+
+- The rest of the Sewers: `SewerBossLevel` with `BossExitPainter`, `Goo` (with
+  `GooSprite` and the `Ooze` buff), `Swarm`, `Skeleton` and `Thief` with their
+  sprites, the `Pushing` effect, and `Hero.actUnlock` without keys.
 
 **Milestone reached (2026-09-21): the dungeon fights dirty.** Gas clouds
 spread and thin out, fire burns down grass and spreads along it, and both are
@@ -308,10 +312,14 @@ only some method bodies are stubbed.
     floors, and falls through chasms. The Sewers' four regular floors exist;
     the stairs down from the fourth hit an error window.
 
-**Next phase:** Goo and `SewerBossLevel` (depth 5), so the Sewers can be
-finished; the rare depth-3/4 mobs (`Swarm`, `Skeleton`, `Thief`); keys and
-locked doors, which matter once the special rooms paint; and the game save
-(`Dungeon.saveGame`/`loadGame`), so a run survives a reload. Throwing items still needs
+14. ~~The Sewers~~ — done: all five floors and their whole bestiary, Goo
+    included. Missing still: the skeleton key Goo drops (so the stairs down
+    from depth 5 stay locked, which is also where the port ends), the Sad
+    Ghost's quest, the rat king's room, and the special rooms.
+
+**Next phase:** the game save (`Dungeon.saveGame`/`loadGame`, the hero's
+bundle, `GamesInProgress`), so a run survives a reload; keys and the
+special rooms, which fill the Sewers out; then the Prison (depths 6-10). Throwing items still needs
 `MissileSprite`, and the alarm, lightning, gripping and summoning traps need
 their own effects and buffs.
 
@@ -325,7 +333,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 397 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 419 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
