@@ -78,6 +78,7 @@ const PRELOAD = [
   Assets.RAT,
   Assets.GNOLL,
   Assets.CRAB,
+  Assets.GOO,
   Assets.ITEMS,
   Assets.STATUS,
   Assets.HP_BAR,

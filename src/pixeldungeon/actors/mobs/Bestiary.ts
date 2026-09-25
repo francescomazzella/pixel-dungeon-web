@@ -21,6 +21,7 @@ import { Random } from '@/watabou/utils/Random'
 import { bindLate } from '@/pixeldungeon/late'
 import type { Char } from '../Char'
 import { Crab } from './Crab'
+import { Goo } from './Goo'
 import { Gnoll } from './Gnoll'
 import type { Mob } from './Mob'
 import { Rat } from './Rat'
@@ -84,6 +85,9 @@ export class Bestiary {
           [0.01, null], // Skeleton
           [0.01, null], // Thief
         ]
+        break
+      case 5:
+        entries = [[1, Goo]]
         break
       default:
         notPorted(`Bestiary.mobClass for depth ${depth} (only the Sewers are ported)`)

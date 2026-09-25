@@ -445,6 +445,15 @@ export class GameScene extends PixelScene {
     }
   }
 
+  public static bossSlain(): void {
+    if (Dungeon.hero?.isAlive() === true) {
+      // Upstream shows the BOSS SLAIN banner; Banner and BannerSprites are not ported.
+      skipped('GameScene.bossSlain banner')
+
+      Sample.INSTANCE.play(Assets.SND_BOSS)
+    }
+  }
+
   /** The whole screen flashes this colour and fades back. */
   public static flash(color: number): void {
     // `>>> 0` keeps the ARGB value unsigned, as Java's int reads it.

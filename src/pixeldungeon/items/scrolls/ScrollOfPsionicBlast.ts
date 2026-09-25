@@ -19,6 +19,7 @@
 
 import { idiv } from '@/java/lang'
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -75,3 +76,6 @@ export class ScrollOfPsionicBlast extends Scroll {
 }
 
 registerClass('com.watabou.pixeldungeon.items.scrolls.ScrollOfPsionicBlast', ScrollOfPsionicBlast)
+
+// Goo's resistances reach this through `late`; see late.ts.
+bindLate('ScrollOfPsionicBlast', ScrollOfPsionicBlast)

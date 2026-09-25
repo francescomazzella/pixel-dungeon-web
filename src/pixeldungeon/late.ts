@@ -45,6 +45,8 @@ import type { GameScene } from './scenes/GameScene'
 import type { InterlevelScene } from './scenes/InterlevelScene'
 import type { Level } from './levels/Level'
 import type { SewerLevel } from './levels/SewerLevel'
+import type { SewerBossLevel } from './levels/SewerBossLevel'
+import type { ScrollOfPsionicBlast } from './items/scrolls/ScrollOfPsionicBlast'
 import type { Traps } from './levels/traps/Traps'
 
 /**
@@ -130,6 +132,9 @@ interface LateBound {
    * rooms, which are downstream of Dungeon.
    */
   SewerLevel: typeof SewerLevel
+  SewerBossLevel: typeof SewerBossLevel
+  /** Goo resists it; Bestiary imports every mob, and the scroll reaches the buffs. */
+  ScrollOfPsionicBlast: typeof ScrollOfPsionicBlast
   /** Chasm sends a falling hero down through it; Level imports Chasm. */
   InterlevelScene: typeof InterlevelScene
 }
@@ -228,6 +233,12 @@ export const late: LateBound = {
   },
   get SewerLevel() {
     return need('SewerLevel')
+  },
+  get SewerBossLevel() {
+    return need('SewerBossLevel')
+  },
+  get ScrollOfPsionicBlast() {
+    return need('ScrollOfPsionicBlast')
   },
   get InterlevelScene() {
     return need('InterlevelScene')

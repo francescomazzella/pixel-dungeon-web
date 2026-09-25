@@ -47,6 +47,7 @@ import './actors/buffs/Hunger'
 import './actors/buffs/Invisibility'
 import './actors/buffs/Levitation'
 import './actors/buffs/MindVision'
+import './actors/buffs/Ooze'
 import './actors/buffs/Paralysis'
 import './actors/buffs/Poison'
 import './actors/buffs/Rage'
@@ -56,6 +57,7 @@ import './actors/buffs/Sleep'
 import './actors/buffs/Terror'
 import './actors/mobs/Crab'
 import './actors/mobs/Gnoll'
+import './actors/mobs/Goo'
 import './actors/mobs/Rat'
 
 // items
@@ -116,4 +118,5 @@ import './items/weapon/melee/WarHammer'
 
 // levels
 import './levels/Room'
+import './levels/SewerBossLevel'
 import './levels/SewerLevel'

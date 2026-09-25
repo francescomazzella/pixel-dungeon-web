@@ -44,6 +44,7 @@ import { Regeneration } from '@/pixeldungeon/actors/buffs/Regeneration'
 import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
 import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
 import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
+import { Ooze } from '@/pixeldungeon/actors/buffs/Ooze'
 import { Invisibility } from '@/pixeldungeon/actors/buffs/Invisibility'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { AttackIndicator } from '@/pixeldungeon/ui/AttackIndicator'
@@ -89,6 +90,7 @@ export class Hero extends Char {
   public static readonly STARTING_STR = 10
 
   private static readonly TXT_LEVEL_UP = 'level up!'
+  private static readonly TXT_LOCKED_DOOR = "You don't have a matching key"
   private static readonly TXT_LEAVE = 'One does not simply leave Pixel Dungeon.'
   private static readonly TXT_LOCKED_CHEST = "This chest is locked and you don't have matching key"
 
@@ -229,7 +231,7 @@ export class Hero extends Char {
       } else if (action instanceof OpenChest) {
         return this.actOpenChest(action)
       } else if (action instanceof Unlock) {
-        notPorted('Hero.actUnlock (needs keys)')
+        return this.actUnlock(action)
       } else if (action instanceof Descend) {
         return this.actDescend(action)
       } else if (action instanceof Ascend) {
@@ -276,7 +278,7 @@ export class Hero extends Char {
   public override add(buff: Buff): void {
     super.add(buff)
 
-    // Upstream's chain, in its order. Ooze, Weakness, Fury, Charm, Cripple,
+    // Upstream's chain, in its order. Weakness, Fury, Charm, Cripple,
     // Bleeding, Vertigo and Light are not ported.
     if (this.sprite !== null) {
       if (buff instanceof Burning) {
@@ -288,6 +290,8 @@ export class Hero extends Char {
       } else if (buff instanceof Poison) {
         GLog.w('You are poisoned!')
         this.interrupt()
+      } else if (buff instanceof Ooze) {
+        GLog.w('Caustic ooze eats your flesh. Wash away it!')
       } else if (buff instanceof Roots) {
         GLog.w("You can't move!")
       } else if (buff instanceof Blindness) {
@@ -359,6 +363,28 @@ export class Hero extends Char {
 
       return false
     } else if (this.getCloser(dst)) {
+      return true
+    } else {
+      this.becomeReady()
+      return false
+    }
+  }
+
+  /**
+   * PARTIAL: keys are not ported, so every locked door and locked exit answers
+   * "You don't have a matching key".
+   */
+  private actUnlock(action: Unlock): boolean {
+    const doorCell = action.dst
+    if (Level.adjacent(this.pos, doorCell)) {
+      // Upstream looks for an IronKey (locked door) or SkeletonKey (locked exit)
+      // for this depth, and on finding one spends a turn opening it.
+      skipped('Hero.actUnlock keys (needs the keys package)')
+      GLog.w(Hero.TXT_LOCKED_DOOR)
+      this.becomeReady()
+
+      return false
+    } else if (this.getCloser(doorCell)) {
       return true
     } else {
       this.becomeReady()

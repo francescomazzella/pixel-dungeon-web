@@ -24,6 +24,7 @@ import { Point } from '@/watabou/utils/Point'
 import { Random } from '@/watabou/utils/Random'
 import { Rect } from '@/watabou/utils/Rect'
 import { Level } from './Level'
+import { BossExitPainter } from './painters/BossExitPainter'
 import { EntrancePainter } from './painters/EntrancePainter'
 import { ExitPainter } from './painters/ExitPainter'
 import { PassagePainter } from './painters/PassagePainter'
@@ -79,6 +80,7 @@ const PAINTERS: Partial<Record<RoomType, PaintFn>> = {
   EXIT: ExitPainter.paint,
   TUNNEL: TunnelPainter.paint,
   PASSAGE: PassagePainter.paint,
+  BOSS_EXIT: BossExitPainter.paint,
 }
 
 /** Upstream `Room.Door.Type`, ordered: `set` only ever upgrades along this order. */

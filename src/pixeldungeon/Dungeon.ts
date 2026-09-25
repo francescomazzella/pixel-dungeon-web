@@ -243,8 +243,8 @@ export class Dungeon {
   private static readonly LEVEL = 'level'
 
   /**
-   * PARTIAL: only the Sewers' four regular floors are ported; the boss floor
-   * and everything below need their own level classes.
+   * PARTIAL: only the Sewers are ported, boss floor included; everything below
+   * needs its own level classes.
    */
   public static newLevel(): Level {
     Dungeon.level = null as unknown as Level
@@ -270,6 +270,9 @@ export class Dungeon {
       case 3:
       case 4:
         level = new late.SewerLevel()
+        break
+      case 5:
+        level = new late.SewerBossLevel()
         break
       default:
         // Undo the step down, so a failed descent leaves the hero where he was.
