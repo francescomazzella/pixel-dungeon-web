@@ -22,6 +22,9 @@ import { bindLate } from '@/pixeldungeon/late'
 import type { Char } from '../Char'
 import { Crab } from './Crab'
 import { Goo } from './Goo'
+import { Skeleton } from './Skeleton'
+import { Swarm } from './Swarm'
+import { Thief } from './Thief'
 import { Gnoll } from './Gnoll'
 import type { Mob } from './Mob'
 import { Rat } from './Rat'
@@ -73,7 +76,7 @@ export class Bestiary {
           [1, Rat],
           [2, Gnoll],
           [1, Crab],
-          [0.02, null], // Swarm
+          [0.02, Swarm],
         ]
         break
       case 4:
@@ -81,9 +84,9 @@ export class Bestiary {
           [1, Rat],
           [2, Gnoll],
           [3, Crab],
-          [0.02, null], // Swarm
-          [0.01, null], // Skeleton
-          [0.01, null], // Thief
+          [0.02, Swarm],
+          [0.01, Skeleton],
+          [0.01, Thief],
         ]
         break
       case 5:

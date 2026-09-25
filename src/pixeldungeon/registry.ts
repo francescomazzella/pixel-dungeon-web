@@ -59,6 +59,9 @@ import './actors/mobs/Crab'
 import './actors/mobs/Gnoll'
 import './actors/mobs/Goo'
 import './actors/mobs/Rat'
+import './actors/mobs/Skeleton'
+import './actors/mobs/Swarm'
+import './actors/mobs/Thief'
 
 // items
 import './items/Gold'
