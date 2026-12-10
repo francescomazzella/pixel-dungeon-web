@@ -97,8 +97,6 @@ export class Hero extends Char {
   private static readonly TXT_LEAVE = 'One does not simply leave Pixel Dungeon.'
   private static readonly TXT_LOCKED_CHEST = "This chest is locked and you don't have matching key"
 
-  /** Upstream `Key.TIME_TO_UNLOCK`; the keys package is not ported. */
-  private static readonly TIME_TO_UNLOCK = 1
   private static readonly TXT_NEW_LEVEL =
     'Welcome to level %d! Now you are healthier and more focused. ' +
     "It's easier for you to hit enemies and dodge their attacks."
@@ -126,6 +124,8 @@ export class Hero extends Char {
   public lastAction: HeroAction | null = null
 
   private enemy: Char | null = null
+
+  private theKey: Item | null = null
 
   public killerGlyph: unknown = null
 
@@ -376,20 +376,21 @@ export class Hero extends Char {
     }
   }
 
-  /**
-   * PARTIAL: keys are not ported, so a locked or crystal chest is always
-   * "locked and you don't have matching key".
-   */
   private actOpenChest(action: OpenChest): boolean {
     const dst = action.dst
     if (Level.adjacent(this.pos, dst) || this.pos === dst) {
       const heap = Dungeon.level.heaps.get(dst)
       if (heap !== null && heap.type !== 'HEAP' && heap.type !== 'FOR_SALE') {
+        this.theKey = null
+
         if (heap.type === 'LOCKED_CHEST' || heap.type === 'CRYSTAL_CHEST') {
-          skipped('Hero.actOpenChest golden keys (needs keys)')
-          GLog.w(Hero.TXT_LOCKED_CHEST)
-          this.becomeReady()
-          return false
+          this.theKey = this.belongings.getKey(late.GoldenKey, Dungeon.depth)
+
+          if (this.theKey === null) {
+            GLog.w(Hero.TXT_LOCKED_CHEST)
+            this.becomeReady()
+            return false
+          }
         }
 
         switch (heap.type) {
@@ -403,8 +404,7 @@ export class Hero extends Char {
             Sample.INSTANCE.play(Assets.SND_UNLOCK)
         }
 
-        // Upstream: Key.TIME_TO_UNLOCK.
-        this.spend(Hero.TIME_TO_UNLOCK)
+        this.spend(late.Key.TIME_TO_UNLOCK)
         this.sprite?.operate(dst)
       } else {
         this.becomeReady()
@@ -419,18 +419,27 @@ export class Hero extends Char {
     }
   }
 
-  /**
-   * PARTIAL: keys are not ported, so every locked door and locked exit answers
-   * "You don't have a matching key".
-   */
   private actUnlock(action: Unlock): boolean {
     const doorCell = action.dst
     if (Level.adjacent(this.pos, doorCell)) {
-      // Upstream looks for an IronKey (locked door) or SkeletonKey (locked exit)
-      // for this depth, and on finding one spends a turn opening it.
-      skipped('Hero.actUnlock keys (needs the keys package)')
-      GLog.w(Hero.TXT_LOCKED_DOOR)
-      this.becomeReady()
+      this.theKey = null
+      const door = Dungeon.level.map[doorCell]
+
+      if (door === Terrain.LOCKED_DOOR) {
+        this.theKey = this.belongings.getKey(late.IronKey, Dungeon.depth)
+      } else if (door === Terrain.LOCKED_EXIT) {
+        this.theKey = this.belongings.getKey(late.SkeletonKey, Dungeon.depth)
+      }
+
+      if (this.theKey !== null) {
+        this.spend(late.Key.TIME_TO_UNLOCK)
+        this.sprite?.operate(doorCell)
+
+        Sample.INSTANCE.play(Assets.SND_UNLOCK)
+      } else {
+        GLog.w(Hero.TXT_LOCKED_DOOR)
+        this.becomeReady()
+      }
 
       return false
     } else if (this.getCloser(doorCell)) {
@@ -831,11 +840,22 @@ export class Hero extends Char {
 
   public override onOperateComplete(): void {
     if (this.curAction instanceof Unlock) {
-      // Upstream spends the key and opens the door; keys are not ported, so
-      // actUnlock never gets this far.
-      skipped('Hero.onOperateComplete Unlock (needs keys)')
+      if (this.theKey !== null) {
+        this.theKey.detach(this.belongings.backpack)
+        this.theKey = null
+      }
+
+      const doorCell = this.curAction.dst
+      const door = Dungeon.level.map[doorCell]
+
+      Level.set(doorCell, door === Terrain.LOCKED_DOOR ? Terrain.DOOR : Terrain.UNLOCKED_EXIT)
+      GameScene.updateMapCell(doorCell)
     } else if (this.curAction instanceof OpenChest) {
-      // Upstream also spends the key here; only unlocked chests get this far.
+      if (this.theKey !== null) {
+        this.theKey.detach(this.belongings.backpack)
+        this.theKey = null
+      }
+
       const heap = Dungeon.level.heaps.get(this.curAction.dst) as Heap
       if (heap.type === 'SKELETON') {
         Sample.INSTANCE.play(Assets.SND_BONES)

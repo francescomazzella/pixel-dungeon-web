@@ -37,12 +37,12 @@ import { GooSprite } from '@/pixeldungeon/sprites/GooSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
+import { SkeletonKey } from '@/pixeldungeon/items/keys/SkeletonKey'
 
 /**
  * The Sewers' boss: slow to hit, until it pumps itself up and leaps.
  *
- * PARTIAL PORT: its loot (a Lloyd's beacon) and the skeleton key it drops need
- * those items; it does not yet resist the Death enchantment, which is not
+ * PARTIAL PORT: its loot (a Lloyd's beacon) needs that item; it does not yet resist the Death enchantment, which is not
  * ported either.
  */
 export class Goo extends Mob {
@@ -177,8 +177,7 @@ export class Goo extends Mob {
     ;(Dungeon.level as SewerBossLevel).unseal()
 
     GameScene.bossSlain()
-    // Upstream drops the skeleton key that opens the stairs down.
-    skipped('Goo.die SkeletonKey (needs keys)')
+    Dungeon.level.drop(new SkeletonKey(), this.pos).sprite?.drop()
 
     skipped('Goo.die Badges.validateBossSlain')
 

@@ -130,12 +130,15 @@ export class WndBag extends WndTabbed {
 
     this.resize(slotsWidth, slotsHeight + WndBag.TITLE_HEIGHT)
 
-    // Upstream also offers tabs for the seed pouch, scroll holder, wand holster
-    // and keyring when the hero carries them.
-    skipped('WndBag pouch tabs (need the bag kinds)')
-    const bags = [hero.belongings.backpack]
+    const stuff = hero.belongings
+    // Upstream also lists the seed pouch, scroll holder and wand holster here.
+    skipped('WndBag pouch tabs (need SeedPouch, ScrollHolder, WandHolster)')
+    const bags: (Bag | null)[] = [stuff.backpack, stuff.getItem(late.Keyring)]
 
     for (const b of bags) {
+      if (b === null) {
+        continue
+      }
       const tab = new BagTab(this, b)
       tab.setSize(WndBag.TAB_WIDTH, this.tabHeight())
       this.addTab(tab)
@@ -269,8 +272,12 @@ class BagTab extends Tab {
   }
 
   private iconFor(): Image {
-    // Upstream picks the seed pouch, scroll holder, wand holster or keyring icon.
-    return Icons.get('BACKPACK')
+    // Upstream also picks the seed pouch, scroll holder and wand holster icons.
+    if (this.bag instanceof late.Keyring) {
+      return Icons.get('KEYRING')
+    } else {
+      return Icons.get('BACKPACK')
+    }
   }
 }
 

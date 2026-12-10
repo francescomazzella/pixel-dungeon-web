@@ -51,6 +51,11 @@ import type { Traps } from './levels/traps/Traps'
 import type { Hero } from './actors/hero/Hero'
 import type { Potion } from './items/potions/Potion'
 import type { Room } from './levels/Room'
+import type { Key } from './items/keys/Key'
+import type { GoldenKey } from './items/keys/GoldenKey'
+import type { IronKey } from './items/keys/IronKey'
+import type { SkeletonKey } from './items/keys/SkeletonKey'
+import type { Keyring } from './items/bags/Keyring'
 
 /**
  * Late-bound class references for sprite base classes.
@@ -148,6 +153,15 @@ interface LateBound {
   Hero: typeof Hero
   Potion: typeof Potion
   Room: typeof Room
+  /**
+   * The hero, his belongings, the status pane and the bag window look keys up.
+   * A key is an Item, and Item sits upstream of all four.
+   */
+  Key: typeof Key
+  GoldenKey: typeof GoldenKey
+  IronKey: typeof IronKey
+  SkeletonKey: typeof SkeletonKey
+  Keyring: typeof Keyring
 }
 
 const bound: Partial<LateBound> = {}
@@ -262,6 +276,21 @@ export const late: LateBound = {
   },
   get Room() {
     return need('Room')
+  },
+  get Key() {
+    return need('Key')
+  },
+  get GoldenKey() {
+    return need('GoldenKey')
+  },
+  get IronKey() {
+    return need('IronKey')
+  },
+  get SkeletonKey() {
+    return need('SkeletonKey')
+  },
+  get Keyring() {
+    return need('Keyring')
   },
 }
 

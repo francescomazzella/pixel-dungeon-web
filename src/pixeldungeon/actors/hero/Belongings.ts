@@ -26,12 +26,15 @@ import { Bag } from '@/pixeldungeon/items/bags/Bag'
 import type { KindOfWeapon } from '@/pixeldungeon/items/KindOfWeapon'
 import type { Armor } from '@/pixeldungeon/items/armor/Armor'
 import type { Hero } from './Hero'
+import type { Key } from '@/pixeldungeon/items/keys/Key'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { late } from '@/pixeldungeon/late'
 
 /**
  * What the hero carries: the backpack, and what is worn or wielded.
  *
  * PARTIAL PORT — vertical slice. Ported: the backpack and iteration over
- * everything in it. Not ported: keys, wand charging, curse removal and the
+ * everything in it, and the keys. Not ported: wand charging, curse removal and the
  * random-unequipped pick, which need those item packages.
  *
  * Upstream types the two rings as `Ring`; that class is not ported yet, so they
@@ -97,6 +100,29 @@ export class Belongings implements Iterable<Item> {
     }
 
     return null
+  }
+
+  /** The first key of exactly this kind made on `depth`; a subclass does not count. */
+  public getKey<T extends Key>(kind: Type<T>, depth: number): T | null {
+    for (const item of this.backpack) {
+      if (item.constructor === kind && (item as Key).depth === depth) {
+        return item as T
+      }
+    }
+
+    return null
+  }
+
+  public countIronKeys(): void {
+    // IronKey through `late`: a key is an Item, which Belongings sits downstream of.
+    const IronKey = late.IronKey
+    IronKey.curDepthQuantity = 0
+
+    for (const item of this.backpack) {
+      if (item instanceof IronKey && item.depth === Dungeon.depth) {
+        IronKey.curDepthQuantity++
+      }
+    }
   }
 
   public randomUnequipped(): Item | null {

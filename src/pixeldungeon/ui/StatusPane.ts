@@ -29,6 +29,7 @@ import { Button } from '@/watabou/noosa/ui/Button'
 import { Component } from '@/watabou/noosa/ui/Component'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { late } from '@/pixeldungeon/late'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
@@ -45,8 +46,7 @@ import { WndHero } from '@/pixeldungeon/windows/WndHero'
  * keys, buffs, and the tags down the right edge.
  *
  * PARTIAL PORT — vertical slice. Not ported: the low-health blood emitter and
- * the level-up star burst (need the effects package), the iron-key count (needs
- * keys), and the menu window.
+ * the level-up star burst (need the effects package), and the menu window.
  */
 export class StatusPane extends Component {
   private shield!: NinePatch
@@ -109,7 +109,7 @@ export class StatusPane extends Component {
     this.depth.measure()
     this.add(this.depth)
 
-    skipped('StatusPane iron key count (needs keys)')
+    ;(Dungeon.hero as Hero).belongings.countIronKeys()
     this.keys = new BitmapText('', PixelScene.font1x)
     this.keys.hardlightColor(0xcacfc2)
     this.add(this.keys)
@@ -214,7 +214,8 @@ export class StatusPane extends Component {
       this.level.y = PixelScene.alignUI(28.0 - this.level.baseLine() / 2)
     }
 
-    const k = 0
+    // IronKey through `late`: a key is an Item, which the status pane sits downstream of.
+    const k = late.IronKey.curDepthQuantity
     if (k !== this.lastKeys) {
       this.lastKeys = k
       this.keys.setText(String(this.lastKeys))
