@@ -90,9 +90,9 @@ of them.
 | `items`                     |    18 | 3,144 |   ◐    | Item, Heap, Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler                                                                         |
 | `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                                         |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
-| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack); the pouches need their item kinds                                                                                               |
+| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack) and Keyring; the other pouches need their item kinds                                                                             |
 | `items/food`                |     6 |   416 |   ☑    | all six: ration, pasty, mystery meat, chargrilled, carpaccio, overpriced ration                                                                     |
-| `items/keys`                |     4 |   200 |   ☐    |
+| `items/keys`                |     4 |   200 |   ☑    | Key, and the golden, iron and skeleton keys                                                                                                         |
 | `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                                                                                |
 | `items/quest`               |     7 |   533 |   ☐    |
 | `items/rings`               |    13 |   982 |   ☐    |
@@ -204,6 +204,11 @@ of them.
   CONTINUE paths; `GameScene.pause` saving whenever the tab is hidden. The demo
   now boots through `InterlevelScene` and continues the saved run on reload.
 
+- Keys: `Key` and the golden, iron and skeleton keys, the `Keyring` every hero
+  starts with (and its tab in `WndBag`), `Belongings.getKey`/`countIronKeys`,
+  the status pane's iron-key count, the hero unlocking doors, chests and the
+  stairs, and Goo dropping the skeleton key.
+
 **Milestone reached (2026-09-21): the dungeon fights dirty.** Gas clouds
 spread and thin out, fire burns down grass and spreads along it, and both are
 drawn by their own emitters. Traps mean something again: step on a toxic plate
@@ -259,7 +264,7 @@ stub is the main risk of this approach:
 - `skipped( what )` — warns once, then continues. For per-turn or per-frame
   hooks the slice can safely skip.
 
-`pnpm stubs` lists every one with its file and line. **194 open** as of 2026-12-10. Treat that number as the debt to burn down; it should fall, not
+`pnpm stubs` lists every one with its file and line. **188 open** as of 2026-12-10. Treat that number as the debt to burn down; it should fall, not
 grow, once the slice is walkable.
 
 A file marked ◐ above is present at its real path with its real class shape —
@@ -326,7 +331,12 @@ only some method bodies are stubbed.
 15. ~~The game save~~ — done: a run survives a reload. Not saved yet: the
     quests (no npcs), and the wand and ring labels (no wands or rings).
 
-**Next phase:** keys and the
+16. ~~Keys~~ — done: Goo drops the skeleton key, and it opens the stairs
+    down from depth 5, which now lead to the error window for the unported
+    Prison. Iron and golden keys work, but nothing places them yet: the
+    special-room painters do.
+
+**Next phase:** the
 special rooms, which fill the Sewers out; then the Prison (depths 6-10). Throwing items still needs
 `MissileSprite`, and the alarm, lightning, gripping and summoning traps need
 their own effects and buffs.
@@ -341,7 +351,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 430 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 443 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
