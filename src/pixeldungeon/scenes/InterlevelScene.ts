@@ -31,7 +31,10 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Generator } from '@/pixeldungeon/items/Generator'
 import { bindLate } from '@/pixeldungeon/late'
 import { Statistics } from '@/pixeldungeon/Statistics'
-import type { Level } from '@/pixeldungeon/levels/Level'
+import { Level } from '@/pixeldungeon/levels/Level'
+import type { HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
+import { GameLog } from '@/pixeldungeon/ui/GameLog'
+import { StartScene } from './StartScene'
 import { WndError } from '@/pixeldungeon/windows/WndError'
 import { GameScene } from './GameScene'
 import { PixelScene } from './PixelScene'
@@ -132,7 +135,7 @@ export class InterlevelScene extends PixelScene {
           this.ascend()
           break
         case 'CONTINUE':
-          notPorted('InterlevelScene.restore (needs Dungeon.loadGame)')
+          this.restore()
           break
         case 'RESURRECT':
           notPorted('InterlevelScene.resurrect (needs Ankh)')
@@ -232,7 +235,12 @@ export class InterlevelScene extends PixelScene {
     Actor.fixTime()
 
     if (Dungeon.hero === null) {
-      notPorted('InterlevelScene.descend into a new game (needs Dungeon.init)')
+      Dungeon.init()
+      if (InterlevelScene.noStory) {
+        Dungeon.chapters.add(0) // WndStory.ID_SEWERS; WndStory is not ported
+        InterlevelScene.noStory = false
+      }
+      GameLog.wipe()
     } else {
       Dungeon.saveLevel()
     }
@@ -245,6 +253,23 @@ export class InterlevelScene extends PixelScene {
       level = Dungeon.loadLevel((Dungeon.hero as Hero).heroClass)
     }
     Dungeon.switchLevel(level, level.entrance)
+  }
+
+  private restore(): void {
+    Actor.fixTime()
+
+    GameLog.wipe()
+
+    const cl = StartScene.curClass as HeroClass
+    Dungeon.loadGame(cl)
+    if (Dungeon.depth === -1) {
+      Dungeon.depth = Statistics.deepestFloor
+      Dungeon.switchLevel(Dungeon.loadLevel(cl), -1)
+    } else {
+      const level = Dungeon.loadLevel(cl)
+      const hero = Dungeon.hero as Hero
+      Dungeon.switchLevel(level, Level.resizingNeeded ? level.adjustPos(hero.pos) : hero.pos)
+    }
   }
 
   private fall(): void {

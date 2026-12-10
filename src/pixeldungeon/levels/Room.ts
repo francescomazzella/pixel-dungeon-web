@@ -24,6 +24,7 @@ import { Point } from '@/watabou/utils/Point'
 import { Random } from '@/watabou/utils/Random'
 import { Rect } from '@/watabou/utils/Rect'
 import { Level } from './Level'
+import { bindLate } from '@/pixeldungeon/late'
 import { BossExitPainter } from './painters/BossExitPainter'
 import { EntrancePainter } from './painters/EntrancePainter'
 import { ExitPainter } from './painters/ExitPainter'
@@ -290,3 +291,6 @@ export class Room extends Rect implements GraphNode, Bundlable {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.Room', Room)
+
+// Dungeon reaches Room through `late`; see late.ts.
+bindLate('Room', Room)

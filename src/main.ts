@@ -26,12 +26,8 @@ import { gl } from '@/watabou/gl/context'
 import { GameMath } from '@/watabou/utils/misc'
 import { PathFinder } from '@/watabou/utils/PathFinder'
 import { Actor } from '@/pixeldungeon/actors/Actor'
-import { Hero } from '@/pixeldungeon/actors/hero/Hero'
-import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
-import { Potion } from '@/pixeldungeon/items/potions/Potion'
-import { Scroll } from '@/pixeldungeon/items/scrolls/Scroll'
 import { ScrollKinds } from '@/pixeldungeon/items/scrolls/ScrollKinds'
 import { PotionOfExperience } from '@/pixeldungeon/items/potions/PotionOfExperience'
 import { PotionOfFrost } from '@/pixeldungeon/items/potions/PotionOfFrost'
@@ -51,16 +47,19 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
+import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
+import { StartScene } from '@/pixeldungeon/scenes/StartScene'
+import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 
 /**
  * Temporary entry point — vertical-slice milestone 4: a walkable level.
  *
- * Stands in for the parts of the startup path that are not ported yet:
- * TitleScene (the first scene), Dungeon.init (fresh game state) and
- * InterlevelScene (building a level, then Dungeon.switchLevel). Everything else
- * is the real port: generation, GameScene, the hero and its sprite, tap-to-walk
- * through CellSelector, doors, grass and field of view.
+ * Stands in for the scenes that are not ported yet: TitleScene and StartScene.
+ * Like StartScene's start button, it picks the warrior and enters
+ * InterlevelScene — continuing the saved run if there is one (the game saves
+ * whenever the tab is hidden), otherwise starting a new one through
+ * Dungeon.init. Everything after that is the real port.
  *
  * The keyboard shortcuts and wheel zoom below are demo scaffolding, not part of
  * the port. Tapping and dragging go through the ported CellSelector.
@@ -97,15 +96,13 @@ const PRELOAD = [
   ...GameScene.ASSETS,
 ]
 
-/** Shows the whole layout under the fog, so the generated level is visible at once. */
+/** Demo jumps show the whole layout under the fog, so the generated level is visible at once. */
 let revealMap = true
 
+/** Demo only: rebuilds the current run from `depth`, keeping the hero. */
 function newLevel(depth: number): void {
   if (Dungeon.hero === null) {
-    Dungeon.hero = new Hero()
-    // Upstream does this in Dungeon.init, which is not ported yet.
-    HeroClasses.initHero('WARRIOR', Dungeon.hero)
-    Dungeon.hero.live()
+    return
   }
 
   // A demo jump starts the dungeon over from this floor: forget the floors
@@ -124,7 +121,7 @@ function newLevel(depth: number): void {
 
 function updateHint(): void {
   const hint = document.getElementById('demo-hint')
-  if (hint === null) {
+  if (hint === null || Dungeon.level === null) {
     return
   }
   const feeling = Dungeon.level.feeling === 'NONE' ? '' : ` · feeling: ${Dungeon.level.feeling.toLowerCase()}`
@@ -295,14 +292,20 @@ async function main(): Promise<void> {
 
   PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
 
-  // Upstream Dungeon.init picks this game's potion colours and scroll runes.
-  Potion.initColors()
-  Scroll.initLabels()
-
   installHint()
-  newLevel(1)
+  // The depth changes under the hint as the hero takes the stairs.
+  window.setInterval(updateHint, 500)
 
-  new PixelDungeon(GameScene).start(canvas)
+  // StartScene's start button, for the warrior.
+  StartScene.curClass = 'WARRIOR'
+  if (GamesInProgress.check(StartScene.curClass) !== null) {
+    InterlevelScene.mode = 'CONTINUE'
+  } else {
+    Dungeon.hero = null
+    InterlevelScene.mode = 'DESCEND'
+  }
+
+  new PixelDungeon(InterlevelScene).start(canvas)
   installControls(canvas)
 
   installDevHandle()
@@ -330,6 +333,8 @@ function installDevHandle(): void {
       Game,
       Actor,
       Dungeon,
+      GamesInProgress,
+      InterlevelScene,
       Level,
       GameScene,
       GLog,

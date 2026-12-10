@@ -34,7 +34,7 @@ import { Game } from '@/watabou/noosa/Game'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { Actor } from '../Actor'
 import { Belongings } from './Belongings'
-import { late } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Blindness } from '@/pixeldungeon/actors/buffs/Blindness'
 import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
@@ -68,6 +68,9 @@ import {
 } from './HeroAction'
 import type { HeroClass } from './HeroClass'
 import { type HeroSubClass, HeroSubClasses } from './HeroSubClass'
+import type { Bundle } from '@/watabou/utils/Bundle'
+import type { Info } from '@/pixeldungeon/GamesInProgress'
+import { registerClass } from '@/java/registry'
 
 /**
  * The player.
@@ -152,6 +155,52 @@ export class Hero extends Char {
   /** The worn armour's tier, which picks the sprite row. 0 while nothing is worn. */
   public override immunities(): Set<Type> {
     return this.buff(GasesImmunity) === null ? super.immunities() : GasesImmunity.IMMUNITIES
+  }
+
+  private static readonly ATTACK = 'attackSkill'
+  private static readonly DEFENSE = 'defenseSkill'
+  private static readonly STRENGTH = 'STR'
+  private static readonly LEVEL = 'lvl'
+  private static readonly EXPERIENCE = 'exp'
+
+  public override storeInBundle(bundle: Bundle): void {
+    super.storeInBundle(bundle)
+
+    // HeroClasses through `late`: HeroClass imports the starting items.
+    late.HeroClasses.storeInBundle(this.heroClass, bundle)
+    HeroSubClasses.storeInBundle(this.subClass, bundle)
+
+    bundle.put(Hero.ATTACK, this.attackSkillBase)
+    bundle.put(Hero.DEFENSE, this.defenseSkillBase)
+
+    bundle.put(Hero.STRENGTH, this.STR)
+
+    bundle.put(Hero.LEVEL, this.lvl)
+    bundle.put(Hero.EXPERIENCE, this.exp)
+
+    this.belongings.storeInBundle(bundle)
+  }
+
+  public override restoreFromBundle(bundle: Bundle): void {
+    super.restoreFromBundle(bundle)
+
+    this.heroClass = late.HeroClasses.restoreInBundle(bundle)
+    this.subClass = HeroSubClasses.restoreInBundle(bundle)
+
+    this.attackSkillBase = bundle.getInt(Hero.ATTACK)
+    this.defenseSkillBase = bundle.getInt(Hero.DEFENSE)
+
+    this.STR = bundle.getInt(Hero.STRENGTH)
+    this.updateAwareness()
+
+    this.lvl = bundle.getInt(Hero.LEVEL)
+    this.exp = bundle.getInt(Hero.EXPERIENCE)
+
+    this.belongings.restoreFromBundle(bundle)
+  }
+
+  public static preview(info: Info, bundle: Bundle): void {
+    info.level = bundle.getInt(Hero.LEVEL)
   }
 
   public className(): string {
@@ -940,3 +989,8 @@ export interface Doom {
 export function isDoom(cause: unknown): cause is Doom {
   return typeof (cause as Doom | null)?.onDeath === 'function'
 }
+
+registerClass('com.watabou.pixeldungeon.actors.hero.Hero', Hero)
+
+// Dungeon reaches Hero through `late`; see late.ts.
+bindLate('Hero', Hero)

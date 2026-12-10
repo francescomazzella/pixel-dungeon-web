@@ -15,6 +15,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import type { Bundle } from '@/watabou/utils/Bundle'
+
 /** Upstream `HeroSubClass`, as a string union in declaration order. */
 export const HERO_SUBCLASSES = [
   'NONE',
@@ -56,5 +58,18 @@ export class HeroSubClasses {
       case 'WARDEN':
         return 'warden'
     }
+  }
+
+  private static readonly SUBCLASS = 'subClass'
+
+  /** Upstream `subClass.storeInBundle( bundle )`. */
+  public static storeInBundle(sub: HeroSubClass, bundle: Bundle): void {
+    bundle.put(HeroSubClasses.SUBCLASS, sub)
+  }
+
+  /** Upstream falls back to NONE for anything valueOf rejects. */
+  public static restoreInBundle(bundle: Bundle): HeroSubClass {
+    const value = bundle.getString(HeroSubClasses.SUBCLASS)
+    return (HERO_SUBCLASSES as readonly string[]).includes(value) ? (value as HeroSubClass) : 'NONE'
   }
 }

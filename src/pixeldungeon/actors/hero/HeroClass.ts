@@ -24,6 +24,7 @@ import { Dagger } from '@/pixeldungeon/items/weapon/melee/Dagger'
 import { Knuckles } from '@/pixeldungeon/items/weapon/melee/Knuckles'
 import { ShortSword } from '@/pixeldungeon/items/weapon/melee/ShortSword'
 import type { Hero } from './Hero'
+import type { Bundle } from '@/watabou/utils/Bundle'
 
 /** Upstream `HeroClass`, in declaration order — the order `ordinal()` and saves use. */
 export const HERO_CLASSES = ['WARRIOR', 'MAGE', 'ROGUE', 'HUNTRESS'] as const
@@ -137,6 +138,25 @@ export class HeroClasses {
 
   public static ordinal(cl: HeroClass): number {
     return HERO_CLASSES.indexOf(cl)
+  }
+
+  private static readonly CLASS = 'class'
+
+  /** Upstream `heroClass.storeInBundle( bundle )`. */
+  public static storeInBundle(cl: HeroClass, bundle: Bundle): void {
+    bundle.put(HeroClasses.CLASS, cl)
+  }
+
+  /** Upstream throws on an unknown name (valueOf); an empty one means ROGUE. */
+  public static restoreInBundle(bundle: Bundle): HeroClass {
+    const value = bundle.getString(HeroClasses.CLASS)
+    if (value.length === 0) {
+      return 'ROGUE'
+    }
+    if (!(HERO_CLASSES as readonly string[]).includes(value)) {
+      throw new Error(`HeroClass.valueOf: no class "${value}"`)
+    }
+    return value as HeroClass
   }
 }
 

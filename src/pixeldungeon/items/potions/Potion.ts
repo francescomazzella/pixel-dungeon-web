@@ -26,7 +26,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Item } from '@/pixeldungeon/items/Item'
 import { ItemStatusHandler } from '@/pixeldungeon/items/ItemStatusHandler'
-import { late } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
@@ -279,3 +279,6 @@ export class Potion extends Item {
     return 20 * this.quantity
   }
 }
+
+// Dungeon reaches Potion through `late`; see late.ts.
+bindLate('Potion', Potion)

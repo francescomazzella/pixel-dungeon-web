@@ -46,6 +46,7 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { bindLate, late } from '@/pixeldungeon/late'
+import { Badges } from '@/pixeldungeon/Badges'
 import { FogOfWar } from '@/pixeldungeon/FogOfWar'
 import { Level } from '@/pixeldungeon/levels/Level'
 import type { RegularLevel } from '@/pixeldungeon/levels/RegularLevel'
@@ -251,8 +252,19 @@ export class GameScene extends PixelScene {
       default:
     }
 
-    // Upstream lands the items that fell through a chasm onto this floor.
-    skipped('GameScene.create Dungeon.droppedItems')
+    const dropped = Dungeon.droppedItems.get(Dungeon.depth)
+    if (dropped !== undefined) {
+      for (const item of dropped) {
+        const pos = Dungeon.level.randomRespawnCell()
+        if (item instanceof late.Potion) {
+          item.shatter(pos)
+        } else {
+          // Upstream plants a fallen Plant.Seed; plants are not ported, so none can fall.
+          Dungeon.level.drop(item, pos)
+        }
+      }
+      Dungeon.droppedItems.delete(Dungeon.depth)
+    }
 
     Camera.main.target = this.hero
 
@@ -291,14 +303,15 @@ export class GameScene extends PixelScene {
 
   public override destroy(): void {
     GameScene.scene = null
-    skipped('GameScene.destroy Badges.saveGlobal')
+    Badges.saveGlobal()
 
     super.destroy()
   }
 
   public override pause(): void {
     // Upstream saves the game whenever the app is backgrounded.
-    skipped('GameScene.pause Dungeon.saveAll')
+    Dungeon.saveAll()
+    Badges.saveGlobal()
   }
 
   public override update(): void {

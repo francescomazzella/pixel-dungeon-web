@@ -33,6 +33,9 @@
  * No upstream counterpart — Java finds these on the classpath.
  */
 
+// root
+import './Journal'
+
 // actors
 import './actors/blobs/Fire'
 import './actors/blobs/ParalyticGas'
@@ -55,6 +58,9 @@ import './actors/buffs/Regeneration'
 import './actors/buffs/Roots'
 import './actors/buffs/Sleep'
 import './actors/buffs/Terror'
+import './actors/hero/Hero'
+// Restoring a hero and starting a run read HeroClass through `late`.
+import './actors/hero/HeroClass'
 import './actors/mobs/Crab'
 import './actors/mobs/Gnoll'
 import './actors/mobs/Goo'

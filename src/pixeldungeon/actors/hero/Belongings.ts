@@ -75,12 +75,18 @@ export class Belongings implements Iterable<Item> {
     this.backpack.restoreFromBundle(bundle)
 
     this.weapon = bundle.get(Belongings.WEAPON) as KindOfWeapon | null
+    if (this.weapon !== null) {
+      this.weapon.activate(this.owner)
+    }
+
     this.armor = bundle.get(Belongings.ARMOR) as Armor | null
+
     this.ring1 = bundle.get(Belongings.RING1) as Item | null
     this.ring2 = bundle.get(Belongings.RING2) as Item | null
-
-    // Upstream activates the weapon and both rings on the owner here.
-    skipped('Belongings.restoreFromBundle activate weapon/rings')
+    if (this.ring1 !== null || this.ring2 !== null) {
+      // Upstream activates both rings on the owner here.
+      skipped('Belongings.restoreFromBundle activate rings (needs Ring)')
+    }
   }
 
   public getItem<T extends Item>(itemClass: Type<T>): T | null {

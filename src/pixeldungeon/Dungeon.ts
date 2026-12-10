@@ -32,12 +32,20 @@ import { deleteFile, readFile, writeFile } from '@/java/files'
 import { Bundle } from '@/watabou/utils/Bundle'
 import { Statistics } from './Statistics'
 import { Utils } from './utils/Utils'
+import { Game } from '@/watabou/noosa/Game'
+import type { Bundlable } from '@/watabou/utils/Bundle'
+import { Badges } from './Badges'
+import { GamesInProgress, type Info } from './GamesInProgress'
+import { Journal } from './Journal'
+import { PixelDungeon } from './PixelDungeon'
+import { StartScene } from './scenes/StartScene'
 
 /**
  * PARTIAL PORT — vertical slice.
  *
  * The global game state: which floor we are on, its level, and the hero.
- * Saving/loading, depth transitions and the win/lose paths are not ported.
+ * Not ported: the win/lose paths, the quests (their NPCs are not ported), and
+ * the wand and ring labels (nor are wands and rings).
  */
 export class Dungeon {
   private constructor() {}
@@ -47,6 +55,10 @@ export class Dungeon {
 
   public static depth = 0
   public static gold = 0
+  // Reason of death
+  public static resultDescription = ''
+
+  public static chapters = new Set<number>()
 
   // Quest-item bookkeeping: how many of each guaranteed item have spawned.
   public static potionOfStrength = 0
@@ -56,10 +68,67 @@ export class Dungeon {
 
   public static nightMode = false
 
+  /** Upstream `SparseArray<ArrayList<Item>>`: items fallen through a chasm, by the depth they land on. */
+  public static droppedItems = new Map<number, Item[]>()
+
+  /** Starts a new run for `StartScene.curClass`. */
+  public static init(): void {
+    Dungeon.challenges = PixelDungeon.challenges()
+
+    Actor.clear()
+
+    PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
+
+    late.Scroll.initLabels()
+    late.Potion.initColors()
+    skipped('Dungeon.init Wand.initWoods and Ring.initGems (need wands and rings)')
+
+    Statistics.reset()
+    Journal.reset()
+
+    Dungeon.depth = 0
+    Dungeon.gold = 0
+
+    Dungeon.droppedItems = new Map<number, Item[]>()
+
+    Dungeon.potionOfStrength = 0
+    Dungeon.scrollsOfUpgrade = 0
+    Dungeon.scrollsOfEnchantment = 0
+    Dungeon.dewVial = true
+
+    Dungeon.chapters = new Set<number>()
+
+    skipped('Dungeon.init Ghost, Wandmaker, Blacksmith and Imp quest resets (need the npcs)')
+
+    late.Room.shuffleTypes()
+
+    late.QuickSlot.primaryValue = null
+    late.QuickSlot.secondaryValue = null
+
+    Dungeon.hero = new late.Hero()
+    Dungeon.hero.live()
+
+    Badges.reset()
+
+    late.HeroClasses.initHero(StartScene.curClass as HeroClass, Dungeon.hero)
+  }
+
   public static challenges = 0
 
-  /** Cells the hero can currently see; sized with the level. */
+  /**
+   * Cells the hero can currently see. Upstream sizes it in a static
+   * initialiser (`new boolean[Level.LENGTH]`); here that read would land inside
+   * the Actor/Char/Level cycle, so `clearVisible` sizes it on first use.
+   */
   public static visible: boolean[] = []
+
+  /** Upstream `Arrays.fill( visible, false )`, sizing the array first. */
+  private static clearVisible(): void {
+    if (Dungeon.visible.length !== Level.LENGTH) {
+      Dungeon.visible = new Array<boolean>(Level.LENGTH)
+    }
+    Dungeon.visible.fill(false)
+  }
 
   public static isChallenged(mask: number): boolean {
     return (Dungeon.challenges & mask) !== 0
@@ -112,6 +181,10 @@ export class Dungeon {
     }
 
     Dungeon.level.updateFieldOfView(Dungeon.hero)
+    if (Dungeon.visible.length !== Level.LENGTH) {
+      // A restored game reaches here without passing newLevel or resetLevel.
+      Dungeon.clearVisible()
+    }
     for (let i = 0; i < Dungeon.visible.length; i++) {
       Dungeon.visible[i] = Level.fieldOfView[i]
     }
@@ -194,12 +267,16 @@ export class Dungeon {
     return PathFinder.getStep(from, to, passable)
   }
 
-  /** The next step *away* from `from`, for a fleeing creature. */
-  /** Upstream sends the item down to the next level's `droppedItems`. */
-  public static dropToChasm(_item: Item): void {
-    skipped('Dungeon.dropToChasm (needs droppedItems)')
+  public static dropToChasm(item: Item): void {
+    const depth = Dungeon.depth + 1
+    let dropped = Dungeon.droppedItems.get(depth)
+    if (dropped === undefined) {
+      Dungeon.droppedItems.set(depth, (dropped = []))
+    }
+    dropped.push(item)
   }
 
+  /** The next step *away* from `from`, for a fleeing creature. */
   public static flee(ch: Char, cur: number, from: number, pass: boolean[], visible: boolean[]): number {
     if (Dungeon.passable.length !== Level.LENGTH) {
       Dungeon.passable = new Array<boolean>(Level.LENGTH).fill(false)
@@ -240,7 +317,20 @@ export class Dungeon {
   private static readonly RN_GAME_FILE = 'ranger.dat'
   private static readonly RN_DEPTH_FILE = 'ranger%d.dat'
 
+  private static readonly VERSION = 'version'
+  private static readonly CHALLENGES = 'challenges'
+  private static readonly HERO = 'hero'
+  private static readonly GOLD = 'gold'
+  private static readonly DEPTH = 'depth'
   private static readonly LEVEL = 'level'
+  private static readonly DROPPED = 'dropped%d'
+  private static readonly POS = 'potionsOfStrength'
+  private static readonly SOU = 'scrollsOfEnhancement'
+  private static readonly SOE = 'scrollsOfEnchantment'
+  private static readonly DV = 'dewVial'
+  private static readonly CHAPTERS = 'chapters'
+  private static readonly QUESTS = 'quests'
+  private static readonly BADGES = 'badges'
 
   /**
    * PARTIAL: only the Sewers are ported, boss floor included; everything below
@@ -261,7 +351,7 @@ export class Dungeon {
       }
     }
 
-    Dungeon.visible.fill(false)
+    Dungeon.clearVisible()
 
     let level: Level
     switch (Dungeon.depth) {
@@ -290,7 +380,7 @@ export class Dungeon {
   public static resetLevel(): void {
     Actor.clear()
 
-    Dungeon.visible.fill(false)
+    Dungeon.clearVisible()
 
     Dungeon.level.reset()
     Dungeon.switchLevel(Dungeon.level, Dungeon.level.entrance)
@@ -322,8 +412,147 @@ export class Dungeon {
     }
   }
 
+  public static saveGame(fileName: string): void {
+    const hero = Dungeon.hero as Hero
+    try {
+      const bundle = new Bundle()
+
+      bundle.put(Dungeon.VERSION, Game.version)
+      bundle.put(Dungeon.CHALLENGES, Dungeon.challenges)
+      bundle.put(Dungeon.HERO, hero)
+      bundle.put(Dungeon.GOLD, Dungeon.gold)
+      bundle.put(Dungeon.DEPTH, Dungeon.depth)
+
+      for (const [d, items] of Dungeon.droppedItems) {
+        bundle.put(Utils.format(Dungeon.DROPPED, d), items)
+      }
+
+      bundle.put(Dungeon.POS, Dungeon.potionOfStrength)
+      bundle.put(Dungeon.SOU, Dungeon.scrollsOfUpgrade)
+      bundle.put(Dungeon.SOE, Dungeon.scrollsOfEnchantment)
+      bundle.put(Dungeon.DV, Dungeon.dewVial)
+
+      bundle.put(Dungeon.CHAPTERS, [...Dungeon.chapters])
+
+      const quests = new Bundle()
+      skipped('Dungeon.saveGame Ghost, Wandmaker, Blacksmith and Imp quests (need the npcs)')
+      bundle.put(Dungeon.QUESTS, quests)
+
+      late.Room.storeRoomsInBundle(bundle)
+
+      Statistics.storeInBundle(bundle)
+      Journal.storeInBundle(bundle)
+
+      late.QuickSlot.save(bundle)
+
+      late.Scroll.save(bundle)
+      late.Potion.save(bundle)
+      skipped('Dungeon.saveGame Wand.save and Ring.save (need wands and rings)')
+
+      const badges = new Bundle()
+      Badges.saveLocal(badges)
+      bundle.put(Dungeon.BADGES, badges)
+
+      writeFile(fileName, Bundle.write(bundle))
+    } catch (e) {
+      // Upstream swallows the failure and forgets what it knew about the save.
+      console.error(e)
+      GamesInProgress.setUnknown(hero.heroClass)
+    }
+  }
+
   public static saveAll(): void {
-    notPorted('Dungeon.saveAll (needs saveGame: the hero, badges, quests)')
+    const hero = Dungeon.hero as Hero
+    if (hero.isAlive()) {
+      Actor.fixTime()
+      Dungeon.saveGame(Dungeon.gameFile(hero.heroClass))
+      Dungeon.saveLevel()
+
+      GamesInProgress.set(hero.heroClass, Dungeon.depth, hero.lvl, Dungeon.challenges !== 0)
+    } else {
+      // Upstream finishes a pending death here when WndResurrect is open.
+      skipped('Dungeon.saveAll WndResurrect (needs Ankh)')
+    }
+  }
+
+  /** Upstream `loadGame( HeroClass )`: the full load that continues a run. */
+  public static loadGame(cl: HeroClass): void {
+    Dungeon.loadGameFile(Dungeon.gameFile(cl), true)
+  }
+
+  /**
+   * Upstream `loadGame( String fileName, boolean fullLoad )`. A partial load
+   * reads a finished game back for the rankings, so it skips what only a run
+   * in progress needs.
+   */
+  public static loadGameFile(fileName: string, fullLoad = false): void {
+    const bundle = Dungeon.gameBundle(fileName)
+
+    Dungeon.challenges = bundle.getInt(Dungeon.CHALLENGES)
+
+    Dungeon.level = null as unknown as Level
+    Dungeon.depth = -1
+
+    if (fullLoad) {
+      PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
+    }
+
+    late.Scroll.restore(bundle)
+    late.Potion.restore(bundle)
+    skipped('Dungeon.loadGame Wand.restore and Ring.restore (need wands and rings)')
+
+    Dungeon.potionOfStrength = bundle.getInt(Dungeon.POS)
+    Dungeon.scrollsOfUpgrade = bundle.getInt(Dungeon.SOU)
+    Dungeon.scrollsOfEnchantment = bundle.getInt(Dungeon.SOE)
+    Dungeon.dewVial = bundle.getBoolean(Dungeon.DV)
+
+    if (fullLoad) {
+      Dungeon.chapters = new Set<number>()
+      const ids = bundle.getIntArray(Dungeon.CHAPTERS)
+      if (ids !== null) {
+        for (const id of ids) {
+          Dungeon.chapters.add(id)
+        }
+      }
+
+      skipped('Dungeon.loadGame Ghost, Wandmaker, Blacksmith and Imp quests (need the npcs)')
+
+      late.Room.restoreRoomsFromBundle(bundle)
+    }
+
+    const badges = bundle.getBundle(Dungeon.BADGES)
+    if (!badges.isNull()) {
+      Badges.loadLocal(badges)
+    } else {
+      Badges.reset()
+    }
+
+    late.QuickSlot.restore(bundle)
+
+    // Upstream reads the version and ignores it.
+    bundle.getString(Dungeon.VERSION)
+
+    Dungeon.hero = null
+    Dungeon.hero = bundle.get(Dungeon.HERO) as Hero
+
+    late.QuickSlot.compress()
+
+    Dungeon.gold = bundle.getInt(Dungeon.GOLD)
+    Dungeon.depth = bundle.getInt(Dungeon.DEPTH)
+
+    Statistics.restoreFromBundle(bundle)
+    Journal.restoreFromBundle(bundle)
+
+    Dungeon.droppedItems = new Map<number, Item[]>()
+    for (let i = 2; i <= Statistics.deepestFloor + 1; i++) {
+      const dropped: Item[] = []
+      for (const b of bundle.getCollection(Utils.format(Dungeon.DROPPED, i)) as Bundlable[]) {
+        dropped.push(b as Item)
+      }
+      if (dropped.length > 0) {
+        Dungeon.droppedItems.set(i, dropped)
+      }
+    }
   }
 
   public static deleteGame(cl: HeroClass, deleteLevels: boolean): void {
@@ -336,7 +565,25 @@ export class Dungeon {
       }
     }
 
-    skipped('Dungeon.deleteGame GamesInProgress')
+    GamesInProgress.delete(cl)
+  }
+
+  /** Throws FileNotFoundError when there is no such save, as upstream's stream does. */
+  public static gameBundle(fileName: string): Bundle {
+    const bundle = Bundle.read(readFile(fileName))
+    if (bundle === null) {
+      throw new Error(`Dungeon.gameBundle: ${fileName} is not a bundle`)
+    }
+    return bundle
+  }
+
+  public static preview(info: Info, bundle: Bundle): void {
+    info.depth = bundle.getInt(Dungeon.DEPTH)
+    info.challenges = bundle.getInt(Dungeon.CHALLENGES) !== 0
+    if (info.depth === -1) {
+      info.depth = bundle.getInt('maxDepth') // FIXME
+    }
+    late.Hero.preview(info, bundle.getBundle(Dungeon.HERO))
   }
 
   /** Upstream writes through `Game.instance.openFileOutput`; see java/files.ts. */

@@ -48,6 +48,9 @@ import type { SewerLevel } from './levels/SewerLevel'
 import type { SewerBossLevel } from './levels/SewerBossLevel'
 import type { ScrollOfPsionicBlast } from './items/scrolls/ScrollOfPsionicBlast'
 import type { Traps } from './levels/traps/Traps'
+import type { Hero } from './actors/hero/Hero'
+import type { Potion } from './items/potions/Potion'
+import type { Room } from './levels/Room'
 
 /**
  * Late-bound class references for sprite base classes.
@@ -137,6 +140,14 @@ interface LateBound {
   ScrollOfPsionicBlast: typeof ScrollOfPsionicBlast
   /** Chasm sends a falling hero down through it; Level imports Chasm. */
   InterlevelScene: typeof InterlevelScene
+  /**
+   * Dungeon.init builds the hero, and the game save stores the item labels and
+   * the room types. Hero extends Char extends Actor, and Actor imports Dungeon;
+   * Potion and Room sit downstream of Dungeon for the same reasons as above.
+   */
+  Hero: typeof Hero
+  Potion: typeof Potion
+  Room: typeof Room
 }
 
 const bound: Partial<LateBound> = {}
@@ -242,6 +253,15 @@ export const late: LateBound = {
   },
   get InterlevelScene() {
     return need('InterlevelScene')
+  },
+  get Hero() {
+    return need('Hero')
+  },
+  get Potion() {
+    return need('Potion')
+  },
+  get Room() {
+    return need('Room')
   },
 }
 

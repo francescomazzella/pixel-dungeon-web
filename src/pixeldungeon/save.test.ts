@@ -1,0 +1,194 @@
+/*
+ * Pixel Dungeon Web
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import '@/pixeldungeon/registry'
+import { readFile } from '@/java/files'
+import { Bundle } from '@/watabou/utils/Bundle'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
+import { Journal } from '@/pixeldungeon/Journal'
+import { Statistics } from '@/pixeldungeon/Statistics'
+import { Hunger } from '@/pixeldungeon/actors/buffs/Hunger'
+import { Regeneration } from '@/pixeldungeon/actors/buffs/Regeneration'
+import { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Gold } from '@/pixeldungeon/items/Gold'
+import { Potion } from '@/pixeldungeon/items/potions/Potion'
+import { PotionOfFrost } from '@/pixeldungeon/items/potions/PotionOfFrost'
+import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
+import { PotionOfMight } from '@/pixeldungeon/items/potions/PotionOfMight'
+import { PotionOfPurity } from '@/pixeldungeon/items/potions/PotionOfPurity'
+import { PotionOfStrength } from '@/pixeldungeon/items/potions/PotionOfStrength'
+import { Level } from '@/pixeldungeon/levels/Level'
+import { StartScene } from '@/pixeldungeon/scenes/StartScene'
+
+/** What InterlevelScene's DESCEND does for a new game. */
+function newGame(): Hero {
+  StartScene.curClass = 'WARRIOR'
+  Dungeon.deleteGame('WARRIOR', true)
+  // Deliberately not sized here: Dungeon must size it itself, as on a real boot.
+  Dungeon.visible = []
+  Dungeon.init()
+  const level = Dungeon.newLevel()
+  Dungeon.switchLevel(level, level.entrance)
+  return Dungeon.hero as Hero
+}
+
+/** What InterlevelScene's CONTINUE does. */
+function continueGame(): Hero {
+  Dungeon.loadGame('WARRIOR')
+  const level = Dungeon.loadLevel('WARRIOR')
+  const hero = Dungeon.hero as Hero
+  Dungeon.switchLevel(level, hero.pos)
+  return hero
+}
+
+beforeAll(() => {
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+})
+
+beforeEach(() => {
+  Dungeon.hero = null
+})
+
+describe('Dungeon.init', () => {
+  it('starts a warrior on depth 1 with his kit and his needs', () => {
+    const hero = newGame()
+
+    expect(Dungeon.depth).toBe(1)
+    expect(hero.heroClass).toBe('WARRIOR')
+    expect(hero.STR).toBe(Hero.STARTING_STR + 1)
+    expect(hero.belongings.weapon?.constructor.name).toBe('ShortSword')
+    expect(hero.buff(Hunger)).not.toBeNull()
+    expect(hero.buff(Regeneration)).not.toBeNull()
+    expect(Dungeon.dewVial).toBe(true)
+  })
+})
+
+describe('a saved game', () => {
+  it('comes back with the hero, his pack and the run state', () => {
+    const hero = newGame()
+    hero.HP = 13
+    hero.lvl = 3
+    hero.exp = 7
+    hero.STR = 14
+    new PotionOfHealing().collect(hero.belongings.backpack)
+    Dungeon.gold = 42
+    Dungeon.potionOfStrength = 1
+    Statistics.enemiesSlain = 9
+    Journal.add('GARDEN')
+    const pos = hero.pos
+    const pack = hero.belongings.backpack.items.map((item) => item.constructor.name)
+
+    Dungeon.saveAll()
+    Dungeon.hero = null
+    Dungeon.gold = 0
+    Statistics.reset()
+    Journal.reset()
+
+    const loaded = continueGame()
+
+    expect(loaded).not.toBe(hero)
+    expect(loaded.heroClass).toBe('WARRIOR')
+    expect(loaded.HP).toBe(13)
+    expect(loaded.lvl).toBe(3)
+    expect(loaded.exp).toBe(7)
+    expect(loaded.STR).toBe(14)
+    expect(loaded.pos).toBe(pos)
+    expect(loaded.belongings.weapon?.constructor.name).toBe('ShortSword')
+    expect(loaded.belongings.armor?.constructor.name).toBe('ClothArmor')
+    expect(loaded.belongings.backpack.items.map((item) => item.constructor.name)).toEqual(pack)
+    expect(loaded.buff(Hunger)).not.toBeNull()
+    expect(loaded.buff(Regeneration)).not.toBeNull()
+    expect(Dungeon.depth).toBe(1)
+    expect(Dungeon.gold).toBe(42)
+    expect(Dungeon.potionOfStrength).toBe(1)
+    expect(Statistics.enemiesSlain).toBe(9)
+    expect(Journal.records.map((rec) => `${rec.feature}@${rec.depth}`)).toEqual(['GARDEN@1'])
+  })
+
+  it('lets the restored hero see, even when nothing sized the view yet', () => {
+    newGame()
+    Dungeon.saveAll()
+    Dungeon.visible = []
+
+    const loaded = continueGame()
+
+    expect(Dungeon.visible.length).toBe(Level.LENGTH)
+    expect(Dungeon.visible[loaded.pos]).toBe(true)
+  })
+
+  it('keeps the potion colours of its own run (each colour is its own sprite)', () => {
+    newGame()
+    const kinds = [PotionOfHealing, PotionOfFrost, PotionOfStrength, PotionOfMight, PotionOfPurity]
+    const colors = kinds.map((Kind) => new Kind().getImage())
+
+    Dungeon.saveAll()
+    // Reshuffle, as a new run would; the save must put this run's colours back.
+    Potion.initColors()
+    continueGame()
+
+    expect(kinds.map((Kind) => new Kind().getImage())).toEqual(colors)
+  })
+
+  it('stores under the Java names, so the save format matches upstream', () => {
+    newGame()
+    Dungeon.saveAll()
+
+    const bundle = Bundle.read(readFile(Dungeon.gameFile('WARRIOR'))) as Bundle
+    const hero = bundle.getBundle('hero')
+    expect(hero.getString('__className')).toBe('com.watabou.pixeldungeon.actors.hero.Hero')
+    expect(hero.getString('class')).toBe('WARRIOR')
+    expect(hero.getString('subClass')).toBe('NONE')
+    expect(bundle.getInt('depth')).toBe(1)
+    expect(bundle.getString('version')).not.toBe('')
+  })
+
+  it('carries items that fell through a chasm to the floor below', () => {
+    newGame()
+    const gold = new Gold(5)
+    Dungeon.dropToChasm(gold)
+    Dungeon.saveAll()
+
+    Dungeon.droppedItems = new Map()
+    continueGame()
+
+    const dropped = Dungeon.droppedItems.get(2) ?? []
+    expect(dropped.map((item) => item.constructor.name)).toEqual(['Gold'])
+  })
+})
+
+describe('GamesInProgress', () => {
+  it('previews a saved run, and forgets it once deleted', () => {
+    const hero = newGame()
+    hero.lvl = 4
+    Dungeon.saveAll()
+
+    GamesInProgress.setUnknown('WARRIOR')
+    const info = GamesInProgress.check('WARRIOR')
+    expect(info?.depth).toBe(1)
+    expect(info?.level).toBe(4)
+    expect(info?.challenges).toBe(false)
+
+    Dungeon.deleteGame('WARRIOR', true)
+    expect(GamesInProgress.check('WARRIOR')).toBeNull()
+
+    GamesInProgress.setUnknown('WARRIOR')
+    expect(GamesInProgress.check('WARRIOR')).toBeNull()
+  })
+})
