@@ -2,7 +2,7 @@
 
 A TypeScript + WebGL2 port of [Watabou's Pixel Dungeon](https://github.com/watabou/pixel-dungeon).
 
-**Last updated:** 2026-09-21
+**Last updated:** 2026-12-10
 
 ---
 
@@ -76,43 +76,43 @@ of them.
 
 ### Game — `src/pixeldungeon/`
 
-| Package                     | Files | Lines | Status | Notes                                                                                              |
-| --------------------------- | ----: | ----: | :----: | -------------------------------------------------------------------------------------------------- |
-| _(root)_                    |    15 | 3,200 |   ◐    | leaves, DungeonTilemap, FogOfWar; Dungeon (levels, stairs, saving floors) and PixelDungeon sliced  |
-| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                |
-| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                             |
-| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                            |
-| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic and paralytic gas, fire, freezing                              |
-| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and eighteen buffs, hunger, regeneration and ooze among them                     |
-| `actors/hero`               |     5 | 2,116 |   ◐    | Hero, Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                               |
-| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the whole Sewers bestiary: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, and Goo          |
+| Package                     | Files | Lines | Status | Notes                                                                                                                                               |
+| --------------------------- | ----: | ----: | :----: | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _(root)_                    |    15 | 3,200 |   ◐    | leaves, DungeonTilemap, FogOfWar, GamesInProgress, Journal; Dungeon (init, floors, game save) sliced; Badges without its validators                 |
+| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                                                                 |
+| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                                                              |
+| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                                                                             |
+| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic and paralytic gas, fire, freezing                                                                               |
+| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and eighteen buffs, hunger, regeneration and ooze among them                                                                      |
+| `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                           |
+| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the whole Sewers bestiary: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, and Goo                                                           |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
-| `items`                     |    18 | 3,144 |   ◐    | Item, Heap, Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler                        |
-| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                        |
+| `items`                     |    18 | 3,144 |   ◐    | Item, Heap, Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler                                                                         |
+| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                                         |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
-| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack); the pouches need their item kinds                                              |
-| `items/food`                |     6 |   416 |   ☑    | all six: ration, pasty, mystery meat, chargrilled, carpaccio, overpriced ration                    |
+| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack); the pouches need their item kinds                                                                                               |
+| `items/food`                |     6 |   416 |   ☑    | all six: ration, pasty, mystery meat, chargrilled, carpaccio, overpriced ration                                                                     |
 | `items/keys`                |     4 |   200 |   ☐    |
-| `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                               |
+| `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                                                                                |
 | `items/quest`               |     7 |   533 |   ☐    |
 | `items/rings`               |    13 |   982 |   ☐    |
-| `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial       |
-| `items/wands`               |    14 | 1,816 |   ◐    | WandOfBlink.appear only (the teleport scroll's)                                                    |
-| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                   |
+| `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial                                                        |
+| `items/wands`               |    14 | 1,816 |   ◐    | WandOfBlink.appear only (the teleport scroll's)                                                                                                     |
+| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                                                                    |
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
-| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                 |
+| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                                  |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel |
-| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part), Chasm (falling; jumping needs its window)                          |
-| `levels/painters`           |    25 | 2,181 |   ◐    | 7 of 25: Painter, Standard, Entrance, Exit, BossExit, Tunnel, Passage                              |
-| `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects    |
+| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel                                                  |
+| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part), Chasm (falling; jumping needs its window)                                                                           |
+| `levels/painters`           |    25 | 2,181 |   ◐    | 7 of 25: Painter, Standard, Entrance, Exit, BossExit, Tunnel, Passage                                                                               |
+| `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects                                                     |
 | `plants`                    |     9 |   911 |   ☐    |
-| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification                     |
-| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow and energy                                                       |
-| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                                               |
-| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (down, up, falling); GameScene with the HUD and arrival  |
-| `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags                           |
-| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions                       |
+| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification                                                                      |
+| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow and energy                                                                                                        |
+| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                                                                                                |
+| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (new game, continue, down, up, falling); GameScene with the HUD and arrival; StartScene's `curClass` only |
+| `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags                                                                            |
+| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions                                                                        |
 
 ### Done so far
 
@@ -198,6 +198,12 @@ of them.
   `GooSprite` and the `Ooze` buff), `Swarm`, `Skeleton` and `Thief` with their
   sprites, the `Pushing` effect, and `Hero.actUnlock` without keys.
 
+- The game save: `Dungeon.init`, `saveGame`, `saveAll`, `loadGame`, `preview`
+  and `droppedItems`; the hero's bundle; `GamesInProgress`, `Journal`, and
+  `Badges`' badge list and persistence; `InterlevelScene`'s new-game and
+  CONTINUE paths; `GameScene.pause` saving whenever the tab is hidden. The demo
+  now boots through `InterlevelScene` and continues the saved run on reload.
+
 **Milestone reached (2026-09-21): the dungeon fights dirty.** Gas clouds
 spread and thin out, fire burns down grass and spreads along it, and both are
 drawn by their own emitters. Traps mean something again: step on a toxic plate
@@ -253,7 +259,7 @@ stub is the main risk of this approach:
 - `skipped( what )` — warns once, then continues. For per-turn or per-frame
   hooks the slice can safely skip.
 
-`pnpm stubs` lists every one with its file and line. **165 open** as of 2026-09-18. Treat that number as the debt to burn down; it should fall, not
+`pnpm stubs` lists every one with its file and line. **194 open** as of 2026-12-10. Treat that number as the debt to burn down; it should fall, not
 grow, once the slice is walkable.
 
 A file marked ◐ above is present at its real path with its real class shape —
@@ -317,8 +323,10 @@ only some method bodies are stubbed.
     from depth 5 stay locked, which is also where the port ends), the Sad
     Ghost's quest, the rat king's room, and the special rooms.
 
-**Next phase:** the game save (`Dungeon.saveGame`/`loadGame`, the hero's
-bundle, `GamesInProgress`), so a run survives a reload; keys and the
+15. ~~The game save~~ — done: a run survives a reload. Not saved yet: the
+    quests (no npcs), and the wand and ring labels (no wands or rings).
+
+**Next phase:** keys and the
 special rooms, which fill the Sewers out; then the Prison (depths 6-10). Throwing items still needs
 `MissileSprite`, and the alarm, lightning, gripping and summoning traps need
 their own effects and buffs.
@@ -333,7 +341,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 419 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 430 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
@@ -540,7 +548,13 @@ A Java `static` field initialised from another class (`new int[Level.LENGTH]`)
 becomes a module-evaluation-time read in TS. Inside the Actor/Char/Level cycle
 that read can land before the other module has finished evaluating and throw a
 TDZ error. Read such values lazily, at call time. Done so far in `Actor.chars`,
-`ShadowCaster`, `Ballistica` and `Patch`.
+`ShadowCaster`, `Ballistica`, `Patch` and `Dungeon.visible`.
+
+A lazily sized array needs sizing on **every** path that reads it, not only the
+one the demo happened to take. `Dungeon.visible` was sized by hand in `main.ts`;
+once the game booted through `Dungeon.init` and a restored save, nothing sized
+it, and the hero saw nothing — a black floor under a working HUD, with every
+test green because the tests sized it themselves.
 
 ### A base class must not import its subclass
 
