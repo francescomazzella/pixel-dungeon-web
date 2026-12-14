@@ -2,7 +2,7 @@
 
 A TypeScript + WebGL2 port of [Watabou's Pixel Dungeon](https://github.com/watabou/pixel-dungeon).
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-14
 
 ---
 
@@ -85,9 +85,9 @@ of them.
 | `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic and paralytic gas, fire, freezing                                                                               |
 | `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and eighteen buffs, hunger, regeneration and ooze among them                                                                      |
 | `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                           |
-| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the whole Sewers bestiary: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, and Goo                                                           |
+| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the whole Sewers bestiary: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, Goo; the special rooms' Mimic, Wraith, Statue and Piranha         |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
-| `items`                     |    18 | 3,144 |   ◐    | Item, Heap, Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler                                                                         |
+| `items`                     |    18 | 3,144 |   ◐    | Item, Heap (mimics, tombs and the skeleton curse included), Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler                         |
 | `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                                         |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
 | `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack) and Keyring; the other pouches need their item kinds                                                                             |
@@ -102,9 +102,9 @@ of them.
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
 | `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                                  |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel                                                  |
+| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, prizes, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel                                          |
 | `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part), Chasm (falling; jumping needs its window)                                                                           |
-| `levels/painters`           |    25 | 2,181 |   ◐    | 7 of 25: Painter, Standard, Entrance, Exit, BossExit, Tunnel, Passage                                                                               |
+| `levels/painters`           |    25 | 2,181 |   ◐    | 17 of 25: the six core painters, plus WeakFloor, Pit, Crypt, Pool, Library, Treasury, Traps, Storage, Statue and Vault                              |
 | `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects                                                     |
 | `plants`                    |     9 |   911 |   ☐    |
 | `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification                                                                      |
@@ -209,6 +209,26 @@ of them.
   the status pane's iron-key count, the hero unlocking doors, chests and the
   stairs, and Goo dropping the skeleton key.
 
+- Special rooms: nine of the fourteen, plus the pit room — `WeakFloor`, `Pit`,
+  `Crypt`, `Pool`, `Library`, `Treasury`, `Traps`, `Storage`, `Statue` and
+  `Vault`, with the four mobs they need (`Mimic`, `Wraith`, `Statue`,
+  `Piranha`) and their sprites, `Level.itemToSpanAsPrize`, and `Heap.open`'s
+  mimic, tomb and skeleton-curse branches. With them the iron and golden keys
+  finally have somewhere to come from, and `Room.entrance` throws rather than
+  returning null, as upstream's iterator does.
+
+**Milestone reached (2026-12-14): the Sewers have secrets.** Nine of the
+fourteen special rooms now paint themselves: a treasury of gold behind a locked
+door with a mimic among the chests, a crypt whose tomb lets wraiths out, a
+flooded pool patrolled by giant piranhas, a library walled with bookshelves, a
+storeroom behind a barricade, a trap floor to cross, a vault, a hall of statues
+with one statue alive in it, and a weak floor that drops the hero onto the pit
+room waiting below. Iron and golden keys are placed by the rooms that need them.
+Verified by generating levels with each type forced and reading the painted room
+back off the level (`levels/specials.test.ts`), not yet in a browser: the four
+new sprite sheets (`mimic`, `wraith`, `statue`, `piranha`) have not been seen
+drawn.
+
 **Milestone reached (2026-09-21): the dungeon fights dirty.** Gas clouds
 spread and thin out, fire burns down grass and spreads along it, and both are
 drawn by their own emitters. Traps mean something again: step on a toxic plate
@@ -264,7 +284,7 @@ stub is the main risk of this approach:
 - `skipped( what )` — warns once, then continues. For per-turn or per-frame
   hooks the slice can safely skip.
 
-`pnpm stubs` lists every one with its file and line. **188 open** as of 2026-12-10. Treat that number as the debt to burn down; it should fall, not
+`pnpm stubs` lists every one with its file and line. **191 open** as of 2026-12-14. Treat that number as the debt to burn down; it should fall, not
 grow, once the slice is walkable.
 
 A file marked ◐ above is present at its real path with its real class shape —
@@ -336,22 +356,41 @@ only some method bodies are stubbed.
     Prison. Iron and golden keys work, but nothing places them yet: the
     special-room painters do.
 
-**Next phase:** the
-special rooms, which fill the Sewers out; then the Prison (depths 6-10). Throwing items still needs
-`MissileSprite`, and the alarm, lightning, gripping and summoning traps need
-their own effects and buffs.
+17. ~~The special rooms~~ — done for nine of the fourteen, plus the pit room.
+    Each is checked by generating levels with `Room.SPECIALS` narrowed to one
+    type and reading the painted room back off the level
+    (`levels/specials.test.ts`). Still STANDARD: ARMORY (needs the throwable
+    `Bomb`, so `MissileSprite`), GARDEN (`Sungrass`, `Foliage`, `Honeypot`),
+    MAGIC_WELL (the three well waters), LABORATORY (`Alchemy`) and ALTAR
+    (`SacrificialFire`). SHOP, BLACKSMITH and RAT_KING are not in `SPECIALS` and
+    need their npcs.
 
-**Special rooms paint as STANDARD for now.** They appear on almost every level
-(any dead-end room gets a 1-in-2 chance), so a throwing stub would fail nearly
-every generation. The 19 unported painters fall back to StandardPainter with a
-`skipped` warning — layout, doors and connectivity are unaffected; only the
-room's special contents (mostly items and mobs) are missing.
+**Next phase:** wands and rings. They are the biggest hole left in `Generator`:
+the vault's prize is a wand or a ring, the pit's one-in-five drop is a ring, and
+`ScrollOfRecharging` and the `WandHolster` are both waiting on wands. Then the
+remaining five special rooms, which need plants, wells and throwing; then the
+Prison (depths 6-10). The alarm, lightning, gripping and summoning traps still
+need their own effects and buffs.
+
+**Five special rooms still paint as STANDARD.** Special rooms appear on almost
+every level (any dead-end room gets a 1-in-2 chance), so a throwing stub would
+fail nearly every generation. The five unported painters fall back to
+StandardPainter with a `skipped` warning — layout, doors and connectivity are
+unaffected; only the room's special contents are missing.
+
+**`Generator.random( Category )` no longer throws on an unported category.** The
+special-room painters name WAND, RING and MISC directly, and those tables are
+still empty. Throwing there would fail most generations, so the roll falls
+through to a category that does exist, with a `skipped` warning — the same thing
+`randomCategory` already did. The room still gets a prize; it is the wrong kind
+of prize, and the vault in particular is a disappointment until the wands and
+rings land.
 
 Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 443 tests, ~3s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 476 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
