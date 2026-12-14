@@ -43,9 +43,14 @@ function generate(depth: number): SewerLevel {
 
   Dungeon.depth = depth
   Dungeon.visible = new Array<boolean>(Level.LENGTH).fill(false)
+
+  // Dungeon.newLevel clears Dungeon.level before building and assigns it after.
+  // The order matters: Level.drop presses the cell it drops on only once the
+  // level is current, and the special-room painters drop while painting.
+  Dungeon.level = null as unknown as Level
   const level = new SewerLevel()
-  Dungeon.level = level
   level.create()
+  Dungeon.level = level
   return level
 }
 

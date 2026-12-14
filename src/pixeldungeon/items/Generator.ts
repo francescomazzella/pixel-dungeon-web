@@ -18,7 +18,7 @@
  */
 
 import { INT_MAX, type AbstractType, type NoArgType } from '@/java/lang'
-import { notPorted, skipped } from '@/java/notPorted'
+import { skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
 import { bindLate } from '@/pixeldungeon/late'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -231,6 +231,16 @@ export class Generator {
     const cat = what
     const table = Generator.tables[cat]
 
+    // PARTIAL PORT — wands, rings, seeds and the misc items have no classes
+    // yet, and the special-room painters ask for those categories by name. A
+    // throw here would fail nearly every level generation, so the roll falls
+    // through to a category that does exist, as `randomCategory` already does.
+    // The room still gets a prize; it is the wrong kind of prize.
+    if (!Generator.isPorted(cat)) {
+      skipped(`Generator.random(${cat}) (that item package is not ported) — rolling another category`)
+      return Generator.random()
+    }
+
     Generator.categoryProbs.set(cat, (Generator.categoryProbs.get(cat) ?? table.prob) / 2)
 
     switch (cat) {
@@ -239,17 +249,20 @@ export class Generator {
       case 'WEAPON':
         return Generator.randomWeapon()
       default:
-        if (table.classes.length === 0) {
-          notPorted(`Generator.random(${cat}) (that item package is not ported)`)
-        }
         return new table.classes[Random.chances(table.probs)]().random()
     }
   }
 
+  /**
+   * Whether this category has any item classes behind it. No upstream
+   * counterpart — upstream's tables are always full.
+   */
+  private static isPorted(cat: Category): boolean {
+    return Generator.tables[cat].classes.length > 0 || cat === 'WEAPON' || cat === 'ARMOR'
+  }
+
   private static randomCategory(): Category {
-    const categories = [...CATEGORIES].filter(
-      (cat) => Generator.tables[cat].classes.length > 0 || cat === 'WEAPON' || cat === 'ARMOR',
-    )
+    const categories = [...CATEGORIES].filter((cat) => Generator.isPorted(cat))
     if (categories.length < CATEGORIES.length) {
       skipped('Generator.random skips the categories whose items are not ported')
     }

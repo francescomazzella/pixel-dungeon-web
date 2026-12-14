@@ -678,6 +678,27 @@ export abstract class Level implements Bundlable {
     }
   }
 
+  /**
+   * Upstream `itemToSpanAsPrize` — the typo is upstream's.
+   *
+   * A special room asks for one of the items this floor still owes the hero, so
+   * that the quota is paid out of the room's treasure rather than on top of it.
+   * The chance it hands one over grows with the queue; an empty queue returns
+   * null and the room rolls its own prize.
+   */
+  public itemToSpanAsPrize(): Item | null {
+    if (Random.Int(this.itemsToSpawn.length + 1) > 0) {
+      const item = Random.element(this.itemsToSpawn)
+      const index = this.itemsToSpawn.indexOf(item)
+      if (index >= 0) {
+        this.itemsToSpawn.splice(index, 1)
+      }
+      return item
+    } else {
+      return null
+    }
+  }
+
   public drop(item: Item, cell: number): Heap {
     skipped('Level.drop challenge substitutions / alchemy pot')
 
@@ -730,7 +751,11 @@ export abstract class Level implements Bundlable {
   }
 
   public press(cell: number, ch: Char | null): void {
-    if (Level.pit[cell] && ch === (Dungeon.hero as Char | null)) {
+    // `ch` is null when nothing pressed the cell -- an item landing on it.
+    // Upstream's `ch == Dungeon.hero` also matches when both are null, which
+    // would send a hero who does not exist down the chasm; upstream never
+    // presses a cell before the hero is built, and this port does.
+    if (Level.pit[cell] && ch !== null && ch === (Dungeon.hero as Char | null)) {
       Chasm.heroFall(cell)
       return
     }

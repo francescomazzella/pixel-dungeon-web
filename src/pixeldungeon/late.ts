@@ -56,6 +56,8 @@ import type { GoldenKey } from './items/keys/GoldenKey'
 import type { IronKey } from './items/keys/IronKey'
 import type { SkeletonKey } from './items/keys/SkeletonKey'
 import type { Keyring } from './items/bags/Keyring'
+import type { Mimic } from './actors/mobs/Mimic'
+import type { Wraith } from './actors/mobs/Wraith'
 
 /**
  * Late-bound class references for sprite base classes.
@@ -162,6 +164,13 @@ interface LateBound {
   IronKey: typeof IronKey
   SkeletonKey: typeof SkeletonKey
   Keyring: typeof Keyring
+  /**
+   * A heap opens into one of these: a chest that was a mimic all along, a tomb
+   * that lets a wraith out, a cursed skeleton that does the same. Level imports
+   * Heap, and both mobs reach Level, so they come through here.
+   */
+  Mimic: typeof Mimic
+  Wraith: typeof Wraith
 }
 
 const bound: Partial<LateBound> = {}
@@ -291,6 +300,12 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get Mimic() {
+    return need('Mimic')
+  },
+  get Wraith() {
+    return need('Wraith')
   },
 }
 

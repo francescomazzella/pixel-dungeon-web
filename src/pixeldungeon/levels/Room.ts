@@ -26,11 +26,21 @@ import { Rect } from '@/watabou/utils/Rect'
 import { Level } from './Level'
 import { bindLate } from '@/pixeldungeon/late'
 import { BossExitPainter } from './painters/BossExitPainter'
+import { CryptPainter } from './painters/CryptPainter'
 import { EntrancePainter } from './painters/EntrancePainter'
 import { ExitPainter } from './painters/ExitPainter'
+import { LibraryPainter } from './painters/LibraryPainter'
 import { PassagePainter } from './painters/PassagePainter'
+import { PitPainter } from './painters/PitPainter'
+import { PoolPainter } from './painters/PoolPainter'
 import { StandardPainter } from './painters/StandardPainter'
+import { StatuePainter } from './painters/StatuePainter'
+import { StoragePainter } from './painters/StoragePainter'
+import { TrapsPainter } from './painters/TrapsPainter'
+import { TreasuryPainter } from './painters/TreasuryPainter'
 import { TunnelPainter } from './painters/TunnelPainter'
+import { VaultPainter } from './painters/VaultPainter'
+import { WeakFloorPainter } from './painters/WeakFloorPainter'
 
 /** Upstream `Room.Type`, in declaration order — the order `valueOf` round-trips through. */
 export const ROOM_TYPES = [
@@ -69,11 +79,12 @@ type PaintFn = (level: Level, room: Room) => void
  * Upstream binds each Type to its painter by reflection
  * (`painter.getMethod( "paint", ... )`). Here the binding is an explicit table.
  *
- * PARTIAL — only the painters the vertical slice needs are ported. A room whose
- * painter is missing is painted as a STANDARD room instead, with a warning.
- * That keeps generation working (special rooms appear on almost every level, so
- * throwing would fail nearly every attempt) at the cost of the room's special
- * contents, which mostly need items and mobs that are not ported yet.
+ * PARTIAL — five special rooms are still missing their painter: ARMORY (needs
+ * the throwable Bomb), GARDEN (plants), MAGIC_WELL (the well waters),
+ * LABORATORY (Alchemy) and ALTAR (SacrificialFire). A room whose painter is
+ * missing is painted as a STANDARD room instead, with a warning. That keeps
+ * generation working (special rooms appear on almost every level, so throwing
+ * would fail nearly every attempt) at the cost of the room's special contents.
  */
 const PAINTERS: Partial<Record<RoomType, PaintFn>> = {
   STANDARD: StandardPainter.paint,
@@ -82,6 +93,17 @@ const PAINTERS: Partial<Record<RoomType, PaintFn>> = {
   TUNNEL: TunnelPainter.paint,
   PASSAGE: PassagePainter.paint,
   BOSS_EXIT: BossExitPainter.paint,
+
+  WEAK_FLOOR: WeakFloorPainter.paint,
+  PIT: PitPainter.paint,
+  CRYPT: CryptPainter.paint,
+  POOL: PoolPainter.paint,
+  LIBRARY: LibraryPainter.paint,
+  TREASURY: TreasuryPainter.paint,
+  TRAPS: TrapsPainter.paint,
+  STORAGE: StoragePainter.paint,
+  STATUE: StatuePainter.paint,
+  VAULT: VaultPainter.paint,
 }
 
 /** Upstream `Room.Door.Type`, ordered: `set` only ever upgrades along this order. */
@@ -175,8 +197,19 @@ export class Room extends Rect implements GraphNode, Bundlable {
     }
   }
 
-  public entrance(): Door | null {
-    return this.connected.values().next().value ?? null
+  /**
+   * The room's first connection — the door a special room locks or barricades.
+   *
+   * Upstream reads it straight off the iterator, which throws on a room with no
+   * connections; so does this. RegularLevel only ever makes a connected room
+   * special, so a painter asking for it always has one.
+   */
+  public entrance(): Door {
+    const door = this.connected.values().next().value
+    if (door === undefined || door === null) {
+      throw new Error('Room.entrance: the room has no door yet — placeDoors has not run')
+    }
+    return door
   }
 
   /** The placed doors. Every value is non-null once RegularLevel.placeDoors has run. */

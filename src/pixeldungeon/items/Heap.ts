@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { idiv } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
@@ -29,9 +30,11 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
+import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
 import type { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import type { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
+import { GLog } from '@/pixeldungeon/utils/GLog'
 import type { Item } from './Item'
 
 /** Upstream `Heap.Type`. */
@@ -43,10 +46,11 @@ export type HeapType =
  *
  * PARTIAL PORT — vertical slice. Ported: the stack itself, its image and glow,
  * dropping, picking up, opening, and burning and freezing (scrolls and meat).
- * Not ported: dewdrops evaporating, alchemy (`transmute`), and the mimics and
- * wraiths that some container types spawn.
+ * Not ported: dewdrops evaporating and alchemy (`transmute`).
  */
 export class Heap implements Bundlable {
+  private static readonly TXT_MIMIC = 'This is a mimic!'
+
   private static readonly FADE_TIME = 0.6
 
   public type: HeapType = 'HEAP'
@@ -86,16 +90,32 @@ export class Heap implements Bundlable {
       : null
   }
 
-  public open(_hero: Hero): void {
+  public open(hero: Hero): void {
     switch (this.type) {
       case 'MIMIC':
-        notPorted('Heap.open MIMIC (needs Mimic)')
+        // Both classes come through `late`; see late.ts.
+        if (late.Mimic.spawnAt(this.pos, this.items) !== null) {
+          GLog.n(Heap.TXT_MIMIC)
+          this.destroy()
+        } else {
+          this.type = 'CHEST'
+        }
         break
       case 'TOMB':
-        notPorted('Heap.open TOMB (needs Wraith)')
+        late.Wraith.spawnAround(hero.pos)
         break
       case 'SKELETON':
-        skipped('Heap.open SKELETON curse (needs Wraith and ShadowParticle)')
+        CellEmitter.center(this.pos)?.start(Speck.factory(Speck.RATTLE), 0.1, 3)
+        for (const item of this.items) {
+          if (item.cursed) {
+            if (late.Wraith.spawnAt(this.pos) === null) {
+              hero.sprite?.emitter()?.burst(ShadowParticle.CURSE, 6)
+              hero.damage(idiv(hero.HP, 2), this)
+            }
+            Sample.INSTANCE.play(Assets.SND_CURSED)
+            break
+          }
+        }
         break
       case 'HIDDEN':
         if (this.sprite !== null) {
@@ -107,7 +127,6 @@ export class Heap implements Bundlable {
         break
     }
 
-    // notPorted() above narrows the type away; the check is upstream's.
     if ((this.type as HeapType) !== 'MIMIC') {
       this.type = 'HEAP'
       this.sprite?.link()

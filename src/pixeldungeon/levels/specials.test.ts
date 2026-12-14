@@ -1,0 +1,463 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+// Actor first, as in mobs.test.ts: it enters the Actor -> Dungeon -> Level
+// cycle at Actor, the order the cycle is most fragile under.
+import { Actor } from '@/pixeldungeon/actors/Actor'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { PathFinder } from '@/watabou/utils/PathFinder'
+import { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Piranha } from '@/pixeldungeon/actors/mobs/Piranha'
+import { Statue } from '@/pixeldungeon/actors/mobs/Statue'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import type { Heap } from '@/pixeldungeon/items/Heap'
+import { Armor } from '@/pixeldungeon/items/armor/Armor'
+import { Gold } from '@/pixeldungeon/items/Gold'
+import { GoldenKey } from '@/pixeldungeon/items/keys/GoldenKey'
+import { IronKey } from '@/pixeldungeon/items/keys/IronKey'
+import { PotionOfInvisibility } from '@/pixeldungeon/items/potions/PotionOfInvisibility'
+import { PotionOfLevitation } from '@/pixeldungeon/items/potions/PotionOfLevitation'
+import { PotionOfLiquidFlame } from '@/pixeldungeon/items/potions/PotionOfLiquidFlame'
+import { Level } from './Level'
+import { Room, type RoomType } from './Room'
+import { SewerLevel } from './SewerLevel'
+import { Terrain } from './Terrain'
+
+/**
+ * The special rooms. Each one is rolled onto a dead-end room and painted by its
+ * own painter, so the only way to see one is to generate real levels.
+ *
+ * Two levers make that repeatable:
+ *
+ * - `Room.SPECIALS` narrowed to one type, so every special room on the level is
+ *   that type (RegularLevel takes one off the list per room, so a level gets at
+ *   most one).
+ * - the painted room itself, read back off the level. Map-wide markers are not
+ *   enough: StandardPainter also paints chasms, bookshelves and pedestals, so a
+ *   test that only asks "does this level contain a chasm" passes on levels with
+ *   no special room at all.
+ */
+
+const SPECIALS = [...Room.SPECIALS]
+
+/** RegularLevel.rooms is protected; a white-box test needs the rooms it painted. */
+function roomsOf(level: SewerLevel): Set<Room> {
+  return (level as unknown as { rooms: Set<Room> }).rooms
+}
+
+function generate(depth: number): SewerLevel {
+  Actor.clear()
+  Dungeon.depth = depth
+  Dungeon.gold = 0
+  Dungeon.visible = new Array<boolean>(Level.LENGTH).fill(false)
+  Dungeon.hero = new Hero()
+
+  // As Dungeon.newLevel does: clear, build, then make it current.
+  Dungeon.level = null as unknown as Level
+  const level = new SewerLevel()
+  level.create()
+  Dungeon.level = level
+
+  return level
+}
+
+/**
+ * Generates levels with `type` forced until one actually carries a room of that
+ * type, and returns the level with that room. A dead-end room takes a special
+ * with probability 1/2, so a handful of tries is plenty.
+ */
+function withRoom(type: RoomType, depth = 3, tries = 60): [SewerLevel, Room] {
+  for (let i = 0; i < tries; i++) {
+    Room.SPECIALS.length = 0
+    Room.SPECIALS.push(type)
+
+    const level = generate(depth)
+    for (const room of roomsOf(level)) {
+      if (room.type === type) {
+        return [level, room]
+      }
+    }
+  }
+  throw new Error(`no ${type} room appeared in ${tries} levels`)
+}
+
+/** Every interior cell of the room — the floor inside its walls. */
+function interior(room: Room): number[] {
+  const cells: number[] = []
+  for (let y = room.top + 1; y < room.bottom; y++) {
+    for (let x = room.left + 1; x < room.right; x++) {
+      cells.push(x + y * Level.WIDTH)
+    }
+  }
+  return cells
+}
+
+function heapsIn(level: SewerLevel, room: Room): Heap[] {
+  const all: Heap[] = []
+  for (const cell of interior(room)) {
+    const heap = level.heaps.get(cell)
+    if (heap !== null) {
+      all.push(heap)
+    }
+  }
+  return all
+}
+
+function allHeaps(level: SewerLevel): Heap[] {
+  const all: Heap[] = []
+  for (let i = 0; i < Level.LENGTH; i++) {
+    const heap = level.heaps.get(i)
+    if (heap !== null) {
+      all.push(heap)
+    }
+  }
+  return all
+}
+
+function allItems(level: SewerLevel) {
+  return allHeaps(level).flatMap((heap) => heap.items)
+}
+
+/** The cell the room's own door sits on. */
+function doorCell(room: Room): number {
+  const door = room.entrance()
+  return door.x + door.y * Level.WIDTH
+}
+
+beforeAll(() => {
+  // `skipped()` warns once per unported path; that is expected noise here.
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
+})
+
+afterEach(() => {
+  // Room.SPECIALS is a mutable static that the save format persists.
+  Room.SPECIALS.length = 0
+  Room.SPECIALS.push(...SPECIALS)
+  Dungeon.hero = null
+})
+
+describe('special rooms', () => {
+  it('paints a real room for every ported special type', () => {
+    const ported: RoomType[] = [
+      'WEAK_FLOOR',
+      'CRYPT',
+      'POOL',
+      'LIBRARY',
+      'TREASURY',
+      'TRAPS',
+      'STORAGE',
+      'STATUE',
+      'VAULT',
+    ]
+
+    for (const type of ported) {
+      const [, room] = withRoom(type)
+      expect(room.type).toBe(type)
+      // The painter ran: the room is no longer the wall slab it started as.
+      expect(interior(room).every((cell) => Dungeon.level.map[cell] === Terrain.WALL)).toBe(false)
+    }
+  })
+
+  it('generates a whole Sewers run with the full SPECIALS list', () => {
+    for (let depth = 1; depth <= 4; depth++) {
+      for (let i = 0; i < 20; i++) {
+        const level = generate(depth)
+        expect(level.map.length).toBe(Level.LENGTH)
+        for (const tile of level.map) {
+          expect(Number.isInteger(tile)).toBe(true)
+          expect(Terrain.flags[tile]).toBeDefined()
+        }
+      }
+    }
+  })
+})
+
+describe('WeakFloorPainter', () => {
+  it('opens the floor into a chasm with a solid tongue in from the door', () => {
+    const [level, room] = withRoom('WEAK_FLOOR')
+    const cells = interior(room)
+
+    // Every interior cell is either chasm or the special floor drawn in from
+    // the door -- nothing else. The chasm is checked through Level.pit rather
+    // than against Terrain.CHASM, because Level.create's stitching pass rewrites
+    // a chasm beside a wall or a floor into CHASM_WALL, CHASM_FLOOR or
+    // CHASM_WATER, all of which still carry the PIT flag.
+    for (const cell of cells) {
+      expect(Level.pit[cell] || level.map[cell] === Terrain.EMPTY_SP).toBe(true)
+    }
+    expect(cells.some((cell) => Level.pit[cell])).toBe(true)
+    expect(cells.some((cell) => level.map[cell] === Terrain.EMPTY_SP)).toBe(true)
+
+    // The door is a plain one: the room is meant to be walked into.
+    expect([Terrain.DOOR, Terrain.SECRET_DOOR]).toContain(level.map[doorCell(room)])
+  })
+})
+
+describe('PitPainter', () => {
+  it('follows a weak floor on the depth above, with the dead adventurer in it', () => {
+    // The pit room is owed by the floor above: Level.create sets pitRoomNeeded
+    // when the level it just left grew a weak floor.
+    let found: [SewerLevel, Room] | null = null
+
+    for (let i = 0; i < 60 && found === null; i++) {
+      Room.SPECIALS.length = 0
+      Room.SPECIALS.push('WEAK_FLOOR')
+      const above = generate(2)
+      const hadWeakFloor = [...roomsOf(above)].some((r) => r.type === 'WEAK_FLOOR')
+      if (!hadWeakFloor) {
+        continue
+      }
+
+      Room.SPECIALS.length = 0
+      Room.SPECIALS.push('WEAK_FLOOR')
+      const below = generate(3)
+      for (const room of roomsOf(below)) {
+        if (room.type === 'PIT') {
+          found = [below, room]
+          break
+        }
+      }
+    }
+
+    expect(found, 'no PIT room followed a WEAK_FLOOR room').not.toBeNull()
+    const [level, room] = found!
+
+    // A dry well, and the remains of whoever fell in.
+    expect(interior(room).some((cell) => level.map[cell] === Terrain.EMPTY_WELL)).toBe(true)
+    expect(level.map[doorCell(room)]).toBe(Terrain.LOCKED_DOOR)
+
+    const skeletons = heapsIn(level, room).filter((heap) => heap.type === 'SKELETON')
+    expect(skeletons.length).toBe(1)
+    // He is locked in with the key to his own door.
+    expect(skeletons[0].items.some((item) => item instanceof IronKey)).toBe(true)
+    expect(skeletons[0].items.length).toBeGreaterThan(1)
+  })
+})
+
+describe('TreasuryPainter', () => {
+  it('fills the room with gold, locks the door and pays out the key', () => {
+    const [level, room] = withRoom('TREASURY')
+
+    const heaps = heapsIn(level, room)
+    expect(heaps.length).toBeGreaterThanOrEqual(2)
+    expect(heaps.every((heap) => heap.items.every((item) => item instanceof Gold))).toBe(true)
+    // Either every pile is a chest (one of them a mimic) or none of them is.
+    const chests = heaps.filter((heap) => heap.type === 'CHEST' || heap.type === 'MIMIC')
+    expect(chests.length === 0 || chests.length === heaps.length).toBe(true)
+
+    expect(level.map[doorCell(room)]).toBe(Terrain.LOCKED_DOOR)
+    expect(allItems(level).some((item) => item instanceof IronKey)).toBe(true)
+
+    // A statue watches the middle of the room.
+    expect(interior(room).some((cell) => level.map[cell] === Terrain.STATUE)).toBe(true)
+  })
+})
+
+describe('CryptPainter', () => {
+  it('puts the best of four suits of armour in a tomb behind a locked door', () => {
+    const [level, room] = withRoom('CRYPT')
+
+    const tombs = heapsIn(level, room).filter((heap) => heap.type === 'TOMB')
+    expect(tombs.length).toBe(1)
+    expect(tombs[0].items.some((item) => item instanceof Armor)).toBe(true)
+
+    expect(level.map[doorCell(room)]).toBe(Terrain.LOCKED_DOOR)
+    // Two statues flank the tomb.
+    const statues = interior(room).filter((cell) => level.map[cell] === Terrain.STATUE)
+    expect(statues.length).toBe(2)
+  })
+})
+
+describe('StoragePainter', () => {
+  it('seals the room behind a barricade and owes the hero a liquid flame', () => {
+    const [level, room] = withRoom('STORAGE')
+
+    // A barricade door, or the bookshelf paintDoors substitutes one time in three.
+    expect([Terrain.BARRICADE, Terrain.BOOKSHELF]).toContain(level.map[doorCell(room)])
+
+    // The whole floor is the special tile, which is what keeps paintWater and
+    // paintGrass -- which only ever rewrite Terrain.EMPTY -- out of the room.
+    for (const cell of interior(room)) {
+      expect(level.map[cell]).toBe(Terrain.EMPTY_SP)
+    }
+
+    // Three or four prizes go in, but identical items stack into one heap.
+    expect(heapsIn(level, room).length).toBeGreaterThanOrEqual(1)
+    expect(allItems(level).some((item) => item instanceof PotionOfLiquidFlame)).toBe(true)
+  })
+})
+
+describe('LibraryPainter', () => {
+  it('lines a wall with bookshelves behind a locked door', () => {
+    const [level, room] = withRoom('LIBRARY')
+
+    const shelves = interior(room).filter((cell) => level.map[cell] === Terrain.BOOKSHELF)
+    expect(shelves.length).toBeGreaterThanOrEqual(2)
+
+    expect(level.map[doorCell(room)]).toBe(Terrain.LOCKED_DOOR)
+    expect(heapsIn(level, room).length).toBeGreaterThanOrEqual(2)
+    expect(allItems(level).some((item) => item instanceof IronKey)).toBe(true)
+  })
+})
+
+describe('StatuePainter', () => {
+  it('stands one live statue among the stone ones, armed and in the turn order', () => {
+    const [level, room] = withRoom('STATUE')
+
+    const statues = [...level.mobs].filter((mob) => mob instanceof Statue)
+    expect(statues.length).toBe(1)
+
+    const statue = statues[0]
+    expect(interior(room)).toContain(statue.pos)
+    expect(Actor.findChar(statue.pos)).toBe(statue)
+    // It waits until struck.
+    expect(statue.state).toBe(statue.PASSIVE)
+    // It fights with a real weapon, not bare fists.
+    expect(statue.damageRoll()).toBeGreaterThan(0)
+
+    // A row of ordinary statues along the back wall.
+    const stone = interior(room).filter((cell) => level.map[cell] === Terrain.STATUE)
+    expect(stone.length).toBeGreaterThanOrEqual(2)
+
+    expect(level.map[doorCell(room)]).toBe(Terrain.LOCKED_DOOR)
+  })
+
+  it('drops the weapon it was holding when it dies', () => {
+    const [level] = withRoom('STATUE')
+    const statue = [...level.mobs].find((mob) => mob instanceof Statue) as Statue
+
+    const before = allHeaps(level).length
+    statue.die(null)
+    expect(allHeaps(level).length).toBeGreaterThan(before)
+  })
+})
+
+describe('PoolPainter', () => {
+  it('floods the room, puts three piranhas in it and the prize on a pedestal', () => {
+    const [level, room] = withRoom('POOL')
+    const cells = interior(room)
+
+    const piranhas = [...level.mobs].filter((mob) => mob instanceof Piranha)
+    expect(piranhas.length).toBe(3)
+    for (const piranha of piranhas) {
+      expect(cells).toContain(piranha.pos)
+      expect(Level.water[piranha.pos]).toBe(true)
+      expect(Actor.findChar(piranha.pos)).toBe(piranha)
+    }
+
+    // Everything but the pedestal the prize sits on is water.
+    expect(cells.some((cell) => level.map[cell] === Terrain.PEDESTAL)).toBe(true)
+    expect(cells.filter((cell) => level.map[cell] === Terrain.WATER).length).toBeGreaterThan(0)
+
+    expect(heapsIn(level, room).length).toBe(1)
+    expect(allItems(level).some((item) => item instanceof PotionOfInvisibility)).toBe(true)
+  })
+
+  it('kills a piranha the moment it is out of water', () => {
+    const [level] = withRoom('POOL')
+    const piranha = [...level.mobs].find((mob) => mob instanceof Piranha) as Piranha
+
+    // Move it onto the entrance, which is never water.
+    piranha.pos = level.entrance
+    expect(Level.water[piranha.pos]).toBe(false)
+    ;(piranha as unknown as { act(): boolean }).act()
+    expect(piranha.isAlive()).toBe(false)
+  })
+})
+
+describe('TrapsPainter', () => {
+  it('floors the room with one kind of trap and owes the hero a levitation', () => {
+    const [level, room] = withRoom('TRAPS')
+    const cells = interior(room)
+
+    const kinds = [Terrain.TOXIC_TRAP, Terrain.PARALYTIC_TRAP, Terrain.SUMMONING_TRAP]
+    const used = kinds.filter((kind) => cells.some((cell) => level.map[cell] === kind))
+    // Exactly one kind of trap, never a mixture -- or a chasm floor instead.
+    const chasm = cells.some((cell) => Level.pit[cell])
+    expect(used.length + (chasm ? 1 : 0)).toBe(1)
+
+    // The prize waits on the far side, on a pedestal or in a chest.
+    const prizes = heapsIn(level, room)
+    expect(prizes.length).toBe(1)
+    expect(cells.some((cell) => level.map[cell] === Terrain.PEDESTAL) || prizes[0].type === 'CHEST').toBe(
+      true,
+    )
+
+    expect(allItems(level).some((item) => item instanceof PotionOfLevitation)).toBe(true)
+    // Walked into, not unlocked.
+    expect([Terrain.DOOR, Terrain.SECRET_DOOR]).toContain(level.map[doorCell(room)])
+  })
+})
+
+describe('VaultPainter', () => {
+  it('reaches all three of its branches, each behind an iron key', () => {
+    let lockedChest = false
+    let crystalChests = false
+    let pedestal = false
+
+    for (let i = 0; i < 90 && !(lockedChest && crystalChests && pedestal); i++) {
+      const [level, room] = withRoom('VAULT')
+      const heaps = heapsIn(level, room)
+
+      if (heaps.some((heap) => heap.type === 'LOCKED_CHEST')) {
+        lockedChest = true
+        expect(allItems(level).some((item) => item instanceof GoldenKey)).toBe(true)
+      }
+      if (heaps.filter((heap) => heap.type === 'CRYSTAL_CHEST').length >= 2) {
+        crystalChests = true
+        expect(allItems(level).some((item) => item instanceof GoldenKey)).toBe(true)
+      }
+      if (interior(room).some((cell) => level.map[cell] === Terrain.PEDESTAL)) {
+        pedestal = true
+      }
+
+      expect(level.map[doorCell(room)]).toBe(Terrain.LOCKED_DOOR)
+    }
+
+    expect(lockedChest).toBe(true)
+    expect(crystalChests).toBe(true)
+    expect(pedestal).toBe(true)
+  })
+
+  it('rings the room in the special tile that keeps water and grass out', () => {
+    const [level, room] = withRoom('VAULT')
+
+    // The painter fills the interior with EMPTY_SP and then the inner part with
+    // EMPTY, so the outermost ring of floor stays special. That matters: the
+    // inner floor can still be turned to water or grass by paintWater and
+    // paintGrass, which only ever rewrite Terrain.EMPTY.
+    let ring = 0
+    for (let y = room.top + 1; y < room.bottom; y++) {
+      for (let x = room.left + 1; x < room.right; x++) {
+        const onRing =
+          x === room.left + 1 || x === room.right - 1 || y === room.top + 1 || y === room.bottom - 1
+        if (!onRing) {
+          continue
+        }
+        // PEDESTAL, where a small room puts the prize on the ring itself.
+        expect([Terrain.EMPTY_SP, Terrain.PEDESTAL]).toContain(level.map[x + y * Level.WIDTH])
+        if (level.map[x + y * Level.WIDTH] === Terrain.EMPTY_SP) {
+          ring++
+        }
+      }
+    }
+    expect(ring).toBeGreaterThan(0)
+  })
+})
