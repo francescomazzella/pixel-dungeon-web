@@ -22,6 +22,9 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { bindLate } from '@/pixeldungeon/late'
 import { ClothArmor } from '@/pixeldungeon/items/armor/ClothArmor'
 import { Dagger } from '@/pixeldungeon/items/weapon/melee/Dagger'
+import { WandOfMagicMissile } from '@/pixeldungeon/items/wands/WandOfMagicMissile'
+import { ScrollOfIdentify } from '@/pixeldungeon/items/scrolls/ScrollOfIdentify'
+import { QuickSlot } from '@/pixeldungeon/ui/QuickSlot'
 import { Knuckles } from '@/pixeldungeon/items/weapon/melee/Knuckles'
 import { ShortSword } from '@/pixeldungeon/items/weapon/melee/ShortSword'
 import type { Hero } from './Hero'
@@ -92,7 +95,12 @@ export class HeroClasses {
     hero.belongings.weapon = new Knuckles()
     hero.belongings.weapon.identify()
 
-    skipped('HeroClass.initMage WandOfMagicMissile and ScrollOfIdentify')
+    const wand = new WandOfMagicMissile()
+    wand.identify().collect(hero.belongings.backpack)
+
+    QuickSlot.primaryValue = wand
+
+    new ScrollOfIdentify().setKnown()
   }
 
   private static initRogue(hero: Hero): void {

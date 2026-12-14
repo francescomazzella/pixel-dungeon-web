@@ -45,7 +45,7 @@ import { StartScene } from './scenes/StartScene'
  *
  * The global game state: which floor we are on, its level, and the hero.
  * Not ported: the win/lose paths, the quests (their NPCs are not ported), and
- * the wand and ring labels (nor are wands and rings).
+ * the ring labels (nor are rings).
  */
 export class Dungeon {
   private constructor() {}
@@ -81,7 +81,8 @@ export class Dungeon {
 
     late.Scroll.initLabels()
     late.Potion.initColors()
-    skipped('Dungeon.init Wand.initWoods and Ring.initGems (need wands and rings)')
+    late.Wand.initWoods()
+    skipped('Dungeon.init Ring.initGems (needs rings)')
 
     Statistics.reset()
     Journal.reset()
@@ -447,7 +448,8 @@ export class Dungeon {
 
       late.Scroll.save(bundle)
       late.Potion.save(bundle)
-      skipped('Dungeon.saveGame Wand.save and Ring.save (need wands and rings)')
+      late.Wand.save(bundle)
+      skipped('Dungeon.saveGame Ring.save (needs rings)')
 
       const badges = new Bundle()
       Badges.saveLocal(badges)
@@ -499,7 +501,8 @@ export class Dungeon {
 
     late.Scroll.restore(bundle)
     late.Potion.restore(bundle)
-    skipped('Dungeon.loadGame Wand.restore and Ring.restore (need wands and rings)')
+    late.Wand.restore(bundle)
+    skipped('Dungeon.loadGame Ring.restore (needs rings)')
 
     Dungeon.potionOfStrength = bundle.getInt(Dungeon.POS)
     Dungeon.scrollsOfUpgrade = bundle.getInt(Dungeon.SOU)

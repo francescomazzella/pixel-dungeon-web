@@ -52,6 +52,7 @@ import { PotionOfFrost } from './potions/PotionOfFrost'
 // load them before building one.
 import './potions/PotionKinds'
 import './scrolls/ScrollKinds'
+import './wands/WandKinds'
 import { PotionOfHealing } from './potions/PotionOfHealing'
 import { PotionOfInvisibility } from './potions/PotionOfInvisibility'
 import { PotionOfLevitation } from './potions/PotionOfLevitation'
@@ -62,6 +63,20 @@ import { PotionOfParalyticGas } from './potions/PotionOfParalyticGas'
 import { PotionOfPurity } from './potions/PotionOfPurity'
 import { PotionOfStrength } from './potions/PotionOfStrength'
 import { PotionOfToxicGas } from './potions/PotionOfToxicGas'
+import { Wand } from './wands/Wand'
+import { WandOfAmok } from './wands/WandOfAmok'
+import { WandOfAvalanche } from './wands/WandOfAvalanche'
+import { WandOfBlink } from './wands/WandOfBlink'
+import { WandOfDisintegration } from './wands/WandOfDisintegration'
+import { WandOfFirebolt } from './wands/WandOfFirebolt'
+import { WandOfFlock } from './wands/WandOfFlock'
+import { WandOfLightning } from './wands/WandOfLightning'
+import { WandOfMagicMissile } from './wands/WandOfMagicMissile'
+import { WandOfPoison } from './wands/WandOfPoison'
+import { WandOfReach } from './wands/WandOfReach'
+import { WandOfRegrowth } from './wands/WandOfRegrowth'
+import { WandOfSlowness } from './wands/WandOfSlowness'
+import { WandOfTeleportation } from './wands/WandOfTeleportation'
 import { Scroll } from './scrolls/Scroll'
 import { ScrollOfChallenge } from './scrolls/ScrollOfChallenge'
 import { ScrollOfEnchantment } from './scrolls/ScrollOfEnchantment'
@@ -178,7 +193,32 @@ export class Generator {
       ],
       probs: [30, 10, 15, 10, 15, 12, 8, 8, 4, 6, 0, 1],
     },
-    WAND: { prob: 4, superClass: null, classes: [], probs: [] },
+    WAND: {
+      prob: 4,
+      superClass: Wand,
+      // Magic missile is 0 upstream too -- it is the mage's own wand.
+      //
+      // The five wands whose effects are not ported are 0 here as well, so
+      // they cannot drop and then throw when zapped. Upstream's full row is
+      //   10, 10, 15, 6, 10, 11, 15, 10, 6, 10, 0, 5, 5
+      // in the order below; restoring a wand means restoring its number.
+      classes: [
+        WandOfTeleportation,
+        WandOfSlowness,
+        WandOfFirebolt,
+        WandOfRegrowth,
+        WandOfPoison,
+        WandOfBlink,
+        WandOfLightning,
+        WandOfAmok,
+        WandOfReach,
+        WandOfFlock,
+        WandOfMagicMissile,
+        WandOfDisintegration,
+        WandOfAvalanche,
+      ],
+      probs: [10, 10, 15, 0, 10, 11, 0, 10, 0, 0, 0, 0, 5],
+    },
     RING: { prob: 2, superClass: null, classes: [], probs: [] },
     SEED: { prob: 5, superClass: null, classes: [], probs: [] },
     FOOD: {

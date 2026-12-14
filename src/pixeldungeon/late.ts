@@ -24,6 +24,8 @@ import type { Generator } from './items/Generator'
 import type { Armor } from './items/armor/Armor'
 import type { Gold } from './items/Gold'
 import type { PotionKinds } from './items/potions/PotionKinds'
+import type { Wand } from './items/wands/Wand'
+import type { WandKinds } from './items/wands/WandKinds'
 import type { ScrollKinds } from './items/scrolls/ScrollKinds'
 import type { Scroll } from './items/scrolls/Scroll'
 import type { ScrollOfEnchantment } from './items/scrolls/ScrollOfEnchantment'
@@ -106,6 +108,10 @@ interface LateBound {
   PotionKinds: typeof PotionKinds
   /** Scroll reads its kind list from here, for the same reason. */
   ScrollKinds: typeof ScrollKinds
+  /** Wand reads its kind list from here, for the same reason. */
+  WandKinds: typeof WandKinds
+  /** Dungeon saves the wand woods; Wand reaches Dungeon through GameScene. */
+  Wand: typeof Wand
   /** Heap burns scrolls; Level imports Heap, and Scroll imports a buff. */
   Scroll: typeof Scroll
   /** Heap cooks mystery meat in fire and frost, for the same reason. */
@@ -219,6 +225,12 @@ export const late: LateBound = {
   },
   get PotionKinds() {
     return need('PotionKinds')
+  },
+  get WandKinds() {
+    return need('WandKinds')
+  },
+  get Wand() {
+    return need('Wand')
   },
   get ScrollKinds() {
     return need('ScrollKinds')

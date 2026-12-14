@@ -44,12 +44,14 @@ import { Burning } from './buffs/Burning'
 import { Frost } from './buffs/Frost'
 import { Invisibility } from './buffs/Invisibility'
 import { Paralysis } from './buffs/Paralysis'
+import { Slow } from './buffs/Slow'
 import { Poison } from './buffs/Poison'
 import { Levitation } from './buffs/Levitation'
 import { MindVision } from './buffs/MindVision'
 import { Roots } from './buffs/Roots'
 import { Sleep } from './buffs/Sleep'
 import { Terror } from './buffs/Terror'
+import { Vertigo } from './buffs/Vertigo'
 
 /**
  * PARTIAL PORT — vertical slice.
@@ -284,9 +286,14 @@ export abstract class Char extends Actor {
   }
 
   protected override spend(time: number): void {
-    // Upstream scales by Slow (x0.5) and Speed (x2).
-    skipped('Char.spend (Slow/Speed)')
-    super.spend(time)
+    let timeScale = 1
+    if (this.buff(Slow) !== null) {
+      timeScale *= 0.5
+    }
+    // Upstream also doubles it under Speed, the ring buff; rings are not ported.
+    skipped('Char.spend (Speed)')
+
+    super.spend(time / timeScale)
   }
 
   public buffs(): Set<Buff> {
@@ -400,8 +407,12 @@ export abstract class Char extends Actor {
   }
 
   public move(step: number): void {
-    // Upstream first randomises the step while Vertigo is active.
-    skipped('Char.move (Vertigo)')
+    if (Level.adjacent(step, this.pos) && this.buff(Vertigo) !== null) {
+      step = this.pos + Level.NEIGHBOURS8[Random.Int(8)]
+      if (!(Level.passable[step] || Level.avoid[step]) || Actor.findChar(step) !== null) {
+        return
+      }
+    }
 
     if (Dungeon.level.map[this.pos] === Terrain.OPEN_DOOR) {
       Door.leave(this.pos)

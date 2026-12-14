@@ -97,7 +97,7 @@ of them.
 | `items/quest`               |     7 |   533 |   ☐    |
 | `items/rings`               |    13 |   982 |   ☐    |
 | `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial                                                        |
-| `items/wands`               |    14 | 1,816 |   ◐    | WandOfBlink.appear only (the teleport scroll's)                                                                                                     |
+| `items/wands`               |    14 | 1,816 |   ●    | all 14; 8 wands zap, 5 throw (lightning, disintegration, flock, regrowth, reach)                                                                    |
 | `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                                                                    |
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
 | `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                                  |
@@ -108,7 +108,7 @@ of them.
 | `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects                                                     |
 | `plants`                    |     9 |   911 |   ☐    |
 | `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification                                                                      |
-| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow and energy                                                                                                        |
+| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow, energy, and MagicMissile's own six                                                                               |
 | `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                                                                                                |
 | `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (new game, continue, down, up, falling); GameScene with the HUD and arrival; StartScene's `curClass` only |
 | `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags                                                                            |
@@ -216,6 +216,26 @@ of them.
   mimic, tomb and skeleton-curse branches. With them the iron and golden keys
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
+
+**Milestone reached (2026-12-14): wands.** The `Wand` spine is ported — woods
+instead of names until a wand is used often enough, charges that come back on
+their own through a `Charger` buff (faster for a mage), `Ballistica` targeting
+through the cell selector, and `MagicMissile` bolts with their particles. Eight
+of the thirteen wands work: magic missile, firebolt, poison, teleportation,
+blink, slowness, amok and avalanche. The mage starts with the wand of magic
+missile again, and the wand woods now survive a save. Two buffs came with them,
+`Slow` and `Vertigo`, and `Char.spend` and `Char.move` honour them.
+
+The remaining five — lightning, disintegration, flock, regrowth and reach —
+are real classes in `WandKinds`, so they still take a wood and a save still
+round-trips them, but `onZap` throws, and their probability in the WAND table
+is 0 so they cannot drop. Restoring one means restoring its number; upstream's
+full row is in the comment there.
+
+Verified in-browser: a firebolt zapped through the cell selector spent a
+charge, flew as a bolt of flame, damaged the rat it hit, set it burning and
+left fire on the ground — and stopped at a wall, and at the first creature in
+the way, exactly where `Ballistica` said it would.
 
 **Milestone reached (2026-12-14): the Sewers have secrets.** Nine of the
 fourteen special rooms now paint themselves: a treasury of gold behind a locked
@@ -335,7 +355,7 @@ only some method bodies are stubbed.
 
 11. ~~Scrolls~~ — done: all twelve read, identify and generate. Partial:
     Mirror Image (needs the `MirrorImage` npc), Enchantment (needs the
-    enchantments and glyphs), Recharging (needs wands).
+    enchantments and glyphs). Recharging is now unblocked: wands exist.
 
 12. ~~Food and hunger~~ — done: the hero gets hungry, starves, eats, and
     heals over time; every floor carries its meal and its quota items.
@@ -350,7 +370,7 @@ only some method bodies are stubbed.
     Ghost's quest, the rat king's room, and the special rooms.
 
 15. ~~The game save~~ — done: a run survives a reload. Not saved yet: the
-    quests (no npcs), and the wand and ring labels (no wands or rings).
+    quests (no npcs) and the ring labels (no rings). The wand woods do save.
 
 16. ~~Keys~~ — done: Goo drops the skeleton key, and it opens the stairs
     down from depth 5, which now lead to the error window for the unported
@@ -391,7 +411,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 478 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 517 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

@@ -17,21 +17,56 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { registerClass } from '@/java/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
+import type { Callback } from '@/watabou/utils/misc'
 import { Assets } from '@/pixeldungeon/Assets'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
+import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
 import { Speck } from '@/pixeldungeon/effects/Speck'
+import { Item } from '@/pixeldungeon/items/Item'
+import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
+import { Wand } from './Wand'
 
-/**
- * PARTIAL PORT — only the static `appear`, which the teleportation scroll
- * shares. The wand itself needs the `Wand` base and the wands package; it
- * does not extend anything yet, and it is not registered for saves.
- */
-export class WandOfBlink {
-  private constructor() {}
+/** Teleports the hero along the line of fire, as far as the wand's level allows. */
+export class WandOfBlink extends Wand {
+  constructor() {
+    super()
 
-  /** Puts `ch` on `pos` at once, fading it in with a glint. */
+    this.name = 'Wand of Blink'
+  }
+
+  protected override onZap(cell: number): void {
+    const level = this.power()
+
+    if (Ballistica.distance > level + 4) {
+      cell = Ballistica.trace[level + 3]
+    } else if (Actor.findChar(cell) !== null && Ballistica.distance > 1) {
+      cell = Ballistica.trace[Ballistica.distance - 2]
+    }
+
+    const user = Item.curUser as Hero
+    if (user.sprite !== null) {
+      user.sprite.visible = true
+    }
+    WandOfBlink.appear(Dungeon.hero as Char, cell)
+    Dungeon.observe()
+  }
+
+  protected override fx(cell: number, callback: Callback): void {
+    const user = Item.curUser as Hero
+    MagicMissile.whiteLight(user.sprite!.parent!, user.pos, cell, callback)
+    Sample.INSTANCE.play(Assets.SND_ZAP)
+    if (user.sprite !== null) {
+      user.sprite.visible = false
+    }
+  }
+
+  /** Puts `ch` on `pos` at once, fading it in with a glint. Also the teleport scroll's landing. */
   public static appear(ch: Char, pos: number): void {
     const sprite = ch.sprite
     sprite?.interruptMotion()
@@ -49,4 +84,13 @@ export class WandOfBlink {
     }
     Sample.INSTANCE.play(Assets.SND_TELEPORT)
   }
+
+  public override desc(): string {
+    return (
+      'This wand will allow you to teleport in the chosen direction. ' +
+      'Creatures and inanimate obstructions will block the teleportation.'
+    )
+  }
 }
+
+registerClass('com.watabou.pixeldungeon.items.wands.WandOfBlink', WandOfBlink)

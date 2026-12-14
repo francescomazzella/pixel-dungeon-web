@@ -26,6 +26,16 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Armor } from './armor/Armor'
 import { Generator } from './Generator'
+import { Wand } from './wands/Wand'
+
+/** The wands with no ported effect: WandKinds still lists them, the table must not roll them. */
+const unportedWands = [
+  'WandOfLightning',
+  'WandOfDisintegration',
+  'WandOfFlock',
+  'WandOfRegrowth',
+  'WandOfReach',
+]
 import { Food } from './food/Food'
 import { Gold } from './Gold'
 import { Potion } from './potions/Potion'
@@ -70,8 +80,16 @@ describe('the generator', () => {
           item instanceof Armor ||
           item instanceof Gold ||
           item instanceof Potion ||
-          item instanceof Scroll,
+          item instanceof Scroll ||
+          item instanceof Wand,
       ).toBe(true)
+
+      // A wand whose effect is not ported must never be rolled: holding one is
+      // harmless, but zapping it throws. Their probs are 0 in the WAND table.
+      if (item instanceof Wand) {
+        expect(() => item.desc()).not.toThrow()
+        expect(unportedWands).not.toContain(item.constructor.name)
+      }
     }
   })
 
