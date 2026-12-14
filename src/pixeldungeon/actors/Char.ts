@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { idiv, type NoArgType, type Type } from '@/java/lang'
+import { idiv, type AbstractType, type NoArgType, type Type } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
@@ -300,8 +300,13 @@ export abstract class Char extends Actor {
     return this.buffSet
   }
 
-  /** Upstream `buffs( Class<T> )`. */
-  public buffsOf<T extends Buff>(c: NoArgType<T>): Set<T> {
+  /**
+   * Upstream `buffs( Class<T> )`.
+   *
+   * Takes an AbstractType, not a NoArgType: this only ever tests `instanceof`,
+   * and a ring's buff is built with the ring, so it has no no-arg constructor.
+   */
+  public buffsOf<T extends Buff>(c: AbstractType<T>): Set<T> {
     const filtered = new Set<T>()
     for (const b of this.buffSet) {
       if (b instanceof (c as unknown as Type)) {
@@ -311,7 +316,7 @@ export abstract class Char extends Actor {
     return filtered
   }
 
-  public buff<T extends Buff>(c: NoArgType<T>): T | null {
+  public buff<T extends Buff>(c: AbstractType<T>): T | null {
     for (const b of this.buffSet) {
       if (b instanceof (c as unknown as Type)) {
         return b as T

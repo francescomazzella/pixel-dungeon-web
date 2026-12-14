@@ -36,6 +36,7 @@ import { ItemStatusHandler } from '@/pixeldungeon/items/ItemStatusHandler'
 import { KindOfWeapon } from '@/pixeldungeon/items/KindOfWeapon'
 import type { Bag } from '@/pixeldungeon/items/bags/Bag'
 import { bindLate, late } from '@/pixeldungeon/late'
+import { Power } from '@/pixeldungeon/items/rings/RingOfPower'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
 import type { CellSelectorListener } from '@/pixeldungeon/scenes/CellSelector'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
@@ -219,9 +220,13 @@ export abstract class Wand extends KindOfWeapon {
   }
 
   public power(): number {
-    // Upstream adds RingOfPower's level here; rings are not ported.
-    skipped('Wand.power (needs RingOfPower)')
-    return this.effectiveLevel()
+    const eLevel = this.effectiveLevel()
+    if (this.charger !== null) {
+      const power = this.charger.target.buff(Power)
+      return power === null ? eLevel : Math.max(eLevel + power.level, 0)
+    } else {
+      return eLevel
+    }
   }
 
   protected isKnown(): boolean {

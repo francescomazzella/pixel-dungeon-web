@@ -26,7 +26,11 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Armor } from './armor/Armor'
 import { Generator } from './Generator'
+import { Ring } from './rings/Ring'
 import { Wand } from './wands/Wand'
+
+/** The two rings the generator must never roll: one is a drop, one is placed. */
+const unrolledRings = ['RingOfHaggler', 'RingOfThorns']
 
 /** The wands with no ported effect: WandKinds still lists them, the table must not roll them. */
 const unportedWands = [
@@ -81,11 +85,17 @@ describe('the generator', () => {
           item instanceof Gold ||
           item instanceof Potion ||
           item instanceof Scroll ||
-          item instanceof Wand,
+          item instanceof Wand ||
+          item instanceof Ring,
       ).toBe(true)
 
       // A wand whose effect is not ported must never be rolled: holding one is
       // harmless, but zapping it throws. Their probs are 0 in the WAND table.
+      // Haggler and thorns are placed, never rolled.
+      if (item instanceof Ring) {
+        expect(unrolledRings).not.toContain(item.constructor.name)
+      }
+
       if (item instanceof Wand) {
         expect(() => item.desc()).not.toThrow()
         expect(unportedWands).not.toContain(item.constructor.name)

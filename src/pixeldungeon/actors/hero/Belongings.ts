@@ -21,6 +21,7 @@ import type { Type } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
 import type { Bundle } from '@/watabou/utils/Bundle'
+import type { Ring } from '@/pixeldungeon/items/rings/Ring'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Bag } from '@/pixeldungeon/items/bags/Bag'
 import type { KindOfWeapon } from '@/pixeldungeon/items/KindOfWeapon'
@@ -49,8 +50,8 @@ export class Belongings implements Iterable<Item> {
 
   public weapon: KindOfWeapon | null = null
   public armor: Armor | null = null
-  public ring1: Item | null = null
-  public ring2: Item | null = null
+  public ring1: Ring | null = null
+  public ring2: Ring | null = null
 
   constructor(owner: Hero) {
     this.owner = owner
@@ -84,12 +85,13 @@ export class Belongings implements Iterable<Item> {
 
     this.armor = bundle.get(Belongings.ARMOR) as Armor | null
 
-    this.ring1 = bundle.get(Belongings.RING1) as Item | null
-    this.ring2 = bundle.get(Belongings.RING2) as Item | null
-    if (this.ring1 !== null || this.ring2 !== null) {
-      // Upstream activates both rings on the owner here.
-      skipped('Belongings.restoreFromBundle activate rings (needs Ring)')
-    }
+    // A ring's buff is an inner class, which no save can carry (see Ring);
+    // activating the ring builds a fresh one.
+    this.ring1 = bundle.get(Belongings.RING1) as Ring | null
+    this.ring1?.activate(this.owner)
+
+    this.ring2 = bundle.get(Belongings.RING2) as Ring | null
+    this.ring2?.activate(this.owner)
   }
 
   public getItem<T extends Item>(itemClass: Type<T>): T | null {

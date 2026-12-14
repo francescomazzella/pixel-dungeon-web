@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { optionalLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -66,9 +67,15 @@ export class Hunger extends Buff implements Doom {
           hero.interrupt()
         }
       } else {
-        // Upstream subtracts the levels of any RingOfSatiety.Satiety buffs.
-        skipped('Hunger.act RingOfSatiety')
-        const bonus = 0
+        // A ring of satiety slows hunger; a degraded one hurries it. Reached
+        // through `late`, as the rings sit above the buffs in the import graph.
+        let bonus = 0
+        const Satiety = optionalLate('Satiety')
+        if (Satiety !== null) {
+          for (const buff of this.target.buffsOf(Satiety)) {
+            bonus += buff.level
+          }
+        }
 
         const newLevel = this.level + Hunger.STEP - bonus
         let statusUpdated = false

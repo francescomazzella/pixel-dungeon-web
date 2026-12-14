@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { optionalLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -72,9 +73,12 @@ export class Frost extends FlavourBuff {
   }
 
   public static duration(ch: Char): number {
-    // Upstream shortens this by RingOfElements.Resistance.
-    skipped('Frost.duration (needs RingOfElements)')
-    return Frost.DURATION
+    // A ring of elements shortens it. The rings sit above the buffs in the
+    // import graph, so the class is reached through `late`; with no rings
+    // loaded there is simply nothing to find.
+    const Resistance = optionalLate('Resistance')
+    const r = Resistance === null ? null : ch.buff(Resistance)
+    return r !== null ? r.durationFactor() * Frost.DURATION : Frost.DURATION
   }
 }
 

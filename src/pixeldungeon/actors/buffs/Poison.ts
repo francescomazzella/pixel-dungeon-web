@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { optionalLate } from '@/pixeldungeon/late'
 import { toInt } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
@@ -75,9 +76,12 @@ export class Poison extends Buff implements Doom {
   }
 
   public static durationFactor(ch: Char): number {
-    // Upstream shortens this by RingOfElements.Resistance.
-    skipped('Poison.durationFactor (needs RingOfElements)')
-    return 1
+    // A ring of elements shortens it. The rings sit above the buffs in the
+    // import graph, so the class is reached through `late`; with no rings
+    // loaded there is simply nothing to find.
+    const Resistance = optionalLate('Resistance')
+    const r = Resistance === null ? null : ch.buff(Resistance)
+    return r !== null ? r.durationFactor() : 1
   }
 
   public onDeath(): void {

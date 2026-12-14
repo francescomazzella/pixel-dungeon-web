@@ -22,6 +22,8 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { bindLate } from '@/pixeldungeon/late'
 import { ClothArmor } from '@/pixeldungeon/items/armor/ClothArmor'
 import { Dagger } from '@/pixeldungeon/items/weapon/melee/Dagger'
+import { RingOfShadows } from '@/pixeldungeon/items/rings/RingOfShadows'
+import { ScrollOfMagicMapping } from '@/pixeldungeon/items/scrolls/ScrollOfMagicMapping'
 import { WandOfMagicMissile } from '@/pixeldungeon/items/wands/WandOfMagicMissile'
 import { ScrollOfIdentify } from '@/pixeldungeon/items/scrolls/ScrollOfIdentify'
 import { QuickSlot } from '@/pixeldungeon/ui/QuickSlot'
@@ -107,7 +109,17 @@ export class HeroClasses {
     hero.belongings.weapon = new Dagger()
     hero.belongings.weapon.identify()
 
-    skipped('HeroClass.initRogue RingOfShadows, darts and ScrollOfMagicMapping')
+    const ring = new RingOfShadows()
+    ring.upgrade()
+    ring.identify()
+    hero.belongings.ring1 = ring
+    ring.activate(hero)
+
+    // Upstream also gives the rogue 8 darts, quickslotted; the missiles are
+    // not ported.
+    skipped('HeroClass.initRogue darts (needs the missiles)')
+
+    new ScrollOfMagicMapping().setKnown()
   }
 
   private static initHuntress(hero: Hero): void {

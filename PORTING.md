@@ -95,7 +95,7 @@ of them.
 | `items/keys`                |     4 |   200 |   ☑    | Key, and the golden, iron and skeleton keys                                                                                                         |
 | `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                                                                                |
 | `items/quest`               |     7 |   533 |   ☐    |
-| `items/rings`               |    13 |   982 |   ☐    |
+| `items/rings`               |    13 |   982 |   ●    | all 13; every consumer wired but shops (haggler) and HighGrass (herbalism)                                                                          |
 | `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial                                                        |
 | `items/wands`               |    14 | 1,816 |   ●    | all 14; 8 wands zap, 5 throw (lightning, disintegration, flock, regrowth, reach)                                                                    |
 | `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                                                                    |
@@ -216,6 +216,31 @@ of them.
   mimic, tomb and skeleton-curse branches. With them the iron and golden keys
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
+
+**Milestone reached (2026-12-14): rings.** All twelve, and the `Ring` spine —
+gems instead of names until a ring has been worn long enough, two fingers with
+a window to choose which ring comes off, and a `RingBuff` on the wearer that
+is the whole mechanism: nothing reads the ring, the code that cares looks for
+the buff.
+
+Which meant the slice was mostly spent in the consumers, and nine `skipped()`
+placeholders that had been waiting for it are now gone: `Wand.power` (power),
+`Hero.spend` (haste), `Hero.attackSkill` (accuracy), `Hero.defenseSkill`
+(evasion), `Hero.stealth` (shadows), `Hero.search` (detection),
+`Hero.defenseProc` (thorns), `Regeneration` (mending), `Hunger` (satiety), and
+the duration of Burning, Poison, Paralysis, Frost, Slow and Vertigo
+(elements). The rogue starts wearing its upgraded ring of shadows again, and
+the ring gems now survive a save.
+
+The buffs sit below the rings in the import graph — Char imports the buffs,
+and Ring imports Char — so they reach the ring classes through `optionalLate`
+rather than importing them. A build without the rings simply finds nothing.
+
+Verified in-browser: two rings went on through the real EQUIP path, a third
+opened the "Unequip one ring" window, choosing one swapped it out and the
+buffs followed. A level-4 ring of elements cut Slow's duration from 10 to
+6.67, which is its formula exactly. A save round-trip brought both rings back
+with their buffs rebuilt.
 
 **Milestone reached (2026-12-14): wands.** The `Wand` spine is ported — woods
 instead of names until a wand is used often enough, charges that come back on
@@ -370,7 +395,7 @@ only some method bodies are stubbed.
     Ghost's quest, the rat king's room, and the special rooms.
 
 15. ~~The game save~~ — done: a run survives a reload. Not saved yet: the
-    quests (no npcs) and the ring labels (no rings). The wand woods do save.
+    quests (no npcs). The wand woods and ring gems do save.
 
 16. ~~Keys~~ — done: Goo drops the skeleton key, and it opens the stairs
     down from depth 5, which now lead to the error window for the unported
@@ -411,7 +436,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 517 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 553 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { optionalLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -32,9 +33,15 @@ export class Regeneration extends Buff {
         this.target.HP += 1
       }
 
-      // Upstream speeds this up by 1.2x per level of RingOfMending.Rejuvenation.
-      skipped('Regeneration.act RingOfMending')
-      const bonus = 0
+      // A ring of mending heals faster; a degraded one can halt it. Reached
+      // through `late`, as the rings sit above the buffs in the import graph.
+      let bonus = 0
+      const Rejuvenation = optionalLate('Rejuvenation')
+      if (Rejuvenation !== null) {
+        for (const buff of this.target.buffsOf(Rejuvenation)) {
+          bonus += buff.level
+        }
+      }
 
       this.spend(Regeneration.REGENERATION_DELAY / Math.pow(1.2, bonus))
     } else {

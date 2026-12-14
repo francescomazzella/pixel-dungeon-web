@@ -24,6 +24,11 @@ import type { Generator } from './items/Generator'
 import type { Armor } from './items/armor/Armor'
 import type { Gold } from './items/Gold'
 import type { PotionKinds } from './items/potions/PotionKinds'
+import type { Ring } from './items/rings/Ring'
+import type { RingKinds } from './items/rings/RingKinds'
+import type { Resistance } from './items/rings/RingOfElements'
+import type { Rejuvenation } from './items/rings/RingOfMending'
+import type { Satiety } from './items/rings/RingOfSatiety'
 import type { Wand } from './items/wands/Wand'
 import type { WandKinds } from './items/wands/WandKinds'
 import type { ScrollKinds } from './items/scrolls/ScrollKinds'
@@ -112,6 +117,20 @@ interface LateBound {
   WandKinds: typeof WandKinds
   /** Dungeon saves the wand woods; Wand reaches Dungeon through GameScene. */
   Wand: typeof Wand
+  /** Ring reads its kind list from here, for the same reason. */
+  RingKinds: typeof RingKinds
+  /** Dungeon saves the ring gems; Belongings re-attaches their buffs on load. */
+  Ring: typeof Ring
+  /**
+   * The buffs whose duration RingOfElements shortens sit far below the rings
+   * in the import graph -- Char imports the buffs, and Ring imports Char. They
+   * reach it through `optionalLate`, so a build without the rings simply finds
+   * no resistance.
+   */
+  Resistance: typeof Resistance
+  /** Regeneration reads this one, and Hunger reads Satiety, for the same reason. */
+  Rejuvenation: typeof Rejuvenation
+  Satiety: typeof Satiety
   /** Heap burns scrolls; Level imports Heap, and Scroll imports a buff. */
   Scroll: typeof Scroll
   /** Heap cooks mystery meat in fire and frost, for the same reason. */
@@ -231,6 +250,21 @@ export const late: LateBound = {
   },
   get Wand() {
     return need('Wand')
+  },
+  get RingKinds() {
+    return need('RingKinds')
+  },
+  get Ring() {
+    return need('Ring')
+  },
+  get Resistance() {
+    return need('Resistance')
+  },
+  get Rejuvenation() {
+    return need('Rejuvenation')
+  },
+  get Satiety() {
+    return need('Satiety')
   },
   get ScrollKinds() {
     return need('ScrollKinds')

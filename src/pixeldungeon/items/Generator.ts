@@ -53,6 +53,7 @@ import { PotionOfFrost } from './potions/PotionOfFrost'
 import './potions/PotionKinds'
 import './scrolls/ScrollKinds'
 import './wands/WandKinds'
+import './rings/RingKinds'
 import { PotionOfHealing } from './potions/PotionOfHealing'
 import { PotionOfInvisibility } from './potions/PotionOfInvisibility'
 import { PotionOfLevitation } from './potions/PotionOfLevitation'
@@ -63,6 +64,19 @@ import { PotionOfParalyticGas } from './potions/PotionOfParalyticGas'
 import { PotionOfPurity } from './potions/PotionOfPurity'
 import { PotionOfStrength } from './potions/PotionOfStrength'
 import { PotionOfToxicGas } from './potions/PotionOfToxicGas'
+import { Ring } from './rings/Ring'
+import { RingOfAccuracy } from './rings/RingOfAccuracy'
+import { RingOfDetection } from './rings/RingOfDetection'
+import { RingOfElements } from './rings/RingOfElements'
+import { RingOfEvasion } from './rings/RingOfEvasion'
+import { RingOfHaggler } from './rings/RingOfHaggler'
+import { RingOfHaste } from './rings/RingOfHaste'
+import { RingOfHerbalism } from './rings/RingOfHerbalism'
+import { RingOfMending } from './rings/RingOfMending'
+import { RingOfPower } from './rings/RingOfPower'
+import { RingOfSatiety } from './rings/RingOfSatiety'
+import { RingOfShadows } from './rings/RingOfShadows'
+import { RingOfThorns } from './rings/RingOfThorns'
 import { Wand } from './wands/Wand'
 import { WandOfAmok } from './wands/WandOfAmok'
 import { WandOfAvalanche } from './wands/WandOfAvalanche'
@@ -219,7 +233,27 @@ export class Generator {
       ],
       probs: [10, 10, 15, 0, 10, 11, 0, 10, 0, 0, 0, 0, 5],
     },
-    RING: { prob: 2, superClass: null, classes: [], probs: [] },
+    RING: {
+      prob: 2,
+      superClass: Ring,
+      // Haggler and thorns are 0 upstream too: the thief drops the one, and
+      // the other is placed, never rolled.
+      classes: [
+        RingOfMending,
+        RingOfDetection,
+        RingOfShadows,
+        RingOfPower,
+        RingOfHerbalism,
+        RingOfAccuracy,
+        RingOfEvasion,
+        RingOfSatiety,
+        RingOfHaste,
+        RingOfElements,
+        RingOfHaggler,
+        RingOfThorns,
+      ],
+      probs: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
+    },
     SEED: { prob: 5, superClass: null, classes: [], probs: [] },
     FOOD: {
       // 0: food is never rolled at random; each level spawns one on a quota.

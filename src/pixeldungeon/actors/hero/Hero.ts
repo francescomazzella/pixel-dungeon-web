@@ -25,6 +25,13 @@ import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Chasm } from '@/pixeldungeon/levels/features/Chasm'
+import { Accuracy } from '@/pixeldungeon/items/rings/RingOfAccuracy'
+import { Detection } from '@/pixeldungeon/items/rings/RingOfDetection'
+import { Resistance } from '@/pixeldungeon/items/rings/RingOfElements'
+import { Evasion } from '@/pixeldungeon/items/rings/RingOfEvasion'
+import { Haste } from '@/pixeldungeon/items/rings/RingOfHaste'
+import { Shadows } from '@/pixeldungeon/items/rings/RingOfShadows'
+import { Thorns } from '@/pixeldungeon/items/rings/RingOfThorns'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
@@ -226,9 +233,11 @@ export class Hero extends Char {
   }
 
   public override spend(time: number): void {
-    // Upstream speeds this up for each level of RingOfHaste.
-    skipped('Hero.spend RingOfHaste')
-    super.spend(time)
+    let hasteLevel = 0
+    for (const buff of this.buffsOf(Haste)) {
+      hasteLevel += buff.level
+    }
+    super.spend(hasteLevel === 0 ? time : time * Math.pow(1.1, -hasteLevel))
   }
 
   public spendAndNext(time: number): void {
@@ -560,14 +569,19 @@ export class Hero extends Char {
   }
 
   /**
-   * Upstream also multiplies in RingOfAccuracy bonuses, the halved accuracy of a
-   * ranged weapon used in melee, and the wielded weapon's accuracy factor.
+   * Upstream also halves the accuracy of a ranged weapon used in melee;
+   * `rangedWeapon` needs the missiles package, which is not ported.
    */
   public override attackSkill(_target: Char): number {
-    // Upstream also multiplies in RingOfAccuracy bonuses and halves the accuracy
-    // of a ranged weapon used in melee.
-    skipped('Hero.attackSkill rings / ranged-in-melee penalty')
-    const accuracy = 1
+    let bonus = 0
+    for (const buff of this.buffsOf(Accuracy)) {
+      bonus += buff.level
+    }
+    let accuracy = bonus === 0 ? 1 : Math.pow(1.4, bonus)
+
+    // Upstream halves this when a ranged weapon is swung in melee.
+    skipped('Hero.attackSkill ranged-in-melee penalty (needs the missiles)')
+    accuracy *= 1
 
     const wep = this.belongings.weapon
     return wep !== null
@@ -575,15 +589,13 @@ export class Hero extends Char {
       : toInt(this.attackSkillBase * accuracy)
   }
 
-  /**
-   * Upstream also multiplies in RingOfEvasion bonuses, armour encumbrance and
-   * the Freerunner rogue's doubled evasion.
-   */
+  /** Upstream also doubles this for an unencumbered Freerunner rogue. */
   public override defenseSkill(_enemy: Char): number {
-    // Upstream also multiplies in RingOfEvasion bonuses and the Freerunner
-    // rogue's doubled evasion.
-    skipped('Hero.defenseSkill rings / freerunner')
-    let evasion = 1
+    let bonus = 0
+    for (const buff of this.buffsOf(Evasion)) {
+      bonus += buff.level
+    }
+    let evasion = bonus === 0 ? 1 : Math.pow(1.2, bonus)
     if (this.paralysed) {
       evasion /= 2
     }
@@ -621,8 +633,16 @@ export class Hero extends Char {
   }
 
   public override defenseProc(enemy: Char, damage: number): number {
-    // Upstream applies RingOfThorns and Earthroot armour first.
-    skipped('Hero.defenseProc thorns / earthroot')
+    const thorns = this.buff(Thorns)
+    if (thorns !== null) {
+      const dmg = Random.IntRange(0, damage)
+      if (dmg > 0) {
+        enemy.damage(dmg, thorns)
+      }
+    }
+
+    // Upstream also soaks damage with Earthroot armour; the plants are not ported.
+    skipped('Hero.defenseProc Earthroot armour (needs the plants)')
 
     const armor = this.belongings.armor
     if (armor !== null) {
@@ -889,12 +909,33 @@ export class Hero extends Char {
    * Looks for secret doors and traps around the hero — every step, by chance, or
    * on purpose from the toolbar, which also opens hidden heaps.
    */
+  public override stealth(): number {
+    let stealth = super.stealth()
+    for (const buff of this.buffsOf(Shadows)) {
+      stealth += buff.level
+    }
+    return stealth
+  }
+
+  public override resistances(): Set<Type> {
+    const r = this.buff(Resistance)
+    return r === null ? super.resistances() : r.resistances()
+  }
+
   public search(intentional: boolean): boolean {
     let smthFound = false
 
-    // Upstream widens the radius, or narrows it, by the RingOfDetection bonuses.
-    const positive = 0
-    const negative = 0
+    // The best ring widens the radius; every degraded one narrows it.
+    let positive = 0
+    let negative = 0
+    for (const buff of this.buffsOf(Detection)) {
+      const bonus = buff.level
+      if (bonus > positive) {
+        positive = bonus
+      } else if (bonus < 0) {
+        negative += bonus
+      }
+    }
     let distance = 1 + positive + negative
 
     let level = intentional ? 2 * this.awareness - this.awareness * this.awareness : this.awareness
