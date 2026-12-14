@@ -26,6 +26,7 @@ import { Random } from '@/watabou/utils/Random'
 import { ColorMath, type Callback } from '@/watabou/utils/misc'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
+import { LeafParticle } from '@/pixeldungeon/effects/particles/LeafParticle'
 import { PoisonParticle } from '@/pixeldungeon/effects/particles/PoisonParticle'
 import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
 import { skipped } from '@/java/notPorted'
@@ -34,10 +35,10 @@ import { skipped } from '@/java/notPorted'
  * A bolt of magic travelling from one cell to another, trailing particles and
  * calling back when it lands. Every wand's `fx` is one of the statics below.
  *
- * Not ported: `purpleLight`, `wool` and `foliage`, whose particles
- * (PurpleParticle, WoolParticle, LeafParticle) belong to wands that are not
- * ported either — of disintegration, of flock and of regrowth. Each falls back
- * to `blueLight` so a caller still gets its callback.
+ * Not ported: `purpleLight` and `wool`, whose particles (PurpleParticle and
+ * WoolParticle) belong to wands that are not ported either — of
+ * disintegration and of flock. Each falls back to `blueLight` so a caller
+ * still gets its callback.
  */
 export class MagicMissile extends Emitter {
   private static readonly SPEED = 200
@@ -134,8 +135,9 @@ export class MagicMissile extends Emitter {
   }
 
   public static foliage(group: Group, from: number, to: number, callback: Callback | null): void {
-    skipped('MagicMissile.foliage (needs LeafParticle) — using blueLight')
-    MagicMissile.blueLight(group, from, to, callback)
+    const missile = MagicMissile.missile(group, from, to, callback)
+    missile.setMissileSize(4)
+    missile.pour(LeafParticle.GENERAL, 0.01)
   }
 
   public static slowness(group: Group, from: number, to: number, callback: Callback | null): void {

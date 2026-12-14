@@ -21,6 +21,7 @@ import type { Type } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
 import type { Bundle } from '@/watabou/utils/Bundle'
+import { Wand } from '@/pixeldungeon/items/wands/Wand'
 import type { Ring } from '@/pixeldungeon/items/rings/Ring'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Bag } from '@/pixeldungeon/items/bags/Bag'
@@ -92,6 +93,42 @@ export class Belongings implements Iterable<Item> {
 
     this.ring2 = bundle.get(Belongings.RING2) as Ring | null
     this.ring2?.activate(this.owner)
+  }
+
+  /** Tops up every wand in the pack, or adds one charge each. Returns how many it touched. */
+  public charge(full: boolean): number {
+    let count = 0
+
+    for (const item of this) {
+      if (item instanceof Wand) {
+        if (item.curCharges < item.maxCharges) {
+          item.curCharges = full ? item.maxCharges : item.curCharges + 1
+          count++
+
+          item.updateQuickslot()
+        }
+      }
+    }
+
+    return count
+  }
+
+  /** The reverse, for a disarming trap or a thief. */
+  public discharge(): number {
+    let count = 0
+
+    for (const item of this) {
+      if (item instanceof Wand) {
+        if (item.curCharges > 0) {
+          item.curCharges--
+          count++
+
+          item.updateQuickslot()
+        }
+      }
+    }
+
+    return count
   }
 
   public getItem<T extends Item>(itemClass: Type<T>): T | null {

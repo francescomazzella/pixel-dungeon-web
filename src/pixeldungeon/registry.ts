@@ -76,6 +76,8 @@ import './actors/mobs/Thief'
 import './actors/mobs/Wraith'
 
 // items
+import './items/DewVial'
+import './items/Dewdrop'
 import './items/Gold'
 import './items/food/ChargrilledMeat'
 import './items/food/Food'

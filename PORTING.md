@@ -87,7 +87,7 @@ of them.
 | `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                           |
 | `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the whole Sewers bestiary: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, Goo; the special rooms' Mimic, Wraith, Statue and Piranha         |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
-| `items`                     |    18 | 3,144 |   ◐    | Item, Heap (mimics, tombs and the skeleton curse included), Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler                         |
+| `items`                     |    18 | 3,144 |   ◐    | Item, Heap (mimics, tombs, the skeleton curse and dew), Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler, Dewdrop, DewVial           |
 | `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                                         |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
 | `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack) and Keyring; the other pouches need their item kinds                                                                             |
@@ -103,12 +103,12 @@ of them.
 | `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                                  |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
 | `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, prizes, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel                                          |
-| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (terrain part), Chasm (falling; jumping needs its window)                                                                           |
+| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (dew and leaves; the seed needs the plants), Chasm (falling; jumping needs its window)                                              |
 | `levels/painters`           |    25 | 2,181 |   ◐    | 17 of 25: the six core painters, plus WeakFloor, Pit, Crypt, Pool, Library, Treasury, Traps, Storage, Statue and Vault                              |
 | `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects                                                     |
 | `plants`                    |     9 |   911 |   ☐    |
 | `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification                                                                      |
-| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow, energy, and MagicMissile's own six                                                                               |
+| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow, energy, leaf, shaft, and MagicMissile's own six                                                                  |
 | `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                                                                                                |
 | `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (new game, continue, down, up, falling); GameScene with the HUD and arrival; StartScene's `curClass` only |
 | `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags                                                                            |
@@ -216,6 +216,37 @@ of them.
   mimic, tomb and skeleton-curse branches. With them the iron and golden keys
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
+
+**Milestone reached (2026-12-14): dew, and a scroll that works again.**
+`ScrollOfRecharging` was the last thing the wands slice left dangling — it
+read, said nothing happened, and stopped there. `Belongings.charge` and
+`discharge` are ported, so it fills the pack's wands now.
+
+With them, the dew pair: `Dewdrop` and `DewVial`. Dew heals when the hero is
+hurt and goes into the vial when they are not; a full vial glows, and drinking
+it back heals by its volume. The sewers place the vial again, a trampled tuft
+of grass can shake a drop loose — likelier under a ring of herbalism, which is
+that ring's consumer — and dew boils off when a heap burns, and sits at the
+bottom of a heap so the real loot is picked up first. `LeafParticle` and
+`ShaftParticle` came with them, which also gives `MagicMissile.foliage` its
+real particles instead of falling back to blue light.
+
+Still not ported: the seed half of trampling grass (it needs the plants
+package) and the Warden's barkskin.
+
+**The dew pair taught the cycle rule a new way.** Both extend `Item`, and the
+level graph reaches them — `Item -> Dungeon -> Level -> HighGrass` — so a
+plain import had `DewVial extends Item` evaluating while `Item` was still
+being defined, and `imports.test.ts` failed six modules with "Class extends
+value undefined". Heap, HighGrass, SewerLevel and Dewdrop itself all reach
+them through `optionalLate` instead. The rule that catches this early: if a
+new class extends `Item` and anything on `Item`'s own import path wants it,
+it has to be reached late.
+
+Verified in-browser: a trampled tuft dropped dew with leaf particles flying,
+picking it up healed by exactly its formula, ten drops filled the vial and
+made it glow, drinking it back healed, and a scroll of recharging refilled a
+drained wand.
 
 **Milestone reached (2026-12-14): rings.** All twelve, and the `Ring` spine —
 gems instead of names until a ring has been worn long enough, two fingers with
@@ -436,7 +467,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 553 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 574 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

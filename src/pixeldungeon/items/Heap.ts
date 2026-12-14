@@ -169,9 +169,14 @@ export class Heap implements Bundlable {
       }
     }
 
-    // Upstream puts a Dewdrop at the bottom so it is picked up last.
-    skipped('Heap.drop Dewdrop ordering')
-    this.items.unshift(item)
+    // A dewdrop goes to the bottom of the heap, so it is picked up last --
+    // the hero takes the real loot first. Reached through `late`, like Scroll.
+    const dewdrop = optionalLate('Dewdrop')
+    if (dewdrop !== null && item instanceof dewdrop) {
+      this.items.push(item)
+    } else {
+      this.items.unshift(item)
+    }
 
     if (this.sprite !== null) {
       this.sprite.view(this.image(), this.glowing())
@@ -194,7 +199,7 @@ export class Heap implements Bundlable {
     }
 
     let burnt = false
-    const evaporated = false
+    let evaporated = false
 
     // Scroll comes through `late`: Level imports Heap, and Scroll imports a
     // buff, so a direct import would close Actor -> Dungeon -> Level -> Heap
@@ -214,8 +219,14 @@ export class Heap implements Bundlable {
         burnt = true
       }
     }
-    // Upstream also evaporates dewdrops, which are not ported.
-    skipped('Heap.burn Dewdrop')
+    // Dew boils off rather than burning.
+    const dew = optionalLate('Dewdrop')
+    for (const item of [...this.items]) {
+      if (dew !== null && item instanceof dew) {
+        this.items.splice(this.items.indexOf(item), 1)
+        evaporated = true
+      }
+    }
 
     if (burnt || evaporated) {
       if (Dungeon.visible[this.pos]) {

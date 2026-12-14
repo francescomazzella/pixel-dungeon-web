@@ -17,7 +17,7 @@
  */
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, optionalLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -126,8 +126,12 @@ export class SewerLevel extends RegularLevel {
   }
 
   protected override createItems(): void {
-    if (Dungeon.dewVial && Random.Int(4 - Dungeon.depth) === 0) {
-      skipped('SewerLevel.createItems DewVial')
+    // DewVial comes through `late` for the cycle reason in late.ts; a build
+    // without it simply places no vial.
+    const DewVial = optionalLate('DewVial')
+    if (DewVial !== null && Dungeon.dewVial && Random.Int(4 - Dungeon.depth) === 0) {
+      this.addItemToSpawn(new DewVial())
+      Dungeon.dewVial = false
     }
 
     super.createItems()

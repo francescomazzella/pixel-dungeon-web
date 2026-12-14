@@ -24,9 +24,12 @@ import type { Generator } from './items/Generator'
 import type { Armor } from './items/armor/Armor'
 import type { Gold } from './items/Gold'
 import type { PotionKinds } from './items/potions/PotionKinds'
+import type { DewVial } from './items/DewVial'
+import type { Dewdrop } from './items/Dewdrop'
 import type { Ring } from './items/rings/Ring'
 import type { RingKinds } from './items/rings/RingKinds'
 import type { Resistance } from './items/rings/RingOfElements'
+import type { Herbalism } from './items/rings/RingOfHerbalism'
 import type { Rejuvenation } from './items/rings/RingOfMending'
 import type { Satiety } from './items/rings/RingOfSatiety'
 import type { Wand } from './items/wands/Wand'
@@ -117,6 +120,14 @@ interface LateBound {
   WandKinds: typeof WandKinds
   /** Dungeon saves the wand woods; Wand reaches Dungeon through GameScene. */
   Wand: typeof Wand
+  /**
+   * The dew pair closes a cycle if imported directly: both extend Item, and
+   * Item -> Dungeon -> Level -> HighGrass is how the level graph reaches them,
+   * so a static import has DewVial extending an Item that is still being
+   * defined. Heap, HighGrass and SewerLevel all reach them through here.
+   */
+  Dewdrop: typeof Dewdrop
+  DewVial: typeof DewVial
   /** Ring reads its kind list from here, for the same reason. */
   RingKinds: typeof RingKinds
   /** Dungeon saves the ring gems; Belongings re-attaches their buffs on load. */
@@ -130,6 +141,8 @@ interface LateBound {
   Resistance: typeof Resistance
   /** Regeneration reads this one, and Hunger reads Satiety, for the same reason. */
   Rejuvenation: typeof Rejuvenation
+  /** HighGrass reads this one, for the same reason. */
+  Herbalism: typeof Herbalism
   Satiety: typeof Satiety
   /** Heap burns scrolls; Level imports Heap, and Scroll imports a buff. */
   Scroll: typeof Scroll
@@ -251,6 +264,12 @@ export const late: LateBound = {
   get Wand() {
     return need('Wand')
   },
+  get Dewdrop() {
+    return need('Dewdrop')
+  },
+  get DewVial() {
+    return need('DewVial')
+  },
   get RingKinds() {
     return need('RingKinds')
   },
@@ -262,6 +281,9 @@ export const late: LateBound = {
   },
   get Rejuvenation() {
     return need('Rejuvenation')
+  },
+  get Herbalism() {
+    return need('Herbalism')
   },
   get Satiety() {
     return need('Satiety')

@@ -18,6 +18,7 @@
  */
 
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import { Ring, RingBuff } from './Ring'
 
 /** HighGrass yields dew and seeds more often with this ring's level. */
@@ -41,5 +42,8 @@ export class RingOfHerbalism extends Ring {
 
 /** Upstream `RingOfHerbalism.Herbalism`. A marker: whoever cares looks for it. */
 export class Herbalism extends RingBuff {}
+
+// HighGrass reaches it through `late`; see late.ts.
+bindLate('Herbalism', Herbalism)
 
 registerClass('com.watabou.pixeldungeon.items.rings.RingOfHerbalism', RingOfHerbalism)

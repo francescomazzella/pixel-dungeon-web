@@ -18,7 +18,6 @@
  */
 
 import { registerClass } from '@/java/registry'
-import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Invisibility } from '@/pixeldungeon/actors/buffs/Invisibility'
@@ -38,10 +37,7 @@ export class ScrollOfRecharging extends Scroll {
   protected override doRead(): void {
     const user = Item.curUser as Hero
 
-    // Upstream: `belongings.charge( true )`, the number of wands recharged.
-    // No wands are ported, so there is never one to charge.
-    skipped('ScrollOfRecharging Belongings.charge (needs wands)')
-    const count = 0
+    const count = user.belongings.charge(true)
     ScrollOfRecharging.charge(user)
 
     Sample.INSTANCE.play(Assets.SND_READ)

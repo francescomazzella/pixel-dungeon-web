@@ -17,7 +17,12 @@
  */
 import { skipped } from '@/java/notPorted'
 import type { Char } from '@/pixeldungeon/actors/Char'
+import { Random } from '@/watabou/utils/Random'
+import { Challenges } from '@/pixeldungeon/Challenges'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
+import { LeafParticle } from '@/pixeldungeon/effects/particles/LeafParticle'
+import { optionalLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Level } from '../Level'
 import { Terrain } from '../Terrain'
@@ -26,8 +31,10 @@ import { Terrain } from '../Terrain'
  * Walking through tall grass flattens it — which opens a line of sight — and
  * can shake loose a seed or a dewdrop.
  *
- * PARTIAL PORT — vertical slice. The terrain change and the vision update are
- * ported; the drops, the Warden's barkskin and the leaf burst are not.
+ * A ring of herbalism makes both likelier; a degraded one stops them entirely.
+ *
+ * Not ported: the seed, which needs the plants package, and the Warden
+ * rogue's barkskin.
  */
 export class HighGrass {
   private constructor() {}
@@ -36,8 +43,35 @@ export class HighGrass {
     Level.set(pos, Terrain.GRASS)
     GameScene.updateMapCell(pos)
 
-    skipped('HighGrass.trample seed/dew drops, barkskin, leaf particles')
+    if (!Dungeon.isChallenged(Challenges.NO_HERBALISM)) {
+      let herbalismLevel = 0
+      if (ch !== null) {
+        const Herbalism = optionalLate('Herbalism')
+        const herbalism = Herbalism === null ? null : ch.buff(Herbalism)
+        if (herbalism !== null) {
+          herbalismLevel = herbalism.level
+        }
+      }
 
+      // Upstream also shakes out a seed here, on the same roll out of 18;
+      // the plants package is not ported, so there is no seed to drop.
+      skipped('HighGrass.trample seed (needs the plants)')
+
+      // Dew. Dewdrop comes through `late` -- it extends Item, and Level is on
+      // Item's own import path, so a direct import would close the cycle
+      // described in late.ts.
+      const Dewdrop = optionalLate('Dewdrop')
+      if (Dewdrop !== null && herbalismLevel >= 0 && Random.Int(6) <= Random.Int(herbalismLevel + 1)) {
+        level.drop(new Dewdrop(), pos).sprite?.drop()
+      }
+    }
+
+    const leaves = 4
+
+    // Upstream gives a Warden rogue barkskin here, and doubles the leaves.
+    skipped('HighGrass.trample Warden barkskin (needs Barkskin)')
+
+    CellEmitter.get(pos)?.burst(LeafParticle.LEVEL_SPECIFIC, leaves)
     Dungeon.observe()
   }
 }
