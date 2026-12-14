@@ -1,0 +1,199 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+import { idiv, toInt } from '@/java/lang'
+
+import { skipped } from '@/java/notPorted'
+import { BitmapText } from '@/watabou/noosa/BitmapText'
+import { Camera } from '@/watabou/noosa/Camera'
+import { Game } from '@/watabou/noosa/Game'
+import { Image } from '@/watabou/noosa/Image'
+import { Music } from '@/watabou/noosa/audio/Music'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import { Button } from '@/watabou/noosa/ui/Button'
+import { Assets } from '@/pixeldungeon/Assets'
+import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
+import { BannerSprites } from '@/pixeldungeon/effects/BannerSprites'
+import { bindLate } from '@/pixeldungeon/late'
+import { Archs } from '@/pixeldungeon/ui/Archs'
+import { ExitButton } from '@/pixeldungeon/ui/ExitButton'
+import { PrefsButton } from '@/pixeldungeon/ui/PrefsButton'
+import { PixelScene } from './PixelScene'
+import { StartScene } from './StartScene'
+
+const TXT_PLAY = 'Play'
+const TXT_HIGHSCORES = 'Rankings'
+const TXT_BADGES = 'Badges'
+const TXT_ABOUT = 'About'
+
+/**
+ * The front door: the banner, the four dashboard buttons, and the version.
+ *
+ * Not ported: the torches (they need Fireball), and three of the four
+ * destinations — badges, rankings and about have no scene yet. Play works.
+ */
+export class TitleScene extends PixelScene {
+  public override create(): void {
+    super.create()
+
+    Music.INSTANCE.play(Assets.THEME, true)
+    Music.INSTANCE.volume(1)
+
+    PixelScene.uiCamera.visible = false
+
+    const w = Camera.main.width
+    const h = Camera.main.height
+
+    const archs = new Archs()
+    archs.setSize(w, h)
+    this.add(archs)
+
+    const title = BannerSprites.get('PIXEL_DUNGEON')
+    this.add(title)
+
+    const height = title.height + (PixelDungeon.landscape() ? DashboardItem.SIZE : DashboardItem.SIZE * 2)
+
+    title.x = (w - title.getWidth()) / 2
+    title.y = (h - height) / 2
+
+    // Upstream sets a torch burning at each top corner of the banner.
+    skipped('TitleScene.placeTorch (needs Fireball)')
+
+    // Upstream also overlays PIXEL_DUNGEON_SIGNS, pulsing with an additive
+    // blend. The blend mode is not exposed here, so the signs are left off
+    // rather than drawn wrong.
+    skipped('TitleScene signs overlay (needs additive blending)')
+
+    const btnBadges = new DashboardItem(TXT_BADGES, 3, () => skipped('TitleScene Badges (needs BadgesScene)'))
+    this.add(btnBadges)
+
+    const btnAbout = new DashboardItem(TXT_ABOUT, 1, () => skipped('TitleScene About (needs AboutScene)'))
+    this.add(btnAbout)
+
+    const btnPlay = new DashboardItem(TXT_PLAY, 0, () => {
+      PixelDungeon.switchNoFade(StartScene)
+    })
+    this.add(btnPlay)
+
+    const btnHighscores = new DashboardItem(TXT_HIGHSCORES, 2, () =>
+      skipped('TitleScene Rankings (needs RankingsScene)'),
+    )
+    this.add(btnHighscores)
+
+    if (PixelDungeon.landscape()) {
+      const y = (h + height) / 2 - DashboardItem.SIZE
+      btnHighscores.setPos(w / 2 - btnHighscores.getWidth(), y)
+      btnBadges.setPos(w / 2, y)
+      btnPlay.setPos(btnHighscores.left() - btnPlay.getWidth(), y)
+      btnAbout.setPos(btnBadges.right(), y)
+    } else {
+      btnBadges.setPos(w / 2 - btnBadges.getWidth(), (h + height) / 2 - DashboardItem.SIZE)
+      btnAbout.setPos(w / 2, (h + height) / 2 - DashboardItem.SIZE)
+      btnPlay.setPos(w / 2 - btnPlay.getWidth(), btnAbout.top() - DashboardItem.SIZE)
+      btnHighscores.setPos(w / 2, btnPlay.top())
+    }
+
+    const version = new BitmapText('v ' + Game.version, PixelScene.font1x)
+    version.measure()
+    version.hardlightColor(0x888888)
+    version.x = w - version.getWidth()
+    version.y = h - version.getHeight()
+    this.add(version)
+
+    const btnPrefs = new PrefsButton()
+    btnPrefs.setPos(0, 0)
+    this.add(btnPrefs)
+
+    const btnExit = new ExitButton()
+    btnExit.setPos(w - btnExit.getWidth(), 0)
+    this.add(btnExit)
+
+    this.fadeIn()
+  }
+}
+
+/**
+ * One of the four buttons under the banner.
+ *
+ * Upstream builds each as an anonymous subclass overriding `onClick`; here the
+ * handler is passed in, since TypeScript has no anonymous classes.
+ */
+class DashboardItem extends Button {
+  public static readonly SIZE = 48
+
+  private static readonly IMAGE_SIZE = 32
+
+  private image!: Image
+  private label!: BitmapText
+
+  private readonly onClickHandler: () => void
+
+  constructor(text: string, index: number, onClick: () => void) {
+    super()
+
+    this.onClickHandler = onClick
+
+    this.image.frame(
+      this.image.texture.uvRect(
+        index * DashboardItem.IMAGE_SIZE,
+        0,
+        (index + 1) * DashboardItem.IMAGE_SIZE,
+        DashboardItem.IMAGE_SIZE,
+      ),
+    )
+    this.label.setText(text)
+    this.label.measure()
+
+    this.setSize(DashboardItem.SIZE, DashboardItem.SIZE)
+  }
+
+  protected override createChildren(): void {
+    super.createChildren()
+
+    this.image = new Image(Assets.DASHBOARD)
+    this.add(this.image)
+
+    this.label = PixelScene.createText(null, 9)
+    this.add(this.label)
+  }
+
+  protected override layout(): void {
+    super.layout()
+
+    this.image.x = PixelScene.align(Camera.main, this.x + (this.width - this.image.getWidth()) / 2)
+    this.image.y = PixelScene.align(Camera.main, this.y)
+
+    this.label.x = PixelScene.align(Camera.main, this.x + (this.width - this.label.getWidth()) / 2)
+    this.label.y = PixelScene.align(Camera.main, this.image.y + this.image.getHeight() + 2)
+  }
+
+  protected override onTouchDown(): void {
+    this.image.brightness(1.5)
+    Sample.INSTANCE.play(Assets.SND_CLICK, 1, 1, 0.8)
+  }
+
+  protected override onTouchUp(): void {
+    this.image.resetColor()
+  }
+
+  protected override onClick(): void {
+    this.onClickHandler()
+  }
+}
+
+// ExitButton comes back here; see late.ts.
+bindLate('TitleScene', TitleScene)

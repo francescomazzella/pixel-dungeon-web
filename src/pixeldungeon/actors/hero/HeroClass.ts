@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import type { Badge } from '@/pixeldungeon/Badges'
 import { Food } from '@/pixeldungeon/items/food/Food'
 import { Keyring } from '@/pixeldungeon/items/bags/Keyring'
 import { skipped } from '@/java/notPorted'
@@ -129,6 +130,20 @@ export class HeroClasses {
     hero.belongings.weapon.identify()
 
     skipped('HeroClass.initHuntress Boomerang')
+  }
+
+  /** The badge that unlocks this class's Tome of Mastery. */
+  public static masteryBadge(cl: HeroClass): Badge {
+    switch (cl) {
+      case 'WARRIOR':
+        return 'MASTERY_WARRIOR'
+      case 'MAGE':
+        return 'MASTERY_MAGE'
+      case 'ROGUE':
+        return 'MASTERY_ROGUE'
+      case 'HUNTRESS':
+        return 'MASTERY_HUNTRESS'
+    }
   }
 
   public static title(cl: HeroClass): string {

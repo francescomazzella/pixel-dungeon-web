@@ -76,43 +76,43 @@ of them.
 
 ### Game — `src/pixeldungeon/`
 
-| Package                     | Files | Lines | Status | Notes                                                                                                                                               |
-| --------------------------- | ----: | ----: | :----: | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _(root)_                    |    15 | 3,200 |   ◐    | leaves, DungeonTilemap, FogOfWar, GamesInProgress, Journal; Dungeon (init, floors, game save) sliced; Badges without its validators                 |
-| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                                                                 |
-| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                                                              |
-| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                                                                             |
-| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic, paralytic and confusion gas, fire, freezing                                                                    |
-| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and nineteen buffs, hunger, regeneration, barkskin and ooze among them                                                            |
-| `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                           |
-| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the whole Sewers bestiary: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, Goo; the special rooms' Mimic, Wraith, Statue and Piranha         |
+| Package                     | Files | Lines | Status | Notes                                                                                                                                       |
+| --------------------------- | ----: | ----: | :----: | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| _(root)_                    |    15 | 3,200 |   ◐    | leaves, DungeonTilemap, FogOfWar, GamesInProgress, Journal; Dungeon (init, floors, game save) sliced; Badges without its validators         |
+| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                                                         |
+| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                                                      |
+| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                                                                     |
+| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic, paralytic and confusion gas, fire, freezing                                                            |
+| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and nineteen buffs, hunger, regeneration, barkskin and ooze among them                                                    |
+| `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                   |
+| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the whole Sewers bestiary: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, Goo; the special rooms' Mimic, Wraith, Statue and Piranha |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
-| `items`                     |    18 | 3,144 |   ◐    | Item, Heap (mimics, tombs, the skeleton curse and dew), Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler, Dewdrop, DewVial           |
-| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                                         |
+| `items`                     |    18 | 3,144 |   ◐    | Item, Heap (mimics, tombs, the skeleton curse and dew), Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler, Dewdrop, DewVial   |
+| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                                 |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
-| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack) and Keyring; the other pouches need their item kinds                                                                             |
-| `items/food`                |     6 |   416 |   ☑    | all six: ration, pasty, mystery meat, chargrilled, carpaccio, overpriced ration                                                                     |
-| `items/keys`                |     4 |   200 |   ☑    | Key, and the golden, iron and skeleton keys                                                                                                         |
-| `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                                                                                |
+| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack) and Keyring; the other pouches need their item kinds                                                                     |
+| `items/food`                |     6 |   416 |   ☑    | all six: ration, pasty, mystery meat, chargrilled, carpaccio, overpriced ration                                                             |
+| `items/keys`                |     4 |   200 |   ☑    | Key, and the golden, iron and skeleton keys                                                                                                 |
+| `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                                                                        |
 | `items/quest`               |     7 |   533 |   ☐    |
-| `items/rings`               |    13 |   982 |   ●    | all 13; every consumer wired but shops (haggler) and HighGrass (herbalism)                                                                          |
-| `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial                                                        |
-| `items/wands`               |    14 | 1,816 |   ●    | all 14; 8 wands zap, 5 throw (lightning, disintegration, flock, regrowth, reach)                                                                    |
-| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                                                                    |
+| `items/rings`               |    13 |   982 |   ●    | all 13; every consumer wired but shops (haggler) and HighGrass (herbalism)                                                                  |
+| `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial                                                |
+| `items/wands`               |    14 | 1,816 |   ●    | all 14; 8 wands zap, 5 throw (lightning, disintegration, flock, regrowth, reach)                                                            |
+| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                                                            |
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
-| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                                  |
+| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                          |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, prizes, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel                                          |
-| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (dew and leaves; the seed needs the plants), Chasm (falling; jumping needs its window)                                              |
-| `levels/painters`           |    25 | 2,181 |   ◐    | 17 of 25: the six core painters, plus WeakFloor, Pit, Crypt, Pool, Library, Treasury, Traps, Storage, Statue and Vault                              |
-| `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects                                                     |
-| `plants`                    |     9 |   911 |   ●    | Plant and Seed, all eight plants, their buffs (herbal armour, herbal healing)                                                                       |
-| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification                                                                      |
-| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow, energy, leaf, shaft, and MagicMissile's own six                                                                  |
-| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite, PlantSprite                                                                                   |
-| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (new game, continue, down, up, falling); GameScene with the HUD and arrival; StartScene's `curClass` only |
-| `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags                                                                            |
-| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions                                                                        |
+| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, prizes, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel                                  |
+| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (dew and leaves; the seed needs the plants), Chasm (falling; jumping needs its window)                                      |
+| `levels/painters`           |    25 | 2,181 |   ◐    | 17 of 25: the six core painters, plus WeakFloor, Pit, Crypt, Pool, Library, Treasury, Traps, Storage, Statue and Vault                      |
+| `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects                                             |
+| `plants`                    |     9 |   911 |   ●    | Plant and Seed, all eight plants, their buffs (herbal armour, herbal healing)                                                               |
+| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification, BannerSprites                                               |
+| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow, energy, leaf, shaft, and MagicMissile's own six                                                          |
+| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite, PlantSprite                                                                           |
+| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene, GameScene with the HUD and arrival, TitleScene, StartScene (the hero picker)                     |
+| `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags, Archs, ExitButton, PrefsButton                                    |
+| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions                                                                |
 
 ### Done so far
 
@@ -216,6 +216,52 @@ of them.
   mimic, tomb and skeleton-curse branches. With them the iron and golden keys
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
+
+**Milestone reached (2026-12-15): the game can be started.**
+`TitleScene` and the real `StartScene`, with `Archs`, `BannerSprites`,
+`ExitButton` and `PrefsButton` under them. `main.ts` no longer hard-codes a
+warrior and fakes the start button: it boots the title, and Play leads to the
+hero picker, New Game and — when that class has a run going — Load Game with
+its depth and level. All four classes are reachable at last, which is the
+first time the mage's wand and the rogue's ring can be seen without editing
+source.
+
+Not ported yet: `WndClass` (tapping the class already selected), `WndChallenges`,
+`IntroScene`, the `Fireball` torches on the banner, and the three dashboard
+destinations that have no scene — badges, rankings, about. Each is a `skipped`,
+not a crash.
+
+**A rogue could never save.** He starts wearing a Ring of Shadows, whose buff
+is a non-static inner class upstream — `RingOfShadows$Shadows`. Java writes
+such a class out happily and simply fails to rebuild it on load, which is why
+upstream's loader drops it and the ring re-attaches a fresh buff when equipped.
+This port was stricter: `Bundle.wrap` refused to _write_ an unregistered class,
+so `saveGame` threw, swallowed its own exception, and wrote no file at all.
+Every ring and every wand had the same hole. `registerInnerClass` now names
+these on the way out while leaving them unbuildable on the way back in, which
+is exactly Java's behaviour. 628 tests had nothing to say about it; starting a
+rogue and pressing save found it in a minute.
+
+**Visual `.width` is not `width()`.** Upstream's `width()` and `height()`
+multiply by scale; this port renames them `getWidth()`/`getHeight()` and leaves
+`.width`/`.height` as the raw glyph metrics. Reaching for the fields where
+upstream called the accessor put the buttons' secondary labels outside their
+buttons. When porting layout code, every `width()` in the Java is `getWidth()`
+here — the fields only match when the scale is 1.
+
+**The preload guard was rewritten.** It used to enumerate call shapes
+(`setTexture(Assets.X)`, later `super(...)` and `new Image(...)`), and still
+missed `Archs` handing `ARCS_BG` to a `SkinnedBlock`. It now reads `Assets.ts`,
+takes every constant whose value ends in `.png`, and requires any module naming
+one to have it in `PRELOAD` — keyed on the asset being an image rather than on
+how it is passed. It also follows `PixelScene.FONT_ASSETS`, which `PRELOAD`
+only pulls in through a spread.
+
+Verified in-browser: the title screen draws and scrolls; Play opens the picker;
+a mage starts with his wand at 3/3 in the quickslot; a rogue starts with a Ring
+of Shadows+1 equipped; saving and returning to the title shows Load Game with
+"Depth: 1, level: 1"; and loading it brings the rogue back with the ring on,
+the Shadows buff rebuilt, and stealth working.
 
 **Milestone reached (2026-12-14): the plants.**
 All eight plants, their seeds, and the machinery under them: `Level.plants`
@@ -512,7 +558,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 615 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 628 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

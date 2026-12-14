@@ -38,7 +38,6 @@ import { Badges } from './Badges'
 import { GamesInProgress, type Info } from './GamesInProgress'
 import { Journal } from './Journal'
 import { PixelDungeon } from './PixelDungeon'
-import { StartScene } from './scenes/StartScene'
 
 /**
  * PARTIAL PORT — vertical slice.
@@ -111,7 +110,10 @@ export class Dungeon {
 
     Badges.reset()
 
-    late.HeroClasses.initHero(StartScene.curClass as HeroClass, Dungeon.hero)
+    // StartScene comes through `late`: the real class picker pulls in half
+    // the game (badges, windows, InterlevelScene), and Dungeon sits inside
+    // Actor's own import graph, so a direct import catches Buff mid-definition.
+    late.HeroClasses.initHero(late.StartScene.curClass as HeroClass, Dungeon.hero)
   }
 
   public static challenges = 0

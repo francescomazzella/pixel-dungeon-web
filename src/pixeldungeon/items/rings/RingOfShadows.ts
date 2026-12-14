@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { registerClass } from '@/java/registry'
+import { registerClass, registerInnerClass } from '@/java/registry'
 import { Ring, RingBuff } from './Ring'
 
 /** Hero.stealth rises with this ring's level. Not the Foliage buff of the same name. */
@@ -44,3 +44,5 @@ export class RingOfShadows extends Ring {
 export class Shadows extends RingBuff {}
 
 registerClass('com.watabou.pixeldungeon.items.rings.RingOfShadows', RingOfShadows)
+// Written into saves but never restored -- an inner class upstream; see registry.
+registerInnerClass('com.watabou.pixeldungeon.items.rings.RingOfShadows$Shadows', Shadows)

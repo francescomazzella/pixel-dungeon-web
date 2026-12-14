@@ -50,6 +50,33 @@ export function registerClass<T extends object>(name: string, ctor: NoArgType<T>
   byCtor.set(ctor as NoArgType, name)
 }
 
+/**
+ * Register a class that is written to a save but can never be read back.
+ *
+ * Upstream these are *non-static* inner classes -- `Ring.RingBuff` and its
+ * subclasses, `Wand.Charger`. Java writes them out under their usual
+ * `Outer$Inner` name, but `Class.forName( name ).newInstance()` cannot build
+ * one without an enclosing instance, so upstream's loader drops them and the
+ * ring or wand rebuilds its buff when it is equipped.
+ *
+ * `registerClass` would be wrong here: it would make the buff restorable, and
+ * the save would then carry a second copy alongside the one the ring attaches.
+ * Leaving them out altogether is wrong too -- `Bundle` would refuse to write
+ * the hero at all, which is what stopped a rogue (who starts wearing a Ring of
+ * Shadows) from ever saving.
+ */
+export function registerInnerClass(name: string, ctor: abstract new (...args: never) => object): void {
+  // Deliberately typed loosely: these take an enclosing instance, so they are
+  // not NoArgType -- which is exactly why they cannot be restored.
+  const key = ctor as unknown as NoArgType
+  const existing = byCtor.get(key)
+  if (existing !== undefined && existing !== name) {
+    throw new Error(`Duplicate class registration for "${name}"`)
+  }
+  // byCtor only: naming it on the way out, unbuildable on the way back in.
+  byCtor.set(key, name)
+}
+
 /** Java's `Class.forName`. Returns undefined for names this build does not know. */
 export function forName(name: string): NoArgType | undefined {
   return byName.get(name)

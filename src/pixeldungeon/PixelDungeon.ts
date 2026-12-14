@@ -18,6 +18,7 @@
 import type { NoArgType } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { Game } from '@/watabou/noosa/Game'
+import { late } from '@/pixeldungeon/late'
 import { Music } from '@/watabou/noosa/audio/Music'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import type { Scene } from '@/watabou/noosa/Scene'
@@ -102,6 +103,18 @@ export class PixelDungeon extends Game {
    */
 
   /** Upstream sets the Android orientation here; a browser window decides that itself. */
+  /**
+   * Switch scene without the fade, so the arches carry straight across.
+   *
+   * PixelScene comes through `late`: it imports PixelDungeon for the display
+   * settings, so importing it back here is a plain two-way cycle -- and this
+   * module sits low enough that the cycle takes Buff down with it.
+   */
+  public static switchNoFade(c: NoArgType<Scene>): void {
+    late.PixelScene.noFade = true
+    Game.switchScene(c)
+  }
+
   public static setLandscape(value: boolean): void {
     Preferences.INSTANCE.putBoolean(Preferences.KEY_LANDSCAPE, value)
   }

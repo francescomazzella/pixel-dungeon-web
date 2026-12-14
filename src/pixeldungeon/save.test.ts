@@ -37,12 +37,33 @@ import { PotionOfPurity } from '@/pixeldungeon/items/potions/PotionOfPurity'
 import { PotionOfStrength } from '@/pixeldungeon/items/potions/PotionOfStrength'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { StartScene } from '@/pixeldungeon/scenes/StartScene'
+import type { HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
+import { RingOfShadows, Shadows } from '@/pixeldungeon/items/rings/RingOfShadows'
+import { Wand } from '@/pixeldungeon/items/wands/Wand'
 
 /** What InterlevelScene's DESCEND does for a new game. */
 function newGame(): Hero {
   StartScene.curClass = 'WARRIOR'
   Dungeon.deleteGame('WARRIOR', true)
   // Deliberately not sized here: Dungeon must size it itself, as on a real boot.
+  Dungeon.visible = []
+  Dungeon.init()
+  const level = Dungeon.newLevel()
+  Dungeon.switchLevel(level, level.entrance)
+  return Dungeon.hero as Hero
+}
+
+/** Reads Dungeon.hero back without TypeScript narrowing it to the null just assigned. */
+function currentHero(): Hero {
+  const hero = Dungeon.hero
+  expect(hero).not.toBeNull()
+  return hero as Hero
+}
+
+/** The same, for whichever class is asked for. */
+function newGameAs(cl: HeroClass): Hero {
+  StartScene.curClass = cl
+  Dungeon.deleteGame(cl, true)
   Dungeon.visible = []
   Dungeon.init()
   const level = Dungeon.newLevel()
@@ -199,5 +220,66 @@ describe('GamesInProgress', () => {
 
     GamesInProgress.setUnknown('WARRIOR')
     expect(GamesInProgress.check('WARRIOR')).toBeNull()
+  })
+})
+
+describe('every class can save and be continued', () => {
+  // A rogue starts wearing a Ring of Shadows, and a mage carrying a wand.
+  // Both attach a buff that upstream keeps in a non-static inner class, which
+  // no save can restore. Bundle used to refuse to *write* those, so saveGame
+  // threw, swallowed it, and left no file at all -- a rogue could never
+  // continue a run, and nothing but playing one caught it.
+  for (const cl of ['WARRIOR', 'MAGE', 'ROGUE', 'HUNTRESS'] as const) {
+    it(`${cl.toLowerCase()} writes a game file and reads it back`, () => {
+      const hero = newGameAs(cl)
+      const depth = Dungeon.depth
+      hero.HP = hero.HT - 3
+
+      Dungeon.saveAll()
+
+      // The file has to exist: saveGame swallows its own failures.
+      expect(readFile(Dungeon.gameFile(cl))).not.toBeNull()
+      expect(GamesInProgress.check(cl)).not.toBeNull()
+
+      Dungeon.hero = null
+      Dungeon.loadGame(cl)
+      const back = currentHero()
+
+      expect(back.heroClass).toBe(cl)
+      expect(back.HP).toBe(hero.HT - 3)
+      expect(Dungeon.depth).toBe(depth)
+    })
+  }
+
+  it('keeps the rogue’s ring on, and gives it a fresh buff', () => {
+    const hero = newGameAs('ROGUE')
+    expect(hero.belongings.ring1).not.toBeNull()
+    expect(hero.buff(Shadows)).not.toBeNull()
+
+    Dungeon.saveAll()
+    Dungeon.hero = null
+    Dungeon.loadGame('ROGUE')
+    const back = currentHero()
+
+    // The ring comes back equipped, and activating it rebuilds the buff --
+    // the saved one is dropped on load, exactly as upstream does.
+    expect(back.belongings.ring1).toBeInstanceOf(RingOfShadows)
+    expect(back.buff(Shadows)).not.toBeNull()
+    expect(back.buff(Shadows)).not.toBe(hero.buff(Shadows))
+  })
+
+  it('keeps the mage’s wand charging after a reload', () => {
+    const hero = newGameAs('MAGE')
+    const wand = [...hero.belongings].find((i) => i instanceof Wand) as Wand
+    expect(wand).toBeDefined()
+
+    Dungeon.saveAll()
+    Dungeon.hero = null
+    Dungeon.loadGame('MAGE')
+    const back = currentHero()
+
+    const backWand = [...back.belongings].find((i) => i instanceof Wand) as Wand
+    expect(backWand).toBeDefined()
+    expect(backWand.curCharges).toBe(wand.curCharges)
   })
 })

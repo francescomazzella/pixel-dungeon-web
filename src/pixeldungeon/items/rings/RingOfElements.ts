@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { registerClass } from '@/java/registry'
+import { registerClass, registerInnerClass } from '@/java/registry'
 import { skipped } from '@/java/notPorted'
 import type { NoArgType } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
@@ -87,3 +87,5 @@ export class Resistance extends RingBuff {
 bindLate('Resistance', Resistance)
 
 registerClass('com.watabou.pixeldungeon.items.rings.RingOfElements', RingOfElements)
+// Written into saves but never restored -- an inner class upstream; see registry.
+registerInnerClass('com.watabou.pixeldungeon.items.rings.RingOfElements$Resistance', Resistance)

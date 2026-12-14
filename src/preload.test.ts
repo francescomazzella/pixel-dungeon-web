@@ -37,7 +37,19 @@ import { describe, expect, it } from 'vitest'
  * counterpart: Android loads a bitmap on demand, and has no preload list.
  */
 
-const sprites = import.meta.glob('/src/pixeldungeon/sprites/*.ts', {
+const sprites = import.meta.glob('/src/pixeldungeon/**/*.ts', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
+const assetsSource = import.meta.glob('/src/pixeldungeon/Assets.ts', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
+
+const pixelSceneSource = import.meta.glob('/src/pixeldungeon/scenes/PixelScene.ts', {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -49,13 +61,46 @@ const mainSource = import.meta.glob('/src/main.ts', {
   eager: true,
 }) as Record<string, string>
 
+/**
+ * The `Assets.NAME` constants whose value is an image file.
+ *
+ * Keying on the extension rather than on the shape of the call is deliberate:
+ * a texture reaches a sprite through `setTexture`, an `Image` constructor, a
+ * `SkinnedBlock`, a `NinePatch` and more, and a scan that enumerated those
+ * call shapes missed `Archs` handing `ARCS_BG` to a SkinnedBlock. What a
+ * module needs preloaded is decided by the asset being an image, not by how
+ * it is handed over.
+ */
+function imageAssets(): Set<string> {
+  const source = Object.values(assetsSource)[0]
+  const names = new Set<string>()
+  for (const [, name, file] of source.matchAll(/readonly ([A-Z][A-Z0-9_]*) = '([^']+)'/g)) {
+    if (file.endsWith('.png')) {
+      names.add(name)
+    }
+  }
+  return names
+}
+
 /** The `Assets.NAME` constants named in a source file. */
 function assetsNamedIn(source: string): string[] {
   return [...source.matchAll(/Assets\.([A-Z][A-Z0-9_]*)/g)].map((m) => m[1])
 }
 
+/**
+ * PRELOAD ends with `...GameScene.ASSETS`, which is `[...PixelScene.FONT_ASSETS]`.
+ * A scan that only reads literal `Assets.X` out of main.ts cannot see through
+ * that spread, and reported the five fonts as missing when they are preloaded.
+ * So the fonts are read from where they are actually listed.
+ */
+function fontAssets(): string[] {
+  const source = Object.values(pixelSceneSource)[0]
+  const block = /FONT_ASSETS: readonly string\[\] = \[([^\]]*)\]/.exec(source)
+  return block === null ? [] : assetsNamedIn(block[1])
+}
+
 describe('texture preloading', () => {
-  const preloaded = new Set(assetsNamedIn(Object.values(mainSource)[0]))
+  const preloaded = new Set([...assetsNamedIn(Object.values(mainSource)[0]), ...fontAssets()])
 
   it('reads a non-empty preload list out of main.ts', () => {
     // Guards the test itself: a rename that breaks the regex must not make
@@ -64,25 +109,38 @@ describe('texture preloading', () => {
     expect(preloaded.has('RAT')).toBe(true)
   })
 
-  it('preloads every texture a sprite asks for by name', () => {
+  it('preloads every image asset any module names', () => {
+    const images = imageAssets()
     const missing: string[] = []
 
     for (const [path, source] of Object.entries(sprites)) {
-      if (path.endsWith('.test.ts')) {
+      if (path.endsWith('.test.ts') || path.endsWith('/Assets.ts')) {
         continue
       }
-      // Two ways a sprite names its sheet: setTexture(Assets.X), and handing
-      // it to the Image constructor as super(Assets.X) or new Image(Assets.X).
-      // PlantSprite used the second and slipped past a setTexture-only scan --
-      // the texture was missing from PRELOAD and the game threw on first use.
-      const asks = /(?:setTexture\(|super\(|new Image\()Assets\.([A-Z][A-Z0-9_]*)[,)]/g
-      for (const [, asset] of source.matchAll(asks)) {
-        if (!preloaded.has(asset)) {
+      for (const asset of new Set(assetsNamedIn(source))) {
+        if (images.has(asset) && !preloaded.has(asset)) {
           missing.push(`${path.replace('/src/', '')} needs Assets.${asset}`)
         }
       }
     }
 
     expect(missing, `not in main.ts PRELOAD:\n${missing.join('\n')}`).toEqual([])
+  })
+
+  it('finds a real list of image assets, so the scan above can bite', () => {
+    const images = imageAssets()
+    expect(images.size).toBeGreaterThan(20)
+    expect(images.has('ARCS_BG')).toBe(true)
+    expect(images.has('BANNERS')).toBe(true)
+    // Sounds must not be in it -- they are not preloaded as textures.
+    expect(images.has('SND_CLICK')).toBe(false)
+    expect(images.has('THEME')).toBe(false)
+  })
+
+  it('reads the fonts out of FONT_ASSETS, since PRELOAD only spreads them in', () => {
+    // If this list ever stops resolving, the fonts would look preloaded when
+    // they are not -- or, worse, the scan above would go quiet about them.
+    expect(fontAssets()).toContain('FONTS1X')
+    expect(fontAssets()).toHaveLength(5)
   })
 })

@@ -18,6 +18,7 @@
  */
 
 import { idiv } from '@/java/lang'
+import { registerInnerClass } from '@/java/registry'
 import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -451,7 +452,7 @@ export abstract class Wand extends KindOfWeapon {
 /**
  * Upstream `Wand.Charger`, a non-static inner class.
  *
- * It is deliberately left out of the class registry: Java cannot reflectively
+ * It is registered for writing only (registerInnerClass): Java cannot reflectively
  * instantiate a non-static inner class either, so upstream's loader drops the
  * Charger from a save and the wand picks a new one up when it is equipped
  * again (Belongings.restoreFromBundle calls activate on the weapon). An
@@ -495,3 +496,6 @@ export class Charger extends Buff {
 // Wand itself is abstract and never appears in a save: only its kinds register.
 // Dungeon reaches its save/restore through `late`; see late.ts.
 bindLate('Wand', Wand)
+
+// Written into saves but never restored -- an inner class upstream; see registry.
+registerInnerClass('com.watabou.pixeldungeon.items.wands.Wand$Charger', Charger)

@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { registerClass } from '@/java/registry'
+import { registerClass, registerInnerClass } from '@/java/registry'
 import { Ring, RingBuff } from './Ring'
 
 /** Hero.attackSkill rises with this ring's level. */
@@ -41,3 +41,5 @@ export class RingOfAccuracy extends Ring {
 export class Accuracy extends RingBuff {}
 
 registerClass('com.watabou.pixeldungeon.items.rings.RingOfAccuracy', RingOfAccuracy)
+// Written into saves but never restored -- an inner class upstream; see registry.
+registerInnerClass('com.watabou.pixeldungeon.items.rings.RingOfAccuracy$Accuracy', Accuracy)

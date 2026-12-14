@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { registerClass } from '@/java/registry'
+import { registerClass, registerInnerClass } from '@/java/registry'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Ring, RingBuff } from './Ring'
@@ -56,3 +56,5 @@ export class RingOfDetection extends Ring {
 export class Detection extends RingBuff {}
 
 registerClass('com.watabou.pixeldungeon.items.rings.RingOfDetection', RingOfDetection)
+// Written into saves but never restored -- an inner class upstream; see registry.
+registerInnerClass('com.watabou.pixeldungeon.items.rings.RingOfDetection$Detection', Detection)

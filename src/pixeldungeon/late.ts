@@ -25,6 +25,9 @@ import type { Armor } from './items/armor/Armor'
 import type { Gold } from './items/Gold'
 import type { PotionKinds } from './items/potions/PotionKinds'
 import type { Armor as EarthrootArmor } from './plants/Earthroot'
+import type { StartScene } from './scenes/StartScene'
+import type { PixelScene } from './scenes/PixelScene'
+import type { TitleScene } from './scenes/TitleScene'
 import type { Plant, Seed } from './plants/Plant'
 import type { DewVial } from './items/DewVial'
 import type { Dewdrop } from './items/Dewdrop'
@@ -133,6 +136,12 @@ interface LateBound {
   /** Seed extends Item too, and Level holds the plants: the same hazard. */
   Plant: typeof Plant
   Seed: typeof Seed
+  /** ExitButton goes back to the title, which puts the button on screen. */
+  TitleScene: typeof TitleScene
+  /** PixelDungeon.switchNoFade sets its noFade flag; PixelScene imports back. */
+  PixelScene: typeof PixelScene
+  /** Dungeon.init reads curClass off it; the real scene is far too heavy to import. */
+  StartScene: typeof StartScene
   /** Hero's defenseProc soaks damage with it; the plants sit above Hero. */
   EarthrootArmor: typeof EarthrootArmor
   /** Ring reads its kind list from here, for the same reason. */
@@ -282,6 +291,15 @@ export const late: LateBound = {
   },
   get Seed() {
     return need('Seed')
+  },
+  get TitleScene() {
+    return need('TitleScene')
+  },
+  get PixelScene() {
+    return need('PixelScene')
+  },
+  get StartScene() {
+    return need('StartScene')
   },
   get EarthrootArmor() {
     return need('EarthrootArmor')

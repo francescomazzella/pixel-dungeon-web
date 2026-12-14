@@ -49,7 +49,7 @@ import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
-import { StartScene } from '@/pixeldungeon/scenes/StartScene'
+import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 
 /**
@@ -94,6 +94,12 @@ const PRELOAD = [
   Assets.STATUS,
   Assets.HP_BAR,
   Assets.XP_BAR,
+  // The menus: arches, banners, dashboard icons and hero portraits.
+  Assets.ARCS_BG,
+  Assets.ARCS_FG,
+  Assets.BANNERS,
+  Assets.DASHBOARD,
+  Assets.AVATARS,
   Assets.ICONS,
   Assets.CHROME,
   Assets.BUFFS_SMALL,
@@ -305,16 +311,7 @@ async function main(): Promise<void> {
   // The depth changes under the hint as the hero takes the stairs.
   window.setInterval(updateHint, 500)
 
-  // StartScene's start button, for the warrior.
-  StartScene.curClass = 'WARRIOR'
-  if (GamesInProgress.check(StartScene.curClass) !== null) {
-    InterlevelScene.mode = 'CONTINUE'
-  } else {
-    Dungeon.hero = null
-    InterlevelScene.mode = 'DESCEND'
-  }
-
-  new PixelDungeon(InterlevelScene).start(canvas)
+  new PixelDungeon(TitleScene).start(canvas)
   installControls(canvas)
 
   installDevHandle()

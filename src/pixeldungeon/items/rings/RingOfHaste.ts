@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { registerClass } from '@/java/registry'
+import { registerClass, registerInnerClass } from '@/java/registry'
 import { Ring, RingBuff } from './Ring'
 
 /** Hero.spend shortens every action by this ring's level. */
@@ -43,3 +43,5 @@ export class RingOfHaste extends Ring {
 export class Haste extends RingBuff {}
 
 registerClass('com.watabou.pixeldungeon.items.rings.RingOfHaste', RingOfHaste)
+// Written into saves but never restored -- an inner class upstream; see registry.
+registerInnerClass('com.watabou.pixeldungeon.items.rings.RingOfHaste$Haste', Haste)

@@ -30,6 +30,7 @@ import type { Visual } from '@/watabou/noosa/Visual'
 import { BitmapCache } from '@/watabou/utils/BitmapCache'
 import { Assets } from '@/pixeldungeon/Assets'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
+import { bindLate } from '@/pixeldungeon/late'
 
 /**
  * Base of every game scene. Picks an integer zoom so the virtual screen is at
@@ -328,3 +329,6 @@ class PixelCamera extends Camera {
     matrix[13] = +1 - this.y * Camera.invH2 - sy * matrix[5]
   }
 }
+
+// PixelDungeon.switchNoFade reaches the noFade flag through `late`.
+bindLate('PixelScene', PixelScene)

@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { registerClass } from '@/java/registry'
+import { registerClass, registerInnerClass } from '@/java/registry'
 import { Ring, RingBuff } from './Ring'
 
 /** Wand.power adds this ring's level to every wand the wearer zaps. */
@@ -44,3 +44,5 @@ export class RingOfPower extends Ring {
 export class Power extends RingBuff {}
 
 registerClass('com.watabou.pixeldungeon.items.rings.RingOfPower', RingOfPower)
+// Written into saves but never restored -- an inner class upstream; see registry.
+registerInnerClass('com.watabou.pixeldungeon.items.rings.RingOfPower$Power', Power)
