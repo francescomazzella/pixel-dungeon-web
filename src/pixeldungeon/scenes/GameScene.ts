@@ -44,6 +44,8 @@ import { WndBag, type WndBagListener, type WndBagMode } from '@/pixeldungeon/win
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import type { Plant } from '@/pixeldungeon/plants/Plant'
+import { PlantSprite } from '@/pixeldungeon/sprites/PlantSprite'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { Badges } from '@/pixeldungeon/Badges'
@@ -161,7 +163,9 @@ export class GameScene extends PixelScene {
       this.addHeapSprite(heap)
     }
 
-    skipped('GameScene.create plant sprites')
+    for (const plant of Dungeon.level.plants.values()) {
+      this.addPlantSprite(plant)
+    }
 
     this.add(this.emitters)
     this.add(this.effects)
@@ -372,6 +376,16 @@ export class GameScene extends PixelScene {
     GameScene.scene?.add(wnd)
 
     return wnd
+  }
+
+  private addPlantSprite(plant: Plant): void {
+    plant.sprite = this.plants.recycle(PlantSprite) as PlantSprite
+    plant.sprite.reset(plant)
+  }
+
+  /** Upstream `add( Plant )`. */
+  public static addPlant(plant: Plant): void {
+    GameScene.scene?.addPlantSprite(plant)
   }
 
   private addBlobSprite(gas: Blob): void {

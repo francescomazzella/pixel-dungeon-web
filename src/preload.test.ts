@@ -71,7 +71,12 @@ describe('texture preloading', () => {
       if (path.endsWith('.test.ts')) {
         continue
       }
-      for (const [, asset] of source.matchAll(/setTexture\(Assets\.([A-Z][A-Z0-9_]*)\)/g)) {
+      // Two ways a sprite names its sheet: setTexture(Assets.X), and handing
+      // it to the Image constructor as super(Assets.X) or new Image(Assets.X).
+      // PlantSprite used the second and slipped past a setTexture-only scan --
+      // the texture was missing from PRELOAD and the game threw on first use.
+      const asks = /(?:setTexture\(|super\(|new Image\()Assets\.([A-Z][A-Z0-9_]*)[,)]/g
+      for (const [, asset] of source.matchAll(asks)) {
         if (!preloaded.has(asset)) {
           missing.push(`${path.replace('/src/', '')} needs Assets.${asset}`)
         }

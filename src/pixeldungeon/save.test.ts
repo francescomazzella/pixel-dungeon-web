@@ -20,6 +20,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/pixeldungeon/registry'
 import { readFile } from '@/java/files'
 import { Bundle } from '@/watabou/utils/Bundle'
+import { DewVial } from '@/pixeldungeon/items/DewVial'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 import { Journal } from '@/pixeldungeon/Journal'
@@ -76,7 +77,15 @@ describe('Dungeon.init', () => {
     expect(hero.belongings.weapon?.constructor.name).toBe('ShortSword')
     expect(hero.buff(Hunger)).not.toBeNull()
     expect(hero.buff(Regeneration)).not.toBeNull()
-    expect(Dungeon.dewVial).toBe(true)
+    // The run owes the hero exactly one dew vial. Depth 1 places it on a
+    // 1-in-3 roll and clears the flag when it does, so the invariant is that
+    // the vial is either still owed or already on the floor -- never both,
+    // never neither. Asserting the flag alone was flaky once the sewers
+    // started placing it.
+    const placed = [...Dungeon.level.heaps.values()].some((heap) =>
+      heap.items.some((item) => item instanceof DewVial),
+    )
+    expect(Dungeon.dewVial !== placed).toBe(true)
   })
 })
 

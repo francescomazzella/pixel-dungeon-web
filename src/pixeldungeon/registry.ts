@@ -37,11 +37,13 @@
 import './Journal'
 
 // actors
+import './actors/blobs/ConfusionGas'
 import './actors/blobs/Fire'
 import './actors/blobs/ParalyticGas'
 import './actors/blobs/ToxicGas'
 import './actors/buffs/Amok'
 import './actors/buffs/Awareness'
+import './actors/buffs/Barkskin'
 import './actors/buffs/Blindness'
 import './actors/buffs/Burning'
 import './actors/buffs/Frost'
@@ -171,3 +173,18 @@ import './items/weapon/melee/WarHammer'
 import './levels/Room'
 import './levels/SewerBossLevel'
 import './levels/SewerLevel'
+
+// The plants come last. Seed extends Item and Plant needs Buff, so they have
+// to be evaluated after the item and actor graphs are already built; loading
+// them earlier catches Buff mid-definition. PlantKinds fills Generator's SEED
+// row and so must follow the seeds themselves.
+import './plants/Plant'
+import './plants/Firebloom'
+import './plants/Icecap'
+import './plants/Sorrowmoss'
+import './plants/Dreamweed'
+import './plants/Sungrass'
+import './plants/Earthroot'
+import './plants/Fadeleaf'
+import './plants/Rotberry'
+import './plants/PlantKinds'

@@ -41,7 +41,8 @@ import { Game } from '@/watabou/noosa/Game'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { Actor } from '../Actor'
 import { Belongings } from './Belongings'
-import { bindLate, late } from '@/pixeldungeon/late'
+import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
+import { Barkskin } from '@/pixeldungeon/actors/buffs/Barkskin'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Blindness } from '@/pixeldungeon/actors/buffs/Blindness'
 import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
@@ -641,8 +642,13 @@ export class Hero extends Char {
       }
     }
 
-    // Upstream also soaks damage with Earthroot armour; the plants are not ported.
-    skipped('Hero.defenseProc Earthroot armour (needs the plants)')
+    // Earthroot's herbal armour soaks what it can before the worn armour sees
+    // it. It comes through `late`: the plants sit above Hero in the graph.
+    const EarthrootArmor = optionalLate('EarthrootArmor')
+    const herbal = EarthrootArmor === null ? null : this.buff(EarthrootArmor)
+    if (herbal !== null) {
+      damage = herbal.absorb(damage)
+    }
 
     const armor = this.belongings.armor
     if (armor !== null) {
@@ -654,10 +660,13 @@ export class Hero extends Char {
 
   /** Upstream takes the worn armour's DR plus Barkskin. */
   public override dr(): number {
-    // Upstream adds Barkskin on top of the worn armour.
-    skipped('Hero.dr Barkskin')
     const armor = this.belongings.armor
-    return armor !== null ? Math.max(armor.DR(), 0) : 0
+    let dr = armor !== null ? Math.max(armor.DR(), 0) : 0
+    const barkskin = this.buff(Barkskin)
+    if (barkskin !== null) {
+      dr += barkskin.level()
+    }
+    return dr
   }
 
   /** Interrupts whatever the hero was doing when a new enemy comes into view. */

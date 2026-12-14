@@ -22,7 +22,7 @@ import { Challenges } from '@/pixeldungeon/Challenges'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { LeafParticle } from '@/pixeldungeon/effects/particles/LeafParticle'
-import { optionalLate } from '@/pixeldungeon/late'
+import { late, optionalLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Level } from '../Level'
 import { Terrain } from '../Terrain'
@@ -53,9 +53,13 @@ export class HighGrass {
         }
       }
 
-      // Upstream also shakes out a seed here, on the same roll out of 18;
-      // the plants package is not ported, so there is no seed to drop.
-      skipped('HighGrass.trample seed (needs the plants)')
+      // Seed
+      if (herbalismLevel >= 0 && Random.Int(18) <= Random.Int(herbalismLevel + 1)) {
+        // Generator comes through `late`, as it does in Level itself: a value
+        // import here would put Level -> HighGrass -> Generator inside Actor's
+        // own import graph and catch Buff mid-definition.
+        level.drop(late.Generator.random('SEED'), pos).sprite?.drop()
+      }
 
       // Dew. Dewdrop comes through `late` -- it extends Item, and Level is on
       // Item's own import path, so a direct import would close the cycle

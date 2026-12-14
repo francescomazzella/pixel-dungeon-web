@@ -24,6 +24,8 @@ import type { Generator } from './items/Generator'
 import type { Armor } from './items/armor/Armor'
 import type { Gold } from './items/Gold'
 import type { PotionKinds } from './items/potions/PotionKinds'
+import type { Armor as EarthrootArmor } from './plants/Earthroot'
+import type { Plant, Seed } from './plants/Plant'
 import type { DewVial } from './items/DewVial'
 import type { Dewdrop } from './items/Dewdrop'
 import type { Ring } from './items/rings/Ring'
@@ -128,6 +130,11 @@ interface LateBound {
    */
   Dewdrop: typeof Dewdrop
   DewVial: typeof DewVial
+  /** Seed extends Item too, and Level holds the plants: the same hazard. */
+  Plant: typeof Plant
+  Seed: typeof Seed
+  /** Hero's defenseProc soaks damage with it; the plants sit above Hero. */
+  EarthrootArmor: typeof EarthrootArmor
   /** Ring reads its kind list from here, for the same reason. */
   RingKinds: typeof RingKinds
   /** Dungeon saves the ring gems; Belongings re-attaches their buffs on load. */
@@ -269,6 +276,15 @@ export const late: LateBound = {
   },
   get DewVial() {
     return need('DewVial')
+  },
+  get Plant() {
+    return need('Plant')
+  },
+  get Seed() {
+    return need('Seed')
+  },
+  get EarthrootArmor() {
+    return need('EarthrootArmor')
   },
   get RingKinds() {
     return need('RingKinds')

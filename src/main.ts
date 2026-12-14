@@ -83,6 +83,9 @@ const PRELOAD = [
   Assets.THIEF,
   // Not in any spawn table -- the special rooms place these, and Heap.open
   // spawns the first two. A level carrying one still has to draw it.
+  // The plants draw from one sheet, and a level can carry them from the
+  // moment the first seed is thrown.
+  Assets.PLANTS,
   Assets.MIMIC,
   Assets.WRAITH,
   Assets.STATUE,

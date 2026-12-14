@@ -25,6 +25,7 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import type { Plant, Seed } from '@/pixeldungeon/plants/Plant'
 import { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { SparseArray } from '@/watabou/utils/SparseArray'
@@ -118,7 +119,7 @@ export abstract class Level implements Bundlable {
 
   public heaps = new SparseArray<Heap>()
 
-  // Not ported yet: plants.
+  public plants = new SparseArray<Plant>()
 
   protected itemsToSpawn: Item[] = []
 
@@ -150,6 +151,7 @@ export abstract class Level implements Bundlable {
     this.mobs = new Set<Mob>()
     this.heaps = new SparseArray<Heap>()
     this.blobs = new Map<NoArgType<Blob>, Blob>()
+    this.plants = new SparseArray<Plant>()
     this.itemsToSpawn = []
 
     if (!Dungeon.bossLevel()) {
@@ -216,6 +218,7 @@ export abstract class Level implements Bundlable {
     this.mobs = new Set<Mob>()
     this.heaps = new SparseArray<Heap>()
     this.blobs = new Map<NoArgType<Blob>, Blob>()
+    this.plants = new SparseArray<Plant>()
 
     this.map = bundle.getIntArray(Level.MAP) ?? this.map
     this.visited = bundle.getBooleanArray(Level.VISITED) ?? this.visited
@@ -236,7 +239,15 @@ export abstract class Level implements Bundlable {
       this.heaps.put(heap.pos, heap)
     }
 
-    skipped('Level.restoreFromBundle plants')
+    for (const pl of bundle.getCollection(Level.PLANTS)) {
+      const plant = pl as Plant | null
+      if (plant !== null) {
+        if (Level.resizingNeeded) {
+          plant.pos = this.adjustPos(plant.pos)
+        }
+        this.plants.put(plant.pos, plant)
+      }
+    }
 
     for (const m of bundle.getCollection(Level.MOBS)) {
       const mob = m as Mob | null
@@ -264,8 +275,7 @@ export abstract class Level implements Bundlable {
     bundle.put(Level.ENTRANCE, this.entrance)
     bundle.put(Level.EXIT, this.exit)
     bundle.put(Level.HEAPS, this.heaps.values())
-    bundle.put(Level.PLANTS, [] as Bundlable[])
-    skipped('Level.storeInBundle plants')
+    bundle.put(Level.PLANTS, this.plants.values())
     bundle.put(Level.MOBS, this.mobs)
     bundle.put(Level.BLOBS, this.blobs.values())
   }
@@ -654,6 +664,25 @@ export abstract class Level implements Bundlable {
     Level.water[cell] = terrain === Terrain.WATER || terrain >= Terrain.WATER_TILES
   }
 
+  /** Couch a seed at `pos`, replacing whatever already grew there. */
+  public plant(seed: Seed, pos: number): Plant {
+    const existing = this.plants.get(pos)
+    if (existing !== null) {
+      existing.wither()
+    }
+
+    const plant = seed.couch(pos)
+    this.plants.put(pos, plant)
+
+    GameScene.addPlant(plant)
+
+    return plant
+  }
+
+  public uproot(pos: number): void {
+    this.plants.delete(pos)
+  }
+
   public pitCell(): number {
     return this.randomRespawnCell()
   }
@@ -829,7 +858,7 @@ export abstract class Level implements Bundlable {
       GameScene.updateMapCell(cell)
     }
 
-    skipped('Level.press plant activation')
+    this.plants.get(cell)?.activate(ch)
   }
 
   /**
@@ -872,7 +901,7 @@ export abstract class Level implements Bundlable {
       GameScene.updateMapCell(cell)
     }
 
-    skipped('Level.mobPress plant activation')
+    this.plants.get(cell)?.activate(mob)
   }
 
   public updateFieldOfView(c: Char): boolean[] {

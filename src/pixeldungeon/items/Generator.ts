@@ -134,10 +134,10 @@ interface CategoryTable {
 /**
  * Rolls random items.
  *
- * PARTIAL PORT — vertical slice. Weapons, armour, gold, potions, scrolls and
- * food are real; the wand, ring, seed and misc packages are not ported, so
- * those categories carry no classes and rolling one throws. The missile weapons are
- * likewise absent from the weapon table.
+ * PARTIAL PORT — vertical slice. Weapons, armour, gold, potions, scrolls,
+ * wands, rings, seeds and food are real; the misc package is not ported, so
+ * that category carries no classes and rolling it throws. The missile weapons
+ * are likewise absent from the weapon table.
  */
 export class Generator {
   private static readonly tables: Record<Category, CategoryTable> = {
@@ -254,6 +254,10 @@ export class Generator {
       ],
       probs: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
     },
+    // Filled by plants/PlantKinds, which registry side-imports. Generator
+    // cannot import the seeds itself: Seed extends Item, Plant needs Buff, and
+    // Generator sits inside Actor's own import graph (Actor -> Mob ->
+    // Generator), so the import would evaluate Buff before Actor exists.
     SEED: { prob: 5, superClass: null, classes: [], probs: [] },
     FOOD: {
       // 0: food is never rolled at random; each level spawns one on a quota.
@@ -264,6 +268,27 @@ export class Generator {
     },
     GOLD: { prob: 50, superClass: Gold, classes: [Gold], probs: [1] },
     MISC: { prob: 5, superClass: Item, classes: [], probs: [] },
+  }
+
+  /**
+   * Fills one category's row from outside.
+   *
+   * No upstream counterpart: upstream lists every class inside Generator. The
+   * seeds cannot be listed here, because Seed extends Item and Plant needs
+   * Buff while Generator sits inside Actor's own import graph (Actor -> Mob ->
+   * Generator) -- importing them would evaluate Buff before Actor exists.
+   * plants/PlantKinds calls this instead, and registry loads it at startup.
+   */
+  public static fillCategory(
+    category: Category,
+    superClass: AbstractType<Item>,
+    classes: NoArgType<Item>[],
+    probs: number[],
+  ): void {
+    const table = Generator.tables[category]
+    table.superClass = superClass
+    table.classes = classes
+    table.probs = probs
   }
 
   private static categoryProbs = new Map<Category, number>()

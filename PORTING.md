@@ -82,8 +82,8 @@ of them.
 | `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                                                                 |
 | `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                                                              |
 | `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                                                                             |
-| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic and paralytic gas, fire, freezing                                                                               |
-| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and eighteen buffs, hunger, regeneration and ooze among them                                                                      |
+| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic, paralytic and confusion gas, fire, freezing                                                                    |
+| `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and nineteen buffs, hunger, regeneration, barkskin and ooze among them                                                            |
 | `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                           |
 | `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the whole Sewers bestiary: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, Goo; the special rooms' Mimic, Wraith, Statue and Piranha         |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
@@ -106,10 +106,10 @@ of them.
 | `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (dew and leaves; the seed needs the plants), Chasm (falling; jumping needs its window)                                              |
 | `levels/painters`           |    25 | 2,181 |   ◐    | 17 of 25: the six core painters, plus WeakFloor, Pit, Crypt, Pool, Library, Treasury, Traps, Storage, Statue and Vault                              |
 | `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects                                                     |
-| `plants`                    |     9 |   911 |   ☐    |
+| `plants`                    |     9 |   911 |   ●    | Plant and Seed, all eight plants, their buffs (herbal armour, herbal healing)                                                                       |
 | `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification                                                                      |
 | `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow, energy, leaf, shaft, and MagicMissile's own six                                                                  |
-| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite                                                                                                |
+| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite, PlantSprite                                                                                   |
 | `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (new game, continue, down, up, falling); GameScene with the HUD and arrival; StartScene's `curClass` only |
 | `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags                                                                            |
 | `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions                                                                        |
@@ -216,6 +216,51 @@ of them.
   mimic, tomb and skeleton-curse branches. With them the iron and golden keys
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
+
+**Milestone reached (2026-12-14): the plants.**
+All eight plants, their seeds, and the machinery under them: `Level.plants`
+with `plant` and `uproot`, `PlantSprite` (which grows on couching and fades on
+withering), `Barkskin`, and the `ConfusionGas` blob Dreamweed needed. Seeds are
+rollable, throwable and plantable; thrown onto an alchemy pot a seed lands as
+an item instead of growing, as upstream.
+
+This closes the seed half of trampling high grass, so `RingOfHerbalism` now has
+its full consumer, and it fills `Generator`'s last empty row but one — only
+MISC is still bare. Earthroot's herbal armour and Barkskin are wired into
+`Hero.defenseProc` and `Hero.dr`.
+
+Each seed registers under its Java nested name (`Firebloom$Seed`), as
+`Journal$Record` already did — unlike `Wand.Charger` and `Ring.RingBuff`, these
+are _static_ nested classes upstream, so saves really do carry them.
+
+**Three cycles in one slice, all the same shape.** `Seed extends Item` and
+`Plant` needs `Buff`, so anything that drags the plants into `Item`'s or
+`Actor`'s import graph catches a base class mid-definition:
+
+- `Plant.wither` calls `Generator.random('SEED')` while `Generator` lists the
+  seeds — a plain two-way cycle. `Plant` reaches it through `late.Generator`.
+- `HighGrass` wanted `Generator` for the same drop, which put
+  `Level -> HighGrass -> Generator` inside `Actor`'s graph. `late` again, as
+  `Level` itself already does.
+- `Generator` cannot import the seeds at all (`Actor -> Mob -> Generator`), so
+  `plants/PlantKinds` fills the SEED row through a new `Generator.fillCategory`,
+  and `registry` loads the plants last.
+
+**The preload guard had a hole, and this slice found it.** `PlantSprite` names
+its sheet as `super(Assets.PLANTS)` rather than `setTexture(...)`, and
+`preload.test.ts` only scanned for the latter — so `plants.png` was missing from
+`PRELOAD` and the game threw on the first plant, exactly the crash that guard
+exists to prevent. The scan now covers `super(Assets.X)` and
+`new Image(Assets.X)` too; removing `PLANTS` again makes it name the file.
+
+Verified in-browser: five plants couched around the hero and drew from
+`plants.png`; sungrass healed a tenth of full health a tick, earthroot gave
+armour equal to full health that soaked a blow, firebloom lit a real fire,
+rotberry gassed and rooted the hero and left a seed, fadeleaf teleported him,
+and as a Warden he took barkskin that raised damage reduction from 2 to 8.
+
+Still not ported: the alchemy pot itself, which is what the seeds' potions are
+for, and the Warden subclass beyond the barkskin hook.
 
 **Milestone reached (2026-12-14): dew, and a scroll that works again.**
 `ScrollOfRecharging` was the last thing the wands slice left dangling — it
@@ -467,7 +512,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 574 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 615 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
