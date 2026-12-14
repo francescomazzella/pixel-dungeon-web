@@ -225,9 +225,10 @@ storeroom behind a barricade, a trap floor to cross, a vault, a hall of statues
 with one statue alive in it, and a weak floor that drops the hero onto the pit
 room waiting below. Iron and golden keys are placed by the rooms that need them.
 Verified by generating levels with each type forced and reading the painted room
-back off the level (`levels/specials.test.ts`), not yet in a browser: the four
-new sprite sheets (`mimic`, `wraith`, `statue`, `piranha`) have not been seen
-drawn.
+back off the level (`levels/specials.test.ts`), and then in-browser: the statue
+woke when struck, fought with its knuckleduster and dropped it; a piranha hauled
+out of the water died and left mystery meat; a treasury chest announced "This is
+a mimic!" and bit; and a tomb let four wraiths out around the hero.
 
 **Milestone reached (2026-09-21): the dungeon fights dirty.** Gas clouds
 spread and thin out, fire burns down grass and spreads along it, and both are
@@ -390,7 +391,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 476 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 478 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
@@ -507,6 +508,28 @@ renamed instead:
 - `CameraScrollTweener.camera` vs `Gizmo.camera`. In Java the subclass field
   merely _hides_ the parent's; TypeScript collapses them into one property.
   Harmless here (a tweener is never drawn) but the pattern needs watching.
+
+### A sprite's texture must be in the preload list
+
+`TextureCache.get` is synchronous — the web cannot block on a fetch the way
+Android blocks on a bitmap — so every texture is fetched up front by
+`TextureCache.preload( PRELOAD )` in `main.ts`, and `get` throws on a miss
+rather than handing back a blank texture.
+
+A sprite is built inside `GameScene.create`. So a texture missing from PRELOAD
+does not degrade: it throws halfway through `create`, leaving the scene with a
+null `fog` and `log`, and every frame after that throws too. The game wedges,
+and only on the levels that happen to carry that mob.
+
+This is invisible to everything but a browser. The typecheck cannot see it (the
+list is strings, and the name resolves) and the unit tests cannot (they never
+build a sprite — there is no GL context). `statue.png`, `wraith.png`,
+`mimic.png` and `piranha.png` all reached main this way before the first
+in-browser run caught them.
+
+`src/preload.test.ts` now compares the two lists as text: every
+`setTexture( Assets.X )` under `sprites/` must appear in `main.ts`'s PRELOAD.
+**Add a mob's sheet to PRELOAD in the same commit as its sprite.**
 
 ### Adaptations the web forces
 

@@ -81,6 +81,12 @@ const PRELOAD = [
   Assets.SWARM,
   Assets.SKELETON,
   Assets.THIEF,
+  // Not in any spawn table -- the special rooms place these, and Heap.open
+  // spawns the first two. A level carrying one still has to draw it.
+  Assets.MIMIC,
+  Assets.WRAITH,
+  Assets.STATUE,
+  Assets.PIRANHA,
   Assets.ITEMS,
   Assets.STATUS,
   Assets.HP_BAR,
