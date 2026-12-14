@@ -188,3 +188,12 @@ import './plants/Earthroot'
 import './plants/Fadeleaf'
 import './plants/Rotberry'
 import './plants/PlantKinds'
+
+// The death path comes last too, and for the same reason: Ankh extends Item,
+// Bones reaches Gold and Ring, and Rankings reaches Dungeon and Badges.
+import './items/Ankh'
+import './Bones'
+import './Rankings'
+import './windows/WndGame'
+import './windows/WndResurrect'
+import './scenes/RankingsScene'

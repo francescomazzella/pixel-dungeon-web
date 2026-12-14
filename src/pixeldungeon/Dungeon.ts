@@ -197,12 +197,34 @@ export class Dungeon {
     GameScene.afterObserve()
   }
 
+  /**
+   * The run is lost. `desc` is the line the rankings table will show.
+   *
+   * A hero carrying an ankh is not submitted here: WndResurrect does it, and
+   * only once he turns the offer down.
+   */
   public static fail(desc: string): void {
-    skipped(`Dungeon.fail: ${desc}`)
+    Dungeon.resultDescription = desc
+
+    // Ankh and Rankings both come through `late`: Ankh extends Item and
+    // Rankings imports Dungeon, so either one imported here is a cycle.
+    const Ankh = optionalLate('Ankh')
+    const carried = Ankh === null ? null : (Dungeon.hero?.belongings.getItem(Ankh) ?? null)
+    if (carried === null) {
+      late.Rankings.submit(false)
+    }
   }
 
+  /** The run is won: everything carried is identified and the score doubles. */
   public static win(desc: string): void {
-    skipped(`Dungeon.win: ${desc}`)
+    Dungeon.hero?.belongings.identify()
+
+    if (Dungeon.challenges !== 0) {
+      skipped('Dungeon.win Badges.validateChampion')
+    }
+
+    Dungeon.resultDescription = desc
+    late.Rankings.submit(true)
   }
 
   /** Makes `level` current, schedules its actors, and places the hero at `pos` (-1: the exit). */
@@ -474,8 +496,14 @@ export class Dungeon {
 
       GamesInProgress.set(hero.heroClass, Dungeon.depth, hero.lvl, Dungeon.challenges !== 0)
     } else {
-      // Upstream finishes a pending death here when WndResurrect is open.
-      skipped('Dungeon.saveAll WndResurrect (needs Ankh)')
+      // Leaving the game with the ankh's offer still open is an answer: the
+      // run ends. Both come through `late` -- Hero is the actor graph's root,
+      // and the window reaches back into it.
+      const wnd = optionalLate('WndResurrect')
+      if (wnd !== null && wnd.instance !== null) {
+        wnd.instance.hide()
+        late.Hero.reallyDie(wnd.causeOfDeath)
+      }
     }
   }
 

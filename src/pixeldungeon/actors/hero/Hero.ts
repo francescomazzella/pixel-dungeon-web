@@ -22,6 +22,7 @@ import { Sample } from '@/watabou/noosa/audio/Sample'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Random } from '@/watabou/utils/Random'
+import { Flare } from '@/pixeldungeon/effects/Flare'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Chasm } from '@/pixeldungeon/levels/features/Chasm'
@@ -900,6 +901,17 @@ export class Hero extends Char {
     return (this.buff(Hunger) as Hunger).isStarving()
   }
 
+  /** Back from the dead at full health, with nothing but what he wore. */
+  public resurrect(resetLevel: number): void {
+    this.HP = this.HT
+    Dungeon.gold = 0
+    this.exp = 0
+
+    this.belongings.resurrect(resetLevel)
+
+    this.live()
+  }
+
   /** Upstream calls this from Dungeon.init, and again when a saved hero is restored. */
   public live(): void {
     Buff.affect(this, Regeneration)
@@ -1028,21 +1040,108 @@ export class Hero extends Char {
   }
 
   /**
-   * PARTIAL PORT: upstream auto-drinks a dew vial, resurrects from an ankh,
-   * leaves bones, drops the pack around the corpse and shows the game-over
-   * screen. What is ported is the part that makes a death say why it happened.
+   * Death, in three answers.
+   *
+   * A full dew vial drinks itself and the hero lives -- that is why this runs
+   * before anything is settled. Failing that, an ankh in the pack turns death
+   * into WndResurrect's offer. Failing that too, the run is over.
    */
   public override die(cause: unknown): void {
     this.curAction = null
 
-    skipped('Hero.die (DewVial, Ankh, Bones, WndResurrect, gameOver)')
+    // The vial comes through `late`: it extends Item, which sits on this
+    // class's own import path.
+    const DewVial = optionalLate('DewVial')
+    DewVial?.autoDrink(this)
+    if (this.isAlive()) {
+      // The sprite is null in a headless run; the flare is pure decoration.
+      if (this.sprite !== null) {
+        new Flare(8, 32).flareColor(0xffff66, true).show(this.sprite, 2)
+      }
+      return
+    }
 
     Actor.fixTime()
     super.die(cause)
 
+    const Ankh = optionalLate('Ankh')
+    const ankh = Ankh === null ? null : this.belongings.getItem(Ankh)
+    if (ankh === null) {
+      Hero.reallyDie(cause)
+    } else {
+      // The save goes now, before the offer: taking it reloads this depth, and
+      // turning it down writes the run to the rankings instead.
+      Dungeon.deleteGame(this.heroClass, false)
+      // Built inside the guard, like the banners: a Window reaches for the
+      // chrome texture as it is constructed, and a headless run has none.
+      // With no scene there is nobody to answer, and the run simply stays open.
+      if (GameScene.scene !== null) {
+        GameScene.show(new late.WndResurrect(ankh, cause))
+      }
+    }
+  }
+
+  /**
+   * The end of a run, past any saving of it.
+   *
+   * The map is revealed, bones are left for the next hero, the pack is
+   * identified and scattered around the corpse, and the save is deleted.
+   */
+  public static reallyDie(cause: unknown): void {
+    const length = Level.LENGTH
+    const map = Dungeon.level.map
+    const visited = Dungeon.level.visited
+    const discoverable = Level.discoverable
+
+    for (let i = 0; i < length; i++) {
+      const terr = map[i]
+
+      if (discoverable[i]) {
+        visited[i] = true
+        if ((Terrain.flags[terr] & Terrain.SECRET) !== 0) {
+          Level.set(i, Terrain.discover(terr))
+          GameScene.updateMapCell(i)
+        }
+      }
+    }
+
+    // Bones comes through `late`: it reaches Gold and Ring, both below Item.
+    late.Bones.leave()
+
+    Dungeon.observe()
+
+    const hero = Dungeon.hero as Hero
+    hero.belongings.identify()
+
+    const pos = hero.pos
+
+    const passable: number[] = []
+    for (const ofs of Level.NEIGHBOURS8) {
+      const cell = pos + ofs
+      if ((Level.passable[cell] || Level.avoid[cell]) && Dungeon.level.heaps.get(cell) === null) {
+        passable.push(cell)
+      }
+    }
+    Random.shuffle(passable)
+
+    const items = [...hero.belongings.backpack.items]
+    for (const cell of passable) {
+      if (items.length === 0) {
+        break
+      }
+
+      const item = Random.element(items) as Item
+      Dungeon.level.drop(item, cell).sprite?.drop(pos)
+      items.splice(items.indexOf(item), 1)
+    }
+
+    GameScene.gameOver()
+
     if (isDoom(cause)) {
       cause.onDeath()
     }
+
+    Dungeon.deleteGame(hero.heroClass, true)
   }
 }
 

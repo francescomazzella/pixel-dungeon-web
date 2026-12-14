@@ -34,6 +34,7 @@ import { ExitButton } from '@/pixeldungeon/ui/ExitButton'
 import { PrefsButton } from '@/pixeldungeon/ui/PrefsButton'
 import { PixelScene } from './PixelScene'
 import { StartScene } from './StartScene'
+import { RankingsScene } from './RankingsScene'
 
 const TXT_PLAY = 'Play'
 const TXT_HIGHSCORES = 'Rankings'
@@ -89,9 +90,7 @@ export class TitleScene extends PixelScene {
     })
     this.add(btnPlay)
 
-    const btnHighscores = new DashboardItem(TXT_HIGHSCORES, 2, () =>
-      skipped('TitleScene Rankings (needs RankingsScene)'),
-    )
+    const btnHighscores = new DashboardItem(TXT_HIGHSCORES, 2, () => PixelDungeon.switchNoFade(RankingsScene))
     this.add(btnHighscores)
 
     if (PixelDungeon.landscape()) {

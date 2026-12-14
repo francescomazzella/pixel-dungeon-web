@@ -19,6 +19,7 @@
 import { skipped } from '@/java/notPorted'
 import { FileNotFoundError, readFile, writeFile } from '@/java/files'
 import { Bundle } from '@/watabou/utils/Bundle'
+import { late } from './late'
 import { GLog } from './utils/GLog'
 
 /** Upstream `Badges.Badge`: [description, image, meta], in declaration order — the order `filtered` sorts by. */
@@ -222,6 +223,32 @@ export class Badges {
   private static globalSet(): Set<Badge> {
     Badges.loadGlobal()
     return Badges.global as Set<Badge>
+  }
+
+  /**
+   * Counts every finished run, won or lost. Rankings.submit calls it.
+   *
+   * Rankings comes through `late`: it imports Badges to call this, so a direct
+   * import back would be a plain two-way cycle.
+   */
+  public static validateGamesPlayed(): void {
+    const total = late.Rankings.totalNumber
+
+    let badge: Badge | null = null
+    if (total >= 10) {
+      badge = 'GAMES_PLAYED_1'
+    }
+    if (total >= 100) {
+      badge = 'GAMES_PLAYED_2'
+    }
+    if (total >= 500) {
+      badge = 'GAMES_PLAYED_3'
+    }
+    if (total >= 2000) {
+      badge = 'GAMES_PLAYED_4'
+    }
+
+    Badges.displayBadge(badge)
   }
 
   /** Upstream is private; exported for the validators as they land. */

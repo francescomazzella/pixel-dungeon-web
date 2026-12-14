@@ -26,7 +26,7 @@ import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Actor } from '@/pixeldungeon/actors/Actor'
-import { bindLate, late } from '@/pixeldungeon/late'
+import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Level } from './Level'
 import { Patch } from './Patch'
@@ -200,8 +200,17 @@ export class SewerBossLevel extends RegularLevel {
   }
 
   protected override createItems(): void {
-    // Upstream lays the last hero's bones by the entrance here.
-    skipped('SewerBossLevel.createItems Bones')
+    // Goo's floor has no random drop cells, so the bones go in the entrance
+    // room -- anywhere but the stairs themselves or the sign beside them.
+    const Bones = optionalLate('Bones')
+    const item = Bones === null ? null : Bones.get()
+    if (item !== null) {
+      let pos: number
+      do {
+        pos = (this.roomEntrance as Room).random()
+      } while (pos === this.entrance || this.map[pos] === Terrain.SIGN)
+      this.drop(item, pos).type = 'SKELETON'
+    }
   }
 
   /** The stairs up flood, so there is no leaving until Goo is dead. */

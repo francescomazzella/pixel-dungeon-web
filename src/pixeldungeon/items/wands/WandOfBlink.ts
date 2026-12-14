@@ -23,6 +23,7 @@ import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
 import type { Callback } from '@/watabou/utils/misc'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { bindLate } from '@/pixeldungeon/late'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -94,3 +95,5 @@ export class WandOfBlink extends Wand {
 }
 
 registerClass('com.watabou.pixeldungeon.items.wands.WandOfBlink', WandOfBlink)
+
+bindLate('WandOfBlink', WandOfBlink)

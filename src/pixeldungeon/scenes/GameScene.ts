@@ -43,6 +43,9 @@ import type { Window } from '@/pixeldungeon/ui/Window'
 import { WndBag, type WndBagListener, type WndBagMode } from '@/pixeldungeon/windows/WndBag'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { Assets } from '@/pixeldungeon/Assets'
+import { Banner } from '@/pixeldungeon/ui/Banner'
+import { Flare } from '@/pixeldungeon/effects/Flare'
+import { BannerSprites } from '@/pixeldungeon/effects/BannerSprites'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Plant } from '@/pixeldungeon/plants/Plant'
 import { PlantSprite } from '@/pixeldungeon/sprites/PlantSprite'
@@ -240,7 +243,12 @@ export class GameScene extends PixelScene {
 
     switch (InterlevelScene.mode) {
       case 'RESURRECT':
-        notPorted('GameScene.create arrival after resurrection (needs Ankh)')
+        if (Dungeon.hero !== null) {
+          // WandOfBlink comes through `late` for the usual reason: it is a
+          // Wand, and Wand reaches Dungeon through this very scene.
+          late.WandOfBlink.appear(Dungeon.hero, Dungeon.level.entrance)
+          new Flare(8, 32).flareColor(0xffff66, true).show(this.hero, 2)
+        }
         break
       case 'RETURN':
         notPorted('GameScene.create arrival after returning (needs the quests)')
@@ -472,10 +480,36 @@ export class GameScene extends PixelScene {
     }
   }
 
+  /** Places a banner centred across, a third of the way down the UI camera. */
+  private showBanner(banner: Banner): void {
+    banner.camera = PixelScene.uiCamera
+    banner.x = PixelScene.align(PixelScene.uiCamera, (PixelScene.uiCamera.width - banner.getWidth()) / 2)
+    banner.y = PixelScene.align(PixelScene.uiCamera, (PixelScene.uiCamera.height - banner.getHeight()) / 3)
+    this.add(banner)
+  }
+
+  /** The GAME OVER card, shown once the run is past saving. */
+  public static gameOver(): void {
+    // Built inside the guard, not outside it: the banner reaches for its
+    // texture as it is constructed, and a headless run has none.
+    const scene = GameScene.scene
+    if (scene !== null) {
+      const gameOver = Banner.of(BannerSprites.get('GAME_OVER'))
+      gameOver.show(0x000000, 1)
+      scene.showBanner(gameOver)
+    }
+
+    Sample.INSTANCE.play(Assets.SND_DEATH)
+  }
+
   public static bossSlain(): void {
     if (Dungeon.hero?.isAlive() === true) {
-      // Upstream shows the BOSS SLAIN banner; Banner and BannerSprites are not ported.
-      skipped('GameScene.bossSlain banner')
+      const scene = GameScene.scene
+      if (scene !== null) {
+        const bossSlain = Banner.of(BannerSprites.get('BOSS_SLAIN'))
+        bossSlain.show(0x000000, 0.3, 5)
+        scene.showBanner(bossSlain)
+      }
 
       Sample.INSTANCE.play(Assets.SND_BOSS)
     }

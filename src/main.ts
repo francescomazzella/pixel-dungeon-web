@@ -136,7 +136,16 @@ function newLevel(depth: number): void {
 
 function updateHint(): void {
   const hint = document.getElementById('demo-hint')
-  if (hint === null || Dungeon.level === null) {
+  if (hint === null) {
+    return
+  }
+
+  // The hints describe the dungeon's own controls, so they belong to GameScene
+  // and nowhere else -- on the title, the hero picker or the rankings they are
+  // both wrong and in the way.
+  const inGame = Game.getScene() instanceof GameScene
+  hint.style.display = inGame ? 'block' : 'none'
+  if (!inGame || Dungeon.level === null) {
     return
   }
   const feeling = Dungeon.level.feeling === 'NONE' ? '' : ` · feeling: ${Dungeon.level.feeling.toLowerCase()}`

@@ -280,6 +280,8 @@ class MenuButton extends Button {
   }
 
   protected override onClick(): void {
-    skipped('StatusPane menu opens WndGame')
+    // WndGame comes through `late`: it reaches TitleScene and InterlevelScene,
+    // and this pane is built by GameScene, inside Actor's own import graph.
+    GameScene.show(new late.WndGame())
   }
 }

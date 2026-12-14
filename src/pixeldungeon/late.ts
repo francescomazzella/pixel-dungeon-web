@@ -57,6 +57,13 @@ import type { MeleeWeapon } from './items/weapon/melee/MeleeWeapon'
 import type { QuickSlot } from './ui/QuickSlot'
 import type { DungeonTilemap } from './DungeonTilemap'
 import type { GameScene } from './scenes/GameScene'
+import type { Ankh } from './items/Ankh'
+import type { WandOfBlink } from './items/wands/WandOfBlink'
+import type { Bones } from './Bones'
+import type { Rankings } from './Rankings'
+import type { WndResurrect } from './windows/WndResurrect'
+import type { WndGame } from './windows/WndGame'
+import type { RankingsScene } from './scenes/RankingsScene'
 import type { InterlevelScene } from './scenes/InterlevelScene'
 import type { Level } from './levels/Level'
 import type { SewerLevel } from './levels/SewerLevel'
@@ -148,6 +155,25 @@ interface LateBound {
   RingKinds: typeof RingKinds
   /** Dungeon saves the ring gems; Belongings re-attaches their buffs on load. */
   Ring: typeof Ring
+  /**
+   * The death path, all of it reached from Hero.die, which sits as deep in the
+   * Actor graph as anything in the game.
+   *
+   * Ankh extends Item, so it is the dew hazard again. Bones reaches Ring and
+   * Gold; Rankings reaches Dungeon and Badges; WndResurrect calls back into
+   * Hero.reallyDie, which is a plain two-way cycle. None of them can be
+   * imported into Hero directly.
+   */
+  Ankh: typeof Ankh
+  /** GameScene blinks the hero in after an ankh; WandOfBlink is a Wand. */
+  WandOfBlink: typeof WandOfBlink
+  Bones: typeof Bones
+  Rankings: typeof Rankings
+  WndResurrect: typeof WndResurrect
+  /** The status pane's menu button opens it; it reaches the title and the levels. */
+  WndGame: typeof WndGame
+  /** WndGame goes to the rankings; the scene pulls in Archs and the windows. */
+  RankingsScene: typeof RankingsScene
   /**
    * The buffs whose duration RingOfElements shortens sit far below the rings
    * in the import graph -- Char imports the buffs, and Ring imports Char. They
@@ -408,6 +434,27 @@ export const late: LateBound = {
   },
   get Wraith() {
     return need('Wraith')
+  },
+  get Ankh() {
+    return need('Ankh')
+  },
+  get WandOfBlink() {
+    return need('WandOfBlink')
+  },
+  get Bones() {
+    return need('Bones')
+  },
+  get Rankings() {
+    return need('Rankings')
+  },
+  get WndResurrect() {
+    return need('WndResurrect')
+  },
+  get WndGame() {
+    return need('WndGame')
+  },
+  get RankingsScene() {
+    return need('RankingsScene')
   },
 }
 

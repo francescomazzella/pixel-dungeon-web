@@ -16,7 +16,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import { idiv, toInt } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Graph } from '@/watabou/utils/misc'
 import { Random } from '@/watabou/utils/Random'
@@ -29,7 +28,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Level } from './Level'
 import { Painter } from './painters/Painter'
 import { Door, Room, type RoomType } from './Room'
-import { late } from '@/pixeldungeon/late'
+import { late, optionalLate } from '@/pixeldungeon/late'
 import { Terrain } from './Terrain'
 
 /**
@@ -600,8 +599,13 @@ export abstract class RegularLevel extends Level {
       this.drop(item, cell).type = 'HEAP'
     }
 
-    // Upstream drops the previous hero's bones here, if there are any.
-    skipped('RegularLevel.createItems Bones')
+    // What the last hero died holding, if he died on this depth. Bones comes
+    // through `late`: it reaches Gold and Ring, and Level sits under both.
+    const Bones = optionalLate('Bones')
+    const item = Bones === null ? null : Bones.get()
+    if (item !== null) {
+      this.drop(item, this.randomDropCell()).type = 'SKELETON'
+    }
   }
 
   protected randomRoom(type: RoomType, tries: number): Room | null {

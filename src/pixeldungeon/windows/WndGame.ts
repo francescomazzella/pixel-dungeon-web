@@ -1,0 +1,154 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { skipped } from '@/java/notPorted'
+import { Game } from '@/watabou/noosa/Game'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
+import { bindLate, late } from '@/pixeldungeon/late'
+import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
+import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
+import { Icons } from '@/pixeldungeon/ui/Icons'
+import { RedButton } from '@/pixeldungeon/ui/RedButton'
+import { Window } from '@/pixeldungeon/ui/Window'
+
+/**
+ * The in-game menu, behind the toolbar's menu button.
+ *
+ * Its shape changes with the run: the challenges row only appears when the run
+ * has any, and "Start New Game" and "Rankings" only once the hero is dead --
+ * which is how a finished run is left behind without reloading the page.
+ */
+export class WndGame extends Window {
+  private static readonly TXT_SETTINGS = 'Settings'
+  private static readonly TXT_CHALLEGES = 'Challenges'
+  private static readonly TXT_RANKINGS = 'Rankings'
+  private static readonly TXT_START = 'Start New Game'
+  private static readonly TXT_MENU = 'Main Menu'
+  private static readonly TXT_EXIT = 'Exit Game'
+  private static readonly TXT_RETURN = 'Return to Game'
+
+  private static readonly WIDTH = 120
+  private static readonly BTN_HEIGHT = 20
+  private static readonly GAP = 2
+
+  private pos = 0
+
+  constructor() {
+    super()
+
+    const wnd = this
+
+    this.addButton(
+      new (class extends RedButton {
+        protected override onClick(): void {
+          wnd.hide()
+          skipped('WndGame Settings (needs WndSettings)')
+        }
+      })(WndGame.TXT_SETTINGS),
+    )
+
+    if (Dungeon.challenges > 0) {
+      this.addButton(
+        new (class extends RedButton {
+          protected override onClick(): void {
+            wnd.hide()
+            skipped('WndGame Challenges (needs WndChallenges)')
+          }
+        })(WndGame.TXT_CHALLEGES),
+      )
+    }
+
+    const hero = Dungeon.hero
+    if (hero !== null && !hero.isAlive()) {
+      const btnStart = new (class extends RedButton {
+        protected override onClick(): void {
+          Dungeon.hero = null
+          PixelDungeon.setChallenges(Dungeon.challenges)
+          InterlevelScene.mode = 'DESCEND'
+          InterlevelScene.noStory = true
+          Game.switchScene(InterlevelScene)
+        }
+      })(WndGame.TXT_START)
+      this.addButton(btnStart)
+      btnStart.setIcon(Icons.get(hero.heroClass))
+
+      this.addButton(
+        new (class extends RedButton {
+          protected override onClick(): void {
+            // The scene comes through `late`: it pulls in Archs and the
+            // windows, and this one is reached from GameScene.
+            InterlevelScene.mode = 'DESCEND'
+            Game.switchScene(late.RankingsScene)
+          }
+        })(WndGame.TXT_RANKINGS),
+      )
+    }
+
+    this.addButtons(
+      new (class extends RedButton {
+        protected override onClick(): void {
+          Dungeon.saveAll()
+          Game.switchScene(TitleScene)
+        }
+      })(WndGame.TXT_MENU),
+      new (class extends RedButton {
+        protected override onClick(): void {
+          Game.instance?.finish()
+        }
+      })(WndGame.TXT_EXIT),
+    )
+
+    this.addButton(
+      new (class extends RedButton {
+        protected override onClick(): void {
+          wnd.hide()
+        }
+      })(WndGame.TXT_RETURN),
+    )
+
+    this.resize(WndGame.WIDTH, this.pos)
+  }
+
+  private addButton(btn: RedButton): void {
+    this.add(btn)
+    btn.setRect(0, this.pos > 0 ? (this.pos += WndGame.GAP) : 0, WndGame.WIDTH, WndGame.BTN_HEIGHT)
+    this.pos += WndGame.BTN_HEIGHT
+  }
+
+  private addButtons(btn1: RedButton, btn2: RedButton): void {
+    this.add(btn1)
+    btn1.setRect(
+      0,
+      this.pos > 0 ? (this.pos += WndGame.GAP) : 0,
+      (WndGame.WIDTH - WndGame.GAP) / 2,
+      WndGame.BTN_HEIGHT,
+    )
+    this.add(btn2)
+    btn2.setRect(
+      btn1.right() + WndGame.GAP,
+      btn1.top(),
+      WndGame.WIDTH - btn1.right() - WndGame.GAP,
+      WndGame.BTN_HEIGHT,
+    )
+    this.pos += WndGame.BTN_HEIGHT
+  }
+}
+
+bindLate('WndGame', WndGame)

@@ -30,7 +30,7 @@ import type { Armor } from '@/pixeldungeon/items/armor/Armor'
 import type { Hero } from './Hero'
 import type { Key } from '@/pixeldungeon/items/keys/Key'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
-import { late } from '@/pixeldungeon/late'
+import { late, optionalLate } from '@/pixeldungeon/late'
 
 /**
  * What the hero carries: the backpack, and what is worn or wielded.
@@ -169,6 +169,56 @@ export class Belongings implements Iterable<Item> {
   }
 
   /** The hero's own equipment, then everything in the backpack. */
+  /**
+   * What survives an ankh: whatever is worn, and anything unique.
+   *
+   * `depth` is the floor being returned to, and keys for it go too -- the
+   * level is regenerated, so its old keys would open nothing. Passing -1 keeps
+   * every key, which is what a non-boss floor does.
+   */
+  public resurrect(depth: number): void {
+    const Key = optionalLate('Key')
+    for (const item of [...this.backpack.items]) {
+      if (Key !== null && item instanceof Key) {
+        // `Key` is a value fetched at runtime, so instanceof does not narrow
+        // `item` the way a static import would; the cast does it instead.
+        if ((item as InstanceType<typeof Key>).depth === depth) {
+          item.detachAll(this.backpack)
+        }
+      } else if (item.unique) {
+        // Keep unique items
+      } else if (!item.isEquipped(this.owner)) {
+        item.detachAll(this.backpack)
+      }
+    }
+
+    // What is worn comes back uncursed, and re-attaches its buffs.
+    if (this.weapon !== null) {
+      this.weapon.cursed = false
+      this.weapon.activate(this.owner)
+    }
+
+    if (this.armor !== null) {
+      this.armor.cursed = false
+    }
+
+    if (this.ring1 !== null) {
+      this.ring1.cursed = false
+      this.ring1.activate(this.owner)
+    }
+    if (this.ring2 !== null) {
+      this.ring2.cursed = false
+      this.ring2.activate(this.owner)
+    }
+  }
+
+  /** Everything the hero carried becomes known -- what death reveals. */
+  public identify(): void {
+    for (const item of this) {
+      item.identify()
+    }
+  }
+
   public *[Symbol.iterator](): IterableIterator<Item> {
     if (this.weapon !== null) {
       yield this.weapon

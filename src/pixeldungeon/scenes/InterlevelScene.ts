@@ -138,7 +138,7 @@ export class InterlevelScene extends PixelScene {
           this.restore()
           break
         case 'RESURRECT':
-          notPorted('InterlevelScene.resurrect (needs Ankh)')
+          this.resurrect()
           break
         case 'RETURN':
           notPorted('InterlevelScene.returnTo (needs the quests)')
@@ -269,6 +269,28 @@ export class InterlevelScene extends PixelScene {
       const level = Dungeon.loadLevel(cl)
       const hero = Dungeon.hero as Hero
       Dungeon.switchLevel(level, Level.resizingNeeded ? level.adjustPos(hero.pos) : hero.pos)
+    }
+  }
+
+  /**
+   * Back from an ankh.
+   *
+   * On a boss floor the level is thrown away and rebuilt one depth up -- the
+   * boss is not fought again on a corpse's terms. Anywhere else the same floor
+   * is regenerated and the hero walks back in at the entrance.
+   */
+  private resurrect(): void {
+    Actor.fixTime()
+
+    const hero = Dungeon.hero as Hero
+    if (Dungeon.bossLevel()) {
+      hero.resurrect(Dungeon.depth)
+      Dungeon.depth--
+      const level = Dungeon.newLevel()
+      Dungeon.switchLevel(level, level.entrance)
+    } else {
+      hero.resurrect(-1)
+      Dungeon.resetLevel()
     }
   }
 
