@@ -41,6 +41,7 @@ import { ExitButton } from '@/pixeldungeon/ui/ExitButton'
 import { Icons } from '@/pixeldungeon/ui/Icons'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { WndMessage } from '@/pixeldungeon/windows/WndMessage'
+import { WndChallenges } from '@/pixeldungeon/windows/WndChallenges'
 import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { InterlevelScene } from './InterlevelScene'
@@ -503,11 +504,25 @@ class ChallengeButton extends Button {
 
   protected override onClick(): void {
     if (Badges.isUnlocked('VICTORY')) {
-      // Upstream opens WndChallenges, which is not ported.
-      skipped('StartScene.ChallengeButton (needs WndChallenges)')
+      const btn = this
+      // Upstream subclasses WndChallenges inline so that closing it -- which
+      // is what commits the ticked boxes -- also re-reads the icon.
+      this.scene.add(
+        new (class extends WndChallenges {
+          public override onBackPressed(): void {
+            super.onBackPressed()
+            btn.refreshIcon()
+          }
+        })(PixelDungeon.challenges(), true),
+      )
     } else {
       this.scene.add(new WndMessage(TXT_WIN_THE_GAME))
     }
+  }
+
+  /** Re-reads the on/off icon after the challenges window has been closed. */
+  public refreshIcon(): void {
+    this.image.copy(Icons.get(PixelDungeon.challenges() > 0 ? 'CHALLENGE_ON' : 'CHALLENGE_OFF'))
   }
 
   protected override onTouchDown(): void {

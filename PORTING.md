@@ -250,6 +250,16 @@ and every entry was diffed against the Java source before committing: 63
 entries, all matching, index 19 absent in both. The reference tree is
 gitignored, so this check cannot live in the test suite -- it was a one-off.
 
+**Two bugs that only looking found.** `WndRanking` drew all three of its tab
+pages on top of each other: the port renames upstream's `add( Tab )` overload
+to `addTab` -- `Group.add` already exists, and TypeScript cannot overload on
+it -- and `addTab` is what registers the tab and calls `select( false )` so its
+page starts hidden. Plain `add()` typechecks perfectly and leaves every page
+visible. The same family of rename as `GameScene.addHeap`/`addBlob`: when
+upstream calls `add` with something specific, check what the port named that
+overload. And the hero picker's challenge shield was still a `skipped` -- the
+WndGame and PrefsButton entry points got wired, that one was missed.
+
 **The preload guard bit again**, exactly as rewritten two slices ago: it named
 `BadgeBanner.ts needs Assets.BADGES` and `BadgesScene.ts needs Assets.LOCKED`
 before either could fail in the browser.

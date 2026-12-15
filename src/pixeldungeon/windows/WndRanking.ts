@@ -95,7 +95,11 @@ export class WndRanking extends WndTabbed {
 
       const tab: Tab = new RankingTab(this, labels[i], pages[i])
       tab.setSize(TAB_WIDTH, this.tabHeight())
-      this.add(tab)
+      // addTab, not add: the port renames upstream's `add( Tab )` overload,
+      // and it is what positions the tab, registers it, and calls select(false)
+      // so its page starts hidden. Plain add() leaves all three pages drawn
+      // over one another.
+      this.addTab(tab)
     }
 
     this.selectIndex(0)
