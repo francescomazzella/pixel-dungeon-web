@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import type { Type } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
@@ -179,7 +180,7 @@ export class Goo extends Mob {
     GameScene.bossSlain()
     Dungeon.level.drop(new SkeletonKey(), this.pos).sprite?.drop()
 
-    skipped('Goo.die Badges.validateBossSlain')
+    Badges.validateBossSlain()
 
     this.yell('glurp... glurp...')
   }

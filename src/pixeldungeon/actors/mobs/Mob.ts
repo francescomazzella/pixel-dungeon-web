@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { Badges } from '@/pixeldungeon/Badges'
 import { idiv, type NoArgType } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -326,7 +327,7 @@ export abstract class Mob extends Char {
     if (Dungeon.hero !== null && Dungeon.hero.isAlive()) {
       if (this.hostile) {
         Statistics.enemiesSlain++
-        skipped('Mob.destroy Badges')
+        Badges.validateMonstersSlain()
         Statistics.qualifiedForNoKilling = false
 
         if (Dungeon.nightMode) {
@@ -334,6 +335,7 @@ export abstract class Mob extends Char {
         } else {
           Statistics.nightHunt = 0
         }
+        Badges.validateNightHunter()
       }
 
       const exp = this.exp()

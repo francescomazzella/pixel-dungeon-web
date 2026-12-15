@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -57,7 +58,7 @@ export class Gold extends Item {
   public override doPickUp(hero: Hero): boolean {
     Dungeon.gold += this.quantity
     Statistics.goldCollected += this.quantity
-    skipped('Gold.doPickUp Badges.validateGoldCollected')
+    Badges.validateGoldCollected()
 
     GameScene.pickUp(this)
     hero.sprite?.showStatus(CharSprite.NEUTRAL, Gold.TXT_VALUE, this.quantity)

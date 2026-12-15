@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
@@ -50,7 +51,7 @@ export class ScrollOfUpgrade extends InventoryScroll {
 
     GLog.p(ScrollOfUpgrade.TXT_LOOKS_BETTER, item.getName())
 
-    skipped('ScrollOfUpgrade Badges.validateItemLevelAquired')
+    Badges.validateItemLevelAquired(item)
   }
 
   public static upgrade(hero: Hero): void {

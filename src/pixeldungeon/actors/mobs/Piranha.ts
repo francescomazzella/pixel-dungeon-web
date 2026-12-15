@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import type { Type } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
@@ -76,7 +77,7 @@ export class Piranha extends Mob {
     super.die(cause)
 
     Statistics.piranhasKilled++
-    skipped('Piranha.die Badges.validatePiranhasKilled')
+    Badges.validatePiranhasKilled()
   }
 
   public override reset(): boolean {

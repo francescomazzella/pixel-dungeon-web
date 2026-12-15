@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { optionalLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
@@ -140,7 +141,7 @@ export class Hunger extends Buff implements Doom {
   }
 
   public onDeath(): void {
-    skipped('Hunger.onDeath Badges.validateDeathFromHunger')
+    Badges.validateDeathFromHunger()
 
     Dungeon.fail(Utils.format(ResultDescriptions.HUNGER, Dungeon.depth))
     GLog.n(Hunger.TXT_DEATH)

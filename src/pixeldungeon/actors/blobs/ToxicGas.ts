@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { idiv } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
@@ -86,7 +87,7 @@ export class ToxicGas extends Blob implements Doom {
   }
 
   public onDeath(): void {
-    skipped('ToxicGas.onDeath Badges.validateDeathFromGas')
+    Badges.validateDeathFromGas()
 
     Dungeon.fail(Utils.format(ResultDescriptions.GAS, Dungeon.depth))
     GLog.n('You died from a toxic gas..')

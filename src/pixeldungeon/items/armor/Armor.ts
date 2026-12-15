@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { toInt } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -150,7 +151,7 @@ export class Armor extends EquipableItem {
       if (--this.hitsToKnow <= 0) {
         this.levelKnown = true
         GLog.w(Armor.TXT_IDENTIFY, this.getName(), this.toString())
-        skipped('Armor.proc Badges.validateItemLevelAquired')
+        Badges.validateItemLevelAquired(this)
       }
     }
 

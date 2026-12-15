@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { optionalLate } from '@/pixeldungeon/late'
 import { toInt } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
@@ -85,7 +86,7 @@ export class Poison extends Buff implements Doom {
   }
 
   public onDeath(): void {
-    skipped('Poison.onDeath Badges.validateDeathFromPoison')
+    Badges.validateDeathFromPoison()
 
     Dungeon.fail(Utils.format(ResultDescriptions.POISON, Dungeon.depth))
     GLog.n('You died from poison...')

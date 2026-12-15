@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { idiv } from '@/java/lang'
 import { registerInnerClass } from '@/java/registry'
 import { skipped } from '@/java/notPorted'
@@ -239,7 +240,7 @@ export abstract class Wand extends KindOfWeapon {
       Wand.statusHandler().know(this)
     }
 
-    skipped('Wand.setKnown Badges.validateAllWandsIdentified')
+    Badges.validateAllWandsIdentified()
   }
 
   public override identify(): Item {

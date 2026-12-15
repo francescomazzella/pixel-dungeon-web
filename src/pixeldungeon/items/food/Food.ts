@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -85,7 +86,7 @@ export class Food extends Item {
       hero.spend(Food.TIME_TO_EAT)
 
       Statistics.foodEaten++
-      skipped('Food.execute Badges.validateFoodEaten')
+      Badges.validateFoodEaten()
     } else {
       super.execute(hero, action)
     }

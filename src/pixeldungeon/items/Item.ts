@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { toInt, type Type } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -153,7 +154,7 @@ export class Item implements Bundlable {
     }
 
     if (items.length < container.size) {
-      skipped('Item.collect Badges.validateItemLevelAquired')
+      Badges.validateItemLevelAquired(this)
 
       items.push(this)
       late.QuickSlot.refresh()

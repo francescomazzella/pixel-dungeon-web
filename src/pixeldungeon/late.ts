@@ -68,6 +68,8 @@ import type { BadgesScene } from './scenes/BadgesScene'
 import type { WndRanking } from './windows/WndRanking'
 import type { BadgeBanner } from './effects/BadgeBanner'
 import type { Badges } from './Badges'
+import type { RingOfHaggler } from './items/rings/RingOfHaggler'
+import type { RingOfThorns } from './items/rings/RingOfThorns'
 import type { InterlevelScene } from './scenes/InterlevelScene'
 import type { Level } from './levels/Level'
 import type { SewerLevel } from './levels/SewerLevel'
@@ -185,6 +187,9 @@ interface LateBound {
   /** PixelScene shows an earned badge; both sit above it. */
   BadgeBanner: typeof BadgeBanner
   Badges: typeof Badges
+  /** Badges asks whether these two rings are known yet; both are Items. */
+  RingOfHaggler: typeof RingOfHaggler
+  RingOfThorns: typeof RingOfThorns
   /**
    * The buffs whose duration RingOfElements shortens sit far below the rings
    * in the import graph -- Char imports the buffs, and Ring imports Char. They
@@ -478,6 +483,12 @@ export const late: LateBound = {
   },
   get Badges() {
     return need('Badges')
+  },
+  get RingOfHaggler() {
+    return need('RingOfHaggler')
+  },
+  get RingOfThorns() {
+    return need('RingOfThorns')
   },
 }
 

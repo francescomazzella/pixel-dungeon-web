@@ -257,9 +257,13 @@ export class GameScene extends PixelScene {
         Chasm.heroLand()
         break
       case 'DESCEND':
-        // Upstream opens the chapter's story window on the first floor of each
-        // region, and awards the no-killing badge.
-        skipped('GameScene.create WndStory chapters and Badges.validateNoKilling')
+        // Upstream also opens the chapter's story window on the first floor
+        // of each region; WndStory is not ported.
+        skipped('GameScene.create WndStory chapters')
+        // Depth 22 is the last floor, where the rule no longer applies.
+        if (Dungeon.hero?.isAlive() === true && Dungeon.depth !== 22) {
+          Badges.validateNoKilling()
+        }
         break
       default:
     }

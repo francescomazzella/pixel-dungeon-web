@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { optionalLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
@@ -139,7 +140,7 @@ export class Burning extends Buff implements Doom {
   }
 
   public onDeath(): void {
-    skipped('Burning.onDeath Badges.validateDeathFromFire')
+    Badges.validateDeathFromFire()
 
     Dungeon.fail(Utils.format(ResultDescriptions.BURNING, Dungeon.depth))
     GLog.n(Burning.TXT_BURNED_TO_DEATH)

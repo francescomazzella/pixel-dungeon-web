@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -39,7 +40,7 @@ export class PotionOfMight extends PotionOfStrength {
     hero.sprite?.showStatus(CharSprite.POSITIVE, '+1 str, +5 ht')
     GLog.p('Newfound strength surges through your body.')
 
-    skipped('PotionOfMight.apply Badges.validateStrengthAttained')
+    Badges.validateStrengthAttained()
   }
 
   public override desc(): string {

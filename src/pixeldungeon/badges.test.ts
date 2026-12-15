@@ -22,6 +22,11 @@ import '@/pixeldungeon/registry'
 import { Bundle } from '@/watabou/utils/Bundle'
 import { Badges, type Badge } from '@/pixeldungeon/Badges'
 import { Rankings } from '@/pixeldungeon/Rankings'
+import { Statistics } from '@/pixeldungeon/Statistics'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Gold } from '@/pixeldungeon/items/Gold'
+import type { HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
+import { StartScene } from '@/pixeldungeon/scenes/StartScene'
 
 /** Puts `badges` in the run-local set, the only public way in. */
 function setLocal(...badges: Badge[]): void {
@@ -150,5 +155,151 @@ describe('the games-played badge', () => {
     expect(Badges.isUnlocked('GAMES_PLAYED_3')).toBe(true)
     expect(Badges.isUnlocked('GAMES_PLAYED_1')).toBe(false)
     expect(Badges.isUnlocked('GAMES_PLAYED_2')).toBe(false)
+  })
+})
+
+describe('earning badges in play', () => {
+  beforeEach(() => {
+    Badges.reset()
+    Statistics.reset()
+  })
+
+  it('awards a tier only once it is reached, and only the highest', () => {
+    forget('MONSTERS_SLAIN_1', 'MONSTERS_SLAIN_2', 'MONSTERS_SLAIN_3', 'MONSTERS_SLAIN_4')
+
+    Statistics.enemiesSlain = 9
+    Badges.validateMonstersSlain()
+    expect(Badges.isUnlocked('MONSTERS_SLAIN_1')).toBe(false)
+
+    Statistics.enemiesSlain = 10
+    Badges.validateMonstersSlain()
+    expect(Badges.isUnlocked('MONSTERS_SLAIN_1')).toBe(true)
+    expect(Badges.isUnlocked('MONSTERS_SLAIN_2')).toBe(false)
+
+    // Jumping straight past two thresholds takes both, but announces the top.
+    Statistics.enemiesSlain = 150
+    Badges.validateMonstersSlain()
+    expect(Badges.isUnlocked('MONSTERS_SLAIN_3')).toBe(true)
+    expect(Badges.filtered(false)).toContain('MONSTERS_SLAIN_3')
+    expect(Badges.filtered(false)).not.toContain('MONSTERS_SLAIN_1')
+
+    forget('MONSTERS_SLAIN_1', 'MONSTERS_SLAIN_2', 'MONSTERS_SLAIN_3', 'MONSTERS_SLAIN_4')
+  })
+
+  it('counts gold and food against their own thresholds', () => {
+    forget('GOLD_COLLECTED_1', 'FOOD_EATEN_1')
+
+    Statistics.goldCollected = 100
+    Statistics.foodEaten = 10
+    Badges.validateGoldCollected()
+    Badges.validateFoodEaten()
+
+    expect(Badges.isUnlocked('GOLD_COLLECTED_1')).toBe(true)
+    expect(Badges.isUnlocked('FOOD_EATEN_1')).toBe(true)
+
+    forget('GOLD_COLLECTED_1', 'FOOD_EATEN_1')
+  })
+
+  it('ignores an item whose level is not known yet', () => {
+    forget('ITEM_LEVEL_1')
+
+    const item = new Gold()
+    item.upgrade()
+    item.upgrade()
+    item.upgrade()
+
+    // A +3 item the hero cannot read the level of does not count...
+    item.levelKnown = false
+    Badges.validateItemLevelAquired(item)
+    expect(Badges.isUnlocked('ITEM_LEVEL_1')).toBe(false)
+
+    // ...and the same item does, once it does.
+    item.levelKnown = true
+    Badges.validateItemLevelAquired(item)
+    expect(Badges.isUnlocked('ITEM_LEVEL_1')).toBe(true)
+
+    forget('ITEM_LEVEL_1')
+  })
+
+  it('gives YASD only once all four bad ends have happened', () => {
+    forget('DEATH_FROM_FIRE', 'DEATH_FROM_POISON', 'DEATH_FROM_GAS', 'DEATH_FROM_HUNGER', 'YASD')
+
+    Badges.validateDeathFromFire()
+    Badges.validateDeathFromPoison()
+    Badges.validateDeathFromGas()
+    expect(Badges.isUnlocked('YASD')).toBe(false)
+
+    Badges.validateDeathFromHunger()
+    expect(Badges.isUnlocked('YASD')).toBe(true)
+
+    forget('DEATH_FROM_FIRE', 'DEATH_FROM_POISON', 'DEATH_FROM_GAS', 'DEATH_FROM_HUNGER', 'YASD')
+  })
+
+  it('does not count falling or a glyph towards YASD', () => {
+    forget('DEATH_FROM_FALLING', 'DEATH_FROM_GLYPH', 'YASD')
+
+    Badges.validateDeathFromFalling()
+    Badges.validateDeathFromGlyph()
+
+    expect(Badges.isUnlocked('DEATH_FROM_FALLING')).toBe(true)
+    expect(Badges.isUnlocked('YASD')).toBe(false)
+
+    forget('DEATH_FROM_FALLING', 'DEATH_FROM_GLYPH', 'YASD')
+  })
+})
+
+describe('the boss badges', () => {
+  const ALL = [
+    'BOSS_SLAIN_1',
+    'BOSS_SLAIN_2',
+    'BOSS_SLAIN_3',
+    'BOSS_SLAIN_4',
+    'BOSS_SLAIN_1_WARRIOR',
+    'BOSS_SLAIN_1_MAGE',
+    'BOSS_SLAIN_1_ROGUE',
+    'BOSS_SLAIN_1_HUNTRESS',
+    'BOSS_SLAIN_1_ALL_CLASSES',
+  ] as const
+
+  beforeEach(() => {
+    Badges.reset()
+    forget(...ALL)
+    Dungeon.hero = null
+  })
+
+  function heroOn(depth: number, cl: HeroClass): void {
+    Dungeon.depth = depth
+    StartScene.curClass = cl
+    Dungeon.deleteGame(cl, true)
+    Dungeon.visible = []
+    Dungeon.init()
+    Dungeon.depth = depth
+  }
+
+  it('maps each boss floor to its own badge, and ignores other floors', () => {
+    heroOn(7, 'WARRIOR')
+    Badges.validateBossSlain()
+    expect(Badges.isUnlocked('BOSS_SLAIN_1')).toBe(false)
+
+    heroOn(5, 'WARRIOR')
+    Badges.validateBossSlain()
+    expect(Badges.isUnlocked('BOSS_SLAIN_1')).toBe(true)
+
+    forget(...ALL)
+  })
+
+  it('tracks the first boss per class, and crowns all four', () => {
+    for (const cl of ['WARRIOR', 'MAGE', 'ROGUE'] as const) {
+      heroOn(5, cl)
+      Badges.validateBossSlain()
+    }
+    expect(Badges.isUnlocked('BOSS_SLAIN_1_ROGUE')).toBe(true)
+    expect(Badges.isUnlocked('BOSS_SLAIN_1_ALL_CLASSES')).toBe(false)
+
+    heroOn(5, 'HUNTRESS')
+    Badges.validateBossSlain()
+    expect(Badges.isUnlocked('BOSS_SLAIN_1_ALL_CLASSES')).toBe(true)
+
+    forget(...ALL)
   })
 })

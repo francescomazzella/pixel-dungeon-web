@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import type { NoArgType } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -150,7 +151,7 @@ export abstract class Scroll extends Item {
       Scroll.statusHandler().know(this)
     }
 
-    skipped('Scroll.setKnown Badges.validateAllScrollsIdentified')
+    Badges.validateAllScrollsIdentified()
   }
 
   public override identify(): Item {

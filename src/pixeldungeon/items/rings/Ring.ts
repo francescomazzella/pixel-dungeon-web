@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { INT_MAX } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -252,7 +253,7 @@ export class Ring extends EquipableItem {
       Ring.statusHandler().know(this)
     }
 
-    skipped('Ring.setKnown Badges.validateAllRingsIdentified')
+    Badges.validateAllRingsIdentified()
   }
 
   public override toString(): string {
@@ -341,7 +342,7 @@ export class Ring extends EquipableItem {
       const gemName = this.getName()
       this.identify()
       GLog.w(Ring.TXT_IDENTIFY, gemName, this.toString())
-      skipped('Ring.tick Badges.validateItemLevelAquired')
+      Badges.validateItemLevelAquired(this)
     }
 
     this.use()
@@ -371,7 +372,7 @@ export class RingBuff extends Buff {
       // A rogue knows a ring by touch.
       ;(this.ring as unknown as { setKnown(): void }).setKnown()
       GLog.i('This is a %s', this.ring.getName())
-      skipped('RingBuff.attachTo Badges.validateItemLevelAquired')
+      Badges.validateItemLevelAquired(this.ring)
     }
 
     return super.attachTo(target)

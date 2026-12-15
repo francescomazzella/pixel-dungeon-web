@@ -17,7 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { registerClass, registerInnerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Item } from '@/pixeldungeon/items/Item'
@@ -43,7 +45,7 @@ export class RingOfThorns extends Ring {
 
   public override doPickUp(hero: Hero): boolean {
     this.identify()
-    skipped('RingOfThorns.doPickUp Badges.validateRingOfThorns')
+    Badges.validateRingOfThorns()
     return super.doPickUp(hero)
   }
 
@@ -69,3 +71,5 @@ export class Thorns extends RingBuff {}
 registerClass('com.watabou.pixeldungeon.items.rings.RingOfThorns', RingOfThorns)
 // Written into saves but never restored -- an inner class upstream; see registry.
 registerInnerClass('com.watabou.pixeldungeon.items.rings.RingOfThorns$Thorns', Thorns)
+
+bindLate('RingOfThorns', RingOfThorns)

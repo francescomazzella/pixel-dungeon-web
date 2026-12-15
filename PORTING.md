@@ -217,6 +217,36 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Milestone reached (2026-12-15): badges are earned, not just displayed.**
+One of the thirty-four validators was ported before this slice, so nothing in
+play ever awarded a badge -- `BadgesScene`, `BadgeBanner`, `WndBadge` and the
+badges tab were all display for something that never happened. Twenty-six are
+ported now and wired to their call sites: the six tiered ones, the item-level
+one, the four "all X identified" badges and the super badge over them, the six
+deaths and YASD, the boss badges with their per-class tracking, the two ring
+badges, and the no-killing, night-hunter and grim-weapon ones.
+
+`PixelScene.showBadge` went with them -- the last `notPorted` in the UI -- so a
+badge now swells out of the middle of the screen when it is earned.
+
+**The tiered validators collapse into a table.** Upstream repeats the same
+twenty-line block six times: four thresholds against one running total, each
+awarded once, only the highest announced. Here that block is `validateTiers`
+and the six callers are the thresholds. It is the one place in this port where
+collapsing upstream's repetition was clearly right -- the bodies are identical
+but for two numbers and a badge name, and six copies would have been six
+chances to mistype a threshold.
+
+Not ported, and still `skipped` at their call sites: `validateMastery` and the
+per-subclass boss badges (need the subclasses), `validateRare` (needs the rare
+mob variants), `validateVictory`, `validateHappyEnd` and `validateChampion`
+(need the amulet and the win), and `validateAllBagsBought` (needs the bags
+beyond the key ring).
+
+Verified in-browser: with nine kills nothing happens, with ten the log says
+"New badge: 10 enemies slain" and the badge swells out of the middle of the
+screen; at fifty the second tier does the same.
+
 **Milestone reached (2026-12-15): the four dead ends are open.**
 `ScrollPane` and `BadgesList` were the one dependency standing under four
 separate unported screens. With them in place: `WndRanking` (tapping a row in
@@ -678,7 +708,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 673 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 680 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

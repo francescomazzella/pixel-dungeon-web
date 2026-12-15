@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { notPorted, skipped } from '@/java/notPorted'
 import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
@@ -95,7 +96,7 @@ export abstract class Weapon extends KindOfWeapon {
       if (--this.hitsToKnow <= 0) {
         this.levelKnown = true
         GLog.i(Weapon.TXT_IDENTIFY, this.getName(), this.toString())
-        skipped('Weapon.proc Badges.validateItemLevelAquired')
+        Badges.validateItemLevelAquired(this)
       }
     }
 

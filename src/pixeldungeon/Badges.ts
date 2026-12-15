@@ -20,6 +20,9 @@ import { skipped } from '@/java/notPorted'
 import { FileNotFoundError, readFile, writeFile } from '@/java/files'
 import { Bundle } from '@/watabou/utils/Bundle'
 import { bindLate, late } from './late'
+import { Statistics } from './Statistics'
+import type { Item } from './items/Item'
+import type { HeroClass } from './actors/hero/HeroClass'
 import { GLog } from './utils/GLog'
 
 /** Upstream `Badges.Badge`: [description, image, meta], in declaration order — the order `filtered` sorts by. */
@@ -231,6 +234,289 @@ export class Badges {
    * Rankings comes through `late`: it imports Badges to call this, so a direct
    * import back would be a plain two-way cycle.
    */
+  /**
+   * The tiered badges all have this shape: four thresholds against one
+   * running total, each awarded once, and only the highest reached this call
+   * is announced. Upstream repeats the block verbatim six times; here the
+   * repetition is the table and this is the body.
+   */
+  private static validateTiers(value: number, tiers: readonly (readonly [number, Badge])[]): void {
+    let badge: Badge | null = null
+
+    for (const [threshold, candidate] of tiers) {
+      if (!Badges.local.has(candidate) && value >= threshold) {
+        badge = candidate
+        Badges.local.add(candidate)
+      }
+    }
+
+    Badges.displayBadge(badge)
+  }
+
+  public static validateMonstersSlain(): void {
+    Badges.validateTiers(Statistics.enemiesSlain, [
+      [10, 'MONSTERS_SLAIN_1'],
+      [50, 'MONSTERS_SLAIN_2'],
+      [150, 'MONSTERS_SLAIN_3'],
+      [250, 'MONSTERS_SLAIN_4'],
+    ])
+  }
+
+  public static validateGoldCollected(): void {
+    Badges.validateTiers(Statistics.goldCollected, [
+      [100, 'GOLD_COLLECTED_1'],
+      [500, 'GOLD_COLLECTED_2'],
+      [2500, 'GOLD_COLLECTED_3'],
+      [7500, 'GOLD_COLLECTED_4'],
+    ])
+  }
+
+  public static validateLevelReached(): void {
+    Badges.validateTiers(late.Dungeon.hero?.lvl ?? 0, [
+      [6, 'LEVEL_REACHED_1'],
+      [12, 'LEVEL_REACHED_2'],
+      [18, 'LEVEL_REACHED_3'],
+      [24, 'LEVEL_REACHED_4'],
+    ])
+  }
+
+  public static validateStrengthAttained(): void {
+    Badges.validateTiers(late.Dungeon.hero?.STR ?? 0, [
+      [13, 'STRENGTH_ATTAINED_1'],
+      [15, 'STRENGTH_ATTAINED_2'],
+      [17, 'STRENGTH_ATTAINED_3'],
+      [19, 'STRENGTH_ATTAINED_4'],
+    ])
+  }
+
+  public static validateFoodEaten(): void {
+    Badges.validateTiers(Statistics.foodEaten, [
+      [10, 'FOOD_EATEN_1'],
+      [20, 'FOOD_EATEN_2'],
+      [30, 'FOOD_EATEN_3'],
+      [40, 'FOOD_EATEN_4'],
+    ])
+  }
+
+  public static validatePotionsCooked(): void {
+    Badges.validateTiers(Statistics.potionsCooked, [
+      [3, 'POTIONS_COOKED_1'],
+      [6, 'POTIONS_COOKED_2'],
+      [9, 'POTIONS_COOKED_3'],
+      [12, 'POTIONS_COOKED_4'],
+    ])
+  }
+
+  public static validatePiranhasKilled(): void {
+    Badges.validateTiers(Statistics.piranhasKilled, [[6, 'PIRANHAS']])
+  }
+
+  /**
+   * Called when an item is obtained, upgraded or identified -- the three ways
+   * its level can become known. An item whose level is still unknown does not
+   * count, however high it actually is.
+   */
+  public static validateItemLevelAquired(item: Item): void {
+    if (!item.levelKnown) {
+      return
+    }
+
+    Badges.validateTiers(item.getLevel(), [
+      [3, 'ITEM_LEVEL_1'],
+      [6, 'ITEM_LEVEL_2'],
+      [9, 'ITEM_LEVEL_3'],
+      [12, 'ITEM_LEVEL_4'],
+    ])
+  }
+
+  /**
+   * The four "all X identified" badges, and the super badge over them.
+   *
+   * Each is checked while the hero is alive, so that a death that reveals
+   * everything does not award them. The kinds come through `late`: they are
+   * Items, and this module sits under them.
+   */
+  private static validateAllIdentified(badge: Badge, allKnown: boolean): void {
+    const hero = late.Dungeon.hero
+    if (hero !== null && hero.isAlive() && !Badges.local.has(badge) && allKnown) {
+      Badges.local.add(badge)
+      Badges.displayBadge(badge)
+
+      Badges.validateAllItemsIdentified()
+    }
+  }
+
+  public static validateAllPotionsIdentified(): void {
+    Badges.validateAllIdentified('ALL_POTIONS_IDENTIFIED', late.Potion.allKnown())
+  }
+
+  public static validateAllScrollsIdentified(): void {
+    Badges.validateAllIdentified('ALL_SCROLLS_IDENTIFIED', late.Scroll.allKnown())
+  }
+
+  public static validateAllRingsIdentified(): void {
+    Badges.validateAllIdentified('ALL_RINGS_IDENTIFIED', late.Ring.allKnown())
+  }
+
+  public static validateAllWandsIdentified(): void {
+    Badges.validateAllIdentified('ALL_WANDS_IDENTIFIED', late.Wand.allKnown())
+  }
+
+  public static validateAllItemsIdentified(): void {
+    const global = Badges.globalSet()
+    if (
+      !global.has('ALL_ITEMS_IDENTIFIED') &&
+      global.has('ALL_POTIONS_IDENTIFIED') &&
+      global.has('ALL_SCROLLS_IDENTIFIED') &&
+      global.has('ALL_RINGS_IDENTIFIED') &&
+      global.has('ALL_WANDS_IDENTIFIED')
+    ) {
+      Badges.displayBadge('ALL_ITEMS_IDENTIFIED')
+    }
+  }
+
+  /**
+   * The four ways to die badly. Each is unconditional -- reaching the call
+   * site *is* the condition -- and each then checks whether all four have now
+   * happened, which is the YASD super badge.
+   */
+  private static validateDeath(badge: Badge, yasd: boolean): void {
+    Badges.local.add(badge)
+    Badges.displayBadge(badge)
+
+    if (yasd) {
+      Badges.validateYASD()
+    }
+  }
+
+  public static validateDeathFromFire(): void {
+    Badges.validateDeath('DEATH_FROM_FIRE', true)
+  }
+
+  public static validateDeathFromPoison(): void {
+    Badges.validateDeath('DEATH_FROM_POISON', true)
+  }
+
+  public static validateDeathFromGas(): void {
+    Badges.validateDeath('DEATH_FROM_GAS', true)
+  }
+
+  public static validateDeathFromHunger(): void {
+    Badges.validateDeath('DEATH_FROM_HUNGER', true)
+  }
+
+  public static validateDeathFromGlyph(): void {
+    Badges.validateDeath('DEATH_FROM_GLYPH', false)
+  }
+
+  public static validateDeathFromFalling(): void {
+    Badges.validateDeath('DEATH_FROM_FALLING', false)
+  }
+
+  /** Yet Another Stupid Death: all four bad ends, across any number of runs. */
+  private static validateYASD(): void {
+    const global = Badges.globalSet()
+    if (
+      global.has('DEATH_FROM_FIRE') &&
+      global.has('DEATH_FROM_POISON') &&
+      global.has('DEATH_FROM_GAS') &&
+      global.has('DEATH_FROM_HUNGER')
+    ) {
+      Badges.local.add('YASD')
+      Badges.displayBadge('YASD')
+    }
+  }
+
+  private static readonly BOSS_BADGES: Readonly<Record<number, Badge>> = {
+    5: 'BOSS_SLAIN_1',
+    10: 'BOSS_SLAIN_2',
+    15: 'BOSS_SLAIN_3',
+    20: 'BOSS_SLAIN_4',
+  }
+
+  private static readonly FIRST_BOSS_BY_CLASS: Readonly<Record<HeroClass, Badge>> = {
+    WARRIOR: 'BOSS_SLAIN_1_WARRIOR',
+    MAGE: 'BOSS_SLAIN_1_MAGE',
+    ROGUE: 'BOSS_SLAIN_1_ROGUE',
+    HUNTRESS: 'BOSS_SLAIN_1_HUNTRESS',
+  }
+
+  /**
+   * The first boss is also tracked per class, and beating it with all four
+   * earns a super badge. Upstream does the same for the third boss per
+   * subclass; that half waits on the subclasses themselves.
+   */
+  public static validateBossSlain(): void {
+    const badge = Badges.BOSS_BADGES[late.Dungeon.depth]
+    if (badge === undefined) {
+      return
+    }
+
+    Badges.local.add(badge)
+    Badges.displayBadge(badge)
+
+    if (badge !== 'BOSS_SLAIN_1') {
+      if (badge === 'BOSS_SLAIN_3') {
+        skipped('Badges.validateBossSlain per-subclass badges (need the subclasses)')
+      }
+      return
+    }
+
+    const hero = late.Dungeon.hero
+    if (hero === null) {
+      return
+    }
+
+    const classBadge = Badges.FIRST_BOSS_BY_CLASS[hero.heroClass]
+    const global = Badges.globalSet()
+
+    Badges.local.add(classBadge)
+    if (!global.has(classBadge)) {
+      global.add(classBadge)
+      Badges.saveNeeded = true
+    }
+
+    if (
+      global.has('BOSS_SLAIN_1_WARRIOR') &&
+      global.has('BOSS_SLAIN_1_MAGE') &&
+      global.has('BOSS_SLAIN_1_ROGUE') &&
+      global.has('BOSS_SLAIN_1_HUNTRESS') &&
+      !global.has('BOSS_SLAIN_1_ALL_CLASSES')
+    ) {
+      Badges.displayBadge('BOSS_SLAIN_1_ALL_CLASSES')
+      global.add('BOSS_SLAIN_1_ALL_CLASSES')
+      Badges.saveNeeded = true
+    }
+  }
+
+  /** Awarded for learning what the ring does, not for owning one. */
+  private static validateRingKnown(badge: Badge, known: boolean): void {
+    if (!Badges.local.has(badge) && known) {
+      Badges.local.add(badge)
+      Badges.displayBadge(badge)
+    }
+  }
+
+  public static validateRingOfHaggler(): void {
+    Badges.validateRingKnown('RING_OF_HAGGLER', new late.RingOfHaggler().isKnown())
+  }
+
+  public static validateRingOfThorns(): void {
+    Badges.validateRingKnown('RING_OF_THORNS', new late.RingOfThorns().isKnown())
+  }
+
+  public static validateNoKilling(): void {
+    Badges.validateRingKnown('NO_MONSTERS_SLAIN', Statistics.completedWithNoKilling)
+  }
+
+  public static validateGrimWeapon(): void {
+    Badges.validateRingKnown('GRIM_WEAPON', true)
+  }
+
+  public static validateNightHunter(): void {
+    Badges.validateRingKnown('NIGHT_HUNTER', Statistics.nightHunt >= 15)
+  }
+
   public static validateGamesPlayed(): void {
     const total = late.Rankings.totalNumber
 

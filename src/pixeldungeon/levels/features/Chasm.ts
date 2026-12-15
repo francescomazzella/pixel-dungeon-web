@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { Badges } from '@/pixeldungeon/Badges'
 import { notPorted, skipped } from '@/java/notPorted'
 import { idiv } from '@/java/lang'
 import { Camera } from '@/watabou/noosa/Camera'
@@ -76,7 +77,7 @@ export class Chasm {
     skipped('Chasm.heroLand Cripple')
     hero.damage(Random.IntRange(idiv(hero.HT, 3), idiv(hero.HT, 2)), {
       onDeath(): void {
-        skipped('Chasm.heroLand Badges.validateDeathFromFalling')
+        Badges.validateDeathFromFalling()
 
         Dungeon.fail(Utils.format(ResultDescriptions.FALL, Dungeon.depth))
         GLog.n('You fell to death...')

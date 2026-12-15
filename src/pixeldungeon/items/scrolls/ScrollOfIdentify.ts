@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { registerClass } from '@/java/registry'
 import { skipped } from '@/java/notPorted'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -40,7 +41,7 @@ export class ScrollOfIdentify extends InventoryScroll {
     item.identify()
     GLog.i('It is ' + item)
 
-    skipped('ScrollOfIdentify Badges.validateItemLevelAquired')
+    Badges.validateItemLevelAquired(item)
   }
 
   public override desc(): string {

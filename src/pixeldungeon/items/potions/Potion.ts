@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import type { NoArgType } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -226,7 +227,7 @@ export class Potion extends Item {
       Potion.statusHandler().know(this)
     }
 
-    skipped('Potion.setKnown Badges.validateAllPotionsIdentified')
+    Badges.validateAllPotionsIdentified()
   }
 
   public override identify(): Item {

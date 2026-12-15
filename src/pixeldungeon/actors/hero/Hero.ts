@@ -24,6 +24,7 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Random } from '@/watabou/utils/Random'
 import { Flare } from '@/pixeldungeon/effects/Flare'
 import { Assets } from '@/pixeldungeon/Assets'
+import { Badges } from '@/pixeldungeon/Badges'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Chasm } from '@/pixeldungeon/levels/features/Chasm'
 import { Accuracy } from '@/pixeldungeon/items/rings/RingOfAccuracy'
@@ -718,7 +719,7 @@ export class Hero extends Char {
       this.sprite?.showStatus(CharSprite.POSITIVE, Hero.TXT_LEVEL_UP)
       Sample.INSTANCE.play(Assets.SND_LEVELUP)
 
-      skipped('Hero.earnExp Badges')
+      Badges.validateLevelReached()
     }
 
     if (this.subClass === 'WARLOCK') {

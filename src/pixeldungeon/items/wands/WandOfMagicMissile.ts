@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Badges } from '@/pixeldungeon/Badges'
 import { registerClass } from '@/java/registry'
 import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -124,7 +125,7 @@ export class WandOfMagicMissile extends Wand {
         item.upgrade()
         user.spendAndNext(WandOfMagicMissile.TIME_TO_DISENCHANT)
 
-        skipped('WandOfMagicMissile Badges.validateItemLevelAquired')
+        Badges.validateItemLevelAquired(item)
       } else {
         if (this.disenchantEquipped) {
           user.belongings.weapon = this
