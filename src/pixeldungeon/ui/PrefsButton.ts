@@ -20,7 +20,8 @@
 import type { Image } from '@/watabou/noosa/Image'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Button } from '@/watabou/noosa/ui/Button'
-import { skipped } from '@/java/notPorted'
+import { Game } from '@/watabou/noosa/Game'
+import { WndSettings } from '@/pixeldungeon/windows/WndSettings'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Icons } from './Icons'
 
@@ -59,6 +60,7 @@ export class PrefsButton extends Button {
   }
 
   protected override onClick(): void {
-    skipped('PrefsButton.onClick (needs WndSettings)')
+    // From the title there is no run to zoom, so the out-of-game shape.
+    Game.getScene()?.add(new WndSettings(false))
   }
 }

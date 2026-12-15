@@ -64,6 +64,10 @@ import type { Rankings } from './Rankings'
 import type { WndResurrect } from './windows/WndResurrect'
 import type { WndGame } from './windows/WndGame'
 import type { RankingsScene } from './scenes/RankingsScene'
+import type { BadgesScene } from './scenes/BadgesScene'
+import type { WndRanking } from './windows/WndRanking'
+import type { BadgeBanner } from './effects/BadgeBanner'
+import type { Badges } from './Badges'
 import type { InterlevelScene } from './scenes/InterlevelScene'
 import type { Level } from './levels/Level'
 import type { SewerLevel } from './levels/SewerLevel'
@@ -174,6 +178,13 @@ interface LateBound {
   WndGame: typeof WndGame
   /** WndGame goes to the rankings; the scene pulls in Archs and the windows. */
   RankingsScene: typeof RankingsScene
+  /** The title's Badges button; the scene reaches Badges and the windows. */
+  BadgesScene: typeof BadgesScene
+  /** A rankings row opens it; it loads a whole saved run back in. */
+  WndRanking: typeof WndRanking
+  /** PixelScene shows an earned badge; both sit above it. */
+  BadgeBanner: typeof BadgeBanner
+  Badges: typeof Badges
   /**
    * The buffs whose duration RingOfElements shortens sit far below the rings
    * in the import graph -- Char imports the buffs, and Ring imports Char. They
@@ -455,6 +466,18 @@ export const late: LateBound = {
   },
   get RankingsScene() {
     return need('RankingsScene')
+  },
+  get BadgesScene() {
+    return need('BadgesScene')
+  },
+  get WndRanking() {
+    return need('WndRanking')
+  },
+  get BadgeBanner() {
+    return need('BadgeBanner')
+  },
+  get Badges() {
+    return need('Badges')
   },
 }
 

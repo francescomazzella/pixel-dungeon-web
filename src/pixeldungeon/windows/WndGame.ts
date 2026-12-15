@@ -17,9 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { Game } from '@/watabou/noosa/Game'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
+import { WndSettings } from './WndSettings'
+import { WndChallenges } from './WndChallenges'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
@@ -59,7 +61,7 @@ export class WndGame extends Window {
       new (class extends RedButton {
         protected override onClick(): void {
           wnd.hide()
-          skipped('WndGame Settings (needs WndSettings)')
+          GameScene.show(new WndSettings(true))
         }
       })(WndGame.TXT_SETTINGS),
     )
@@ -69,7 +71,7 @@ export class WndGame extends Window {
         new (class extends RedButton {
           protected override onClick(): void {
             wnd.hide()
-            skipped('WndGame Challenges (needs WndChallenges)')
+            GameScene.show(new WndChallenges(Dungeon.challenges, false))
           }
         })(WndGame.TXT_CHALLEGES),
       )

@@ -35,6 +35,7 @@ import { PrefsButton } from '@/pixeldungeon/ui/PrefsButton'
 import { PixelScene } from './PixelScene'
 import { StartScene } from './StartScene'
 import { RankingsScene } from './RankingsScene'
+import { BadgesScene } from './BadgesScene'
 
 const TXT_PLAY = 'Play'
 const TXT_HIGHSCORES = 'Rankings'
@@ -79,7 +80,7 @@ export class TitleScene extends PixelScene {
     // rather than drawn wrong.
     skipped('TitleScene signs overlay (needs additive blending)')
 
-    const btnBadges = new DashboardItem(TXT_BADGES, 3, () => skipped('TitleScene Badges (needs BadgesScene)'))
+    const btnBadges = new DashboardItem(TXT_BADGES, 3, () => PixelDungeon.switchNoFade(BadgesScene))
     this.add(btnBadges)
 
     const btnAbout = new DashboardItem(TXT_ABOUT, 1, () => skipped('TitleScene About (needs AboutScene)'))

@@ -297,7 +297,10 @@ export class Game {
   }
 
   public static getScene(): Scene | null {
-    return Game.instance.scene
+    // `instance` is declared non-null but is only set once the game boots, and
+    // every caller already treats this as nullable. Upstream never sees the
+    // gap because Android always has an Activity; a headless run does.
+    return Game.instance?.scene ?? null
   }
 
   /** Upstream `step()`; renamed to avoid colliding with the `step` field. */

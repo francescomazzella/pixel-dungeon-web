@@ -19,7 +19,7 @@
 import { skipped } from '@/java/notPorted'
 import { FileNotFoundError, readFile, writeFile } from '@/java/files'
 import { Bundle } from '@/watabou/utils/Bundle'
-import { late } from './late'
+import { bindLate, late } from './late'
 import { GLog } from './utils/GLog'
 
 /** Upstream `Badges.Badge`: [description, image, meta], in declaration order — the order `filtered` sorts by. */
@@ -271,7 +271,9 @@ export class Badges {
       } else {
         GLog.h('New badge: %s', Badges.description(badge))
       }
-      skipped('Badges.displayBadge PixelScene.showBadge (needs BadgeBanner)')
+      // PixelScene comes through `late`: it is the base of every scene, and
+      // this module is reached from deep inside the actor graph.
+      late.PixelScene.showBadge(badge)
     }
   }
 
@@ -332,3 +334,5 @@ export class Badges {
     }
   }
 }
+
+bindLate('Badges', Badges)

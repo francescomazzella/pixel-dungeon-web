@@ -37,6 +37,7 @@ import { ExitButton } from '@/pixeldungeon/ui/ExitButton'
 import { Icons } from '@/pixeldungeon/ui/Icons'
 import { Window } from '@/pixeldungeon/ui/Window'
 import { WndError } from '@/pixeldungeon/windows/WndError'
+import { WndRanking } from '@/pixeldungeon/windows/WndRanking'
 import { PixelScene } from './PixelScene'
 import { TitleScene } from './TitleScene'
 
@@ -155,11 +156,9 @@ class RecordButton extends Button {
 
   protected override onClick(): void {
     if (this.rec.gameFile.length > 0) {
-      // WndRanking reads the whole saved run back and shows its stats, pack
-      // and badges. It needs BadgesList and ScrollPane, neither ported yet.
-      skipped('RankingsScene record details (needs WndRanking)')
-      this.parent?.add(new WndError(TXT_NO_INFO))
+      this.parent?.add(new WndRanking(this.rec.gameFile))
     } else {
+      // Upstream says the same for a run whose detail file has been dropped.
       this.parent?.add(new WndError(TXT_NO_INFO))
     }
   }

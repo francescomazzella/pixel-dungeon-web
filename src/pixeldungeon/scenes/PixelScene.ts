@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import { idiv, toInt } from '@/java/lang'
-import { notPorted } from '@/java/notPorted'
+import { notPorted as _notPorted } from '@/java/notPorted'
 import { gl } from '@/watabou/gl/context'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
 import { Touchscreen } from '@/watabou/input/Touchscreen'
@@ -25,12 +25,13 @@ import { BitmapTextMultiline } from '@/watabou/noosa/BitmapTextMultiline'
 import { Camera } from '@/watabou/noosa/Camera'
 import { ColorBlock } from '@/watabou/noosa/ColorBlock'
 import { Game } from '@/watabou/noosa/Game'
+import type { Badge } from '@/pixeldungeon/Badges'
 import { Scene } from '@/watabou/noosa/Scene'
 import type { Visual } from '@/watabou/noosa/Visual'
 import { BitmapCache } from '@/watabou/utils/BitmapCache'
 import { Assets } from '@/pixeldungeon/Assets'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 
 /**
  * Base of every game scene. Picks an integer zoom so the virtual screen is at
@@ -259,8 +260,23 @@ export class PixelScene extends Scene {
     this.add(new Fader(color, light))
   }
 
-  public static showBadge(badge: unknown): void {
-    notPorted('PixelScene.showBadge (needs Badges and BadgeBanner)')
+  /**
+   * The badge that swells out of the middle of the screen when one is earned.
+   *
+   * BadgeBanner comes through `late`: it reaches Speck and the Assets, and
+   * this scene is what the whole UI is built on.
+   */
+  public static showBadge(badge: Badge): void {
+    const scene = Game.getScene()
+    if (scene === null) {
+      return
+    }
+
+    const banner = late.BadgeBanner.show(late.Badges.image(badge))
+    banner.camera = PixelScene.uiCamera
+    banner.x = PixelScene.align(banner.camera, (banner.camera.width - banner.getWidth()) / 2)
+    banner.y = PixelScene.align(banner.camera, (banner.camera.height - banner.getHeight()) / 3)
+    scene.add(banner)
   }
 }
 

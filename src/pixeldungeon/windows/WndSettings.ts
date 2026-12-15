@@ -1,0 +1,214 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { toInt } from '@/java/lang'
+import { skipped } from '@/java/notPorted'
+import { Camera } from '@/watabou/noosa/Camera'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import { Assets } from '@/pixeldungeon/Assets'
+import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
+import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
+import { CheckBox } from '@/pixeldungeon/ui/CheckBox'
+import { RedButton } from '@/pixeldungeon/ui/RedButton'
+import { Toolbar } from '@/pixeldungeon/ui/Toolbar'
+import { Window } from '@/pixeldungeon/ui/Window'
+
+/**
+ * Settings, in two shapes. In a run it offers zoom, brightness and the second
+ * quickslot; from the title it offers the UI scale and the orientation.
+ */
+export class WndSettings extends Window {
+  private static readonly TXT_ZOOM_IN = '+'
+  private static readonly TXT_ZOOM_OUT = '-'
+  private static readonly TXT_ZOOM_DEFAULT = 'Default Zoom'
+
+  private static readonly TXT_SCALE_UP = 'Scale up UI'
+  private static readonly TXT_IMMERSIVE = 'Immersive mode'
+
+  private static readonly TXT_MUSIC = 'Music'
+  private static readonly TXT_SOUND = 'Sound FX'
+  private static readonly TXT_BRIGHTNESS = 'Brightness'
+  private static readonly TXT_QUICKSLOT = 'Second quickslot'
+
+  private static readonly TXT_SWITCH_PORT = 'Switch to portrait'
+  private static readonly TXT_SWITCH_LAND = 'Switch to landscape'
+
+  private static readonly WIDTH = 112
+  private static readonly BTN_HEIGHT = 20
+  private static readonly GAP = 2
+
+  private btnZoomOut: RedButton | null = null
+  private btnZoomIn: RedButton | null = null
+
+  constructor(inGame: boolean) {
+    super()
+
+    const wnd = this
+    let btnImmersive: CheckBox | null = null
+
+    if (inGame) {
+      const w = WndSettings.BTN_HEIGHT
+
+      this.btnZoomOut = new (class extends RedButton {
+        protected override onClick(): void {
+          wnd.zoom(Camera.main.zoom - 1)
+        }
+      })(WndSettings.TXT_ZOOM_OUT)
+      this.btnZoomOut.setRect(0, 0, w, WndSettings.BTN_HEIGHT)
+      this.add(this.btnZoomOut)
+
+      this.btnZoomIn = new (class extends RedButton {
+        protected override onClick(): void {
+          wnd.zoom(Camera.main.zoom + 1)
+        }
+      })(WndSettings.TXT_ZOOM_IN)
+      this.btnZoomIn.setRect(WndSettings.WIDTH - w, 0, w, WndSettings.BTN_HEIGHT)
+      this.add(this.btnZoomIn)
+
+      const btnDefault = new (class extends RedButton {
+        protected override onClick(): void {
+          wnd.zoom(PixelScene.defaultZoom)
+        }
+      })(WndSettings.TXT_ZOOM_DEFAULT)
+      btnDefault.setRect(
+        this.btnZoomOut.right(),
+        0,
+        WndSettings.WIDTH - this.btnZoomIn.getWidth() - this.btnZoomOut.getWidth(),
+        WndSettings.BTN_HEIGHT,
+      )
+      this.add(btnDefault)
+
+      this.updateEnabled()
+    } else {
+      const btnScaleUp = new (class extends CheckBox {
+        protected override onClick(): void {
+          super.onClick()
+          PixelDungeon.setScaleUp(this.checked())
+        }
+      })(WndSettings.TXT_SCALE_UP)
+      btnScaleUp.setRect(0, 0, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
+      btnScaleUp.setChecked(PixelDungeon.scaleUp())
+      this.add(btnScaleUp)
+
+      btnImmersive = new (class extends CheckBox {
+        protected override onClick(): void {
+          super.onClick()
+          skipped('WndSettings immersive mode (an Android-only window flag)')
+        }
+      })(WndSettings.TXT_IMMERSIVE)
+      btnImmersive.setRect(
+        0,
+        btnScaleUp.bottom() + WndSettings.GAP,
+        WndSettings.WIDTH,
+        WndSettings.BTN_HEIGHT,
+      )
+      // Upstream gates this on Android API 19; there is no such thing here, so
+      // the box is shown and disabled rather than quietly doing nothing.
+      btnImmersive.enable(false)
+      this.add(btnImmersive)
+    }
+
+    const btnMusic = new (class extends CheckBox {
+      protected override onClick(): void {
+        super.onClick()
+        PixelDungeon.setMusic(this.checked())
+      }
+    })(WndSettings.TXT_MUSIC)
+    btnMusic.setRect(
+      0,
+      (btnImmersive !== null ? btnImmersive.bottom() : WndSettings.BTN_HEIGHT) + WndSettings.GAP,
+      WndSettings.WIDTH,
+      WndSettings.BTN_HEIGHT,
+    )
+    btnMusic.setChecked(PixelDungeon.music())
+    this.add(btnMusic)
+
+    const btnSound = new (class extends CheckBox {
+      protected override onClick(): void {
+        super.onClick()
+        PixelDungeon.setSoundFx(this.checked())
+        Sample.INSTANCE.play(Assets.SND_CLICK)
+      }
+    })(WndSettings.TXT_SOUND)
+    btnSound.setRect(0, btnMusic.bottom() + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
+    btnSound.setChecked(PixelDungeon.soundFx())
+    this.add(btnSound)
+
+    if (inGame) {
+      const btnBrightness = new (class extends CheckBox {
+        protected override onClick(): void {
+          super.onClick()
+          PixelDungeon.setBrightness(this.checked())
+        }
+      })(WndSettings.TXT_BRIGHTNESS)
+      btnBrightness.setRect(0, btnSound.bottom() + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
+      btnBrightness.setChecked(PixelDungeon.brightness())
+      this.add(btnBrightness)
+
+      const btnQuickslot = new (class extends CheckBox {
+        protected override onClick(): void {
+          super.onClick()
+          Toolbar.setSecondQuickslot(this.checked())
+        }
+      })(WndSettings.TXT_QUICKSLOT)
+      btnQuickslot.setRect(
+        0,
+        btnBrightness.bottom() + WndSettings.GAP,
+        WndSettings.WIDTH,
+        WndSettings.BTN_HEIGHT,
+      )
+      btnQuickslot.setChecked(Toolbar.secondQuickslot())
+      this.add(btnQuickslot)
+
+      this.resize(WndSettings.WIDTH, toInt(btnQuickslot.bottom()))
+    } else {
+      const btnOrientation = new (class extends RedButton {
+        protected override onClick(): void {
+          PixelDungeon.setLandscape(!PixelDungeon.landscape())
+        }
+      })(WndSettings.orientationText())
+      btnOrientation.setRect(
+        0,
+        btnSound.bottom() + WndSettings.GAP,
+        WndSettings.WIDTH,
+        WndSettings.BTN_HEIGHT,
+      )
+      this.add(btnOrientation)
+
+      this.resize(WndSettings.WIDTH, toInt(btnOrientation.bottom()))
+    }
+  }
+
+  private zoom(value: number): void {
+    Camera.main.setZoom(value)
+    PixelDungeon.setZoom(toInt(value - PixelScene.defaultZoom))
+
+    this.updateEnabled()
+  }
+
+  private updateEnabled(): void {
+    const zoom = Camera.main.zoom
+    this.btnZoomIn?.enable(zoom < PixelScene.maxZoom)
+    this.btnZoomOut?.enable(zoom > PixelScene.minZoom)
+  }
+
+  private static orientationText(): string {
+    return PixelDungeon.landscape() ? WndSettings.TXT_SWITCH_PORT : WndSettings.TXT_SWITCH_LAND
+  }
+}
