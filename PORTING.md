@@ -270,6 +270,12 @@ collision -- its clock ticks once a frame -- and neither reaches it in play,
 where runs are minutes apart, so the naming is left as upstream has it and the
 test advances the clock instead.
 
+`WndChallenges` draws one checkbox per `Challenges.NAMES` entry and reads its
+bit out of `Challenges.MASKS` at the same index. Nothing checks that pairing at
+runtime, so a row added to one array and not the other would quietly tick the
+wrong challenge. `challenges.test.ts` pins it, along with the round trip
+through the single int the window builds and reads back.
+
 Not ported yet: `IntroScene`, the `Fireball` torches on the title banner, and
 `AboutScene` behind the fourth dashboard button.
 
@@ -662,7 +668,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 669 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 673 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
