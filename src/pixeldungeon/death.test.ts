@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/pixeldungeon/registry'
 import { readFile } from '@/java/files'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -48,6 +48,13 @@ function newGame(cl: HeroClass = 'WARRIOR'): Hero {
 /** The live rankings table, without TypeScript narrowing it to the null just set. */
 function table(): Record[] {
   return Rankings.records ?? []
+}
+
+/** Reads Dungeon.hero back without TypeScript narrowing it to the null just set. */
+function currentHero(): Hero {
+  const hero = Dungeon.hero
+  expect(hero).not.toBeNull()
+  return hero as Hero
 }
 
 /** readFile throws when the file is gone, so existence is asked for like this. */
@@ -348,5 +355,88 @@ describe('the rankings table', () => {
     expect(records[0].info).toBe('a good run')
     expect(records[1].info).toBe('a poor run')
     expect(records[0].score).toBeGreaterThan(records[1].score)
+  })
+})
+
+describe('the detail file behind a rankings row', () => {
+  // This is what WndRanking reads to fill its Stats and Items tabs. The window
+  // itself needs a GL context, but the load it depends on does not -- and the
+  // load is the part that can actually be wrong.
+  beforeEach(() => {
+    resetTable()
+    Statistics.goldCollected = 0
+    Statistics.deepestFloor = 1
+  })
+
+  it('is written alongside the record, and names the record', () => {
+    newGame('MAGE')
+    Dungeon.fail('killed by a sewer rat')
+
+    const rec = table()[0]
+    expect(rec.gameFile.length).toBeGreaterThan(0)
+    expect(saved(rec.gameFile)).toBe(true)
+  })
+
+  it('reads back the hero and the run that earned the record', () => {
+    const hero = newGame('MAGE')
+    hero.HP = hero.HT - 5
+    Statistics.goldCollected = 321
+    Statistics.deepestFloor = 3
+    Statistics.enemiesSlain = 17
+
+    Dungeon.fail('killed by a sewer rat')
+    const rec = table()[0]
+
+    // Throw the live run away, as switching to the rankings screen does.
+    Dungeon.hero = null
+    Statistics.goldCollected = 0
+    Statistics.enemiesSlain = 0
+
+    Dungeon.loadGameFile(rec.gameFile)
+
+    const back = currentHero()
+    expect(back.heroClass).toBe('MAGE')
+    expect(back.HP).toBe(hero.HT - 5)
+    expect(Statistics.goldCollected).toBe(321)
+    expect(Statistics.enemiesSlain).toBe(17)
+
+    // The Items tab reads these straight off the restored hero.
+    expect(back.belongings.weapon).not.toBeNull()
+    expect(back.belongings.armor).not.toBeNull()
+  })
+
+  it('is deleted with the record it belongs to when the table overflows', () => {
+    newGame()
+
+    // Seven runs into a six-row table: the worst of the first six is dropped,
+    // and its detail file has to go with it or the files pile up forever.
+    //
+    // The clock is advanced between runs because the detail file is named
+    // game_<millis>.dat, so runs submitted inside one millisecond would share
+    // a file. Upstream has the same collision -- its clock ticks once a frame
+    // -- and neither reaches it in play, where runs are minutes apart.
+    vi.useFakeTimers()
+    const files: string[] = []
+    try {
+      for (let i = 0; i < Rankings.TABLE_SIZE + 1; i++) {
+        vi.setSystemTime(new Date(1_700_000_000_000 + i * 1000))
+        Statistics.goldCollected = 1000 - i
+        Dungeon.fail(`run ${i}`)
+        files.push(table()[Rankings.lastRecord].gameFile)
+      }
+    } finally {
+      vi.useRealTimers()
+    }
+
+    expect(new Set(files).size).toBe(files.length)
+
+    const kept = new Set(table().map((r) => r.gameFile))
+    const dropped = files.filter((f) => !kept.has(f))
+
+    expect(dropped).toHaveLength(1)
+    expect(saved(dropped[0])).toBe(false)
+    for (const file of kept) {
+      expect(saved(file)).toBe(true)
+    }
   })
 })

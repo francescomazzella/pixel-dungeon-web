@@ -259,6 +259,17 @@ subtle logic all three new views sit on. `badges.test.ts` covers the tier
 collapse, the meta-badge split between the run list and the lifetime list, and
 the games-played tiers.
 
+`WndRanking`'s layout needs a GL context to test, but the load it depends on
+does not -- and the load is the part that can be wrong. `death.test.ts` covers
+the detail file directly: that one is written beside each record, that it reads
+back the hero and the statistics the Stats and Items tabs show, and that it is
+deleted along with the record the table drops. Writing that third test turned
+up a collision worth knowing about: the file is named `game_<millis>.dat`, so
+runs submitted inside one millisecond share a file. Upstream has the same
+collision -- its clock ticks once a frame -- and neither reaches it in play,
+where runs are minutes apart, so the naming is left as upstream has it and the
+test advances the clock instead.
+
 Not ported yet: `IntroScene`, the `Fireball` torches on the title banner, and
 `AboutScene` behind the fourth dashboard button.
 
@@ -651,7 +662,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 666 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 669 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
