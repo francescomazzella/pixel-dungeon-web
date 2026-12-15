@@ -65,6 +65,8 @@ import type { WndResurrect } from './windows/WndResurrect'
 import type { WndGame } from './windows/WndGame'
 import type { RankingsScene } from './scenes/RankingsScene'
 import type { BadgesScene } from './scenes/BadgesScene'
+import type { AboutScene } from './scenes/AboutScene'
+import type { IntroScene } from './scenes/IntroScene'
 import type { WndRanking } from './windows/WndRanking'
 import type { BadgeBanner } from './effects/BadgeBanner'
 import type { Badges } from './Badges'
@@ -182,6 +184,9 @@ interface LateBound {
   RankingsScene: typeof RankingsScene
   /** The title's Badges button; the scene reaches Badges and the windows. */
   BadgesScene: typeof BadgesScene
+  /** The title's About button, and the scroll before a hero's first descent. */
+  AboutScene: typeof AboutScene
+  IntroScene: typeof IntroScene
   /** A rankings row opens it; it loads a whole saved run back in. */
   WndRanking: typeof WndRanking
   /** PixelScene shows an earned badge; both sit above it. */
@@ -474,6 +479,12 @@ export const late: LateBound = {
   },
   get BadgesScene() {
     return need('BadgesScene')
+  },
+  get AboutScene() {
+    return need('AboutScene')
+  },
+  get IntroScene() {
+    return need('IntroScene')
   },
   get WndRanking() {
     return need('WndRanking')

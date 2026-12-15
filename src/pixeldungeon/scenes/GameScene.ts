@@ -52,6 +52,14 @@ import { PlantSprite } from '@/pixeldungeon/sprites/PlantSprite'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { Badges } from '@/pixeldungeon/Badges'
+import {
+  WndStory,
+  ID_SEWERS,
+  ID_PRISON,
+  ID_CAVES,
+  ID_METROPOLIS,
+  ID_HALLS,
+} from '@/pixeldungeon/windows/WndStory'
 import { FogOfWar } from '@/pixeldungeon/FogOfWar'
 import { Level } from '@/pixeldungeon/levels/Level'
 import type { RegularLevel } from '@/pixeldungeon/levels/RegularLevel'
@@ -257,9 +265,24 @@ export class GameScene extends PixelScene {
         Chasm.heroLand()
         break
       case 'DESCEND':
-        // Upstream also opens the chapter's story window on the first floor
-        // of each region; WndStory is not ported.
-        skipped('GameScene.create WndStory chapters')
+        // The region's card, shown the first time the hero reaches its top floor.
+        switch (Dungeon.depth) {
+          case 1:
+            WndStory.showChapter(ID_SEWERS)
+            break
+          case 6:
+            WndStory.showChapter(ID_PRISON)
+            break
+          case 11:
+            WndStory.showChapter(ID_CAVES)
+            break
+          case 16:
+            WndStory.showChapter(ID_METROPOLIS)
+            break
+          case 22:
+            WndStory.showChapter(ID_HALLS)
+            break
+        }
         // Depth 22 is the last floor, where the rule no longer applies.
         if (Dungeon.hero?.isAlive() === true && Dungeon.depth !== 22) {
           Badges.validateNoKilling()

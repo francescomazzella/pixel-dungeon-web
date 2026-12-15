@@ -103,6 +103,8 @@ const PRELOAD = [
   // The badge sheet and the padlock that stands in for one not yet earned.
   Assets.BADGES,
   Assets.LOCKED,
+  // The title's torches.
+  Assets.FIREBALL,
   Assets.ICONS,
   Assets.CHROME,
   Assets.BUFFS_SMALL,

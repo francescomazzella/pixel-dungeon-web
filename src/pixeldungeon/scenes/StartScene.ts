@@ -46,6 +46,7 @@ import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { InterlevelScene } from './InterlevelScene'
 import { PixelScene } from './PixelScene'
+import { IntroScene } from './IntroScene'
 
 const BUTTON_HEIGHT = 24
 const GAP = 2
@@ -282,13 +283,13 @@ export class StartScene extends PixelScene {
     Dungeon.hero = null
     InterlevelScene.mode = 'DESCEND'
 
-    // Upstream shows IntroScene on the very first run; it is not ported, so
-    // every run goes straight down.
+    // The intro scroll is shown once ever, before the first descent.
     if (PixelDungeon.intro()) {
       PixelDungeon.setIntro(false)
-      skipped('StartScene.startNewGame IntroScene')
+      Game.switchScene(IntroScene)
+    } else {
+      Game.switchScene(InterlevelScene)
     }
-    Game.switchScene(InterlevelScene)
   }
 
   protected override onBackPressed(): void {

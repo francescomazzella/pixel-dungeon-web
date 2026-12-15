@@ -21,12 +21,14 @@ import { skipped } from '@/java/notPorted'
 import { BitmapText } from '@/watabou/noosa/BitmapText'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
-import { Image } from '@/watabou/noosa/Image'
 import { Music } from '@/watabou/noosa/audio/Music'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Button } from '@/watabou/noosa/ui/Button'
 import { Assets } from '@/pixeldungeon/Assets'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
+import { gl } from '@/watabou/gl/context'
+import { Image } from '@/watabou/noosa/Image'
+import { Fireball } from '@/pixeldungeon/effects/Fireball'
 import { BannerSprites } from '@/pixeldungeon/effects/BannerSprites'
 import { bindLate } from '@/pixeldungeon/late'
 import { Archs } from '@/pixeldungeon/ui/Archs'
@@ -36,6 +38,7 @@ import { PixelScene } from './PixelScene'
 import { StartScene } from './StartScene'
 import { RankingsScene } from './RankingsScene'
 import { BadgesScene } from './BadgesScene'
+import { AboutScene } from './AboutScene'
 
 const TXT_PLAY = 'Play'
 const TXT_HIGHSCORES = 'Rankings'
@@ -72,18 +75,34 @@ export class TitleScene extends PixelScene {
     title.x = (w - title.getWidth()) / 2
     title.y = (h - height) / 2
 
-    // Upstream sets a torch burning at each top corner of the banner.
-    skipped('TitleScene.placeTorch (needs Fireball)')
+    this.placeTorch(title.x + 18, title.y + 20)
+    this.placeTorch(title.x + title.getWidth() - 18, title.y + 20)
 
-    // Upstream also overlays PIXEL_DUNGEON_SIGNS, pulsing with an additive
-    // blend. The blend mode is not exposed here, so the signs are left off
-    // rather than drawn wrong.
-    skipped('TitleScene signs overlay (needs additive blending)')
+    // The runes over the banner, breathing in and out. Drawn additively so
+    // they glow through the letters rather than covering them.
+    const signs = new (class extends Image {
+      private elapsed = 0
+
+      public override update(): void {
+        super.update()
+        this.am = Math.sin(-(this.elapsed += Game.elapsed))
+      }
+
+      public override draw(): void {
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE)
+        super.draw()
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+      }
+    })()
+    signs.copy(BannerSprites.get('PIXEL_DUNGEON_SIGNS'))
+    signs.x = title.x
+    signs.y = title.y
+    this.add(signs)
 
     const btnBadges = new DashboardItem(TXT_BADGES, 3, () => PixelDungeon.switchNoFade(BadgesScene))
     this.add(btnBadges)
 
-    const btnAbout = new DashboardItem(TXT_ABOUT, 1, () => skipped('TitleScene About (needs AboutScene)'))
+    const btnAbout = new DashboardItem(TXT_ABOUT, 1, () => PixelDungeon.switchNoFade(AboutScene))
     this.add(btnAbout)
 
     const btnPlay = new DashboardItem(TXT_PLAY, 0, () => {
@@ -123,6 +142,12 @@ export class TitleScene extends PixelScene {
     this.add(btnExit)
 
     this.fadeIn()
+  }
+
+  private placeTorch(x: number, y: number): void {
+    const fb = new Fireball()
+    fb.setPos(x, y)
+    this.add(fb)
   }
 }
 
