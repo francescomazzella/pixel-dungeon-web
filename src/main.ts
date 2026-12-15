@@ -105,6 +105,13 @@ const PRELOAD = [
   Assets.LOCKED,
   // The title's torches.
   Assets.FIREBALL,
+  // The Prison: its tiles, and the four things that live there.
+  Assets.TILES_PRISON,
+  Assets.WATER_PRISON,
+  Assets.SHAMAN,
+  Assets.BAT,
+  Assets.BRUTE,
+  Assets.TENGU,
   Assets.ICONS,
   Assets.CHROME,
   Assets.BUFFS_SMALL,

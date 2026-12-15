@@ -85,7 +85,7 @@ of them.
 | `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic, paralytic and confusion gas, fire, freezing                                                                                |
 | `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and nineteen buffs, hunger, regeneration, barkskin and ooze among them                                                                        |
 | `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                                       |
-| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the whole Sewers bestiary: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, Goo; the special rooms' Mimic, Wraith, Statue and Piranha                     |
+| `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the Sewers and Prison bestiaries: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, Goo, Shaman, Bat, Brute, Tengu; Mimic, Wraith, Statue, Piranha         |
 | `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
 | `items`                     |    18 | 3,144 |   ◐    | Item, Heap (mimics, tombs, the skeleton curse and dew), Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler, Dewdrop, DewVial, Ankh                 |
 | `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                                                     |
@@ -102,7 +102,7 @@ of them.
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
 | `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                                              |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, prizes, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel                                                      |
+| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, prizes, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel, PrisonLevel, PrisonBossLevel                        |
 | `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (dew and leaves; the seed needs the plants), Chasm (falling; jumping needs its window)                                                          |
 | `levels/painters`           |    25 | 2,181 |   ◐    | 17 of 25: the six core painters, plus WeakFloor, Pit, Crypt, Pool, Library, Treasury, Traps, Storage, Statue and Vault                                          |
 | `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects                                                                 |
@@ -216,6 +216,39 @@ of them.
   mimic, tomb and skeleton-curse branches. With them the iron and golden keys
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
+
+**Milestone reached (2026-12-15): the dungeon is twice as deep.**
+Until now the game stopped at depth 5: `Dungeon.newLevel` threw past the Sewers.
+The Prison is in -- `PrisonLevel` for depths 6-9, `PrisonBossLevel` for 10 --
+with the four things that live there (`Shaman`, `Bat`, `Brute`, `Tengu`), their
+sprites, `LightningTrap` and `SparkParticle`, and the Bestiary rows that spawn
+them. A run now goes from the sewer grates to Tengu's arena.
+
+**The arena is the interesting part.** Walking into the exit room seals it with
+a locked door and wakes Tengu in the same breath; he is not placed at
+generation, so the floor is empty until the hero crosses the threshold. The
+door opens again only when his skeleton key hits the ground, which
+`PrisonBossLevel.drop` watches for.
+
+Deliberately left out, each marked at its call site: the `Lightning` bolt the
+shaman throws (the effect is unported, the damage still lands), the shuriken
+Tengu throws (needs `MissileSprite` and the missile weapons), the
+`TomeOfMastery` he drops (needs the subclasses), and the Wandmaker quest. The
+wall torches are ported as terrain but have no visual: `Level.addVisuals` still
+has no caller.
+
+**One upstream bug kept.** `PrisonBossLevel` stores its key-dropped flag under
+`"droppped"`, with three p's. Copied as-is -- fixing it would make saves written
+by this port unreadable by upstream, which is the one thing the save format is
+supposed to guarantee.
+
+Verified in-browser: depth 6 builds a real prison -- blue stone, dark water,
+blood stains, a sign in the entrance room -- and the Prison chapter card shows
+on arrival. The bestiary fields skeletons, a thief and a swarm there. Depth 10
+builds the arena: one locked door, sixteen dead traps, an iron key in the
+anteroom and nothing alive. Stepping inside spawns Tengu at 120/120 already
+hunting; killing him drops the skeleton key and the locked door becomes an
+ordinary one.
 
 **Milestone reached (2026-12-15): the title screen is finished, and so is the
 dashboard.** `AboutScene` fills the fourth button, `IntroScene` and `WndStory`
@@ -734,7 +767,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 684 tests, ~5s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 720 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

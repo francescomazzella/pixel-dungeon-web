@@ -173,6 +173,8 @@ import './items/weapon/melee/WarHammer'
 import './levels/Room'
 import './levels/SewerBossLevel'
 import './levels/SewerLevel'
+import './levels/PrisonLevel'
+import './levels/PrisonBossLevel'
 
 // The plants come last. Seed extends Item and Plant needs Buff, so they have
 // to be evaluated after the item and actor graphs are already built; loading

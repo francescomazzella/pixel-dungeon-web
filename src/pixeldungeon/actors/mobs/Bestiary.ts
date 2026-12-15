@@ -22,6 +22,10 @@ import { bindLate } from '@/pixeldungeon/late'
 import type { Char } from '../Char'
 import { Crab } from './Crab'
 import { Goo } from './Goo'
+import { Shaman } from './Shaman'
+import { Bat } from './Bat'
+import { Brute } from './Brute'
+import { Tengu } from './Tengu'
 import { Skeleton } from './Skeleton'
 import { Swarm } from './Swarm'
 import { Thief } from './Thief'
@@ -92,8 +96,47 @@ export class Bestiary {
       case 5:
         entries = [[1, Goo]]
         break
+      case 6:
+        entries = [
+          [4, Skeleton],
+          [2, Thief],
+          [1, Swarm],
+          [0.2, Shaman],
+        ]
+        break
+      case 7:
+        entries = [
+          [3, Skeleton],
+          [1, Shaman],
+          [1, Thief],
+          [1, Swarm],
+        ]
+        break
+      case 8:
+        entries = [
+          [3, Skeleton],
+          [2, Shaman],
+          [1, Gnoll],
+          [1, Thief],
+          [1, Swarm],
+          [0.02, Bat],
+        ]
+        break
+      case 9:
+        entries = [
+          [3, Skeleton],
+          [3, Shaman],
+          [1, Thief],
+          [1, Swarm],
+          [0.02, Bat],
+          [0.01, Brute],
+        ]
+        break
+      case 10:
+        entries = [[1, Tengu]]
+        break
       default:
-        notPorted(`Bestiary.mobClass for depth ${depth} (only the Sewers are ported)`)
+        notPorted(`Bestiary.mobClass for depth ${depth} (the Sewers and the Prison are ported)`)
     }
 
     const available = entries.filter((e) => e[1] !== null)

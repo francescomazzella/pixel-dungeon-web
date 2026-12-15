@@ -76,6 +76,8 @@ import type { InterlevelScene } from './scenes/InterlevelScene'
 import type { Level } from './levels/Level'
 import type { SewerLevel } from './levels/SewerLevel'
 import type { SewerBossLevel } from './levels/SewerBossLevel'
+import type { PrisonLevel } from './levels/PrisonLevel'
+import type { PrisonBossLevel } from './levels/PrisonBossLevel'
 import type { ScrollOfPsionicBlast } from './items/scrolls/ScrollOfPsionicBlast'
 import type { Traps } from './levels/traps/Traps'
 import type { Hero } from './actors/hero/Hero'
@@ -243,6 +245,8 @@ interface LateBound {
    * rooms, which are downstream of Dungeon.
    */
   SewerLevel: typeof SewerLevel
+  PrisonLevel: typeof PrisonLevel
+  PrisonBossLevel: typeof PrisonBossLevel
   SewerBossLevel: typeof SewerBossLevel
   /** Goo resists it; Bestiary imports every mob, and the scroll reaches the buffs. */
   ScrollOfPsionicBlast: typeof ScrollOfPsionicBlast
@@ -416,6 +420,12 @@ export const late: LateBound = {
   },
   get SewerLevel() {
     return need('SewerLevel')
+  },
+  get PrisonLevel() {
+    return need('PrisonLevel')
+  },
+  get PrisonBossLevel() {
+    return need('PrisonBossLevel')
   },
   get SewerBossLevel() {
     return need('SewerBossLevel')
