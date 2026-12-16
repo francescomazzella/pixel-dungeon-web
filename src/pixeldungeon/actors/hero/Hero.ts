@@ -25,6 +25,7 @@ import { Random } from '@/watabou/utils/Random'
 import { Flare } from '@/pixeldungeon/effects/Flare'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Badges } from '@/pixeldungeon/Badges'
+import { CheckedCell } from '@/pixeldungeon/effects/CheckedCell'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Chasm } from '@/pixeldungeon/levels/features/Chasm'
 import { Accuracy } from '@/pixeldungeon/items/rings/RingOfAccuracy'
@@ -989,7 +990,7 @@ export class Hero extends Char {
       for (let x = ax, p = ax + y * Level.WIDTH; x <= bx; x++, p++) {
         if (Dungeon.visible[p]) {
           if (intentional) {
-            skipped('Hero.search CheckedCell effect')
+            GameScene.effect(new CheckedCell(p))
           }
 
           if (Level.secret[p] && (intentional || Random.Float() < level)) {

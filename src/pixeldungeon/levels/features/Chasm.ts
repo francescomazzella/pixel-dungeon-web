@@ -87,7 +87,6 @@ export class Chasm {
 
   /** A mob that walks into a chasm spins away and is gone. */
   public static mobFall(mob: Mob): void {
-    skipped('Chasm.mobFall damage and Wound effect')
     mob.destroy()
     ;(mob.sprite as MobSprite | null)?.fall()
   }

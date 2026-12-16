@@ -15,8 +15,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { Splash } from '@/pixeldungeon/effects/Splash'
+import { Alert, EmoIcon, Sleep } from '@/pixeldungeon/effects/EmoIcon'
+import { IceBlock } from '@/pixeldungeon/effects/IceBlock'
+import { TorchHalo } from '@/pixeldungeon/effects/TorchHalo'
 import { idiv } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
+import { Utils } from '@/pixeldungeon/utils/Utils'
 import type { Emitter } from '@/watabou/noosa/particles/Emitter'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Game } from '@/watabou/noosa/Game'
@@ -115,7 +120,24 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
   }
 
   public showStatus(color: number, text: string, ...args: unknown[]): void {
-    skipped('CharSprite.showStatus (FloatingText)')
+    if (!this.visible) {
+      return
+    }
+
+    const line = args.length > 0 ? Utils.format(text, ...args) : text
+
+    // FloatingText comes through `late`: it is built on GameScene, which this
+    // sprite sits well below.
+    const FloatingText = late.FloatingText
+    const x = this.x + this.width * 0.5
+
+    if (this.ch !== null) {
+      // Keyed on the character, so several numbers at once stack rather than
+      // landing on top of one another.
+      FloatingText.showKeyed(x, this.y, this.ch.pos, line, color)
+    } else {
+      FloatingText.show(x, this.y, line, color)
+    }
   }
 
   public idle(): void {
@@ -135,7 +157,7 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
     this.turnTo(from, to)
 
     if (this.visible && late.Level.water[from] && this.ch !== null && !this.ch.flying) {
-      skipped('CharSprite.move water ripple (GameScene.ripple)')
+      late.GameScene.ripple(from)
     }
 
     this.ch?.onMotionComplete()
@@ -198,7 +220,7 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
     this.sleeping = false
     this.play(this.dieAnim)
 
-    skipped('CharSprite.die emo icon')
+    this.emo?.killAndErase()
   }
 
   public emitter(): Emitter | null {
@@ -220,11 +242,18 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
   }
 
   public burst(color: number, n: number): void {
-    skipped('CharSprite.burst (Splash)')
+    if (this.visible) {
+      Splash.at(this.center(), color, n)
+    }
   }
 
   public bloodBurstA(from: PointF, damage: number): void {
-    skipped('CharSprite.bloodBurstA (Splash)')
+    if (this.visible && this.ch !== null) {
+      const c = this.center()
+      // More blood for a deeper wound, capped at nine droplets.
+      const n = Math.min(Math.trunc(9 * Math.sqrt(damage / this.ch.HT)), 9)
+      Splash.atCone(c, PointF.angle(from, c), Math.PI / 2, this.blood(), n)
+    }
   }
 
   public blood(): number {
@@ -265,11 +294,12 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
         this.paused = true
         break
       case 'FROZEN':
-        skipped('CharSprite.add(FROZEN) IceBlock')
+        this.iceBlock = IceBlock.freeze(this)
         this.paused = true
         break
       case 'ILLUMINATED':
-        skipped('CharSprite.add(ILLUMINATED) TorchHalo')
+        this.halo = new TorchHalo(this)
+        late.GameScene.effect(this.halo)
         break
     }
   }
@@ -295,9 +325,15 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
         this.paused = false
         break
       case 'FROZEN':
+        if (this.iceBlock !== null) {
+          this.iceBlock.melt()
+          this.iceBlock = null
+        }
         this.paused = false
         break
       case 'ILLUMINATED':
+        // The halo erases itself once it has shrunk away.
+        this.halo?.putOut()
         break
     }
   }
@@ -326,17 +362,39 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
     }
   }
 
+  private emo: EmoIcon | null = null
+  private iceBlock: IceBlock | null = null
+  private halo: TorchHalo | null = null
+
   public showSleep(): void {
-    skipped('CharSprite.showSleep (EmoIcon)')
+    if (this.emo instanceof Sleep) {
+      return
+    }
+    this.emo?.killAndErase()
+    this.emo = new Sleep(this)
   }
 
-  public hideSleep(): void {}
+  public hideSleep(): void {
+    if (this.emo instanceof Sleep) {
+      this.emo.killAndErase()
+      this.emo = null
+    }
+  }
 
   public showAlert(): void {
-    skipped('CharSprite.showAlert (EmoIcon)')
+    if (this.emo instanceof Alert) {
+      return
+    }
+    this.emo?.killAndErase()
+    this.emo = new Alert(this)
   }
 
-  public hideAlert(): void {}
+  public hideAlert(): void {
+    if (this.emo instanceof Alert) {
+      this.emo.killAndErase()
+      this.emo = null
+    }
+  }
 
   /**
    * Upstream overloads `onComplete( Tweener )` and `onComplete( Animation )` to
@@ -347,7 +405,7 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
     if (arg instanceof Tweener) {
       if (arg === this.jumpTweener) {
         if (this.visible && this.ch !== null && late.Level.water[this.ch.pos] && !this.ch.flying) {
-          skipped('CharSprite jump landing ripple (GameScene.ripple)')
+          late.GameScene.ripple(this.ch.pos)
         }
         if (this.jumpCallback !== null) {
           this.jumpCallback.call()

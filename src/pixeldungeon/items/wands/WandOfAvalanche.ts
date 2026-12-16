@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { registerClass } from '@/java/registry'
 import { skipped } from '@/java/notPorted'
 import { idiv, INT_MAX } from '@/java/lang'
@@ -91,9 +92,7 @@ export class WandOfAvalanche extends Wand {
         if (Dungeon.visible[i]) {
           CellEmitter.get(i)?.start(Speck.factory(Speck.ROCK), 0.07, 3 + (size - d))
           if (Level.water[i]) {
-            // Upstream splashes the water it lands in; GameScene.ripple needs
-            // the Ripple effect, which needs the Effects sheet. Neither is ported.
-            skipped('WandOfAvalanche GameScene.ripple (needs Ripple)')
+            GameScene.ripple(i)
           }
           if (shake < size - d) {
             shake = size - d

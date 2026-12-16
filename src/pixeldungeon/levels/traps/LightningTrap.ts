@@ -16,7 +16,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { idiv } from '@/java/lang'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Random } from '@/watabou/utils/Random'
@@ -24,6 +23,8 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
+import { Lightning } from '@/pixeldungeon/effects/Lightning'
+import { Level } from '@/pixeldungeon/levels/Level'
 import { SparkParticle } from '@/pixeldungeon/effects/particles/SparkParticle'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
@@ -54,9 +55,12 @@ export class LightningTrap {
         }
       }
 
-      // Upstream draws two crossed Lightning bolts through the cell; the
-      // effect is not ported, so only the sparks show.
-      skipped('LightningTrap.trigger Lightning bolts')
+      // Two bolts crossed through the cell, one vertical and one horizontal.
+      const parent = ch.sprite?.parent
+      if (parent !== null && parent !== undefined) {
+        parent.add(new Lightning([pos - Level.WIDTH, pos + Level.WIDTH], 2, null))
+        parent.add(new Lightning([pos - 1, pos + 1], 2, null))
+      }
     }
 
     CellEmitter.center(pos)?.burst(SparkParticle.FACTORY, Random.IntRange(3, 4))

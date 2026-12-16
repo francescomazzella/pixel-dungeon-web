@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { late } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
@@ -56,7 +57,7 @@ export class TenguSprite extends MobSprite {
     this.isMoving = true
 
     if (Level.water[to]) {
-      skipped('TenguSprite.move ripple (GameScene.ripple)')
+      late.GameScene.ripple(to)
     }
 
     this.ch?.onMotionComplete()

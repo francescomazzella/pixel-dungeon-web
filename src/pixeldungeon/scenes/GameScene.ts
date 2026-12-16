@@ -43,6 +43,8 @@ import type { Window } from '@/pixeldungeon/ui/Window'
 import { WndBag, type WndBagListener, type WndBagMode } from '@/pixeldungeon/windows/WndBag'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { Assets } from '@/pixeldungeon/Assets'
+import type { FloatingText } from '@/pixeldungeon/effects/FloatingText'
+import type { Ripple } from '@/pixeldungeon/effects/Ripple'
 import { Banner } from '@/pixeldungeon/ui/Banner'
 import { Flare } from '@/pixeldungeon/effects/Flare'
 import { BannerSprites } from '@/pixeldungeon/effects/BannerSprites'
@@ -548,6 +550,16 @@ export class GameScene extends PixelScene {
     GameScene.scene?.fadeIn((0xff000000 | color) >>> 0, true)
   }
 
+  /**
+   * A pooled FloatingText for the damage numbers.
+   *
+   * FloatingText comes through `late`: it is built on this scene's own status
+   * group, and importing it here would be a plain two-way cycle.
+   */
+  public static status(): FloatingText | null {
+    return (GameScene.scene?.statuses.recycle(late.FloatingText) as FloatingText | undefined) ?? null
+  }
+
   public static spellSprite(): SpellSprite | null {
     return (GameScene.scene?.spells.recycle(SpellSprite) as SpellSprite | undefined) ?? null
   }
@@ -557,6 +569,17 @@ export class GameScene extends PixelScene {
   }
 
   /** A pooled emitter for one effect; it kills itself once its particles are gone. */
+  /**
+   * A pooled Ripple on the terrain layer, so it sits under everything.
+   *
+   * Ripple comes through `late` for the same reason FloatingText does.
+   */
+  public static ripple(pos: number): Ripple | null {
+    const ripple = GameScene.scene?.ripples.recycle(late.Ripple) as Ripple | undefined
+    ripple?.reset(pos)
+    return ripple ?? null
+  }
+
   public static emitter(): Emitter | null {
     const scene = GameScene.scene
     if (scene !== null) {

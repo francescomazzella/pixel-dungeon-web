@@ -185,7 +185,7 @@ export class ItemSprite extends MovieClip {
         let water = late.Level.water[heap.pos]
 
         if (water) {
-          skipped('ItemSprite.update landing ripple (GameScene.ripple)')
+          late.GameScene.ripple(heap.pos)
         } else {
           const cell = late.Dungeon.level.map[heap.pos]
           water = cell === Terrain.WELL || cell === Terrain.ALCHEMY

@@ -218,7 +218,7 @@ export class SewerBossLevel extends RegularLevel {
     if (this.entrance !== 0) {
       Level.set(this.entrance, Terrain.WATER_TILES)
       GameScene.updateMapCell(this.entrance)
-      skipped('SewerBossLevel.seal GameScene.ripple')
+      GameScene.ripple(this.entrance)
 
       this.stairs = this.entrance
       this.entrance = 0

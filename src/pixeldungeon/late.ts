@@ -69,6 +69,8 @@ import type { AboutScene } from './scenes/AboutScene'
 import type { IntroScene } from './scenes/IntroScene'
 import type { WndRanking } from './windows/WndRanking'
 import type { BadgeBanner } from './effects/BadgeBanner'
+import type { FloatingText } from './effects/FloatingText'
+import type { Ripple } from './effects/Ripple'
 import type { Badges } from './Badges'
 import type { RingOfHaggler } from './items/rings/RingOfHaggler'
 import type { RingOfThorns } from './items/rings/RingOfThorns'
@@ -193,6 +195,10 @@ interface LateBound {
   WndRanking: typeof WndRanking
   /** PixelScene shows an earned badge; both sit above it. */
   BadgeBanner: typeof BadgeBanner
+  /** GameScene pools these for the damage numbers; it builds them. */
+  FloatingText: typeof FloatingText
+  /** GameScene pools these on its terrain layer. */
+  Ripple: typeof Ripple
   Badges: typeof Badges
   /** Badges asks whether these two rings are known yet; both are Items. */
   RingOfHaggler: typeof RingOfHaggler
@@ -502,6 +508,12 @@ export const late: LateBound = {
   get BadgeBanner() {
     return need('BadgeBanner')
   },
+  get FloatingText() {
+    return need('FloatingText')
+  },
+  get Ripple() {
+    return need('Ripple')
+  },
   get Badges() {
     return need('Badges')
   },
@@ -523,6 +535,16 @@ export const late: LateBound = {
  */
 export function optionalLate<K extends keyof LateBound>(name: K): LateBound[K] | null {
   return (bound[name] as LateBound[K] | undefined) ?? null
+}
+
+/**
+ * The names bound so far. Only for the test that checks the registry barrel
+ * loads every module something reaches through here -- a name declared on
+ * LateBound but never bound throws the first time the game asks for it, which
+ * no test notices until a sprite is on screen.
+ */
+export function boundLateNames(): string[] {
+  return Object.keys(bound).sort()
 }
 
 export function bindLate<K extends keyof LateBound>(name: K, value: LateBound[K]): void {

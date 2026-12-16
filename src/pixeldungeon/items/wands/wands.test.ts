@@ -33,6 +33,7 @@ import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Rat } from '@/pixeldungeon/actors/mobs/Rat'
 import { Item } from '@/pixeldungeon/items/Item'
 import { Level } from '@/pixeldungeon/levels/Level'
+import type { Callback } from '@/watabou/utils/misc'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
 import { Wand } from './Wand'
@@ -40,6 +41,7 @@ import { WandKinds } from './WandKinds'
 import { WandOfAmok } from './WandOfAmok'
 import { WandOfFirebolt } from './WandOfFirebolt'
 import { WandOfLightning } from './WandOfLightning'
+import { WandOfFlock } from './WandOfFlock'
 import { WandOfMagicMissile } from './WandOfMagicMissile'
 import { WandOfPoison } from './WandOfPoison'
 import { WandOfSlowness } from './WandOfSlowness'
@@ -86,6 +88,19 @@ function zap(wand: Wand, hero: Hero, target: number): void {
   ;(Item as unknown as { curUser: Hero; curItem: Item }).curItem = wand
   const cell = Ballistica.cast(hero.pos, target, true, (wand as unknown as { hitChars: boolean }).hitChars)
   ;(wand as unknown as { onZap(c: number): void }).onZap(cell)
+}
+
+/**
+ * The same, for a wand that does its work in `fx` rather than `onZap` -- the
+ * wand of lightning traces its arc as the bolt is drawn. Headless there is no
+ * sprite to hang the bolt on, so the Lightning is never built and its callback
+ * never fires; the damage is dealt before either, which is what is asserted.
+ */
+function zapFx(wand: Wand, hero: Hero, target: number): void {
+  ;(Item as unknown as { curUser: Hero; curItem: Item }).curUser = hero
+  ;(Item as unknown as { curUser: Hero; curItem: Item }).curItem = wand
+  const cell = Ballistica.cast(hero.pos, target, true, (wand as unknown as { hitChars: boolean }).hitChars)
+  ;(wand as unknown as { fx(c: number, cb: Callback): void }).fx(cell, { call: () => {} })
 }
 
 /** A cell the hero can shoot at: passable, in line, and not the hero's own. */
@@ -297,14 +312,53 @@ describe('zapping', () => {
 
 describe('the wands with no ported effect', () => {
   it('still take a wood, so the others keep theirs', () => {
-    expect(WandKinds.all()).toContain(WandOfLightning)
-    expect(new WandOfLightning().getName()).toMatch(/ wand$/)
+    expect(WandKinds.all()).toContain(WandOfFlock)
+    expect(new WandOfFlock().getName()).toMatch(/ wand$/)
   })
 
   it('throw when zapped rather than doing nothing', () => {
     const hero = newGame()
     const cell = openNeighbour(hero)
-    expect(() => zap(new WandOfLightning(), hero, cell)).toThrow(/not ported/i)
+    expect(() => zap(new WandOfFlock(), hero, cell)).toThrow(/not ported/i)
+  })
+})
+
+describe('the wand of lightning', () => {
+  // The charge is spent when the bolt finishes, 0.3s later, so these assert
+  // the damage -- which fx() deals synchronously as the arc is traced.
+  it('hurts what it hits', () => {
+    const hero = newGame()
+    const cell = openNeighbour(hero)
+    const rat = ratAt(cell)
+    const before = rat.HP
+
+    zapFx(new WandOfLightning(), hero, cell)
+
+    expect(rat.HP).toBeLessThan(before)
+  })
+
+  it('hits harder through water, which conducts it', () => {
+    const dry: number[] = []
+    const wet: number[] = []
+
+    for (let n = 0; n < 40; n++) {
+      for (const water of [false, true]) {
+        const hero = newGame()
+        const cell = openNeighbour(hero)
+        const rat = ratAt(cell)
+        rat.HT = rat.HP = 1000
+        Level.water[cell] = water
+
+        zapFx(new WandOfLightning(), hero, cell)
+        ;(water ? wet : dry).push(1000 - rat.HP)
+
+        Level.water[cell] = false
+      }
+    }
+
+    const mean = (a: number[]): number => a.reduce((x, y) => x + y, 0) / a.length
+    // Doubled, so the margin is wide enough that the damage roll cannot cross it.
+    expect(mean(wet)).toBeGreaterThan(mean(dry) * 1.5)
   })
 })
 

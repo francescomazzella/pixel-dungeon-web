@@ -15,10 +15,10 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-import { skipped } from '@/java/notPorted'
 import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
+import { Lightning } from '@/pixeldungeon/effects/Lightning'
 import { MobSprite } from './MobSprite'
 
 export class ShamanSprite extends MobSprite {
@@ -43,13 +43,15 @@ export class ShamanSprite extends MobSprite {
     this.play(this.idleAnim)
   }
 
-  public override zap(pos: number): void {
-    // Upstream draws a Lightning bolt between the two cells; the effect is not
-    // ported, so the shaman makes the gesture and the bolt lands unseen.
-    skipped('ShamanSprite.zap Lightning')
+  private readonly points = [0, 0]
 
+  public override zap(pos: number): void {
     const ch = this.ch
     if (ch !== null) {
+      this.points[0] = ch.pos
+      this.points[1] = pos
+      this.parent?.add(new Lightning(this.points, 2, null))
+
       this.turnTo(ch.pos, pos)
     }
     this.play(this.zapAnim)

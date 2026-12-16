@@ -105,6 +105,8 @@ const PRELOAD = [
   Assets.LOCKED,
   // The title's torches.
   Assets.FIREBALL,
+  // Ripples, bolts, wounds and rays all come off one sheet.
+  Assets.EFFECTS,
   // The Prison: its tiles, and the four things that live there.
   Assets.TILES_PRISON,
   Assets.WATER_PRISON,

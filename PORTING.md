@@ -217,6 +217,43 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Milestone reached (2026-12-16): the game has damage numbers.**
+Most of the `effects` package is in: `FloatingText`, `Splash`, `Ripple`,
+`EmoIcon`, `IceBlock`, `Halo`, `TorchHalo`, `Lightning`, `Wound`,
+`CheckedCell` and the shared `Effects` sheet. Hits now show what they took and
+spray blood, water ripples under anything that steps in it, sleeping mobs wear
+Zs and alerted ones an exclamation mark, frozen ones turn blue and shatter when
+they thaw, and a lit character carries a halo. `WandOfLightning` went from a
+stub that threw to a working wand, and is back at its upstream drop rate.
+
+**`Visual` collisions again, twice.** `Halo`'s `brightness` field and its
+`point( x, y )` both collide with methods of the same name, so they became
+`haloBrightness` and `pointAt`; `Lightning`'s `length` collides with Group's,
+so it became `arcCount`. Same family as `MagicMissile.time` and
+`Banner.bannerColor`.
+
+**A new cycle shape.** `Splash` is imported _directly_ by `CharSprite` -- it is
+not optional decoration, it is what a wound looks like -- so Splash itself must
+not import `GameScene` or `DungeonTilemap`, both of which reach back to
+CharSprite. Both go through `late` there. The rule generalises: anything
+`CharSprite` imports directly inherits CharSprite's constraints.
+
+**A bug the tests could not see.** `FloatingText` and `Ripple` are pooled by
+GameScene and imported by nothing, so they load only because `registry.ts` says
+so. Forgetting that line left `late.FloatingText` throwing the first time
+anything was hit -- invisible to 733 passing tests, obvious one second into the
+browser. `late.test.ts` now reads every getter on `late` after loading the
+registry, which fails with the missing name.
+
+Deliberately left out: the `Lightning` bolt now draws, but `DeathRay`, `Swap`,
+`Enchanting` and `Degradation` are still unported, and `Level.addVisuals` still
+has no caller, so the prison torches and sewer sinks remain terrain only.
+
+Verified in-browser: hitting the hero floats an orange `17` above him -- orange
+because `Char.damage` picks that above half health -- and striking a rat sprays
+blood. `CharSprite.showStatus` returns early for an invisible sprite exactly as
+upstream does, which is worth knowing before concluding the numbers are broken.
+
 **Milestone reached (2026-12-15): the dungeon is twice as deep.**
 Until now the game stopped at depth 5: `Dungeon.newLevel` threw past the Sewers.
 The Prison is in -- `PrisonLevel` for depths 6-9, `PrisonBossLevel` for 10 --
@@ -767,7 +804,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 720 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 735 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

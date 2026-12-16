@@ -173,6 +173,10 @@ import './items/weapon/melee/WarHammer'
 import './levels/Room'
 import './levels/SewerBossLevel'
 import './levels/SewerLevel'
+// The two late-bound effects: GameScene pools them, so nothing imports them
+// at runtime and only this barrel makes them reachable through `late`.
+import './effects/FloatingText'
+import './effects/Ripple'
 import './levels/PrisonLevel'
 import './levels/PrisonBossLevel'
 

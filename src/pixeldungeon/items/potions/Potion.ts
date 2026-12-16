@@ -17,9 +17,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Splash } from '@/pixeldungeon/effects/Splash'
+import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
 import { Badges } from '@/pixeldungeon/Badges'
 import type { NoArgType } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
+import { Game } from '@/watabou/noosa/Game'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -271,9 +274,17 @@ export class Potion extends Item {
     return Potion.statusHandler().known().size === late.PotionKinds.all().length
   }
 
-  protected splash(_cell: number): void {
-    // Upstream splashes the potion's own colour, picked out of its icon.
-    skipped('Potion.splash (needs Splash)')
+  protected splash(cell: number): void {
+    // Only with a live scene: picking the colour reads the item sheet, and a
+    // headless run has no textures. Same guard as the banners.
+    if (Game.getScene() === null) {
+      return
+    }
+
+    // The colour is sampled from the potion's own icon, so each splashes the
+    // liquid it was.
+    const color = ItemSprite.pick(this.image, 8, 10)
+    Splash.atCell(cell, color, 5)
   }
 
   public override price(): number {

@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { late } from '@/pixeldungeon/late'
 import { Animation } from '@/watabou/noosa/MovieClip'
 import { Tweener } from '@/watabou/noosa/tweeners/Tweener'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
@@ -52,9 +53,7 @@ export class PiranhaSprite extends MobSprite {
     }
 
     if (arg === this.attackAnim && this.ch !== null) {
-      // Upstream splashes the water it bites in. GameScene.ripple needs the
-      // Ripple effect, which needs the Effects sprite sheet; neither is ported.
-      skipped('PiranhaSprite.onComplete GameScene.ripple (needs Ripple)')
+      late.GameScene.ripple(this.ch.pos)
     }
   }
 }
