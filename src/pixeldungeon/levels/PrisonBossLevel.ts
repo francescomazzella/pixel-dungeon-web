@@ -34,6 +34,8 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Level } from './Level'
 import { Painter } from './painters/Painter'
 import { Patch } from './Patch'
+import type { Scene } from '@/watabou/noosa/Scene'
+import { PrisonLevel } from './PrisonLevel'
 import { RegularLevel } from './RegularLevel'
 import { Room } from './Room'
 import { Terrain } from './Terrain'
@@ -343,6 +345,11 @@ export class PrisonBossLevel extends RegularLevel {
 
   public override randomRespawnCell(): number {
     return -1
+  }
+
+  public override addVisuals(scene: Scene): void {
+    // Upstream skips Level's own visuals here and lays only the torches.
+    PrisonLevel.addTorches(this, scene)
   }
 
   public override tileName(tile: number): string {

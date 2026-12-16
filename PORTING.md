@@ -217,6 +217,41 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Milestone reached (2026-12-17): the effects package is finished, and the
+levels breathe.** `DeathRay`, `Swap`, `Enchanting`, `Degradation`,
+`PurpleParticle`, `WindParticle` and `FlowParticle` close the package out.
+`Level.addVisuals` finally has a caller, so chasms draw a draught, water
+spilling into one draws a waterfall, the sewers' wall sinks dribble and ripple
+the pool below, and the prison torches laid down two slices ago actually burn.
+
+`WandOfDisintegration` and `WandOfReach` go from stubs that threw to working
+wands, both back at their upstream drop rates. Only regrowth and flock are
+still held at 0.
+
+**A test that was a coin flip.** The first version of "disintegration hits
+harder the more it catches" compared two noisy means with no margin, and passed
+with the rule mutated out. Rewritten to zap one generated level 200 times per
+case and assert a 1.1x margin, it now fails 3/3 under the same mutation and
+passes 3/3 clean. Same lesson as the herbalism test: comparing two random means
+without a margin is not a test.
+
+**Prettier can silently undo an edit.** The `unportedWands` list in
+`Generator.test.ts` had been reformatted onto one line, so an exact-string edit
+against the multi-line form matched nothing and reported success. Matching by
+regex and reading the line back is the fix -- the same trap the PORTING.md
+tables have.
+
+Still unported in this area: `Level.addVisuals` is complete, but
+`WandOfRegrowth` and `WandOfFlock` remain stubs, and the `Lightning` bolt is
+drawn while `RingOfElements`' full resistance table still waits on the
+Warlock, the Eye and Yog.
+
+Verified in-browser: a prison floor with a chasm feeling carried 3 Torch
+emitters with their halos and 369 Wind emitters, and once the floor was lit
+376 wind motes and 15 flame particles were alive in the scene graph. The motes
+are too faint and sparse to freeze in a screenshot; the counts are the
+evidence.
+
 **Milestone reached (2026-12-16): the game has damage numbers.**
 Most of the `effects` package is in: `FloatingText`, `Splash`, `Ripple`,
 `EmoIcon`, `IceBlock`, `Halo`, `TorchHalo`, `Lightning`, `Wound`,
@@ -804,7 +839,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 735 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 744 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

@@ -20,6 +20,7 @@
 import { Badges } from '@/pixeldungeon/Badges'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -56,3 +57,5 @@ export class PotionOfMight extends PotionOfStrength {
 }
 
 registerClass('com.watabou.pixeldungeon.items.potions.PotionOfMight', PotionOfMight)
+
+bindLate('PotionOfMight', PotionOfMight)

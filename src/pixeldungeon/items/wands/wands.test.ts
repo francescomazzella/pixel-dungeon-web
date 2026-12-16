@@ -33,6 +33,7 @@ import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Rat } from '@/pixeldungeon/actors/mobs/Rat'
 import { Item } from '@/pixeldungeon/items/Item'
 import { Level } from '@/pixeldungeon/levels/Level'
+import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import type { Callback } from '@/watabou/utils/misc'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
@@ -41,6 +42,7 @@ import { WandKinds } from './WandKinds'
 import { WandOfAmok } from './WandOfAmok'
 import { WandOfFirebolt } from './WandOfFirebolt'
 import { WandOfLightning } from './WandOfLightning'
+import { WandOfDisintegration } from './WandOfDisintegration'
 import { WandOfFlock } from './WandOfFlock'
 import { WandOfMagicMissile } from './WandOfMagicMissile'
 import { WandOfPoison } from './WandOfPoison'
@@ -411,5 +413,86 @@ describe('Char under the new buffs', () => {
     const slowed = spend(rat)
 
     expect(slowed).toBeCloseTo(normal * 2)
+  })
+})
+
+describe('the wand of disintegration', () => {
+  /** Two cells in a straight line from the hero, both open. */
+  function lineOfTwo(hero: Hero): [number, number] | null {
+    for (const n of Level.NEIGHBOURS4) {
+      const a = hero.pos + n
+      const b = hero.pos + n * 2
+      if (
+        Level.passable[a] &&
+        Level.passable[b] &&
+        Actor.findChar(a) === null &&
+        Actor.findChar(b) === null
+      ) {
+        return [a, b]
+      }
+    }
+    return null
+  }
+
+  it('hits harder the more creatures the beam catches', () => {
+    // One level, many zaps: generating a level per sample is slow, and tight
+    // means are what let this assert a margin rather than flip a coin.
+    let hero: Hero | null = null
+    let line: [number, number] | null = null
+    for (let n = 0; n < 60 && line === null; n++) {
+      hero = newGame()
+      line = lineOfTwo(hero)
+    }
+    expect(line).not.toBeNull()
+    const [a, b] = line as [number, number]
+
+    const far = ratAt(b)
+    far.HT = 100_000
+
+    function meanDamage(withNear: boolean): number {
+      const near = withNear ? ratAt(a) : null
+      if (near !== null) {
+        near.HT = near.HP = 100_000
+      }
+
+      let total = 0
+      const runs = 200
+      for (let i = 0; i < runs; i++) {
+        far.HP = 100_000
+        zap(new WandOfDisintegration(), hero as Hero, b)
+        total += 100_000 - far.HP
+      }
+
+      if (near !== null) {
+        Dungeon.level.mobs.delete(near)
+        Actor.remove(near)
+      }
+      return total / runs
+    }
+
+    const alone = meanDamage(false)
+    const crowded = meanDamage(true)
+
+    // lvl = power + targets, and damage grows with lvl squared, so a second
+    // body in the beam is worth far more than the roll's own spread.
+    expect(crowded).toBeGreaterThan(alone * 1.1)
+  })
+
+  it('cuts down the grass it passes through', () => {
+    for (let n = 0; n < 40; n++) {
+      const hero = newGame()
+      const line = lineOfTwo(hero)
+      if (line === null) {
+        continue
+      }
+      const [a, b] = line
+
+      Level.set(a, Terrain.HIGH_GRASS)
+      zap(new WandOfDisintegration(), hero, b)
+
+      expect(Dungeon.level.map[a]).toBe(Terrain.GRASS)
+      return
+    }
+    throw new Error('no open line was generated in 40 tries')
   })
 })

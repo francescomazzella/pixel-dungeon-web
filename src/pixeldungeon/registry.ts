@@ -177,6 +177,8 @@ import './levels/SewerLevel'
 // at runtime and only this barrel makes them reachable through `late`.
 import './effects/FloatingText'
 import './effects/Ripple'
+import './effects/particles/WindParticle'
+import './effects/particles/FlowParticle'
 import './levels/PrisonLevel'
 import './levels/PrisonBossLevel'
 

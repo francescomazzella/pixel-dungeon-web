@@ -150,7 +150,7 @@ export class GameScene extends PixelScene {
     this.tiles = new DungeonTilemap()
     this.terrain.add(this.tiles)
 
-    skipped('GameScene.create Level.addVisuals (wind, flow, sinks)')
+    Dungeon.level.addVisuals(this)
 
     this.plants = new Group()
     this.add(this.plants)

@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Enchanting } from '@/pixeldungeon/effects/Enchanting'
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
@@ -51,7 +52,7 @@ export class ScrollOfEnchantment extends InventoryScroll {
     item.fix()
 
     ScrollOfEnchantment.reader().sprite?.emitter()?.start(Speck.factory(Speck.LIGHT), 0.1, 5)
-    skipped('ScrollOfEnchantment Enchanting effect')
+    Enchanting.show(ScrollOfEnchantment.reader(), item)
     GLog.w(ScrollOfEnchantment.TXT_GLOWS, item.getName())
   }
 

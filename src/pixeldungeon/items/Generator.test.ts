@@ -33,7 +33,7 @@ import { Wand } from './wands/Wand'
 const unrolledRings = ['RingOfHaggler', 'RingOfThorns']
 
 /** The wands with no ported effect: WandKinds still lists them, the table must not roll them. */
-const unportedWands = ['WandOfDisintegration', 'WandOfFlock', 'WandOfRegrowth', 'WandOfReach']
+const unportedWands = ['WandOfFlock', 'WandOfRegrowth']
 import { Food } from './food/Food'
 import { Gold } from './Gold'
 import { Potion } from './potions/Potion'

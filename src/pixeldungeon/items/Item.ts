@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Degradation } from '@/pixeldungeon/effects/Degradation'
 import { Badges } from '@/pixeldungeon/Badges'
 import { toInt, type Type } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
@@ -26,7 +27,7 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Bag } from '@/pixeldungeon/items/bags/Bag'
-import { late } from '@/pixeldungeon/late'
+import { late, optionalLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -275,7 +276,24 @@ export class Item implements Bundlable {
           GLog.n(Item.TXT_BROKEN, this.getName())
           Dungeon.hero?.interrupt()
 
-          skipped('Item.use Degradation effect')
+          const sprite = Dungeon.hero?.sprite
+          if (sprite?.parent != null) {
+            const point = sprite.center().offset(0, -16)
+            // The specks draw a picture of whatever just broke.
+            const Weapon = optionalLate('Weapon')
+            const Armor = optionalLate('Armor')
+            const Ring = optionalLate('Ring')
+            const Wand = optionalLate('Wand')
+            if (Weapon !== null && this instanceof Weapon) {
+              sprite.parent.add(Degradation.weapon(point))
+            } else if (Armor !== null && this instanceof Armor) {
+              sprite.parent.add(Degradation.armor(point))
+            } else if (Ring !== null && this instanceof Ring) {
+              sprite.parent.add(Degradation.ring(point))
+            } else if (Wand !== null && this instanceof Wand) {
+              sprite.parent.add(Degradation.wand(point))
+            }
+          }
           Sample.INSTANCE.play(Assets.SND_DEGRADE)
         }
       }

@@ -16,6 +16,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import type { Scene } from '@/watabou/noosa/Scene'
+import { Emitter } from '@/watabou/noosa/particles/Emitter'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
+import { Halo } from '@/pixeldungeon/effects/Halo'
+import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
@@ -31,9 +37,7 @@ import { Terrain } from './Terrain'
  * torches in the walls, and no tunnels -- every corridor here is a corridor
  * someone was marched down.
  *
- * PARTIAL PORT — the Wandmaker quest and the wall-torch visuals are not
- * ported. The torches would not show in any case: Level.addVisuals has no
- * caller yet (see GameScene.create).
+ * PARTIAL PORT — the Wandmaker quest is not ported.
  */
 export class PrisonLevel extends RegularLevel {
   constructor() {
@@ -130,6 +134,20 @@ export class PrisonLevel extends RegularLevel {
     }
   }
 
+  public override addVisuals(scene: Scene): void {
+    super.addVisuals(scene)
+    PrisonLevel.addTorches(this, scene)
+  }
+
+  /** Upstream's `addVisuals( Level, Scene )`; the boss level borrows it. */
+  public static addTorches(level: Level, scene: Scene): void {
+    for (let i = 0; i < Level.LENGTH; i++) {
+      if (level.map[i] === Terrain.WALL_DECO) {
+        scene.add(new Torch(i))
+      }
+    }
+  }
+
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
@@ -147,6 +165,31 @@ export class PrisonLevel extends RegularLevel {
         return 'This is probably a vestige of a prison library. Might it burn?'
       default:
         return super.tileDesc(tile)
+    }
+  }
+}
+
+/** A wall torch: a column of flame and a steady glow around it. */
+class Torch extends Emitter {
+  // Emitter already has a `pos` method; the cell takes a longer name.
+  private cell: number
+
+  constructor(pos: number) {
+    super()
+
+    this.cell = pos
+
+    const p = DungeonTilemap.tileCenterToWorld(pos)
+    this.pos(p.x - 1, p.y + 3, 2, 0)
+    this.pour(FlameParticle.FACTORY, 0.15)
+
+    this.add(new Halo(16, 0xffffcc, 0.2).pointAt(p.x, p.y))
+  }
+
+  public override update(): void {
+    this.visible = Dungeon.visible[this.cell]
+    if (this.visible) {
+      super.update()
     }
   }
 }

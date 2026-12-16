@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import type { Scene } from '@/watabou/noosa/Scene'
 import { idiv, toInt } from '@/java/lang'
 import type { NoArgType } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
@@ -681,6 +682,24 @@ export abstract class Level implements Bundlable {
 
   public uproot(pos: number): void {
     this.plants.delete(pos)
+  }
+
+  /**
+   * The level's own ambience, added once as the scene is built: a draught over
+   * every chasm cell, and a waterfall wherever water spills into one.
+   *
+   * The particles come through `late` -- they reach DungeonTilemap, and Level
+   * sits under it.
+   */
+  public addVisuals(scene: Scene): void {
+    for (let i = 0; i < Level.LENGTH; i++) {
+      if (Level.pit[i]) {
+        scene.add(new late.Wind(i))
+        if (i >= Level.WIDTH && Level.water[i - Level.WIDTH]) {
+          scene.add(new late.Flow(i - Level.WIDTH))
+        }
+      }
+    }
   }
 
   public pitCell(): number {

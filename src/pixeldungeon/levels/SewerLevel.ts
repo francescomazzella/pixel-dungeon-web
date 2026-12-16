@@ -15,6 +15,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import type { Scene } from '@/watabou/noosa/Scene'
+import { Game } from '@/watabou/noosa/Game'
+import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
+import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
+import { ColorMath } from '@/watabou/utils/misc'
+import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { bindLate, optionalLate } from '@/pixeldungeon/late'
@@ -99,6 +106,20 @@ export class SewerLevel extends RegularLevel {
     }
   }
 
+  public override addVisuals(scene: Scene): void {
+    super.addVisuals(scene)
+    SewerLevel.addSinks(this, scene)
+  }
+
+  /** Upstream's `addVisuals( Level, Scene )`; the boss level borrows it. */
+  public static addSinks(level: Level, scene: Scene): void {
+    for (let i = 0; i < Level.LENGTH; i++) {
+      if (level.map[i] === Terrain.WALL_DECO) {
+        scene.add(new Sink(i))
+      }
+    }
+  }
+
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
@@ -135,6 +156,74 @@ export class SewerLevel extends RegularLevel {
     }
 
     super.createItems()
+  }
+}
+
+/** A wall sink, dribbling into the water below and rippling it. */
+class Sink extends Emitter {
+  // Emitter already has a `pos` method; the cell takes a longer name.
+  private cell: number
+  private rippleDelay = 0
+
+  private static readonly factory: Factory = new (class extends Factory {
+    public emit(emitter: Emitter, _index: number, x: number, y: number): void {
+      ;(emitter.recycle(WaterParticle) as WaterParticle).resetAt(x, y)
+    }
+  })()
+
+  constructor(pos: number) {
+    super()
+
+    this.cell = pos
+
+    const p = DungeonTilemap.tileCenterToWorld(pos)
+    this.pos(p.x - 2, p.y + 1, 4, 0)
+    this.pour(Sink.factory, 0.05)
+  }
+
+  public override update(): void {
+    this.visible = Dungeon.visible[this.cell]
+    if (!this.visible) {
+      return
+    }
+
+    super.update()
+
+    this.rippleDelay -= Game.elapsed
+    if (this.rippleDelay <= 0) {
+      // The ripple lands in the cell below, raised half a tile so it sits on
+      // the water's surface rather than the tile's top edge.
+      const ripple = GameScene.ripple(this.cell + Level.WIDTH)
+      if (ripple !== null) {
+        ripple.y -= DungeonTilemap.SIZE / 2
+      }
+      this.rippleDelay = Random.FloatRange(0.2, 0.3)
+    }
+  }
+}
+
+/** One drop from a sink: sewer-green, falling and fading. */
+export class WaterParticle extends PixelParticle {
+  constructor() {
+    super()
+
+    this.acc.y = 50
+    this.am = 0.5
+
+    this.setColor(ColorMath.random(0xb6ccc2, 0x3b6653))
+    this.size(2)
+  }
+
+  /** Upstream's `reset( x, y )`; PixelParticle already has a wider one. */
+  public resetAt(x: number, y: number): void {
+    this.revive()
+
+    this.x = x
+    this.y = y
+
+    this.speed.set(Random.FloatRange(-2, +2), 0)
+
+    this.left = this.lifespan = 0.5
   }
 }
 

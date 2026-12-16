@@ -44,6 +44,7 @@ import type { Scroll } from './items/scrolls/Scroll'
 import type { ScrollOfEnchantment } from './items/scrolls/ScrollOfEnchantment'
 import type { ScrollOfUpgrade } from './items/scrolls/ScrollOfUpgrade'
 import type { PotionOfStrength } from './items/potions/PotionOfStrength'
+import type { PotionOfMight } from './items/potions/PotionOfMight'
 import type { ChargrilledMeat } from './items/food/ChargrilledMeat'
 import type { FrozenCarpaccio } from './items/food/FrozenCarpaccio'
 import type { MysteryMeat } from './items/food/MysteryMeat'
@@ -71,6 +72,8 @@ import type { WndRanking } from './windows/WndRanking'
 import type { BadgeBanner } from './effects/BadgeBanner'
 import type { FloatingText } from './effects/FloatingText'
 import type { Ripple } from './effects/Ripple'
+import type { Wind } from './effects/particles/WindParticle'
+import type { Flow } from './effects/particles/FlowParticle'
 import type { Badges } from './Badges'
 import type { RingOfHaggler } from './items/rings/RingOfHaggler'
 import type { RingOfThorns } from './items/rings/RingOfThorns'
@@ -199,6 +202,9 @@ interface LateBound {
   FloatingText: typeof FloatingText
   /** GameScene pools these on its terrain layer. */
   Ripple: typeof Ripple
+  /** Level.addVisuals hangs these over its chasms; both reach DungeonTilemap. */
+  Wind: typeof Wind
+  Flow: typeof Flow
   Badges: typeof Badges
   /** Badges asks whether these two rings are known yet; both are Items. */
   RingOfHaggler: typeof RingOfHaggler
@@ -223,6 +229,8 @@ interface LateBound {
   FrozenCarpaccio: typeof FrozenCarpaccio
   /** Level.create queues these on a quota; see there. */
   PotionOfStrength: typeof PotionOfStrength
+  /** WandOfReach announces it by name, like the other three prizes. */
+  PotionOfMight: typeof PotionOfMight
   ScrollOfUpgrade: typeof ScrollOfUpgrade
   ScrollOfEnchantment: typeof ScrollOfEnchantment
   /**
@@ -397,6 +405,9 @@ export const late: LateBound = {
   get PotionOfStrength() {
     return need('PotionOfStrength')
   },
+  get PotionOfMight() {
+    return need('PotionOfMight')
+  },
   get ScrollOfUpgrade() {
     return need('ScrollOfUpgrade')
   },
@@ -513,6 +524,12 @@ export const late: LateBound = {
   },
   get Ripple() {
     return need('Ripple')
+  },
+  get Wind() {
+    return need('Wind')
+  },
+  get Flow() {
+    return need('Flow')
   },
   get Badges() {
     return need('Badges')
