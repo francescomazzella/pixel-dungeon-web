@@ -34,6 +34,8 @@ import { Warlock } from './Warlock'
 import { Golem } from './Golem'
 import { Succubus } from './Succubus'
 import { King } from './King'
+import { Eye } from './Eye'
+import { Scorpio } from './Scorpio'
 import { Skeleton } from './Skeleton'
 import { Swarm } from './Swarm'
 import { Thief } from './Thief'
@@ -212,8 +214,28 @@ export class Bestiary {
       case 20:
         entries = [[1, King]]
         break
+      case 22:
+        entries = [
+          [1, Succubus],
+          [1, Eye],
+        ]
+        break
+      case 23:
+        entries = [
+          [1, Succubus],
+          [2, Eye],
+          [1, Scorpio],
+        ]
+        break
+      case 24:
+        entries = [
+          [1, Succubus],
+          [2, Eye],
+          [3, Scorpio],
+        ]
+        break
       default:
-        notPorted(`Bestiary.mobClass for depth ${depth} (the Sewers, Prison, Caves and City are ported)`)
+        notPorted(`Bestiary.mobClass for depth ${depth} (Yog's floor and the last level are not ported yet)`)
     }
 
     const available = entries.filter((e) => e[1] !== null)

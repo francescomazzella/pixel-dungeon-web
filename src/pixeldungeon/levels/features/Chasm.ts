@@ -73,8 +73,9 @@ export class Chasm {
     hero.sprite?.burst(hero.sprite.blood(), 10)
     Camera.main.shake(4, 0.2)
 
-    // Upstream also cripples the hero for Cripple.DURATION; not ported.
-    skipped('Chasm.heroLand Cripple')
+    // Both come through `late`: a level feature importing a Buff pulls the
+    // whole actor graph in while Level is still loading.
+    late.Buff.prolong(hero, late.Cripple, late.Cripple.DURATION)
     hero.damage(Random.IntRange(idiv(hero.HT, 3), idiv(hero.HT, 2)), {
       onDeath(): void {
         Badges.validateDeathFromFalling()

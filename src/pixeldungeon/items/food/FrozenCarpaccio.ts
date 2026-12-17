@@ -17,6 +17,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Weakness } from '@/pixeldungeon/actors/buffs/Weakness'
+import { Cripple } from '@/pixeldungeon/actors/buffs/Cripple'
 import { idiv } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
@@ -59,8 +61,10 @@ export class FrozenCarpaccio extends Food {
         case 2:
           GLog.i('Refreshing!')
           Buff.detachFrom(hero, Poison)
-          // Upstream also lifts Cripple, Weakness and Bleeding; not ported.
-          skipped('FrozenCarpaccio Cripple/Weakness/Bleeding')
+          Buff.detachFrom(hero, Cripple)
+          Buff.detachFrom(hero, Weakness)
+          // Bleeding is not ported.
+          skipped('FrozenCarpaccio Bleeding')
           break
         case 3:
           GLog.i('You feel better!')

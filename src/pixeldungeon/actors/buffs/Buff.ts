@@ -17,6 +17,7 @@
  */
 
 import type { NoArgType, Type } from '@/java/lang'
+import { bindLate } from '@/pixeldungeon/late'
 import { Actor } from '../Actor'
 import type { Char } from '../Char'
 
@@ -114,3 +115,5 @@ export class Buff extends Actor {
     this.postpone(time)
   }
 }
+
+bindLate('Buff', Buff)

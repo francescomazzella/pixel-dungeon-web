@@ -153,7 +153,9 @@ export abstract class Level implements Bundlable {
     this.heaps = new SparseArray<Heap>()
     this.blobs = new Map<NoArgType<Blob>, Blob>()
     this.plants = new SparseArray<Plant>()
-    this.itemsToSpawn = []
+    // itemsToSpawn is deliberately NOT reset here. Upstream initialises it at
+    // its declaration only, and HallsLevel seeds a torch into it *before*
+    // calling super.create() -- clearing it here silently ate that torch.
 
     if (!Dungeon.bossLevel()) {
       // The quota items come through `late`: they are Items whose modules

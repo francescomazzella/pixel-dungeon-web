@@ -217,6 +217,37 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Milestone reached (2026-12-18): the Halls, and the dungeon's whole descent
+bar its last two floors.** Depth 21 is `LastShopLevel` and 22-24 are
+`HallsLevel`, with `Eye` and `Scorpio`, their sprites, the `Torch` item, and
+the `Cripple` buff. Only Yog's floor (25) and the amulet level remain.
+
+**The halls go dark as you go down.** `viewDistance` is `max(25 - depth, 1)` --
+three cells at 22, one at 24 -- which is why every halls floor seeds a torch
+into its own loot before generating.
+
+**A real bug that seeding found.** `Level.create()` reset `itemsToSpawn` to
+empty, which upstream does not: upstream initialises it at its declaration
+only. `HallsLevel` is the first subclass to add an item _before_ calling
+`super.create()`, so the reset had been silently eating anything seeded that
+way for the whole port. Removed, with a comment saying why it must stay
+removed.
+
+**Another `late` edge.** `Chasm` cripples a hero who falls, but a level feature
+importing a Buff pulls the whole actor graph in while `Level` is still loading,
+so `Buff` and `Cripple` both go through `late` there. Bisected to Chasm by
+reverting each of the three call sites in turn -- `Char` and `FrozenCarpaccio`
+import `Cripple` directly without trouble.
+
+Deliberately left out: the Imp quest, which is what stocks the shop, so
+`LastShopLevel` lays the room out and leaves it an ordinary one; and the
+`MissileSprite` the scorpio's spike needs, as with Tengu's shuriken.
+
+Verified in-browser: depth 22 builds a halls floor with view distance 3, a
+torch on the floor and the right bestiary; the Demon Halls chapter card shows
+on arrival -- the last of the five -- and the floor carries fifteen fire vents
+with flames alive in them.
+
 **Milestone reached (2026-12-17): the City, and four regions of five.**
 Depths 16-19 are `CityLevel` and 20 is `CityBossLevel`, with `Warlock`,
 `Golem`, `Succubus`, `King` and his `Undead` court, their five sprites, and
@@ -915,7 +946,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 823 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 849 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

@@ -175,6 +175,7 @@ import './levels/SewerBossLevel'
 import './levels/SewerLevel'
 // The two late-bound effects: GameScene pools them, so nothing imports them
 // at runtime and only this barrel makes them reachable through `late`.
+import './actors/buffs/Cripple'
 import './actors/buffs/Light'
 import './effects/FloatingText'
 import './effects/Ripple'
@@ -186,6 +187,9 @@ import './levels/CavesLevel'
 import './levels/CavesBossLevel'
 import './levels/CityLevel'
 import './levels/CityBossLevel'
+import './levels/LastShopLevel'
+import './levels/HallsLevel'
+import './items/Torch'
 import './items/ArmorKit'
 
 // The plants come last. Seed extends Item and Plant needs Buff, so they have

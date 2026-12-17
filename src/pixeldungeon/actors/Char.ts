@@ -41,6 +41,7 @@ import { Actor } from './Actor'
 // as a type only, so they add no runtime edge back.
 import { Amok } from './buffs/Amok'
 import { Buff } from './buffs/Buff'
+import { Cripple } from '@/pixeldungeon/actors/buffs/Cripple'
 import { Burning } from './buffs/Burning'
 import { Frost } from './buffs/Frost'
 import { Invisibility } from './buffs/Invisibility'
@@ -234,9 +235,7 @@ export abstract class Char extends Actor {
   }
 
   public speed(): number {
-    // Upstream halves this while Crippled.
-    skipped('Char.speed (Cripple)')
-    return this.baseSpeed
+    return this.buff(Cripple) === null ? this.baseSpeed : this.baseSpeed * 0.5
   }
 
   public damage(dmg: number, src: unknown): void {

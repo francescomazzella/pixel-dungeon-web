@@ -36,6 +36,8 @@ import type { RingKinds } from './items/rings/RingKinds'
 import type { Resistance } from './items/rings/RingOfElements'
 import type { Herbalism } from './items/rings/RingOfHerbalism'
 import type { Light } from './actors/buffs/Light'
+import type { Cripple } from './actors/buffs/Cripple'
+import type { Buff } from './actors/buffs/Buff'
 import type { Rejuvenation } from './items/rings/RingOfMending'
 import type { Satiety } from './items/rings/RingOfSatiety'
 import type { Wand } from './items/wands/Wand'
@@ -88,6 +90,8 @@ import type { CavesLevel } from './levels/CavesLevel'
 import type { CavesBossLevel } from './levels/CavesBossLevel'
 import type { CityLevel } from './levels/CityLevel'
 import type { CityBossLevel } from './levels/CityBossLevel'
+import type { LastShopLevel } from './levels/LastShopLevel'
+import type { HallsLevel } from './levels/HallsLevel'
 import type { ScrollOfPsionicBlast } from './items/scrolls/ScrollOfPsionicBlast'
 import type { WandOfFirebolt } from './items/wands/WandOfFirebolt'
 import type { WandOfDisintegration } from './items/wands/WandOfDisintegration'
@@ -250,6 +254,9 @@ interface LateBound {
   Blindness: typeof Blindness
   /** Dungeon.switchLevel keeps a lit hero's view; Light imports Dungeon back. */
   Light: typeof Light
+  /** Chasm cripples a hero who falls; it sits under the whole actor graph. */
+  Cripple: typeof Cripple
+  Buff: typeof Buff
   /** Dungeon.findPath lets these walk through traps, as flying does. */
   Amok: typeof Amok
   Rage: typeof Rage
@@ -274,6 +281,8 @@ interface LateBound {
   CavesBossLevel: typeof CavesBossLevel
   CityLevel: typeof CityLevel
   CityBossLevel: typeof CityBossLevel
+  LastShopLevel: typeof LastShopLevel
+  HallsLevel: typeof HallsLevel
   SewerBossLevel: typeof SewerBossLevel
   /** Goo resists it; Bestiary imports every mob, and the scroll reaches the buffs. */
   ScrollOfPsionicBlast: typeof ScrollOfPsionicBlast
@@ -443,6 +452,12 @@ export const late: LateBound = {
   get Light() {
     return need('Light')
   },
+  get Cripple() {
+    return need('Cripple')
+  },
+  get Buff() {
+    return need('Buff')
+  },
   get Amok() {
     return need('Amok')
   },
@@ -475,6 +490,12 @@ export const late: LateBound = {
   },
   get CityBossLevel() {
     return need('CityBossLevel')
+  },
+  get LastShopLevel() {
+    return need('LastShopLevel')
+  },
+  get HallsLevel() {
+    return need('HallsLevel')
   },
   get SewerBossLevel() {
     return need('SewerBossLevel')
