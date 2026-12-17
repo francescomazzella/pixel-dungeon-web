@@ -18,6 +18,7 @@
  */
 
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Random } from '@/watabou/utils/Random'
 import type { Callback } from '@/watabou/utils/misc'
@@ -89,3 +90,5 @@ export class WandOfFirebolt extends Wand {
 }
 
 registerClass('com.watabou.pixeldungeon.items.wands.WandOfFirebolt', WandOfFirebolt)
+
+bindLate('WandOfFirebolt', WandOfFirebolt)

@@ -83,7 +83,10 @@ import type { SewerLevel } from './levels/SewerLevel'
 import type { SewerBossLevel } from './levels/SewerBossLevel'
 import type { PrisonLevel } from './levels/PrisonLevel'
 import type { PrisonBossLevel } from './levels/PrisonBossLevel'
+import type { CavesLevel } from './levels/CavesLevel'
+import type { CavesBossLevel } from './levels/CavesBossLevel'
 import type { ScrollOfPsionicBlast } from './items/scrolls/ScrollOfPsionicBlast'
+import type { WandOfFirebolt } from './items/wands/WandOfFirebolt'
 import type { Traps } from './levels/traps/Traps'
 import type { Hero } from './actors/hero/Hero'
 import type { Potion } from './items/potions/Potion'
@@ -261,9 +264,13 @@ interface LateBound {
   SewerLevel: typeof SewerLevel
   PrisonLevel: typeof PrisonLevel
   PrisonBossLevel: typeof PrisonBossLevel
+  CavesLevel: typeof CavesLevel
+  CavesBossLevel: typeof CavesBossLevel
   SewerBossLevel: typeof SewerBossLevel
   /** Goo resists it; Bestiary imports every mob, and the scroll reaches the buffs. */
   ScrollOfPsionicBlast: typeof ScrollOfPsionicBlast
+  /** The fire elemental is immune to it; both are Items. */
+  WandOfFirebolt: typeof WandOfFirebolt
   /** Chasm sends a falling hero down through it; Level imports Chasm. */
   InterlevelScene: typeof InterlevelScene
   /**
@@ -444,11 +451,20 @@ export const late: LateBound = {
   get PrisonBossLevel() {
     return need('PrisonBossLevel')
   },
+  get CavesLevel() {
+    return need('CavesLevel')
+  },
+  get CavesBossLevel() {
+    return need('CavesBossLevel')
+  },
   get SewerBossLevel() {
     return need('SewerBossLevel')
   },
   get ScrollOfPsionicBlast() {
     return need('ScrollOfPsionicBlast')
+  },
+  get WandOfFirebolt() {
+    return need('WandOfFirebolt')
   },
   get InterlevelScene() {
     return need('InterlevelScene')

@@ -217,6 +217,39 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Milestone reached (2026-12-17): the Caves.** Depths 11-14 are `CavesLevel`
+and 15 is `CavesBossLevel`, with `Spinner`, `Elemental`, `Monk` and `DM300`,
+their sprites, the `Web` blob and `WebParticle`. The dungeon now runs from the
+sewer grates to DM-300's cavern -- three of its five regions.
+
+**The caves are not built like the floors above.** `CavesBossLevel` does not
+extend `RegularLevel` at all: it gouges eight overlapping slabs out of the rock
+and walls off a chamber in the middle, which is where the hero starts. Stepping
+outside seals it and wakes DM-300 somewhere out of sight; its key brings the
+wall down again. On the ordinary caves floors, two rooms that share a long wall
+but no door get a chasm between them -- except on depth 14, where a chasm would
+drop the hero straight past the boss.
+
+**An upstream typo kept.** `CavesBossLevel.build` reads `ROOM_LEFT` where it
+plainly means `ROOM_TOP`. The two are equal on a 32x32 map, so it has never
+shown; copying it keeps the layouts this port generates identical to upstream's,
+which is the point of the exercise. Noted at the line.
+
+**One real difference caught while porting.** `Monk`'s Amok and Terror list is
+`immunities()` upstream, not `resistances()` -- immunity nullifies where
+resistance only halves. Written as resistances first and corrected against the
+Java.
+
+Deliberately left out, each marked at its call site: the Blacksmith quest
+(`CavesLevel.assignRoomType`), the Imp quest (`Monk.die`), and the Fire and
+Death weapon enchantments in `Elemental`'s and `DM300`'s immunity tables.
+
+Verified by tests only: 22 new ones, with three mutations caught -- chasms cut
+above a boss floor, the skeleton key no longer opening the chamber, and the
+caves seeing as far as the floors above. The in-browser check could not be run:
+the connected browser is a remote Windows machine, so `localhost` there is not
+this one.
+
 **Milestone reached (2026-12-17): the effects package is finished, and the
 levels breathe.** `DeathRay`, `Swap`, `Enchanting`, `Degradation`,
 `PurpleParticle`, `WindParticle` and `FlowParticle` close the package out.
@@ -839,7 +872,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 744 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 778 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

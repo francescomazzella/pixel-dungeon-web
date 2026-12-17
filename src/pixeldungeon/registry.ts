@@ -181,6 +181,8 @@ import './effects/particles/WindParticle'
 import './effects/particles/FlowParticle'
 import './levels/PrisonLevel'
 import './levels/PrisonBossLevel'
+import './levels/CavesLevel'
+import './levels/CavesBossLevel'
 
 // The plants come last. Seed extends Item and Plant needs Buff, so they have
 // to be evaluated after the item and actor graphs are already built; loading

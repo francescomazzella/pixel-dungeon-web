@@ -398,10 +398,19 @@ export class Dungeon {
       case 10:
         level = new late.PrisonBossLevel()
         break
+      case 11:
+      case 12:
+      case 13:
+      case 14:
+        level = new late.CavesLevel()
+        break
+      case 15:
+        level = new late.CavesBossLevel()
+        break
       default:
         // Undo the step down, so a failed descent leaves the hero where he was.
         Dungeon.depth--
-        notPorted(`Dungeon.newLevel for depth ${Dungeon.depth + 1} (the Sewers and the Prison are ported)`)
+        notPorted(`Dungeon.newLevel for depth ${Dungeon.depth + 1} (the Sewers, Prison and Caves are ported)`)
     }
 
     level.create()

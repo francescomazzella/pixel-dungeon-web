@@ -26,6 +26,10 @@ import { Shaman } from './Shaman'
 import { Bat } from './Bat'
 import { Brute } from './Brute'
 import { Tengu } from './Tengu'
+import { Spinner } from './Spinner'
+import { Elemental } from './Elemental'
+import { Monk } from './Monk'
+import { DM300 } from './DM300'
 import { Skeleton } from './Skeleton'
 import { Swarm } from './Swarm'
 import { Thief } from './Thief'
@@ -135,8 +139,43 @@ export class Bestiary {
       case 10:
         entries = [[1, Tengu]]
         break
+      case 11:
+        entries = [
+          [1, Bat],
+          [0.2, Brute],
+        ]
+        break
+      case 12:
+        entries = [
+          [1, Bat],
+          [1, Brute],
+          [0.2, Spinner],
+        ]
+        break
+      case 13:
+        entries = [
+          [1, Bat],
+          [3, Brute],
+          [1, Shaman],
+          [1, Spinner],
+          [0.02, Elemental],
+        ]
+        break
+      case 14:
+        entries = [
+          [1, Bat],
+          [3, Brute],
+          [1, Shaman],
+          [4, Spinner],
+          [0.02, Elemental],
+          [0.01, Monk],
+        ]
+        break
+      case 15:
+        entries = [[1, DM300]]
+        break
       default:
-        notPorted(`Bestiary.mobClass for depth ${depth} (the Sewers and the Prison are ported)`)
+        notPorted(`Bestiary.mobClass for depth ${depth} (the Sewers, Prison and Caves are ported)`)
     }
 
     const available = entries.filter((e) => e[1] !== null)
