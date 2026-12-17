@@ -19,6 +19,7 @@
 
 import { idiv } from '@/java/lang'
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import type { Callback } from '@/watabou/utils/misc'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -115,3 +116,5 @@ export class WandOfDisintegration extends Wand {
 }
 
 registerClass('com.watabou.pixeldungeon.items.wands.WandOfDisintegration', WandOfDisintegration)
+
+bindLate('WandOfDisintegration', WandOfDisintegration)

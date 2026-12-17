@@ -217,6 +217,35 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Milestone reached (2026-12-17): the City, and four regions of five.**
+Depths 16-19 are `CityLevel` and 20 is `CityBossLevel`, with `Warlock`,
+`Golem`, `Succubus`, `King` and his `Undead` court, their five sprites, and
+`ArmorKit`. A run now goes from the sewer grates to the King's throne hall.
+
+**The King fights from his pedestals.** He does not close on the hero while he
+can still summon: `getCloser` walks him to whichever of the hall's two
+pedestals is next, and standing on it he calls up his dead court instead of
+striking. The army he can hold is `1 + 5 * (HT - HP) / HT` -- one at full
+health, five when he is nearly down -- so hurting him makes the fight harder
+before it makes it easier. Standing on the pedestal he wants denies it to him
+and he switches to the other.
+
+**The cycle this region introduced.** `King` reads `CityBossLevel.pedestal`,
+and the Bestiary reaches King, and `CityBossLevel` reaches the Bestiary back
+through `CityLevel`'s own graph -- so the level comes through `late`. The
+previous two bosses never needed this: neither Tengu nor DM-300 refers to its
+own level.
+
+`ArmorKit` is a partial: the item is here so the King's drop is faithful and a
+save round-trips it, but applying it needs `ClassArmor`, which belongs to the
+subclasses. Choosing APPLY says so.
+
+Verified in-browser: the throne hall builds with its two pedestals, twelve
+statues and the library below; stepping up out of the library spawns the King
+at 300/300 and locks the door; and with him at 60/300 on a pedestal, attacking
+raised exactly five undead dwarves -- his cap at that health -- with "Arise,
+slaves!" in the log.
+
 **Weakness, Charm and Light (2026-12-17).** Three small buffs the City needs,
 ported ahead of it because five stubs elsewhere were already waiting on them:
 `Char.isCharmedBy`, `ScrollOfRemoveCurse`, `Burning.act` (burning is its own
@@ -886,7 +915,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 787 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 823 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

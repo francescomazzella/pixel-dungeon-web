@@ -107,6 +107,14 @@ const PRELOAD = [
   Assets.FIREBALL,
   // Ripples, bolts, wounds and rays all come off one sheet.
   Assets.EFFECTS,
+  // The City: its tiles, and the five things that live there.
+  Assets.TILES_CITY,
+  Assets.WATER_CITY,
+  Assets.WARLOCK,
+  Assets.GOLEM,
+  Assets.SUCCUBUS,
+  Assets.KING,
+  Assets.UNDEAD,
   // The Caves: its tiles, and the four things that live there.
   Assets.TILES_CAVES,
   Assets.WATER_CAVES,

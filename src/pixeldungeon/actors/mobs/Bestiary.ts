@@ -30,6 +30,10 @@ import { Spinner } from './Spinner'
 import { Elemental } from './Elemental'
 import { Monk } from './Monk'
 import { DM300 } from './DM300'
+import { Warlock } from './Warlock'
+import { Golem } from './Golem'
+import { Succubus } from './Succubus'
+import { King } from './King'
 import { Skeleton } from './Skeleton'
 import { Swarm } from './Swarm'
 import { Thief } from './Thief'
@@ -174,8 +178,42 @@ export class Bestiary {
       case 15:
         entries = [[1, DM300]]
         break
+      case 16:
+        entries = [
+          [1, Elemental],
+          [1, Warlock],
+          [0.2, Monk],
+        ]
+        break
+      case 17:
+        entries = [
+          [1, Elemental],
+          [1, Monk],
+          [1, Warlock],
+        ]
+        break
+      case 18:
+        entries = [
+          [1, Elemental],
+          [2, Monk],
+          [1, Golem],
+          [1, Warlock],
+        ]
+        break
+      case 19:
+        entries = [
+          [1, Elemental],
+          [2, Monk],
+          [3, Golem],
+          [1, Warlock],
+          [0.02, Succubus],
+        ]
+        break
+      case 20:
+        entries = [[1, King]]
+        break
       default:
-        notPorted(`Bestiary.mobClass for depth ${depth} (the Sewers, Prison and Caves are ported)`)
+        notPorted(`Bestiary.mobClass for depth ${depth} (the Sewers, Prison, Caves and City are ported)`)
     }
 
     const available = entries.filter((e) => e[1] !== null)

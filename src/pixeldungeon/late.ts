@@ -86,8 +86,11 @@ import type { PrisonLevel } from './levels/PrisonLevel'
 import type { PrisonBossLevel } from './levels/PrisonBossLevel'
 import type { CavesLevel } from './levels/CavesLevel'
 import type { CavesBossLevel } from './levels/CavesBossLevel'
+import type { CityLevel } from './levels/CityLevel'
+import type { CityBossLevel } from './levels/CityBossLevel'
 import type { ScrollOfPsionicBlast } from './items/scrolls/ScrollOfPsionicBlast'
 import type { WandOfFirebolt } from './items/wands/WandOfFirebolt'
+import type { WandOfDisintegration } from './items/wands/WandOfDisintegration'
 import type { Traps } from './levels/traps/Traps'
 import type { Hero } from './actors/hero/Hero'
 import type { Potion } from './items/potions/Potion'
@@ -269,11 +272,15 @@ interface LateBound {
   PrisonBossLevel: typeof PrisonBossLevel
   CavesLevel: typeof CavesLevel
   CavesBossLevel: typeof CavesBossLevel
+  CityLevel: typeof CityLevel
+  CityBossLevel: typeof CityBossLevel
   SewerBossLevel: typeof SewerBossLevel
   /** Goo resists it; Bestiary imports every mob, and the scroll reaches the buffs. */
   ScrollOfPsionicBlast: typeof ScrollOfPsionicBlast
   /** The fire elemental is immune to it; both are Items. */
   WandOfFirebolt: typeof WandOfFirebolt
+  /** The King resists it; both are Items. */
+  WandOfDisintegration: typeof WandOfDisintegration
   /** Chasm sends a falling hero down through it; Level imports Chasm. */
   InterlevelScene: typeof InterlevelScene
   /**
@@ -463,6 +470,12 @@ export const late: LateBound = {
   get CavesBossLevel() {
     return need('CavesBossLevel')
   },
+  get CityLevel() {
+    return need('CityLevel')
+  },
+  get CityBossLevel() {
+    return need('CityBossLevel')
+  },
   get SewerBossLevel() {
     return need('SewerBossLevel')
   },
@@ -471,6 +484,9 @@ export const late: LateBound = {
   },
   get WandOfFirebolt() {
     return need('WandOfFirebolt')
+  },
+  get WandOfDisintegration() {
+    return need('WandOfDisintegration')
   },
   get InterlevelScene() {
     return need('InterlevelScene')
