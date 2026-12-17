@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Light } from './Light'
 import { Badges } from '@/pixeldungeon/Badges'
 import { optionalLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
@@ -69,8 +70,8 @@ export class Burning extends Buff implements Doom {
       const hero = target === (Dungeon.hero as Char | null) ? (target as Hero) : null
 
       if (hero !== null) {
-        // Upstream lights the hero up while he burns.
-        skipped('Burning.act Light')
+        // Burning is its own light source, renewed each turn it lasts.
+        Buff.prolong(hero, Light, Actor.TICK * 1.01)
       }
 
       target.damage(Random.IntBetween(1, 5), this)

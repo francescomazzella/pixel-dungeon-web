@@ -217,6 +217,20 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Weakness, Charm and Light (2026-12-17).** Three small buffs the City needs,
+ported ahead of it because five stubs elsewhere were already waiting on them:
+`Char.isCharmedBy`, `ScrollOfRemoveCurse`, `Burning.act` (burning is its own
+light source), and `Dungeon.switchLevel`, which now keeps a lit hero's wider
+view across the stairs.
+
+`Light` had to join `late`: it reads `Dungeon.level.viewDistance`, so Dungeon
+cannot import it back. It is loaded from the registry barrel for the same
+reason `FloatingText` is.
+
+A test of mine was wrong rather than the code: `Belongings.discharge` takes one
+charge off each wand, not all of them, and the first version of the Weakness
+test asserted zero. Checked against the Java and corrected.
+
 **Milestone reached (2026-12-17): the Caves.** Depths 11-14 are `CavesLevel`
 and 15 is `CavesBossLevel`, with `Spinner`, `Elemental`, `Monk` and `DM300`,
 their sprites, the `Web` blob and `WebParticle`. The dungeon now runs from the
@@ -872,7 +886,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 778 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 787 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Charm } from '@/pixeldungeon/actors/buffs/Charm'
 import { idiv, type AbstractType, type NoArgType, type Type } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -326,7 +327,12 @@ export abstract class Char extends Actor {
   }
 
   public isCharmedBy(ch: Char): boolean {
-    skipped('Char.isCharmedBy (Charm)')
+    const chID = ch.id()
+    for (const b of this.buffs()) {
+      if (b instanceof Charm && b.object === chID) {
+        return true
+      }
+    }
     return false
   }
 

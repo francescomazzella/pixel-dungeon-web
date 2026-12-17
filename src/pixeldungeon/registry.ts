@@ -175,6 +175,7 @@ import './levels/SewerBossLevel'
 import './levels/SewerLevel'
 // The two late-bound effects: GameScene pools them, so nothing imports them
 // at runtime and only this barrel makes them reachable through `late`.
+import './actors/buffs/Light'
 import './effects/FloatingText'
 import './effects/Ripple'
 import './effects/particles/WindParticle'

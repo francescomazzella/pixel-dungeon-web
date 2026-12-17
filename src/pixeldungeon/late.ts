@@ -35,6 +35,7 @@ import type { Ring } from './items/rings/Ring'
 import type { RingKinds } from './items/rings/RingKinds'
 import type { Resistance } from './items/rings/RingOfElements'
 import type { Herbalism } from './items/rings/RingOfHerbalism'
+import type { Light } from './actors/buffs/Light'
 import type { Rejuvenation } from './items/rings/RingOfMending'
 import type { Satiety } from './items/rings/RingOfSatiety'
 import type { Wand } from './items/wands/Wand'
@@ -244,6 +245,8 @@ interface LateBound {
   MindVision: typeof MindVision
   Awareness: typeof Awareness
   Blindness: typeof Blindness
+  /** Dungeon.switchLevel keeps a lit hero's view; Light imports Dungeon back. */
+  Light: typeof Light
   /** Dungeon.findPath lets these walk through traps, as flying does. */
   Amok: typeof Amok
   Rage: typeof Rage
@@ -429,6 +432,9 @@ export const late: LateBound = {
   },
   get Blindness() {
     return need('Blindness')
+  },
+  get Light() {
+    return need('Light')
   },
   get Amok() {
     return need('Amok')

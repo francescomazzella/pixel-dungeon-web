@@ -17,6 +17,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
+import { Weakness } from '@/pixeldungeon/actors/buffs/Weakness'
 import { registerClass } from '@/java/registry'
 import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -58,8 +60,7 @@ export class ScrollOfRemoveCurse extends Scroll {
         user.belongings.ring2,
       ) || procced
 
-    // Upstream also lifts Weakness, which is not ported.
-    skipped('ScrollOfRemoveCurse Weakness')
+    Buff.detachFrom(user, Weakness)
 
     if (procced) {
       GLog.p(ScrollOfRemoveCurse.TXT_PROCCED)

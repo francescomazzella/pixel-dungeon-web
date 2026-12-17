@@ -25,6 +25,12 @@ import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Blindness } from './Blindness'
+import { WandOfMagicMissile } from '@/pixeldungeon/items/wands/WandOfMagicMissile'
+import { Bundle } from '@/watabou/utils/Bundle'
+import { Rat } from '@/pixeldungeon/actors/mobs/Rat'
+import { Weakness } from './Weakness'
+import { Light } from './Light'
+import { Charm } from './Charm'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { Buff } from './Buff'
 import { GasesImmunity } from './GasesImmunity'
@@ -227,5 +233,98 @@ describe('hunger', () => {
     ;(hero.buff(Hunger) as Hunger).satisfy(-Hunger.STARVING)
     turn(regeneration)
     expect(hero.HP).toBe(2)
+  })
+})
+
+describe('Weakness', () => {
+  it('saps the hero and empties his wands', () => {
+    const hero = newGame()
+    const wand = new WandOfMagicMissile()
+    wand.collect(hero.belongings.backpack)
+    wand.curCharges = wand.maxCharges
+
+    expect(hero.weakened).toBe(false)
+
+    Buff.affect(hero, Weakness)
+
+    expect(hero.weakened).toBe(true)
+    // discharge() takes one charge off each wand, not all of them.
+    expect(wand.curCharges).toBe(wand.maxCharges - 1)
+  })
+
+  it('gives the strength back when it wears off', () => {
+    const hero = newGame()
+    const buff = Buff.affect(hero, Weakness)
+    expect(hero.weakened).toBe(true)
+
+    buff?.detach()
+
+    expect(hero.weakened).toBe(false)
+  })
+})
+
+describe('Charm', () => {
+  it('names who charmed you, and only they are spared', () => {
+    const hero = newGame()
+    const rat = new Rat()
+    rat.pos = hero.pos + 1
+    Actor.add(rat)
+
+    const other = new Rat()
+    other.pos = hero.pos + 2
+    Actor.add(other)
+
+    expect(hero.isCharmedBy(rat)).toBe(false)
+
+    const charm = Buff.affect(hero, Charm)
+    if (charm !== null) {
+      charm.object = rat.id()
+    }
+
+    expect(hero.isCharmedBy(rat)).toBe(true)
+    expect(hero.isCharmedBy(other)).toBe(false)
+  })
+
+  it('remembers who through a save', () => {
+    const hero = newGame()
+    const rat = new Rat()
+    rat.pos = hero.pos + 1
+    Actor.add(rat)
+
+    const charm = Buff.affect(hero, Charm)
+    if (charm !== null) {
+      charm.object = rat.id()
+    }
+
+    const bundle = new Bundle()
+    charm?.storeInBundle(bundle)
+
+    const restored = new Charm()
+    restored.restoreFromBundle(bundle)
+
+    expect(restored.object).toBe(rat.id())
+  })
+})
+
+describe('Light', () => {
+  it('widens the view while it lasts, and gives it back after', () => {
+    const hero = newGame()
+    const levelRange = Dungeon.level.viewDistance
+
+    Buff.affect(hero, Light)
+    expect(hero.viewDistance).toBe(Math.max(levelRange, Light.DISTANCE))
+
+    Buff.detachFrom(hero, Light)
+    expect(hero.viewDistance).toBe(levelRange)
+  })
+
+  it('does not narrow the view on a floor that already sees further', () => {
+    const hero = newGame()
+    // The sewers see 8; a light is worth 4, so it must not shorten anything.
+    Dungeon.level.viewDistance = 8
+
+    Buff.affect(hero, Light)
+
+    expect(hero.viewDistance).toBe(8)
   })
 })

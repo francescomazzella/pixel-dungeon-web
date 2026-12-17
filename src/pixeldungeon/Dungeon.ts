@@ -242,9 +242,12 @@ export class Dungeon {
     const hero = Dungeon.hero as Hero
     hero.pos = pos !== -1 ? pos : level.exit
 
-    // Upstream extends the view distance while a Light buff is active.
-    skipped('Dungeon.switchLevel Light buff')
-    hero.viewDistance = level.viewDistance
+    // A lit hero keeps his wider view across the stairs. Light comes through
+    // `late`: it imports Dungeon to read the level's own range.
+    const Light = optionalLate('Light')
+    const light = Light === null ? null : hero.buff(Light)
+    hero.viewDistance =
+      Light === null || light === null ? level.viewDistance : Math.max(Light.DISTANCE, level.viewDistance)
 
     Dungeon.observe()
   }
