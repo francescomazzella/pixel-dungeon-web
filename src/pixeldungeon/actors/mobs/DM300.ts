@@ -151,9 +151,7 @@ export class DM300 extends Mob {
 
   public override resistances(): Set<Type> {
     if (DM300.resistanceSet === null) {
-      // Upstream also lists the Death enchantment, which is not ported.
-      skipped('DM300.resistances Death enchantment (needs the enchantments)')
-      DM300.resistanceSet = new Set<Type>([late.ScrollOfPsionicBlast])
+      DM300.resistanceSet = new Set<Type>([late.Death, late.ScrollOfPsionicBlast])
     }
     return DM300.resistanceSet
   }

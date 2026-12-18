@@ -42,6 +42,10 @@ import type { Rejuvenation } from './items/rings/RingOfMending'
 import type { Satiety } from './items/rings/RingOfSatiety'
 import type { Wand } from './items/wands/Wand'
 import type { WandKinds } from './items/wands/WandKinds'
+import type { EnchantmentKinds } from './items/weapon/enchantments/EnchantmentKinds'
+import type { Death } from './items/weapon/enchantments/Death'
+import type { Leech } from './items/weapon/enchantments/Leech'
+import type { Fire as FireEnchantment } from './items/weapon/enchantments/Fire'
 import type { ScrollKinds } from './items/scrolls/ScrollKinds'
 import type { Scroll } from './items/scrolls/Scroll'
 import type { ScrollOfEnchantment } from './items/scrolls/ScrollOfEnchantment'
@@ -160,6 +164,12 @@ interface LateBound {
   ScrollKinds: typeof ScrollKinds
   /** Wand reads its kind list from here, for the same reason. */
   WandKinds: typeof WandKinds
+  /** Weapon.Enchantment.random rolls over these; they extend it. */
+  EnchantmentKinds: typeof EnchantmentKinds
+  /** The three enchantments the mob resistance tables name. */
+  Death: typeof Death
+  Leech: typeof Leech
+  FireEnchantment: typeof FireEnchantment
   /** Dungeon saves the wand woods; Wand reaches Dungeon through GameScene. */
   Wand: typeof Wand
   /**
@@ -377,6 +387,18 @@ export const late: LateBound = {
   },
   get WandKinds() {
     return need('WandKinds')
+  },
+  get EnchantmentKinds() {
+    return need('EnchantmentKinds')
+  },
+  get Death() {
+    return need('Death')
+  },
+  get Leech() {
+    return need('Leech')
+  },
+  get FireEnchantment() {
+    return need('FireEnchantment')
   },
   get Wand() {
     return need('Wand')

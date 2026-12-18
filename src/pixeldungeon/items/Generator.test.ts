@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import '@/pixeldungeon/registry'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PathFinder } from '@/watabou/utils/PathFinder'
@@ -27,6 +28,7 @@ import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
 import { Armor } from './armor/Armor'
 import { Generator } from './Generator'
 import { Ring } from './rings/Ring'
+import { Seed } from '@/pixeldungeon/plants/Plant'
 import { Wand } from './wands/Wand'
 
 /** The two rings the generator must never roll: one is a drop, one is placed. */
@@ -67,6 +69,9 @@ beforeEach(() => {
 })
 
 describe('the generator', () => {
+  // Seed belongs in this list: SEED is a prob-5 category upstream and the
+  // plants are ported. It was missing while this suite loaded only the modules
+  // it names -- the seeds were never created, so the check passed vacuously.
   it('rolls only items whose packages are ported', () => {
     newGame()
 
@@ -80,7 +85,8 @@ describe('the generator', () => {
           item instanceof Potion ||
           item instanceof Scroll ||
           item instanceof Wand ||
-          item instanceof Ring,
+          item instanceof Ring ||
+          item instanceof Seed,
       ).toBe(true)
 
       // A wand whose effect is not ported must never be rolled: holding one is

@@ -159,9 +159,8 @@ export class Yog extends Mob {
 
   public override immunities(): Set<Type> {
     if (Yog.immunitySet === null) {
-      // Upstream also lists the Death enchantment, which is not ported.
-      skipped('Yog.immunities Death enchantment (needs the enchantments)')
       Yog.immunitySet = new Set<Type>([
+        late.Death,
         Terror,
         Amok,
         Charm,
@@ -234,8 +233,7 @@ export class RottingFist extends Mob {
 
   public override resistances(): Set<Type> {
     if (RottingFist.resistanceSet === null) {
-      skipped('RottingFist.resistances Death enchantment (needs the enchantments)')
-      RottingFist.resistanceSet = new Set<Type>([ToxicGas, late.ScrollOfPsionicBlast])
+      RottingFist.resistanceSet = new Set<Type>([late.Death, ToxicGas, late.ScrollOfPsionicBlast])
     }
     return RottingFist.resistanceSet
   }
@@ -331,8 +329,7 @@ export class BurningFist extends Mob {
 
   public override resistances(): Set<Type> {
     if (BurningFist.resistanceSet === null) {
-      skipped('BurningFist.resistances Death enchantment (needs the enchantments)')
-      BurningFist.resistanceSet = new Set<Type>([ToxicGas, late.ScrollOfPsionicBlast])
+      BurningFist.resistanceSet = new Set<Type>([late.Death, ToxicGas, late.ScrollOfPsionicBlast])
     }
     return BurningFist.resistanceSet
   }

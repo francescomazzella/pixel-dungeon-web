@@ -19,6 +19,7 @@
 // Actor is imported FIRST on purpose: it makes the test enter the
 // Actor -> Dungeon -> Level -> Actor cycle at Actor, the order under which
 // Level.respawner's superclass used to come out undefined.
+import '@/pixeldungeon/registry'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PathFinder } from '@/watabou/utils/PathFinder'

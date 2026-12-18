@@ -101,9 +101,12 @@ export class Elemental extends Mob {
 
   public override immunities(): Set<Type> {
     if (Elemental.immunitySet === null) {
-      // Upstream also lists the Fire weapon enchantment, which is not ported.
-      skipped('Elemental.immunities Fire enchantment (needs the enchantments)')
-      Elemental.immunitySet = new Set<Type>([Burning, late.WandOfFirebolt, late.ScrollOfPsionicBlast])
+      Elemental.immunitySet = new Set<Type>([
+        late.FireEnchantment,
+        Burning,
+        late.WandOfFirebolt,
+        late.ScrollOfPsionicBlast,
+      ])
     }
     return Elemental.immunitySet
   }

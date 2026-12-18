@@ -96,9 +96,7 @@ export class MeleeWeapon extends Weapon {
     super.random()
 
     if (Random.Int(10 + this.getLevel()) === 0) {
-      // Upstream enchants the weapon here; the roll still happens so the random
-      // sequence matches, but the enchantments package is not ported.
-      skipped('MeleeWeapon.random enchantment')
+      this.enchant()
     }
 
     return this

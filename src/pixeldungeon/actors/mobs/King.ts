@@ -214,9 +214,12 @@ export class King extends Mob {
 
   public override resistances(): Set<Type> {
     if (King.resistanceSet === null) {
-      // Upstream also lists the Death enchantment, which is not ported.
-      skipped('King.resistances Death enchantment (needs the enchantments)')
-      King.resistanceSet = new Set<Type>([ToxicGas, late.ScrollOfPsionicBlast, late.WandOfDisintegration])
+      King.resistanceSet = new Set<Type>([
+        late.Death,
+        ToxicGas,
+        late.ScrollOfPsionicBlast,
+        late.WandOfDisintegration,
+      ])
     }
     return King.resistanceSet
   }
@@ -315,9 +318,7 @@ export class Undead extends Mob {
 
   public override immunities(): Set<Type> {
     if (Undead.immunitySet === null) {
-      // Upstream also lists the Death enchantment, which is not ported.
-      skipped('Undead.immunities Death enchantment (needs the enchantments)')
-      Undead.immunitySet = new Set<Type>([Paralysis])
+      Undead.immunitySet = new Set<Type>([late.Death, Paralysis])
     }
     return Undead.immunitySet
   }

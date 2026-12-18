@@ -149,9 +149,7 @@ export class Eye extends Mob {
 
   public override resistances(): Set<Type> {
     if (Eye.resistanceSet === null) {
-      // Upstream also lists the Death and Leech enchantments, neither ported.
-      skipped('Eye.resistances Death and Leech enchantments (need the enchantments)')
-      Eye.resistanceSet = new Set<Type>([late.WandOfDisintegration])
+      Eye.resistanceSet = new Set<Type>([late.WandOfDisintegration, late.Death, late.Leech])
     }
     return Eye.resistanceSet
   }

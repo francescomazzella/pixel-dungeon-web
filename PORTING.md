@@ -217,6 +217,34 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Milestone reached (2026-12-18): weapons are whole.** All eleven
+enchantments are ported, and `Weapon.Enchantment.random` rolls them on the
+upstream weights. This closed twenty stubs -- more than any other single
+package -- because the `Death`, `Leech` and `Fire` entries had been missing
+from mob resistance tables since the Prison.
+
+**Three mobs needed their immunity sets made lazy.** `Statue`, `Skeleton` and
+`Wraith` built theirs in a static initialiser, which cannot name anything
+reached through `late`: those modules have not loaded when the mob's own is
+evaluated. They now build on first use, like every other mob's.
+
+**Fourteen test suites were loading a partial graph.** They import the modules
+they name rather than `registry.ts`, which was harmless until a weapon asked
+for an enchantment and `late.EnchantmentKinds` threw. They now import the
+registry, as the newer suites already did.
+
+That change immediately exposed a test that had been passing vacuously:
+`Generator.test.ts` asserted every rolled item was one of seven kinds, and
+`Seed` was not among them -- the suite had never loaded the plants, so seeds
+were never rolled. SEED is a prob-5 category upstream; the list was wrong, not
+the generator.
+
+Verified in-browser: two thousand rolls through the real module graph gave all
+eleven kinds in their upstream proportions (Fire 491 and Poison 501 against an
+expected 476, Death 53 and Leech 41 against 48), and a hero given a "blazing
+short sword+8" -- orange glow, name taken from the enchantment -- set what he
+hit on fire.
+
 **Milestone reached (2026-12-18): the game can be won.** `HallsBossLevel`,
 `Yog` with his two fists and his larvae, `LastLevel`, the `Amulet of Yendor`
 and `AmuletScene` finish the descent. All twenty-six floors generate, and a run
@@ -982,7 +1010,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 869 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 895 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

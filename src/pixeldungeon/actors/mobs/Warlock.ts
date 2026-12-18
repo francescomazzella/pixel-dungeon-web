@@ -18,6 +18,7 @@
 
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
+import { late } from '@/pixeldungeon/late'
 import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -132,8 +133,6 @@ export class Warlock extends Mob {
 
   public override resistances(): Set<Type> {
     if (Warlock.resistanceSet === null) {
-      // Upstream's only entry is the Death enchantment, which is not ported.
-      skipped('Warlock.resistances Death enchantment (needs the enchantments)')
       Warlock.resistanceSet = new Set<Type>()
     }
     return Warlock.resistanceSet

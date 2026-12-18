@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
 import { Enchanting } from '@/pixeldungeon/effects/Enchanting'
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
@@ -47,7 +48,12 @@ export class ScrollOfEnchantment extends InventoryScroll {
     ScrollOfRemoveCurse.uncurse(Dungeon.hero as Hero, item)
 
     // Upstream: `((Weapon)item).enchant()` or `((Armor)item).inscribe()`.
-    skipped('ScrollOfEnchantment enchant/inscribe (needs enchantments and glyphs)')
+    if (item instanceof Weapon) {
+      item.enchant()
+    } else {
+      // The armour half needs the glyphs, which are not ported.
+      skipped('ScrollOfEnchantment inscribe (needs the glyphs)')
+    }
 
     item.fix()
 

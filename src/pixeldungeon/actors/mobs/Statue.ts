@@ -58,9 +58,7 @@ export class Statue extends Mob {
     this.weapon = weapon
 
     this.weapon.identify()
-    // Upstream enchants it; the enchantments package is not ported, and
-    // Enchantment.random still throws.
-    skipped('Statue weapon enchantment (needs the enchantments)')
+    this.weapon.enchant()
 
     this.HP = this.HT = 15 + Dungeon.depth * 5
     this.defenseSkillBase = 4 + Dungeon.depth
@@ -143,7 +141,9 @@ export class Statue extends Mob {
   }
 
   private static resistanceSet: Set<Type> | null = null
-  private static readonly IMMUNITIES = new Set<Type>()
+  // Lazy, not a static initialiser: the enchantments are bound through
+  // `late` and their modules have not loaded when this one is evaluated.
+  private static immunitySet: Set<Type> | null = null
 
   /**
    * Upstream builds this in a static block; built on first use here, since
@@ -152,16 +152,17 @@ export class Statue extends Mob {
    */
   public override resistances(): Set<Type> {
     if (Statue.resistanceSet === null) {
-      skipped('Statue.resistances Death (needs the enchantments)')
-      Statue.resistanceSet = new Set<Type>([ToxicGas, Poison, late.ScrollOfPsionicBlast])
+      Statue.resistanceSet = new Set<Type>([late.Death, ToxicGas, Poison, late.ScrollOfPsionicBlast])
     }
     return Statue.resistanceSet
   }
 
   /** Upstream lists the Leech enchantment, which is not ported. */
   public override immunities(): Set<Type> {
-    skipped('Statue.immunities Leech (needs the enchantments)')
-    return Statue.IMMUNITIES
+    if (Statue.immunitySet === null) {
+      Statue.immunitySet = new Set<Type>([late.Leech])
+    }
+    return Statue.immunitySet
   }
 }
 

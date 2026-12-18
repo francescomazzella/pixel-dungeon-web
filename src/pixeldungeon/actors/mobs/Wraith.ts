@@ -24,7 +24,7 @@ import type { Bundle } from '@/watabou/utils/Bundle'
 import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Terror } from '@/pixeldungeon/actors/buffs/Terror'
 import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
@@ -128,12 +128,16 @@ export class Wraith extends Mob {
     }
   }
 
-  private static readonly IMMUNITIES = new Set<Type>([Terror])
+  // Lazy, not a static initialiser: the enchantments are bound through
+  // `late` and their modules have not loaded when this one is evaluated.
+  private static immunitySet: Set<Type> | null = null
 
   /** Upstream also lists the Death enchantment, which is not ported. */
   public override immunities(): Set<Type> {
-    skipped('Wraith.immunities Death (needs the enchantments)')
-    return Wraith.IMMUNITIES
+    if (Wraith.immunitySet === null) {
+      Wraith.immunitySet = new Set<Type>([late.Death, Terror])
+    }
+    return Wraith.immunitySet
   }
 }
 

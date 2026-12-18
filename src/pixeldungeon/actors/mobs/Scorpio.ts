@@ -18,6 +18,7 @@
 
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
+import { late } from '@/pixeldungeon/late'
 import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -107,9 +108,7 @@ export class Scorpio extends Mob {
 
   public override resistances(): Set<Type> {
     if (Scorpio.resistanceSet === null) {
-      // Upstream also lists the Leech enchantment, which is not ported.
-      skipped('Scorpio.resistances Leech enchantment (needs the enchantments)')
-      Scorpio.resistanceSet = new Set<Type>([Poison])
+      Scorpio.resistanceSet = new Set<Type>([late.Leech, Poison])
     }
     return Scorpio.resistanceSet
   }

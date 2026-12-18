@@ -25,7 +25,7 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { KindOfWeapon } from '@/pixeldungeon/items/KindOfWeapon'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { Glowing as GlowingImpl, type Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
@@ -33,12 +33,7 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
 /** Upstream `Weapon.Imbue`. */
 export type Imbue = 'NONE' | 'SPEED' | 'ACCURACY'
 
-/**
- * Upstream `Weapon.Enchantment`, the base of the eleven enchantments.
- *
- * The enchantments package is not ported, so `random()` throws and nothing
- * creates one yet.
- */
+/** Upstream `Weapon.Enchantment`, the base of the eleven enchantments. */
 export abstract class Enchantment implements Bundlable {
   public abstract proc(weapon: Weapon, attacker: Char, defender: Char, damage: number): boolean
 
@@ -54,8 +49,14 @@ export abstract class Enchantment implements Bundlable {
 
   public restoreFromBundle(_bundle: Bundle): void {}
 
+  /**
+   * One of the eleven, weighted. The kind list comes through `late`: those
+   * classes extend this one, so importing them here would be a cycle.
+   */
   public static random(): Enchantment {
-    notPorted('Weapon.Enchantment.random (needs the enchantments package)')
+    const kinds = late.EnchantmentKinds
+    const classes = kinds.all()
+    return new classes[Random.chances(kinds.chances())]()
   }
 }
 

@@ -115,12 +115,16 @@ export class Skeleton extends Mob {
     )
   }
 
-  private static readonly IMMUNITIES = new Set<Type>()
+  // Lazy, not a static initialiser: the enchantments are bound through
+  // `late` and their modules have not loaded when this one is evaluated.
+  private static immunitySet: Set<Type> | null = null
 
   /** Upstream lists the Death enchantment, which is not ported. */
   public override immunities(): Set<Type> {
-    skipped('Skeleton.immunities Death (needs the enchantments)')
-    return Skeleton.IMMUNITIES
+    if (Skeleton.immunitySet === null) {
+      Skeleton.immunitySet = new Set<Type>([late.Death])
+    }
+    return Skeleton.immunitySet
   }
 }
 

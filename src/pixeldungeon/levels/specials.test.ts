@@ -19,6 +19,7 @@
 
 // Actor first, as in mobs.test.ts: it enters the Actor -> Dungeon -> Level
 // cycle at Actor, the order the cycle is most fragile under.
+import '@/pixeldungeon/registry'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { PathFinder } from '@/watabou/utils/PathFinder'

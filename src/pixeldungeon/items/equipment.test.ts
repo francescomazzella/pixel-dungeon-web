@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import '@/pixeldungeon/registry'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PathFinder } from '@/watabou/utils/PathFinder'

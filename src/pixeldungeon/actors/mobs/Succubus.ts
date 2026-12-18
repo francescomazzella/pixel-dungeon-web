@@ -122,8 +122,6 @@ export class Succubus extends Mob {
 
   public override resistances(): Set<Type> {
     if (Succubus.resistanceSet === null) {
-      // Upstream's only entry is the Leech enchantment, which is not ported.
-      skipped('Succubus.resistances Leech enchantment (needs the enchantments)')
       Succubus.resistanceSet = new Set<Type>()
     }
     return Succubus.resistanceSet

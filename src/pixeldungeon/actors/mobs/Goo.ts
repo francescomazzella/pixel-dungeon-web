@@ -206,8 +206,7 @@ export class Goo extends Mob {
    */
   public override resistances(): Set<Type> {
     if (Goo.resistanceSet === null) {
-      skipped('Goo.resistances Death (needs the enchantments)')
-      Goo.resistanceSet = new Set<Type>([ToxicGas, late.ScrollOfPsionicBlast])
+      Goo.resistanceSet = new Set<Type>([late.Death, ToxicGas, late.ScrollOfPsionicBlast])
     }
     return Goo.resistanceSet
   }
