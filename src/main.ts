@@ -107,11 +107,17 @@ const PRELOAD = [
   Assets.FIREBALL,
   // Ripples, bolts, wounds and rays all come off one sheet.
   Assets.EFFECTS,
-  // The Halls: its tiles, and the two things that live there so far.
+  // The Halls, and the god at the bottom of them.
   Assets.TILES_HALLS,
   Assets.WATER_HALLS,
   Assets.EYE,
   Assets.SCORPIO,
+  Assets.YOG,
+  Assets.ROTTING,
+  Assets.BURNING,
+  Assets.LARVA,
+  // What the whole descent is for.
+  Assets.AMULET,
   // The City: its tiles, and the five things that live there.
   Assets.TILES_CITY,
   Assets.WATER_CITY,

@@ -217,6 +217,42 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Milestone reached (2026-12-18): the game can be won.** `HallsBossLevel`,
+`Yog` with his two fists and his larvae, `LastLevel`, the `Amulet of Yendor`
+and `AmuletScene` finish the descent. All twenty-six floors generate, and a run
+can now end in victory rather than only in death.
+
+**Yog is the strangest boss to port.** He never moves and never strikes: he
+sits `PASSIVE` while his fists fight for him, halves the damage he takes once
+per fist still standing (`dmg >>= fistsCount`), buds a larva every time he is
+hit, and cannot be beckoned. His fists die with him.
+
+`fistsCount` is a static that upstream never resets, because one Yog exists per
+run and a fresh launch starts at zero. A test file makes several, so
+`endgame.test.ts` puts it back by hand -- noted at the line, since it looks
+like a missing reset and is not one.
+
+**Two win paths, one of them deferred.** Taking the amulet opens `AmuletScene`,
+which ends the game into the rankings -- fully ported. Carrying the amulet up
+out of depth 1 is the other, and upstream walks out into `SurfaceScene`, a
+387-line sunrise over the fields. That scene is not ported: the win is recorded
+either way and only the celebration is missing, so the rankings stand in for it
+and the call site says so.
+
+**Not a bug, and left alone.** After a win, `warrior24.dat` and its neighbours
+survived while `warrior.dat` went. `deleteGame` walks depth files upward and
+stops at the first gap -- and a test that jumps from depth 1 to 24 leaves a gap
+a real descent never has. The port matches upstream line for line here; fixing
+it would be a deviation, not a fix.
+
+Verified in-browser, the whole ending: depth 25 builds empty, stepping out of
+the cell seals it and wakes Yog-Dzewa at 300/300 with both fists while the
+stairs vanish; killing him takes the fists with him, drops the skeleton key and
+gives the stairs back; depth 26 is the lava-ringed chamber with the amulet on
+its pedestal; lifting it opens the amulet scene; and ending there writes
+"Obtained the Amulet of Yendor" into the rankings with `win: true`, a doubled
+score, and the victory badges for the class that did it.
+
 **Milestone reached (2026-12-18): the Halls, and the dungeon's whole descent
 bar its last two floors.** Depth 21 is `LastShopLevel` and 22-24 are
 `HallsLevel`, with `Eye` and `Scorpio`, their sprites, the `Torch` item, and
@@ -946,7 +982,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 849 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 869 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

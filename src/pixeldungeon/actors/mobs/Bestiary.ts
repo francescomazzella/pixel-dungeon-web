@@ -36,6 +36,7 @@ import { Succubus } from './Succubus'
 import { King } from './King'
 import { Eye } from './Eye'
 import { Scorpio } from './Scorpio'
+import { Yog } from './Yog'
 import { Skeleton } from './Skeleton'
 import { Swarm } from './Swarm'
 import { Thief } from './Thief'
@@ -233,6 +234,9 @@ export class Bestiary {
           [2, Eye],
           [3, Scorpio],
         ]
+        break
+      case 25:
+        entries = [[1, Yog]]
         break
       default:
         notPorted(`Bestiary.mobClass for depth ${depth} (Yog's floor and the last level are not ported yet)`)

@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
 import { idiv, toInt, type Type } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import { Camera } from '@/watabou/noosa/Camera'
@@ -489,10 +490,22 @@ export class Hero extends Char {
     const stairs = action.dst
     if (this.pos === stairs && this.pos === Dungeon.level.entrance) {
       if (Dungeon.depth === 1) {
-        // Upstream lets a hero carrying the Amulet out; it is not ported.
-        skipped('Hero.actAscend Amulet (the win)')
-        GameScene.show(new WndMessage(Hero.TXT_LEAVE))
-        this.becomeReady()
+        // Carrying the amulet out of the dungeon is the other way to win.
+        const Amulet = optionalLate('Amulet')
+        const carried = Amulet === null ? null : this.belongings.getItem(Amulet)
+
+        if (carried === null) {
+          GameScene.show(new WndMessage(Hero.TXT_LEAVE))
+          this.becomeReady()
+        } else {
+          Dungeon.win(ResultDescriptions.WIN)
+          Dungeon.deleteGame(this.heroClass, true)
+          // Upstream walks out into SurfaceScene, a sunrise over the fields,
+          // which is not ported. The win is recorded either way; only the
+          // celebration is missing, so the rankings stand in for it.
+          skipped('Hero.actAscend SurfaceScene (the sunrise)')
+          Game.switchScene(late.RankingsScene)
+        }
       } else {
         this.curAction = null
 

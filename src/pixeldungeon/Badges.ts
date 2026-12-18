@@ -517,6 +517,49 @@ export class Badges {
     Badges.validateRingKnown('NIGHT_HUNTER', Statistics.nightHunt >= 15)
   }
 
+  private static readonly VICTORY_BY_CLASS: Readonly<Record<HeroClass, Badge>> = {
+    WARRIOR: 'VICTORY_WARRIOR',
+    MAGE: 'VICTORY_MAGE',
+    ROGUE: 'VICTORY_ROGUE',
+    HUNTRESS: 'VICTORY_HUNTRESS',
+  }
+
+  /** Winning is tracked per class, and winning with all four crowns it. */
+  public static validateVictory(): void {
+    Badges.displayBadge('VICTORY')
+
+    const hero = late.Dungeon.hero
+    if (hero === null) {
+      return
+    }
+
+    const classBadge = Badges.VICTORY_BY_CLASS[hero.heroClass]
+    const global = Badges.globalSet()
+
+    Badges.local.add(classBadge)
+    if (!global.has(classBadge)) {
+      global.add(classBadge)
+      Badges.saveNeeded = true
+    }
+
+    if (
+      global.has('VICTORY_WARRIOR') &&
+      global.has('VICTORY_MAGE') &&
+      global.has('VICTORY_ROGUE') &&
+      global.has('VICTORY_HUNTRESS')
+    ) {
+      Badges.displayBadge('VICTORY_ALL_CLASSES')
+    }
+  }
+
+  public static validateHappyEnd(): void {
+    Badges.displayBadge('HAPPY_END')
+  }
+
+  public static validateChampion(): void {
+    Badges.displayBadge('CHAMPION')
+  }
+
   public static validateGamesPlayed(): void {
     const total = late.Rankings.totalNumber
 

@@ -220,7 +220,7 @@ export class Dungeon {
     Dungeon.hero?.belongings.identify()
 
     if (Dungeon.challenges !== 0) {
-      skipped('Dungeon.win Badges.validateChampion')
+      late.Badges.validateChampion()
     }
 
     Dungeon.resultDescription = desc
@@ -426,6 +426,12 @@ export class Dungeon {
       case 23:
       case 24:
         level = new late.HallsLevel()
+        break
+      case 25:
+        level = new late.HallsBossLevel()
+        break
+      case 26:
+        level = new late.LastLevel()
         break
       default:
         // Undo the step down, so a failed descent leaves the hero where he was.

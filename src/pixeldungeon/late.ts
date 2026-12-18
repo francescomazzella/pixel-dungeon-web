@@ -62,6 +62,7 @@ import type { QuickSlot } from './ui/QuickSlot'
 import type { DungeonTilemap } from './DungeonTilemap'
 import type { GameScene } from './scenes/GameScene'
 import type { Ankh } from './items/Ankh'
+import type { Amulet } from './items/Amulet'
 import type { WandOfBlink } from './items/wands/WandOfBlink'
 import type { Bones } from './Bones'
 import type { Rankings } from './Rankings'
@@ -70,6 +71,7 @@ import type { WndGame } from './windows/WndGame'
 import type { RankingsScene } from './scenes/RankingsScene'
 import type { BadgesScene } from './scenes/BadgesScene'
 import type { AboutScene } from './scenes/AboutScene'
+import type { AmuletScene } from './scenes/AmuletScene'
 import type { IntroScene } from './scenes/IntroScene'
 import type { WndRanking } from './windows/WndRanking'
 import type { BadgeBanner } from './effects/BadgeBanner'
@@ -92,6 +94,8 @@ import type { CityLevel } from './levels/CityLevel'
 import type { CityBossLevel } from './levels/CityBossLevel'
 import type { LastShopLevel } from './levels/LastShopLevel'
 import type { HallsLevel } from './levels/HallsLevel'
+import type { HallsBossLevel } from './levels/HallsBossLevel'
+import type { LastLevel } from './levels/LastLevel'
 import type { ScrollOfPsionicBlast } from './items/scrolls/ScrollOfPsionicBlast'
 import type { WandOfFirebolt } from './items/wands/WandOfFirebolt'
 import type { WandOfDisintegration } from './items/wands/WandOfDisintegration'
@@ -191,6 +195,8 @@ interface LateBound {
    * imported into Hero directly.
    */
   Ankh: typeof Ankh
+  /** Hero checks for it on the way out; it is an Item, Hero is an Actor. */
+  Amulet: typeof Amulet
   /** GameScene blinks the hero in after an ankh; WandOfBlink is a Wand. */
   WandOfBlink: typeof WandOfBlink
   Bones: typeof Bones
@@ -204,6 +210,8 @@ interface LateBound {
   BadgesScene: typeof BadgesScene
   /** The title's About button, and the scroll before a hero's first descent. */
   AboutScene: typeof AboutScene
+  /** The Amulet offers to end the game; it is an Item, this is a scene. */
+  AmuletScene: typeof AmuletScene
   IntroScene: typeof IntroScene
   /** A rankings row opens it; it loads a whole saved run back in. */
   WndRanking: typeof WndRanking
@@ -283,6 +291,8 @@ interface LateBound {
   CityBossLevel: typeof CityBossLevel
   LastShopLevel: typeof LastShopLevel
   HallsLevel: typeof HallsLevel
+  HallsBossLevel: typeof HallsBossLevel
+  LastLevel: typeof LastLevel
   SewerBossLevel: typeof SewerBossLevel
   /** Goo resists it; Bestiary imports every mob, and the scroll reaches the buffs. */
   ScrollOfPsionicBlast: typeof ScrollOfPsionicBlast
@@ -497,6 +507,12 @@ export const late: LateBound = {
   get HallsLevel() {
     return need('HallsLevel')
   },
+  get HallsBossLevel() {
+    return need('HallsBossLevel')
+  },
+  get LastLevel() {
+    return need('LastLevel')
+  },
   get SewerBossLevel() {
     return need('SewerBossLevel')
   },
@@ -545,6 +561,9 @@ export const late: LateBound = {
   get Ankh() {
     return need('Ankh')
   },
+  get Amulet() {
+    return need('Amulet')
+  },
   get WandOfBlink() {
     return need('WandOfBlink')
   },
@@ -568,6 +587,9 @@ export const late: LateBound = {
   },
   get AboutScene() {
     return need('AboutScene')
+  },
+  get AmuletScene() {
+    return need('AmuletScene')
   },
   get IntroScene() {
     return need('IntroScene')
