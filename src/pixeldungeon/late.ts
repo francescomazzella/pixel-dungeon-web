@@ -38,6 +38,7 @@ import type { Herbalism } from './items/rings/RingOfHerbalism'
 import type { Light } from './actors/buffs/Light'
 import type { Cripple } from './actors/buffs/Cripple'
 import type { Buff } from './actors/buffs/Buff'
+import type { Mob } from './actors/mobs/Mob'
 import type { Burning } from './actors/buffs/Burning'
 import type { Frost } from './actors/buffs/Frost'
 import type { Rejuvenation } from './items/rings/RingOfMending'
@@ -45,6 +46,7 @@ import type { Satiety } from './items/rings/RingOfSatiety'
 import type { Wand } from './items/wands/Wand'
 import type { WandKinds } from './items/wands/WandKinds'
 import type { EnchantmentKinds } from './items/weapon/enchantments/EnchantmentKinds'
+import type { GlyphKinds } from './items/armor/glyphs/GlyphKinds'
 import type { Death } from './items/weapon/enchantments/Death'
 import type { Leech } from './items/weapon/enchantments/Leech'
 import type { Fire as FireEnchantment } from './items/weapon/enchantments/Fire'
@@ -168,6 +170,8 @@ interface LateBound {
   WandKinds: typeof WandKinds
   /** Weapon.Enchantment.random rolls over these; they extend it. */
   EnchantmentKinds: typeof EnchantmentKinds
+  /** Armor.Glyph.random rolls over these; they extend it. */
+  GlyphKinds: typeof GlyphKinds
   /** The three enchantments the mob resistance tables name. */
   Death: typeof Death
   Leech: typeof Leech
@@ -277,6 +281,8 @@ interface LateBound {
   /** Chasm cripples a hero who falls; it sits under the whole actor graph. */
   Cripple: typeof Cripple
   Buff: typeof Buff
+  /** The bounce glyph presses a mob differently from a hero. */
+  Mob: typeof Mob
   /** Heap wakes a mimic alight or frozen; a Heap cannot import a Buff. */
   Burning: typeof Burning
   Frost: typeof Frost
@@ -396,6 +402,9 @@ export const late: LateBound = {
   get EnchantmentKinds() {
     return need('EnchantmentKinds')
   },
+  get GlyphKinds() {
+    return need('GlyphKinds')
+  },
   get Death() {
     return need('Death')
   },
@@ -494,6 +503,9 @@ export const late: LateBound = {
   },
   get Buff() {
     return need('Buff')
+  },
+  get Mob() {
+    return need('Mob')
   },
   get Burning() {
     return need('Burning')

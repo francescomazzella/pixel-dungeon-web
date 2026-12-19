@@ -18,6 +18,7 @@
  */
 
 import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
+import { Armor } from '@/pixeldungeon/items/armor/Armor'
 import { Enchanting } from '@/pixeldungeon/effects/Enchanting'
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
@@ -50,9 +51,8 @@ export class ScrollOfEnchantment extends InventoryScroll {
     // Upstream: `((Weapon)item).enchant()` or `((Armor)item).inscribe()`.
     if (item instanceof Weapon) {
       item.enchant()
-    } else {
-      // The armour half needs the glyphs, which are not ported.
-      skipped('ScrollOfEnchantment inscribe (needs the glyphs)')
+    } else if (item instanceof Armor) {
+      item.inscribe()
     }
 
     item.fix()

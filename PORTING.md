@@ -217,6 +217,37 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Milestone reached (2026-12-19): armour is whole too.** All eleven glyphs are
+ported, with `Armor.Glyph` and `GlyphKinds` mirroring `Weapon.Enchantment` and
+`EnchantmentKinds`. An inscribed armour takes the glyph's name and glow, one
+extra tier of protection, and saves and loads it; `ScrollOfEnchantment` now
+works on both halves of what it is pointed at.
+
+**A glyph's `proc` returns the damage; an enchantment's returns a boolean.**
+That is the one structural difference between the two packages, and it is what
+lets viscosity swallow a blow whole and hand it back a point per turn through
+its own `DeferedDamage` buff.
+
+Two upstream `FIXME`s are copied with their comments: `Bounce` pressing a mob
+and a hero through different methods, and `Viscosity.DeferedDamage` naming the
+glyph by hand in the death message rather than asking it.
+
+`Multiplicity` is the one partial: `MirrorImage` is an NPC and the NPCs are not
+ported, so no image is summoned. The cell search still runs and the health is
+still paid when there was somewhere to put one, which keeps both the random
+sequence and the cost faithful.
+
+Two things the port was missing turned up on the way: the standalone
+`effects/particles/EarthParticle`, which is a different class from
+`MagicMissile.EarthParticle` (upstream has both), and `Earthroot.Armor`, which
+needed a `late` binding under the name `EarthrootArmor` because `Armor` is
+taken.
+
+Verified in-browser: 2,200 rolls gave all eleven glyphs flat at about 200 each,
+as equal weights predict; a "cloth armor of stench" showed the green glow and
+raised its damage reduction from 2 to 3; and a rat beating on it released a
+cloud of toxic gas of volume 20, exactly upstream's seed.
+
 **Stale stubs swept (2026-12-19).** Six `skipped` calls were still claiming a
 dependency was unported when it had landed slices earlier: `purpleLight` (the
 wand of amok's bolt, waiting on PurpleParticle), `Bat.resistances Leech`,
@@ -1020,7 +1051,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 898 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 924 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

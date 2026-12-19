@@ -21,11 +21,13 @@ import { Badges } from '@/pixeldungeon/Badges'
 import { toInt } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
-import { Random } from '@/watabou/utils/Random'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { EquipableItem } from '@/pixeldungeon/items/EquipableItem'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
+import type { Bundlable } from '@/watabou/utils/Bundle'
+import { Random } from '@/watabou/utils/Random'
+import { Glowing as GlowingImpl, type Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import type { Item } from '@/pixeldungeon/items/Item'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -35,8 +37,6 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
  * Worn armour: its damage reduction, its strength requirement, and the glyph on
  * it.
  *
- * PARTIAL PORT — vertical slice. The `armor/glyphs` package is not ported, so
- * `Glyph.random()` throws and `inscribe()` never runs.
  */
 /*
  * `TXT_TO_STRING` and `TXT_BROKEN` are class constants upstream, but Item
@@ -46,6 +46,51 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
  */
 const TXT_TO_STRING = '%s :%d'
 const TXT_BROKEN = 'broken %s :%d'
+
+/**
+ * Upstream `Armor.Glyph`, the base of the eleven glyphs.
+ *
+ * Unlike an enchantment's `proc`, a glyph's returns the damage -- it can
+ * change or cancel it, which is how viscosity defers a blow entirely.
+ */
+export abstract class Glyph implements Bundlable {
+  public abstract proc(armor: Armor, attacker: Char, defender: Char, damage: number): number
+
+  public name(armorName: string): string {
+    return armorName
+  }
+
+  public glowing(): Glowing | null {
+    return GlowingImpl.WHITE
+  }
+
+  public storeInBundle(_bundle: Bundle): void {}
+
+  public restoreFromBundle(_bundle: Bundle): void {}
+
+  /**
+   * Records this glyph as the killer when its own wearer dies by it, so the
+   * death screen can name what did it.
+   */
+  public checkOwner(owner: Char): boolean {
+    if (!owner.isAlive() && owner instanceof late.Hero) {
+      ;(owner as InstanceType<typeof late.Hero>).killerGlyph = this
+      Badges.validateDeathFromGlyph()
+      return true
+    }
+    return false
+  }
+
+  /**
+   * One of the eleven, all equally likely. The kind list comes through
+   * `late`: those classes extend this one, so importing them here is a cycle.
+   */
+  public static random(): Glyph {
+    const kinds = late.GlyphKinds
+    const classes = kinds.all()
+    return new classes[Random.chances(kinds.chances())]()
+  }
+}
 
 export class Armor extends EquipableItem {
   private static readonly HITS_TO_KNOW = 10
@@ -57,6 +102,8 @@ export class Armor extends EquipableItem {
   public STR: number
 
   private hitsToKnow = Armor.HITS_TO_KNOW
+
+  public glyph: Glyph | null = null
 
   constructor(tier: number) {
     super()
@@ -71,7 +118,7 @@ export class Armor extends EquipableItem {
   public override storeInBundle(bundle: Bundle): void {
     super.storeInBundle(bundle)
     bundle.put(Armor.UNFAMILIRIARITY, this.hitsToKnow)
-    skipped('Armor.storeInBundle glyph')
+    bundle.put(Armor.GLYPH, this.glyph)
   }
 
   public override restoreFromBundle(bundle: Bundle): void {
@@ -79,7 +126,7 @@ export class Armor extends EquipableItem {
     if ((this.hitsToKnow = bundle.getInt(Armor.UNFAMILIRIARITY)) === 0) {
       this.hitsToKnow = Armor.HITS_TO_KNOW
     }
-    skipped('Armor.restoreFromBundle glyph')
+    this.glyph = bundle.get(Armor.GLYPH) as Glyph | null
   }
 
   public override actions(hero: Hero): string[] {
@@ -127,8 +174,7 @@ export class Armor extends EquipableItem {
   }
 
   public DR(): number {
-    // Upstream adds one tier of DR for an inscribed glyph.
-    return this.tier * (2 + this.effectiveLevel())
+    return this.tier * (2 + this.effectiveLevel() + (this.glyph === null ? 0 : 1))
   }
 
   public override upgrade(): Item {
@@ -145,8 +191,11 @@ export class Armor extends EquipableItem {
     return 6 * (lvl < 16 ? 16 - lvl : 1)
   }
 
-  public proc(_attacker: Char, _defender: Char, damage: number): number {
-    // Upstream lets the glyph change the damage here.
+  public proc(attacker: Char, defender: Char, damage: number): number {
+    if (this.glyph !== null) {
+      damage = this.glyph.proc(this, attacker, defender, damage)
+    }
+
     if (!this.levelKnown) {
       if (--this.hitsToKnow <= 0) {
         this.levelKnown = true
@@ -197,15 +246,34 @@ export class Armor extends EquipableItem {
     }
 
     if (Random.Int(10) === 0) {
-      // Upstream inscribes a glyph here; the glyphs package is not ported.
-      skipped('Armor.random glyph')
+      this.inscribe()
     }
 
     return this
   }
 
-  public inscribe(): Armor {
-    notPorted('Armor.inscribe (needs the glyphs package)')
+  /** Upstream's `inscribe( Glyph )`; the no-arg form rolls a different one. */
+  public inscribe(glyph?: Glyph): Armor {
+    if (glyph !== undefined) {
+      this.glyph = glyph
+      return this
+    }
+
+    const old = this.glyph === null ? null : this.glyph.constructor
+    let gl = Glyph.random()
+    while (gl.constructor === old) {
+      gl = Glyph.random()
+    }
+
+    return this.inscribe(gl)
+  }
+
+  public override getName(): string {
+    return this.glyph === null ? super.getName() : this.glyph.name(super.getName())
+  }
+
+  public override glowing(): Glowing | null {
+    return this.glyph === null ? null : this.glyph.glowing()
   }
 }
 
