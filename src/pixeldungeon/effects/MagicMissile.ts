@@ -20,6 +20,7 @@
 import { Game } from '@/watabou/noosa/Game'
 import type { Group } from '@/watabou/noosa/Group'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
+import { PurpleParticle } from '@/pixeldungeon/effects/particles/PurpleParticle'
 import { PixelParticle, Shrinking } from '@/watabou/noosa/particles/PixelParticle'
 import { PointF } from '@/watabou/utils/PointF'
 import { Random } from '@/watabou/utils/Random'
@@ -35,10 +36,9 @@ import { skipped } from '@/java/notPorted'
  * A bolt of magic travelling from one cell to another, trailing particles and
  * calling back when it lands. Every wand's `fx` is one of the statics below.
  *
- * Not ported: `purpleLight` and `wool`, whose particles (PurpleParticle and
- * WoolParticle) belong to wands that are not ported either — of
- * disintegration and of flock. Each falls back to `blueLight` so a caller
- * still gets its callback.
+ * Not ported: `wool`, whose WoolParticle belongs to the wand of flock, which
+ * is not ported either. It falls back to `blueLight` so a caller still gets
+ * its callback.
  */
 export class MagicMissile extends Emitter {
   private static readonly SPEED = 200
@@ -113,8 +113,9 @@ export class MagicMissile extends Emitter {
   }
 
   public static purpleLight(group: Group, from: number, to: number, callback: Callback | null): void {
-    skipped('MagicMissile.purpleLight (needs PurpleParticle) — using blueLight')
-    MagicMissile.blueLight(group, from, to, callback)
+    const missile = MagicMissile.missile(group, from, to, callback)
+    missile.setMissileSize(2)
+    missile.pour(PurpleParticle.MISSILE, 0.01)
   }
 
   public static whiteLight(group: Group, from: number, to: number, callback: Callback | null): void {

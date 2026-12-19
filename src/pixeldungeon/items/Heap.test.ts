@@ -21,6 +21,11 @@ import { Actor } from '@/pixeldungeon/actors/Actor'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PathFinder } from '@/watabou/utils/PathFinder'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Gold } from '@/pixeldungeon/items/Gold'
+import { Heap } from '@/pixeldungeon/items/Heap'
+import { Frost } from '@/pixeldungeon/actors/buffs/Frost'
+import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
+import { Mimic } from '@/pixeldungeon/actors/mobs/Mimic'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
@@ -205,5 +210,52 @@ describe('the backpack', () => {
 
     expect(new Pebble().collect(backpack)).toBe(false)
     expect(backpack.items).toHaveLength(backpack.size)
+  })
+})
+
+describe('a mimic pretending to be a heap', () => {
+  /** Lays a MIMIC heap on an open cell and returns it. */
+  function mimicHeap(level: SewerLevel): Heap {
+    const cell = floorCell(level)
+    const heap = level.drop(new Gold(100), cell)
+    heap.type = 'MIMIC'
+    return heap
+  }
+
+  it('wakes alight when the heap burns', () => {
+    const level = newGame()
+    const heap = mimicHeap(level)
+    const cell = heap.pos
+
+    heap.burn()
+
+    const mimic = [...level.mobs].find((m) => m instanceof Mimic)
+    expect(mimic).toBeDefined()
+    expect(mimic?.buff(Burning)).not.toBeNull()
+    // The heap it was pretending to be is gone with it.
+    expect(level.heaps.get(cell)).toBeNull()
+  })
+
+  it('wakes frozen when the heap freezes', () => {
+    const level = newGame()
+    const heap = mimicHeap(level)
+    const cell = heap.pos
+
+    heap.freeze()
+
+    const mimic = [...level.mobs].find((m) => m instanceof Mimic)
+    expect(mimic).toBeDefined()
+    expect(mimic?.buff(Frost)).not.toBeNull()
+    expect(level.heaps.get(cell)).toBeNull()
+  })
+
+  it('leaves an ordinary heap alone', () => {
+    const level = newGame()
+    const cell = floorCell(level)
+    level.drop(new Gold(100), cell)
+
+    level.heaps.get(cell)?.burn()
+
+    expect([...level.mobs].some((m) => m instanceof Mimic)).toBe(false)
   })
 })

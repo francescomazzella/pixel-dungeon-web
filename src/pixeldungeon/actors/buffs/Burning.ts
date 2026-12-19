@@ -19,7 +19,7 @@
 
 import { Light } from './Light'
 import { Badges } from '@/pixeldungeon/Badges'
-import { optionalLate } from '@/pixeldungeon/late'
+import { bindLate, optionalLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -149,3 +149,5 @@ export class Burning extends Buff implements Doom {
 }
 
 registerClass('com.watabou.pixeldungeon.actors.buffs.Burning', Burning)
+
+bindLate('Burning', Burning)

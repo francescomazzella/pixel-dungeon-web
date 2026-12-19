@@ -38,6 +38,8 @@ import type { Herbalism } from './items/rings/RingOfHerbalism'
 import type { Light } from './actors/buffs/Light'
 import type { Cripple } from './actors/buffs/Cripple'
 import type { Buff } from './actors/buffs/Buff'
+import type { Burning } from './actors/buffs/Burning'
+import type { Frost } from './actors/buffs/Frost'
 import type { Rejuvenation } from './items/rings/RingOfMending'
 import type { Satiety } from './items/rings/RingOfSatiety'
 import type { Wand } from './items/wands/Wand'
@@ -275,6 +277,9 @@ interface LateBound {
   /** Chasm cripples a hero who falls; it sits under the whole actor graph. */
   Cripple: typeof Cripple
   Buff: typeof Buff
+  /** Heap wakes a mimic alight or frozen; a Heap cannot import a Buff. */
+  Burning: typeof Burning
+  Frost: typeof Frost
   /** Dungeon.findPath lets these walk through traps, as flying does. */
   Amok: typeof Amok
   Rage: typeof Rage
@@ -489,6 +494,12 @@ export const late: LateBound = {
   },
   get Buff() {
     return need('Buff')
+  },
+  get Burning() {
+    return need('Burning')
+  },
+  get Frost() {
+    return need('Frost')
   },
   get Amok() {
     return need('Amok')

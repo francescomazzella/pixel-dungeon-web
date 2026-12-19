@@ -18,6 +18,7 @@
 
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
+import { late } from '@/pixeldungeon/late'
 import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Speck } from '@/pixeldungeon/effects/Speck'
@@ -85,10 +86,7 @@ export class Bat extends Mob {
 
   public override resistances(): Set<Type> {
     if (Bat.resistanceSet === null) {
-      // Upstream resists Leech, an enchantment that drains health -- the one
-      // thing a bat is already doing. The enchantments are not ported.
-      skipped('Bat.resistances Leech')
-      Bat.resistanceSet = new Set<Type>()
+      Bat.resistanceSet = new Set<Type>([late.Leech])
     }
     return Bat.resistanceSet
   }

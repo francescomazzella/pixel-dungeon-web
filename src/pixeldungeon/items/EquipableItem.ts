@@ -19,6 +19,7 @@
 
 import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
+import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -48,8 +49,8 @@ export abstract class EquipableItem extends Item {
     }
   }
 
-  protected static equipCursed(_hero: Hero): void {
-    skipped('EquipableItem.equipCursed (needs ShadowParticle)')
+  protected static equipCursed(hero: Hero): void {
+    hero.sprite?.emitter()?.burst(ShadowParticle.CURSE, 6)
     Sample.INSTANCE.play(Assets.SND_CURSED)
   }
 

@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { optionalLate } from '@/pixeldungeon/late'
+import { bindLate, optionalLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -83,3 +83,5 @@ export class Frost extends FlavourBuff {
 }
 
 registerClass('com.watabou.pixeldungeon.actors.buffs.Frost', Frost)
+
+bindLate('Frost', Frost)

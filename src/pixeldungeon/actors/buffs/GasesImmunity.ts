@@ -21,6 +21,7 @@ import type { Type } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { ToxicGas } from '@/pixeldungeon/actors/blobs/ToxicGas'
+import { Vertigo } from './Vertigo'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
 import { Paralysis } from './Paralysis'
@@ -47,8 +48,7 @@ export class GasesImmunity extends FlavourBuff {
    */
   public static get IMMUNITIES(): Set<Type> {
     if (GasesImmunity.immunities === null) {
-      skipped('GasesImmunity.IMMUNITIES (Vertigo not ported)')
-      GasesImmunity.immunities = new Set<Type>([Paralysis, ToxicGas])
+      GasesImmunity.immunities = new Set<Type>([Paralysis, ToxicGas, Vertigo])
     }
     return GasesImmunity.immunities
   }

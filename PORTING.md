@@ -217,6 +217,16 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Stale stubs swept (2026-12-19).** Six `skipped` calls were still claiming a
+dependency was unported when it had landed slices earlier: `purpleLight` (the
+wand of amok's bolt, waiting on PurpleParticle), `Bat.resistances Leech`,
+`GasesImmunity`'s Vertigo entry, `EquipableItem.equipCursed`, and the mimic
+that wakes when its heap is burnt or frozen. All six are wired now.
+
+Worth doing periodically: a stub whose dependency has since arrived is worse
+than no stub, because the ledger says the gap is still there. The check is to
+grep each stub's named dependency against the tree.
+
 **Milestone reached (2026-12-18): weapons are whole.** All eleven
 enchantments are ported, and `Weapon.Enchantment.random` rolls them on the
 upstream weights. This closed twenty stubs -- more than any other single
@@ -1010,7 +1020,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 895 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 898 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

@@ -26,10 +26,12 @@ import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { late, optionalLate } from '@/pixeldungeon/late'
+import { Random } from '@/watabou/utils/Random'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
+import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
 import type { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import type { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
@@ -192,7 +194,14 @@ export class Heap implements Bundlable {
 
   public burn(): void {
     if (this.type === 'MIMIC') {
-      skipped('Heap.burn mimic (needs Mimic)')
+      // A burning mimic wakes alight, and the heap it was pretending to be
+      // goes with it.
+      const m = late.Mimic.spawnAt(this.pos, this.items)
+      if (m !== null) {
+        late.Buff.affect(m, late.Burning)?.reignite(m)
+        m.sprite?.emitter()?.burst(FlameParticle.FACTORY, 5)
+        this.destroy()
+      }
     }
     if (this.type !== 'HEAP') {
       return
@@ -247,7 +256,11 @@ export class Heap implements Bundlable {
 
   public freeze(): void {
     if (this.type === 'MIMIC') {
-      skipped('Heap.freeze mimic (needs Mimic)')
+      const m = late.Mimic.spawnAt(this.pos, this.items)
+      if (m !== null) {
+        late.Buff.prolong(m, late.Frost, late.Frost.duration(m) * Random.FloatRange(1.0, 1.5))
+        this.destroy()
+      }
     }
     if (this.type !== 'HEAP') {
       return
