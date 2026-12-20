@@ -17,13 +17,14 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { idiv } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { Level } from '@/pixeldungeon/levels/Level'
+import { late } from '@/pixeldungeon/late'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
@@ -34,10 +35,6 @@ const PINK = new Glowing(0xccaa88)
 /**
  * Splits off a mirror image of the wearer, at the cost of some of his health.
  *
- * PARTIAL PORT — `MirrorImage` is one of the NPCs, which are not ported, so
- * the image is not summoned. The cell search still runs and the health is
- * still paid when there was somewhere to put one, which keeps the random
- * sequence and the cost faithful.
  */
 export class Multiplicity extends Glyph {
   public override proc(armor: Armor, _attacker: Char, defender: Char, damage: number): number {
@@ -53,7 +50,10 @@ export class Multiplicity extends Glyph {
       }
 
       if (respawnPoints.length > 0) {
-        skipped('Multiplicity glyph MirrorImage (needs the npcs)')
+        const mob = new late.MirrorImage()
+        mob.duplicate(defender as InstanceType<typeof late.Hero>)
+        GameScene.addMob(mob)
+        late.WandOfBlink.appear(mob, Random.element(respawnPoints) as number)
 
         defender.damage(Random.IntRange(1, idiv(defender.HT, 6)), this)
         this.checkOwner(defender)

@@ -39,6 +39,8 @@ import type { Light } from './actors/buffs/Light'
 import type { Cripple } from './actors/buffs/Cripple'
 import type { Buff } from './actors/buffs/Buff'
 import type { Mob } from './actors/mobs/Mob'
+import type { NPC } from './actors/mobs/npcs/NPC'
+import type { MirrorImage } from './actors/mobs/npcs/MirrorImage'
 import type { Burning } from './actors/buffs/Burning'
 import type { Frost } from './actors/buffs/Frost'
 import type { Rejuvenation } from './items/rings/RingOfMending'
@@ -283,6 +285,9 @@ interface LateBound {
   Buff: typeof Buff
   /** The bounce glyph presses a mob differently from a hero. */
   Mob: typeof Mob
+  /** Hero tells an NPC from an enemy; the multiplicity glyph summons one. */
+  NPC: typeof NPC
+  MirrorImage: typeof MirrorImage
   /** Heap wakes a mimic alight or frozen; a Heap cannot import a Buff. */
   Burning: typeof Burning
   Frost: typeof Frost
@@ -506,6 +511,12 @@ export const late: LateBound = {
   },
   get Mob() {
     return need('Mob')
+  },
+  get NPC() {
+    return need('NPC')
+  },
+  get MirrorImage() {
+    return need('MirrorImage')
   },
   get Burning() {
     return need('Burning')

@@ -286,7 +286,7 @@ export class Hero extends Char {
       if (action instanceof Move) {
         return this.actMove(action)
       } else if (action instanceof Interact) {
-        notPorted('Hero.actInteract (needs NPCs)')
+        return this.actInteract(action)
       } else if (action instanceof Buy) {
         notPorted('Hero.actBuy (needs shops)')
       } else if (action instanceof PickUp) {
@@ -484,6 +484,24 @@ export class Hero extends Char {
       this.becomeReady()
       return false
     }
+  }
+
+  private actInteract(action: Interact): boolean {
+    const npc = action.npc
+
+    if (Level.adjacent(this.pos, npc.pos)) {
+      this.becomeReady()
+      this.sprite?.turnTo(this.pos, npc.pos)
+      ;(npc as unknown as { interact(): void }).interact()
+      return false
+    }
+
+    if (Level.fieldOfView[npc.pos] && this.getCloser(npc.pos)) {
+      return true
+    }
+
+    this.becomeReady()
+    return false
   }
 
   private actAscend(action: Ascend): boolean {
@@ -814,9 +832,9 @@ export class Hero extends Char {
     if (Dungeon.level.map[cell] === Terrain.ALCHEMY && cell !== this.pos) {
       this.curAction = new Cook(cell)
     } else if (Level.fieldOfView[cell] && (ch = Actor.findChar(cell)) instanceof Mob) {
-      // Upstream distinguishes NPCs (Interact) from enemies (Attack).
-      skipped('Hero.handle NPC check')
-      this.curAction = new Attack(ch)
+      // An NPC is spoken to; anything else is attacked. NPC comes through
+      // `late`: the npcs are Mobs, and Mob sits beside this class.
+      this.curAction = ch instanceof late.NPC ? new Interact(ch) : new Attack(ch)
     } else if (
       Level.fieldOfView[cell] &&
       (heap = Dungeon.level.heaps.get(cell)) !== null &&

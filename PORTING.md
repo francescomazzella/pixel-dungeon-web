@@ -217,6 +217,22 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**The NPC base, and the first of them (2026-12-21).** `NPC` and `MirrorImage`
+open the `actors/mobs/npcs` package -- the largest thing still unported. An
+NPC has one hit point, gives no experience, is not hostile, and never comes
+when beckoned; what sets each apart is `interact()`.
+
+With it, the hero finally tells an NPC from an enemy: walking into one is an
+`Interact` rather than an `Attack`, and `Hero.actInteract` closes a `notPorted`
+that has stood since the first slice. Walking into a mirror image swaps the
+two of them, which is what that NPC's `interact` does.
+
+`Multiplicity` is no longer a partial: the glyph summons a real image now.
+
+**The image keeps the numbers it was made with** rather than reading them off
+the hero each turn, so it does not grow stronger while it stands -- and it is
+spent after a single blow, destroying itself inside `attackProc`.
+
 **Milestone reached (2026-12-19): armour is whole too.** All eleven glyphs are
 ported, with `Armor.Glyph` and `GlyphKinds` mirroring `Weapon.Enchantment` and
 `EnchantmentKinds`. An inscribed armour takes the glyph's name and glow, one
@@ -1051,7 +1067,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 924 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 929 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

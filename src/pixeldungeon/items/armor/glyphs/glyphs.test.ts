@@ -41,6 +41,8 @@ import { AutoRepair } from './AutoRepair'
 import { Entanglement } from './Entanglement'
 import { GlyphKinds } from './GlyphKinds'
 import { Metabolism } from './Metabolism'
+import { Multiplicity } from './Multiplicity'
+import { MirrorImage } from '@/pixeldungeon/actors/mobs/npcs/MirrorImage'
 import { Stench } from './Stench'
 import { DeferedDamage, Viscosity } from './Viscosity'
 
@@ -282,5 +284,47 @@ describe('what the glyphs do', () => {
     const rat = ratBeside(hero)
     expect(new Viscosity().proc(armorAt(10), rat, hero, 0)).toBe(0)
     expect(hero.buff(DeferedDamage)).toBeNull()
+  })
+})
+
+describe('the multiplicity glyph', () => {
+  beforeEach(() => {
+    newGame()
+  })
+
+  it('splits off an image of the hero, and charges him for it', () => {
+    const hero = Dungeon.hero as Hero
+    const rat = ratBeside(hero)
+    const armor = armorAt(10)
+    const glyph = new Multiplicity()
+
+    hero.HT = hero.HP = 500
+
+    let image: MirrorImage | undefined
+    for (let n = 0; n < 120 && image === undefined; n++) {
+      glyph.proc(armor, rat, hero, 10)
+      image = [...Dungeon.level.mobs].find((m) => m instanceof MirrorImage) as MirrorImage | undefined
+    }
+
+    expect(image).toBeDefined()
+    // It fights with the numbers the hero had when it was made.
+    expect(image?.attackSkill(hero)).toBeGreaterThan(0)
+    // And the hero paid in health for it.
+    expect(hero.HP).toBeLessThan(500)
+  })
+
+  it('makes an image that is spent after a single blow', () => {
+    const hero = Dungeon.hero as Hero
+    const rat = ratBeside(hero)
+
+    const image = new MirrorImage()
+    image.duplicate(hero)
+    image.pos = hero.pos
+    Actor.add(image)
+
+    expect(image.isAlive()).toBe(true)
+    image.attackProc(rat, 5)
+    // destroy() takes it off the actor list.
+    expect(Actor.allActors().has(image)).toBe(false)
   })
 })
