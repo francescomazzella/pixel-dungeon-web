@@ -25,6 +25,7 @@ import { Random } from '@/watabou/utils/Random'
 import { Rect } from '@/watabou/utils/Rect'
 import { Level } from './Level'
 import { bindLate } from '@/pixeldungeon/late'
+import { BlacksmithPainter } from './painters/BlacksmithPainter'
 import { BossExitPainter } from './painters/BossExitPainter'
 import { CryptPainter } from './painters/CryptPainter'
 import { EntrancePainter } from './painters/EntrancePainter'
@@ -104,6 +105,7 @@ const PAINTERS: Partial<Record<RoomType, PaintFn>> = {
   STORAGE: StoragePainter.paint,
   STATUE: StatuePainter.paint,
   VAULT: VaultPainter.paint,
+  BLACKSMITH: BlacksmithPainter.paint,
 }
 
 /** Upstream `Room.Door.Type`, ordered: `set` only ever upgrades along this order. */

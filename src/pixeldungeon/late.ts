@@ -40,6 +40,7 @@ import type { Cripple } from './actors/buffs/Cripple'
 import type { Buff } from './actors/buffs/Buff'
 import type { Mob } from './actors/mobs/Mob'
 import type { NPC } from './actors/mobs/npcs/NPC'
+import type { Blacksmith } from './actors/mobs/npcs/Blacksmith'
 import type { Wandmaker } from './actors/mobs/npcs/Wandmaker'
 import type { RatSkull } from './items/quest/RatSkull'
 import type { DriedRose } from './items/quest/DriedRose'
@@ -293,6 +294,8 @@ interface LateBound {
   Mob: typeof Mob
   /** Hero tells an NPC from an enemy; the multiplicity glyph summons one. */
   NPC: typeof NPC
+  /** Placed by BlacksmithPainter; Dungeon and CavesLevel drive its quest. */
+  Blacksmith: typeof Blacksmith
   /** Dungeon and PrisonLevel drive its quest; WndWandmaker reads it. */
   Wandmaker: typeof Wandmaker
   /** Checked by the ghost quest. */
@@ -532,6 +535,9 @@ export const late: LateBound = {
   },
   get NPC() {
     return need('NPC')
+  },
+  get Blacksmith() {
+    return need('Blacksmith')
   },
   get Wandmaker() {
     return need('Wandmaker')

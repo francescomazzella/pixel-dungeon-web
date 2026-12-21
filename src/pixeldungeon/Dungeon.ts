@@ -100,7 +100,8 @@ export class Dungeon {
 
     late.Ghost.Quest.reset()
     late.Wandmaker.Quest.reset()
-    skipped('Dungeon.init Blacksmith and Imp quest resets (need the npcs)')
+    late.Blacksmith.Quest.reset()
+    skipped('Dungeon.init Imp quest reset (needs the npcs)')
 
     late.Room.shuffleTypes()
 
@@ -510,7 +511,8 @@ export class Dungeon {
       const quests = new Bundle()
       late.Ghost.Quest.storeInBundle(quests)
       late.Wandmaker.Quest.storeInBundle(quests)
-      skipped('Dungeon.saveGame Blacksmith and Imp quests (need the npcs)')
+      late.Blacksmith.Quest.storeInBundle(quests)
+      skipped('Dungeon.saveGame Imp quest (needs the npcs)')
       bundle.put(Dungeon.QUESTS, quests)
 
       late.Room.storeRoomsInBundle(bundle)
@@ -602,11 +604,13 @@ export class Dungeon {
       if (!quests.isNull()) {
         late.Ghost.Quest.restoreFromBundle(quests)
         late.Wandmaker.Quest.restoreFromBundle(quests)
+        late.Blacksmith.Quest.restoreFromBundle(quests)
       } else {
         late.Ghost.Quest.reset()
         late.Wandmaker.Quest.reset()
+        late.Blacksmith.Quest.reset()
       }
-      skipped('Dungeon.loadGame Blacksmith and Imp quests (need the npcs)')
+      skipped('Dungeon.loadGame Imp quest (needs the npcs)')
 
       late.Room.restoreRoomsFromBundle(bundle)
     }

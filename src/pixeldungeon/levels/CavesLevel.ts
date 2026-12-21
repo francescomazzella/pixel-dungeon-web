@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
+import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import type { Scene } from '@/watabou/noosa/Scene'
@@ -68,7 +68,7 @@ export class CavesLevel extends RegularLevel {
 
   protected override assignRoomType(): void {
     super.assignRoomType()
-    skipped('CavesLevel.assignRoomType Blacksmith quest (needs the npcs)')
+    late.Blacksmith.Quest.spawn(this.rooms)
   }
 
   protected override decorate(): void {

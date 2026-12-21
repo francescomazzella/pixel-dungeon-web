@@ -217,6 +217,33 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**The troll blacksmith (2026-12-21).** `Blacksmith`, his gold and blood quests,
+the `Pickaxe` and `DarkGold`, his sprite with its anvil sparks, the
+`BlacksmithPainter` that builds his forge, and `WndBlacksmith` for reforging.
+The caves claim a standard room for him, and `Dungeon` resets, saves and loads
+his quest; only the Imp's half of those stubs is left.
+
+Unlike the other two, his quest is a set of flags rather than a type with
+handlers, so `Blacksmith.Quest`'s fields are public -- upstream reaches them
+privately from the enclosing class, which a module-level class does not have.
+He hands the pickaxe over only when his window is _closed_ (`onBackPressed`),
+and the test's `WndQuest` stand-in carries that method for it.
+
+The pickaxe's `proc` deliberately skips `super.proc`, as upstream's does: it
+neither enchants nor learns its level by use. It is bloodied only by the blow
+that kills a bat.
+
+**Two lessons from the tests.** A forge test asserting two _heaps_ failed one
+game in nine: the painter's two drops can land on one cell and share a heap,
+as upstream. It counts items now. And a test that repainted the forge while
+letting heaps pile up hung -- in time they covered every cell the troll could
+take, and the painter's own search for a free cell never ended. Mutation runs
+now go under `timeout`.
+
+**Browser check owed** (with the Wandmaker's): mining a vein -- the ore comes
+from the swing's animation callback, which needs a sprite -- the forge's look,
+the sparks, and `WndBlacksmith`'s two slots and reforge button.
+
 **The old wandmaker (2026-12-21).** `Wandmaker` and his three quests are live,
 with `CorpseDust`, `PhantomFish`, his sprite and its shield, and `WndWandmaker`.
 The prison's entrance room spawns him, and `Dungeon` resets, saves and loads
@@ -1095,8 +1122,8 @@ only some method bodies are stubbed.
     (`levels/specials.test.ts`). Still STANDARD: ARMORY (needs the throwable
     `Bomb`, so `MissileSprite`), GARDEN (`Sungrass`, `Foliage`, `Honeypot`),
     MAGIC_WELL (the three well waters), LABORATORY (`Alchemy`) and ALTAR
-    (`SacrificialFire`). SHOP, BLACKSMITH and RAT_KING are not in `SPECIALS` and
-    need their npcs.
+    (`SacrificialFire`). SHOP and RAT_KING are not in `SPECIALS` and
+    need their npcs (BLACKSMITH, likewise outside it, is done).
 
 **Next phase:** wands and rings. They are the biggest hole left in `Generator`:
 the vault's prize is a wand or a ring, the pit's one-in-five drop is a ring, and
@@ -1123,7 +1150,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 969 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 994 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

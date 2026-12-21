@@ -90,6 +90,7 @@ const PRELOAD = [
   Assets.WRAITH,
   Assets.GHOST,
   Assets.MAKER,
+  Assets.TROLL,
   Assets.STATUE,
   Assets.PIRANHA,
   Assets.ITEMS,
