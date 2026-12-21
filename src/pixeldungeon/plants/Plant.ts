@@ -180,3 +180,6 @@ bindLate('Plant', Plant)
 bindLate('Seed', Seed)
 
 registerClass('com.watabou.pixeldungeon.plants.Plant', Plant)
+
+// The seed pouch reaches Plant.Seed through `late`; see late.ts.
+bindLate('PlantSeed', Seed)

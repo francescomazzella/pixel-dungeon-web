@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { bindLate } from '@/pixeldungeon/late'
 import { Badges } from '@/pixeldungeon/Badges'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
@@ -110,3 +111,6 @@ export class Food extends Item {
 }
 
 registerClass('com.watabou.pixeldungeon.items.food.Food', Food)
+
+// Level.drop reaches Food through `late`; see late.ts.
+bindLate('Food', Food)

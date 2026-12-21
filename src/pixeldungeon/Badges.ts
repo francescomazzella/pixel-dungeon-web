@@ -19,7 +19,7 @@
 import { skipped } from '@/java/notPorted'
 import { FileNotFoundError, readFile, writeFile } from '@/java/files'
 import { Bundle } from '@/watabou/utils/Bundle'
-import { bindLate, late } from './late'
+import { bindLate, late, optionalLate } from './late'
 import { Statistics } from './Statistics'
 import type { Item } from './items/Item'
 import type { HeroClass } from './actors/hero/HeroClass'
@@ -403,6 +403,40 @@ export class Badges {
 
   public static validateDeathFromHunger(): void {
     Badges.validateDeath('DEATH_FROM_HUNGER', true)
+  }
+
+  /** Each pouch is noted as it is bought; the three together earn the badge. */
+  public static validateAllBagsBought(bag: Item): void {
+    // optionalLate: every bag passes through here, and a pouch whose module
+    // never loaded cannot be the bag in hand.
+    const is = (cls: (abstract new (...args: never) => object) | null): boolean =>
+      cls !== null && bag instanceof cls
+
+    let badge: Badge | null = null
+    if (is(optionalLate('SeedPouch'))) {
+      badge = 'BAG_BOUGHT_SEED_POUCH'
+    } else if (is(optionalLate('ScrollHolder'))) {
+      badge = 'BAG_BOUGHT_SCROLL_HOLDER'
+    } else if (is(optionalLate('WandHolster'))) {
+      badge = 'BAG_BOUGHT_WAND_HOLSTER'
+    }
+
+    if (badge === null) {
+      return
+    }
+
+    Badges.local.add(badge)
+
+    if (
+      !Badges.local.has('ALL_BAGS_BOUGHT') &&
+      Badges.local.has('BAG_BOUGHT_SCROLL_HOLDER') &&
+      Badges.local.has('BAG_BOUGHT_SEED_POUCH') &&
+      Badges.local.has('BAG_BOUGHT_WAND_HOLSTER')
+    ) {
+      badge = 'ALL_BAGS_BOUGHT'
+      Badges.local.add(badge)
+      Badges.displayBadge(badge)
+    }
   }
 
   public static validateDeathFromGlyph(): void {

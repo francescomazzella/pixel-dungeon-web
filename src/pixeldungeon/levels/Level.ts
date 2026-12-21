@@ -750,7 +750,34 @@ export abstract class Level implements Bundlable {
   }
 
   public drop(item: Item, cell: number): Heap {
-    skipped('Level.drop challenge substitutions / alchemy pot')
+    // Under a challenge, what it forbids turns to its worth in gold. The
+    // classes come through `late`: they are items, and the items reach Level.
+    if (Dungeon.isChallenged(Challenges.NO_FOOD) && item instanceof late.Food) {
+      item = new late.Gold(item.price())
+    } else if (Dungeon.isChallenged(Challenges.NO_ARMOR) && item instanceof late.Armor) {
+      item = new late.Gold(item.price())
+    } else if (Dungeon.isChallenged(Challenges.NO_HEALING) && item instanceof late.PotionOfHealing) {
+      item = new late.Gold(item.price())
+    } else if (Dungeon.isChallenged(Challenges.NO_HERBALISM) && item instanceof late.SeedPouch) {
+      item = new late.Gold(item.price())
+    } else if (
+      Dungeon.isChallenged(Challenges.NO_SCROLLS) &&
+      (item instanceof late.Scroll || item instanceof late.ScrollHolder)
+    ) {
+      // Scrolls of upgrade can still be found.
+      if (!(item instanceof late.ScrollOfUpgrade)) {
+        item = new late.Gold(item.price())
+      }
+    }
+
+    // Nothing but a seed goes into an alchemy pot: anything else lands beside it.
+    if (this.map[cell] === Terrain.ALCHEMY && !(item instanceof late.PlantSeed)) {
+      let n: number
+      do {
+        n = cell + Level.NEIGHBOURS8[Random.Int(8)]
+      } while (this.map[n] !== Terrain.EMPTY_SP)
+      cell = n
+    }
 
     let heap = this.heaps.get(cell)
     if (heap === null) {

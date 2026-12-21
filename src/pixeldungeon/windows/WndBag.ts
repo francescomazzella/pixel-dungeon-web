@@ -30,7 +30,7 @@ import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Bag } from '@/pixeldungeon/items/bags/Bag'
 import { Item } from '@/pixeldungeon/items/Item'
-import { late } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
@@ -63,9 +63,6 @@ export interface WndBagListener {
  * The backpack: equipment first, then the bag's items, the empty slots, and the
  * gold total in the last cell. Tapping an item opens its WndItem, or — when the
  * window was opened to pick something — hands it to the listener.
- *
- * PARTIAL PORT — vertical slice: the seed pouch, scroll holder, wand holster
- * and keyring tabs need those bags.
  *
  * WndBag is reached from GameScene (through the toolbar and quickslot), which
  * Item imports. So it takes `Gold`, `Armor` and `MeleeWeapon` through `late`,
@@ -131,9 +128,13 @@ export class WndBag extends WndTabbed {
     this.resize(slotsWidth, slotsHeight + WndBag.TITLE_HEIGHT)
 
     const stuff = hero.belongings
-    // Upstream also lists the seed pouch, scroll holder and wand holster here.
-    skipped('WndBag pouch tabs (need SeedPouch, ScrollHolder, WandHolster)')
-    const bags: (Bag | null)[] = [stuff.backpack, stuff.getItem(late.Keyring)]
+    const bags: (Bag | null)[] = [
+      stuff.backpack,
+      stuff.getItem(late.SeedPouch),
+      stuff.getItem(late.ScrollHolder),
+      stuff.getItem(late.WandHolster),
+      stuff.getItem(late.Keyring),
+    ]
 
     for (const b of bags) {
       if (b === null) {
@@ -158,8 +159,10 @@ export class WndBag extends WndTabbed {
   }
 
   public static seedPouch(listener: WndBagListener | null, mode: WndBagMode, title: string | null): WndBag {
-    skipped('WndBag.seedPouch (needs SeedPouch)')
-    return new WndBag((Dungeon.hero as Hero).belongings.backpack, listener, mode, title)
+    const pouch = (Dungeon.hero as Hero).belongings.getItem(late.SeedPouch)
+    return pouch !== null
+      ? new WndBag(pouch, listener, mode, title)
+      : new WndBag((Dungeon.hero as Hero).belongings.backpack, listener, mode, title)
   }
 
   protected placeItems(container: Bag): void {
@@ -272,8 +275,13 @@ class BagTab extends Tab {
   }
 
   private iconFor(): Image {
-    // Upstream also picks the seed pouch, scroll holder and wand holster icons.
-    if (this.bag instanceof late.Keyring) {
+    if (this.bag instanceof late.SeedPouch) {
+      return Icons.get('SEED_POUCH')
+    } else if (this.bag instanceof late.ScrollHolder) {
+      return Icons.get('SCROLL_HOLDER')
+    } else if (this.bag instanceof late.WandHolster) {
+      return Icons.get('WAND_HOLSTER')
+    } else if (this.bag instanceof late.Keyring) {
       return Icons.get('KEYRING')
     } else {
       return Icons.get('BACKPACK')
@@ -466,3 +474,6 @@ const NORMAL_COLOR = 0xff4a4d44
 
 /** The slot size, for the item button built above (static members of a class expression are awkward to reach). */
 const WndBagSlot = { SIZE: 28 }
+
+// Bag.execute reaches WndBag through `late`; see late.ts.
+bindLate('WndBag', WndBag)

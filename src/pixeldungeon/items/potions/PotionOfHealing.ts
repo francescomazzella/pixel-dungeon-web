@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { bindLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -58,3 +59,6 @@ export class PotionOfHealing extends Potion {
 }
 
 registerClass('com.watabou.pixeldungeon.items.potions.PotionOfHealing', PotionOfHealing)
+
+// Level.drop reaches PotionOfHealing through `late`; see late.ts.
+bindLate('PotionOfHealing', PotionOfHealing)

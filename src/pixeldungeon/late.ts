@@ -125,6 +125,13 @@ import type { Key } from './items/keys/Key'
 import type { GoldenKey } from './items/keys/GoldenKey'
 import type { IronKey } from './items/keys/IronKey'
 import type { SkeletonKey } from './items/keys/SkeletonKey'
+import type { SeedPouch } from './items/bags/SeedPouch'
+import type { ScrollHolder } from './items/bags/ScrollHolder'
+import type { WandHolster } from './items/bags/WandHolster'
+import type { Seed as PlantSeed } from './plants/Plant'
+import type { Food } from './items/food/Food'
+import type { PotionOfHealing } from './items/potions/PotionOfHealing'
+import type { WndBag } from './windows/WndBag'
 import type { Keyring } from './items/bags/Keyring'
 import type { Mimic } from './actors/mobs/Mimic'
 import type { Wraith } from './actors/mobs/Wraith'
@@ -369,6 +376,18 @@ interface LateBound {
   IronKey: typeof IronKey
   SkeletonKey: typeof SkeletonKey
   Keyring: typeof Keyring
+  /** Bag.execute opens one; WndBag reaches the bags. */
+  WndBag: typeof WndBag
+  /** Level.drop turns it to gold under the no-healing challenge. */
+  PotionOfHealing: typeof PotionOfHealing
+  /** Level.drop turns food to gold under the no-food challenge. */
+  Food: typeof Food
+  /** Upstream `Plant.Seed`: the seed pouch grabs them. */
+  PlantSeed: typeof PlantSeed
+  WandHolster: typeof WandHolster
+  ScrollHolder: typeof ScrollHolder
+  /** WndBag, Badges and Level.drop recognise the pouches. */
+  SeedPouch: typeof SeedPouch
   /**
    * A heap opens into one of these: a chest that was a mimic all along, a tomb
    * that lets a wraith out, a cursed skeleton that does the same. Level imports
@@ -655,6 +674,27 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get WndBag() {
+    return need('WndBag')
+  },
+  get PotionOfHealing() {
+    return need('PotionOfHealing')
+  },
+  get Food() {
+    return need('Food')
+  },
+  get PlantSeed() {
+    return need('PlantSeed')
+  },
+  get WandHolster() {
+    return need('WandHolster')
+  },
+  get ScrollHolder() {
+    return need('ScrollHolder')
+  },
+  get SeedPouch() {
+    return need('SeedPouch')
   },
   get Mimic() {
     return need('Mimic')

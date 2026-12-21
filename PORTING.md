@@ -217,6 +217,25 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**The pouches, and every challenge honoured on the floor (2026-12-21).**
+`SeedPouch`, `ScrollHolder` and `WandHolster` are in, with their tabs and icons
+in `WndBag`, the all-bags badge, and `Bag.execute` opening a bag -- a stale stub
+that had waited on `WndBag` long after it landed.
+
+`Level.drop` is whole. Under a challenge, what it forbids turns into its worth
+in gold as it lands -- food, armour, healing potions, the seed pouch, scrolls
+and the scroll holder (scrolls of upgrade excepted) -- so the challenges that
+`WndChallenges` has offered for some time now actually take hold there. And an
+alchemy pot takes only seeds; anything else lands beside it. That needs no
+alchemy blob, so it is in now.
+
+Kept from upstream: `WandHolster.onDetach` stops its wands charging but skips
+`super.onDetach()`, so the holster keeps its owner.
+
+The all-bags badge reads the pouches through `optionalLate`: every bag passes
+through it, including in suites that never load the registry, and a pouch
+whose module never loaded cannot be the bag in hand.
+
 **The ambitious imp, and all four quests (2026-12-21).** `Imp`, his golem and
 monk quests, `DwarfToken`, `ImpSprite` and `WndImp`. Monks and golems drop
 tokens once he has asked; six golems or eight monks earn his ring. With him
@@ -1183,7 +1202,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 1014 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 1030 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

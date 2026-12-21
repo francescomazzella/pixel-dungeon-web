@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
+import { late } from '@/pixeldungeon/late'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -25,8 +25,6 @@ import { Item } from '@/pixeldungeon/items/Item'
 
 /**
  * A container of items — the backpack itself, and the pouches that go in it.
- *
- * PARTIAL PORT — vertical slice: `execute( AC_OPEN )` needs `WndBag`.
  */
 export class Bag extends Item implements Iterable<Item> {
   public static readonly AC_OPEN = 'OPEN'
@@ -46,7 +44,8 @@ export class Bag extends Item implements Iterable<Item> {
 
   public override execute(hero: Hero, action: string = this.defaultAction): void {
     if (action === Bag.AC_OPEN) {
-      skipped('Bag.execute AC_OPEN (needs WndBag)')
+      // WndBag and GameScene come through `late`: the bags are items.
+      late.GameScene.show(new late.WndBag(this, null, 'ALL', null))
     } else {
       super.execute(hero, action)
     }
@@ -65,7 +64,7 @@ export class Bag extends Item implements Iterable<Item> {
         }
       }
 
-      skipped('Bag.collect Badges.validateAllBagsBought')
+      late.Badges.validateAllBagsBought(this)
 
       return true
     } else {
