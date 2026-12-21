@@ -123,12 +123,16 @@ describe('dropping under a challenge', () => {
     newGame()
   })
 
-  /** Drops on a cell with nothing on it, and returns the one thing there. */
+  /**
+   * Drops on bare floor with nothing on it, and returns the one thing there.
+   * Bare floor, because the drop presses the cell: high grass trampled that
+   * way can shake a seed or a dewdrop into the same heap.
+   */
   function dropped(item: { price(): number }) {
     let cell: number
     do {
       cell = Dungeon.level.randomRespawnCell()
-    } while (Dungeon.level.heaps.get(cell) !== null)
+    } while (Dungeon.level.heaps.get(cell) !== null || Dungeon.level.map[cell] !== Terrain.EMPTY)
 
     const heap = Dungeon.level.drop(item as never, cell)
     expect(heap.items.length).toBe(1)

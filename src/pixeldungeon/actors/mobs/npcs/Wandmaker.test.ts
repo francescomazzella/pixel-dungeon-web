@@ -138,8 +138,13 @@ describe('the old wandmaker', () => {
     const level = Dungeon.level
     const room = (level as unknown as { roomEntrance: Room }).roomEntrance
 
-    // Every cell of the room but one is the forbidden terrain: he must take that one.
-    const free = room.random()
+    // Every cell of the room but one is the forbidden terrain: he must take
+    // that one. It must not already be the stairs or the sign itself, or no
+    // cell would be left for him and his own search would never end.
+    let free: number
+    do {
+      free = room.random()
+    } while (level.map[free] === Terrain.ENTRANCE || level.map[free] === Terrain.SIGN)
     for (let c = 0; c < Level.LENGTH; c++) {
       if (room.insideCell(c) && c !== free) {
         level.map[c] = terrain
