@@ -288,7 +288,7 @@ export class Hero extends Char {
       } else if (action instanceof Interact) {
         return this.actInteract(action)
       } else if (action instanceof Buy) {
-        notPorted('Hero.actBuy (needs shops)')
+        return this.actBuy(action)
       } else if (action instanceof PickUp) {
         return this.actPickUp(action)
       } else if (action instanceof OpenChest) {
@@ -484,6 +484,30 @@ export class Hero extends Char {
       this.becomeReady()
       return false
     }
+  }
+
+  /** Walks up to a ware and, beside it, offers it for sale. */
+  private actBuy(action: Buy): boolean {
+    const dst = action.dst
+
+    if (this.pos === dst || Level.adjacent(this.pos, dst)) {
+      this.becomeReady()
+
+      const heap = Dungeon.level.heaps.get(dst)
+      if (heap !== null && heap.type === 'FOR_SALE' && heap.size() === 1) {
+        // WndTradeItem comes through `late`: windows reach the hero.
+        GameScene.show(new late.WndTradeItem(heap, true))
+      }
+
+      return false
+    }
+
+    if (this.getCloser(dst)) {
+      return true
+    }
+
+    this.becomeReady()
+    return false
   }
 
   private actInteract(action: Interact): boolean {

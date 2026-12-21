@@ -40,6 +40,9 @@ import type { Cripple } from './actors/buffs/Cripple'
 import type { Buff } from './actors/buffs/Buff'
 import type { Mob } from './actors/mobs/Mob'
 import type { NPC } from './actors/mobs/npcs/NPC'
+import type { WndTradeItem } from './windows/WndTradeItem'
+import type { ImpShopkeeper } from './actors/mobs/npcs/ImpShopkeeper'
+import type { Shopkeeper } from './actors/mobs/npcs/Shopkeeper'
 import type { Imp } from './actors/mobs/npcs/Imp'
 import type { Blacksmith } from './actors/mobs/npcs/Blacksmith'
 import type { Wandmaker } from './actors/mobs/npcs/Wandmaker'
@@ -302,6 +305,12 @@ interface LateBound {
   Mob: typeof Mob
   /** Hero tells an NPC from an enemy; the multiplicity glyph summons one. */
   NPC: typeof NPC
+  /** Shopkeeper, Hero and the toolbar open one; it reaches back to Shopkeeper. */
+  WndTradeItem: typeof WndTradeItem
+  /** ShopPainter places one on the last shop floor. */
+  ImpShopkeeper: typeof ImpShopkeeper
+  /** ShopPainter places one; WndTradeItem reopens its sell bag. */
+  Shopkeeper: typeof Shopkeeper
   /** Monk and Golem feed its quest; the city floors spawn it; ImpSprite tells it apart. */
   Imp: typeof Imp
   /** Placed by BlacksmithPainter; Dungeon and CavesLevel drive its quest. */
@@ -557,6 +566,15 @@ export const late: LateBound = {
   },
   get NPC() {
     return need('NPC')
+  },
+  get WndTradeItem() {
+    return need('WndTradeItem')
+  },
+  get ImpShopkeeper() {
+    return need('ImpShopkeeper')
+  },
+  get Shopkeeper() {
+    return need('Shopkeeper')
   },
   get Imp() {
     return need('Imp')

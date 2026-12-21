@@ -34,6 +34,7 @@ import { LibraryPainter } from './painters/LibraryPainter'
 import { PassagePainter } from './painters/PassagePainter'
 import { PitPainter } from './painters/PitPainter'
 import { PoolPainter } from './painters/PoolPainter'
+import { ShopPainter } from './painters/ShopPainter'
 import { StandardPainter } from './painters/StandardPainter'
 import { StatuePainter } from './painters/StatuePainter'
 import { StoragePainter } from './painters/StoragePainter'
@@ -106,6 +107,7 @@ const PAINTERS: Partial<Record<RoomType, PaintFn>> = {
   STATUE: StatuePainter.paint,
   VAULT: VaultPainter.paint,
   BLACKSMITH: BlacksmithPainter.paint,
+  SHOP: ShopPainter.paint,
 }
 
 /** Upstream `Room.Door.Type`, ordered: `set` only ever upgrades along this order. */

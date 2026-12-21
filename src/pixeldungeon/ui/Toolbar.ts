@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { late } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { Game } from '@/watabou/noosa/Game'
 import { Image } from '@/watabou/noosa/Image'
@@ -165,7 +166,7 @@ export class Toolbar extends Component {
       const heap = Dungeon.level.heaps.get(cell)
       if (heap !== null && heap.type !== 'HIDDEN') {
         if (heap.type === 'FOR_SALE' && heap.size() === 1 && (heap.peek() as Item).price() > 0) {
-          skipped('Toolbar informer WndTradeItem (needs shops)')
+          GameScene.show(new late.WndTradeItem(heap, false))
         } else {
           GameScene.show(new WndInfoItem(heap))
         }

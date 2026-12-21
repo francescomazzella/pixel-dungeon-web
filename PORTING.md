@@ -217,6 +217,35 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**The shops (2026-12-21).** `ShopPainter`, `Shopkeeper`, `ImpShopkeeper`,
+`ShopkeeperSprite`, `WndTradeItem` and the `Weightstone` with its `WndBalance`.
+Depths 6, 11 and 16 each sell fifteen wares -- their floor's weapon, armour and
+pouch, a weightstone, and the same staples -- and the last floor sells the
+imp's fourteen once his quest is paid. `Hero.actBuy` closes a `notPorted` that
+has stood since the first slice, and the toolbar's look-at shows a ware's
+price.
+
+Upstream's two `WndTradeItem` constructors, `( Item, WndBag )` to sell and
+`( Heap, boolean )` to buy, are one overloaded constructor here that tells them
+apart by its first argument, so every call site reads as upstream's does. Its
+private `sell`, `sellOne`, `buy` and `price` touch no window state, so they are
+public statics, which lets the trade be tested without laying a window out.
+Upstream's price uses Java's integer division twice; both are `toInt`.
+
+Kept from upstream: the keeper flees -- and burns every ware -- at the first
+harm _or buff_; and `placeShopkeeper`, unlike the other painters that place an
+npc, never calls `Actor.occupyCell`.
+
+**A harness lesson.** A level must be built with `Dungeon.level` null, as
+`Dungeon.newLevel` builds it. With it set, `Level.drop` consults the static pit
+map -- still the previous floor's -- and dropped two of the last shop's wares
+down chasms that were not there. The shop tests build that way now; the other
+suites set `Dungeon.level` first and have been lucky.
+
+**Browser check owed** (with the Wandmaker's, the Blacksmith's and the Imp's):
+a shop floor's layout and keeper, the coin he flips, buying, selling and
+`WndBalance`.
+
 **The pouches, and every challenge honoured on the floor (2026-12-21).**
 `SeedPouch`, `ScrollHolder` and `WandHolster` are in, with their tabs and icons
 in `WndBag`, the all-bags badge, and `Bag.execute` opening a bag -- a stale stub
@@ -1174,8 +1203,8 @@ only some method bodies are stubbed.
     (`levels/specials.test.ts`). Still STANDARD: ARMORY (needs the throwable
     `Bomb`, so `MissileSprite`), GARDEN (`Sungrass`, `Foliage`, `Honeypot`),
     MAGIC_WELL (the three well waters), LABORATORY (`Alchemy`) and ALTAR
-    (`SacrificialFire`). SHOP and RAT_KING are not in `SPECIALS` and
-    need their npcs (BLACKSMITH, likewise outside it, is done).
+    (`SacrificialFire`). RAT_KING is not in `SPECIALS` and needs its
+    npc (SHOP and BLACKSMITH, likewise outside it, are done).
 
 **Next phase:** wands and rings. They are the biggest hole left in `Generator`:
 the vault's prize is a wand or a ring, the pit's one-in-five drop is a ring, and
@@ -1202,7 +1231,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 1030 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 1048 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

@@ -49,7 +49,7 @@ export class WndImp extends Window {
 
     const titlebar = new IconTitle()
     titlebar.icon(new ItemSprite(tokens.getImage(), null))
-    titlebar.label(Utils.capitalize(tokens.toString()))
+    titlebar.label(Utils.capitalize(tokens.getName()))
     titlebar.setRect(0, 0, WIDTH, 0)
     this.add(titlebar)
 
