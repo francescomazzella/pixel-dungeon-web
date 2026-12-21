@@ -18,7 +18,6 @@
  */
 
 import { registerClass } from '@/java/registry'
-import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -27,12 +26,13 @@ import { Invisibility } from '@/pixeldungeon/actors/buffs/Invisibility'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Item } from '@/pixeldungeon/items/Item'
 import { Level } from '@/pixeldungeon/levels/Level'
+import { late } from '@/pixeldungeon/late'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Scroll } from './Scroll'
 
 /**
- * PARTIAL PORT: the images are MirrorImage npcs, which are not ported. The
- * cells are still chosen, with the same dice, so the random sequence matches
- * upstream; no image appears, and so the scroll is not identified by reading.
+ * Up to three images of the reader, one on each free cell beside him. Known
+ * by reading only if at least one appeared.
  */
 export class ScrollOfMirrorImage extends Scroll {
   private static readonly NIMAGES = 3
@@ -54,16 +54,24 @@ export class ScrollOfMirrorImage extends Scroll {
       }
     }
 
-    const nImages = ScrollOfMirrorImage.NIMAGES
-    let placed = 0
-    while (placed < nImages && respawnPoints.length > 0) {
+    let nImages = ScrollOfMirrorImage.NIMAGES
+    while (nImages > 0 && respawnPoints.length > 0) {
       const index = Random.index(respawnPoints)
-      skipped('ScrollOfMirrorImage images (needs MirrorImage)')
+
+      // MirrorImage and WandOfBlink come through `late`: the npcs import Mob,
+      // and Generator reaches the scrolls.
+      const mob = new late.MirrorImage()
+      mob.duplicate(user)
+      GameScene.addMob(mob)
+      late.WandOfBlink.appear(mob, respawnPoints[index] as number)
+
       respawnPoints.splice(index, 1)
-      placed++
+      nImages--
     }
 
-    // Upstream: known once an image has appeared. None can yet.
+    if (nImages < ScrollOfMirrorImage.NIMAGES) {
+      this.setKnown()
+    }
 
     Sample.INSTANCE.play(Assets.SND_READ)
     Invisibility.dispel()

@@ -1092,9 +1092,9 @@ only some method bodies are stubbed.
     remaining blobs (`Web`, `Regrowth`, `Foliage`, the well waters, `Alchemy`,
     `SacrificialFire`, `ConfusionGas`) need plants, wells and quest rooms.
 
-11. ~~Scrolls~~ — done: all twelve read, identify and generate. Partial:
-    Mirror Image (needs the `MirrorImage` npc), Enchantment (needs the
-    enchantments and glyphs). Recharging is now unblocked: wands exist.
+11. ~~Scrolls~~ — done: all twelve read, identify and generate. Mirror
+    Image and Enchantment, once partial, are whole now that the `MirrorImage`
+    npc and the glyphs have landed. Recharging is now unblocked: wands exist.
 
 12. ~~Food and hunger~~ — done: the hero gets hungry, starves, eats, and
     heals over time; every floor carries its meal and its quota items.
@@ -1150,7 +1150,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 994 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 996 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

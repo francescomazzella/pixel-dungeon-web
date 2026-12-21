@@ -28,6 +28,7 @@ import { Sleep } from '@/pixeldungeon/actors/buffs/Sleep'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Rat } from '@/pixeldungeon/actors/mobs/Rat'
+import { MirrorImage } from '@/pixeldungeon/actors/mobs/npcs/MirrorImage'
 import { Heap } from '@/pixeldungeon/items/Heap'
 import { Item } from '@/pixeldungeon/items/Item'
 import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
@@ -35,12 +36,14 @@ import '@/pixeldungeon/items/potions/PotionKinds'
 import { ShortSword } from '@/pixeldungeon/items/weapon/melee/ShortSword'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { SewerLevel } from '@/pixeldungeon/levels/SewerLevel'
+import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { InventoryScroll } from './InventoryScroll'
 import { Scroll } from './Scroll'
 import { ScrollKinds } from './ScrollKinds'
 import { ScrollOfIdentify } from './ScrollOfIdentify'
 import { ScrollOfLullaby } from './ScrollOfLullaby'
 import { ScrollOfMagicMapping } from './ScrollOfMagicMapping'
+import { ScrollOfMirrorImage } from './ScrollOfMirrorImage'
 import { ScrollOfPsionicBlast } from './ScrollOfPsionicBlast'
 import { ScrollOfTeleportation } from './ScrollOfTeleportation'
 import { ScrollOfUpgrade } from './ScrollOfUpgrade'
@@ -187,6 +190,51 @@ describe('the scrolls', () => {
 
     expect(sword.getLevel()).toBe(level + 1)
     expect(sword.cursed).toBe(false)
+  })
+})
+
+describe('mirror image', () => {
+  function images(): MirrorImage[] {
+    return [...Dungeon.level.mobs].filter((m) => m instanceof MirrorImage) as MirrorImage[]
+  }
+
+  function freeNeighbours(hero: Hero): number[] {
+    return Level.NEIGHBOURS8.map((n) => hero.pos + n).filter(
+      (c) => Actor.findChar(c) === null && (Level.passable[c] || Level.avoid[c]),
+    )
+  }
+
+  it('makes three images beside the reader, and is known by it', () => {
+    const hero = newGame()
+    expect(freeNeighbours(hero).length).toBeGreaterThanOrEqual(3)
+
+    const scroll = new ScrollOfMirrorImage()
+    read(scroll, hero)
+
+    const made = images()
+    expect(made.length).toBe(3)
+    for (const image of made) {
+      expect(Level.adjacent(image.pos, hero.pos)).toBe(true)
+    }
+    // Three images on three different cells.
+    expect(new Set(made.map((m) => m.pos)).size).toBe(3)
+    expect(scroll.isKnown()).toBe(true)
+  })
+
+  it('makes only as many as there is room for, and none means it stays unknown', () => {
+    const hero = newGame()
+    // Wall the reader in on every side.
+    for (const n of Level.NEIGHBOURS8) {
+      Dungeon.level.map[hero.pos + n] = Terrain.WALL
+      Level.passable[hero.pos + n] = false
+      Level.avoid[hero.pos + n] = false
+    }
+
+    const scroll = new ScrollOfMirrorImage()
+    read(scroll, hero)
+
+    expect(images().length).toBe(0)
+    expect(scroll.isKnown()).toBe(false)
   })
 })
 
