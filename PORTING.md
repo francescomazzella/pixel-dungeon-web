@@ -217,6 +217,31 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**The old wandmaker (2026-12-21).** `Wandmaker` and his three quests are live,
+with `CorpseDust`, `PhantomFish`, his sprite and its shield, and `WndWandmaker`.
+The prison's entrance room spawns him, and `Dungeon` resets, saves and loads
+his quest; only the Blacksmith and Imp halves of those stubs remain. All ten
+reward wands were already ported.
+
+His quest mirrors the ghost's in shape: a string union picks one of three
+handlers, `Wandmaker.Quest` is a static getter, and the old-save path maps a
+boolean `alternative` onto the dust or the berry. Unlike the ghost, he places
+the ingredient on the floor only once the hero has been asked.
+
+Kept from upstream: the fish quest is _rerolled_ on a floor more than a
+sixteenth water -- too many places for the fish to hide -- and the reward
+window's constant keeps its spelling, `TXT_FARAWELL`.
+
+**Testing a quest's `interact()` headlessly.** The ghost's tests could not call
+it, because it builds a window. The wandmaker's mock `WndQuest` with a plain
+recorder (`vi.mock`), so `interact()` runs for real and `WndWandmaker`, which
+extends it, can be built and its choice driven. The quests' remaining tests
+should do the same.
+
+**Browser check owed.** The extension was unreachable when this landed, so it
+is committed on the strength of 17 new tests, each mutation-checked. To do:
+depth 9, the three quests' windows, the shield halo and its fade on leaving.
+
 **The sad ghost (2026-12-21).** `Ghost` and all three of his quests are live,
 with what they bring: `FetidRat`, `CursePersonification`, the `DriedRose` and
 `RatSkull` quest items, their sprites, and `WndQuest` and `WndSadGhost` -- the
@@ -1098,7 +1123,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 952 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 969 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

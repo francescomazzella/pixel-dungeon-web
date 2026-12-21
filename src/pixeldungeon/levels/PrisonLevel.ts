@@ -16,13 +16,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { late } from '@/pixeldungeon/late'
 import type { Scene } from '@/watabou/noosa/Scene'
 import { Emitter } from '@/watabou/noosa/particles/Emitter'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { Halo } from '@/pixeldungeon/effects/Halo'
 import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
@@ -75,7 +75,7 @@ export class PrisonLevel extends RegularLevel {
 
   protected override createMobs(): void {
     super.createMobs()
-    skipped('PrisonLevel.createMobs Wandmaker quest (needs the npcs)')
+    late.Wandmaker.Quest.spawn(this, this.roomEntrance)
   }
 
   protected override decorate(): void {
