@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
+import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import type { Scene } from '@/watabou/noosa/Scene'
@@ -91,7 +91,7 @@ export class CityLevel extends RegularLevel {
 
   protected override createItems(): void {
     super.createItems()
-    skipped('CityLevel.createItems Imp quest (needs the npcs)')
+    late.Imp.Quest.spawn(this, this.roomEntrance)
   }
 
   public override tileName(tile: number): string {

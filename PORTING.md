@@ -217,6 +217,39 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**The ambitious imp, and all four quests (2026-12-21).** `Imp`, his golem and
+monk quests, `DwarfToken`, `ImpSprite` and `WndImp`. Monks and golems drop
+tokens once he has asked; six golems or eight monks earn his ring. With him
+every quest-giver is in, and `Dungeon` resets, saves and loads all four
+quests: the last of those three stubs are closed.
+
+Paid, he leaves for the floor below, and `LastShopLevel` opens its shop and
+signs the entrance room. The shop room is typed `SHOP` -- but `ShopPainter`
+and the shopkeepers are not ported, so it is painted as a standard room with
+the usual warning, as the earlier shop floors already are. That is the next
+slice.
+
+Kept from upstream: his `restoreFromBundle` has no `else reset()`, unlike the
+other three, so a save without his node leaves the quest as it was; his
+`spawn` takes the entrance room and ignores it; and his ring is rolled
+uncursed, raised by two, _then_ cursed -- so it reads as cursed until
+identified, though it is a good ring.
+
+`ImpSprite` is shared with the shopkeeper imp, and draws the quest-giver at
+0.4 alpha; it tells them apart through `late.Imp`.
+
+`WndImp` is a plain `Window`, not a `WndQuest`, so its tests stand in for both
+and fetch the real `WndImp` with `vi.importActual` where its payment is under
+test. Two mutants survived the first tests: a token-condition one that never
+applied because Prettier had reflowed the line (the mutation script now
+asserts the pattern matched -- it did, which is how this was caught), and
+"the sign may land on the stairs", too rare to hit until the test decorated
+the floor 200 times.
+
+**Browser check owed** (with the Wandmaker's and the Blacksmith's): the imp's
+faint sprite and his "Psst" call, the token drops, `WndImp`, his puff of
+smoke on leaving, and the sign on the shop floor.
+
 **The troll blacksmith (2026-12-21).** `Blacksmith`, his gold and blood quests,
 the `Pickaxe` and `DarkGold`, his sprite with its anvil sparks, the
 `BlacksmithPainter` that builds his forge, and `WndBlacksmith` for reforging.
@@ -1150,7 +1183,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 996 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 1014 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

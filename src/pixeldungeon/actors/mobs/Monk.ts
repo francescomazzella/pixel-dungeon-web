@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
+import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
@@ -71,7 +71,8 @@ export class Monk extends Mob {
   }
 
   public override die(cause: unknown): void {
-    skipped('Monk.die Imp.Quest.process (needs the npcs)')
+    // The imp comes through `late`: it imports this class to recognise it.
+    late.Imp.Quest.process(this)
     super.die(cause)
   }
 

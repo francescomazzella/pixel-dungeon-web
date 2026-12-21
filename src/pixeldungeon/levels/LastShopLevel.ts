@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
+import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import { toInt } from '@/java/lang'
 import type { Scene } from '@/watabou/noosa/Scene'
@@ -141,10 +141,8 @@ export class LastShopLevel extends RegularLevel {
       return false
     }
 
-    // Upstream makes it a SHOP once the Imp's quest is done, and an ordinary
-    // room otherwise. The quest is not ported, so it is always the latter.
-    skipped('LastShopLevel.build Imp quest shop (needs the npcs)')
-    roomShop.type = 'STANDARD'
+    // A shop once the imp's quest is done, and an ordinary room otherwise.
+    roomShop.type = late.Imp.Quest.isCompleted() ? 'SHOP' : 'STANDARD'
 
     this.paint()
     this.paintWater()
@@ -165,8 +163,16 @@ export class LastShopLevel extends RegularLevel {
       }
     }
 
-    // Upstream signs the entrance room only once the shop is open.
-    skipped('LastShopLevel.decorate shop sign (needs the Imp quest)')
+    // The entrance room is signed only once the shop is open.
+    if (late.Imp.Quest.isCompleted()) {
+      for (;;) {
+        const pos = this.roomEntrance.random()
+        if (pos !== this.entrance) {
+          this.map[pos] = Terrain.SIGN
+          break
+        }
+      }
+    }
   }
 
   /** Nothing lives on the shop floor. */
