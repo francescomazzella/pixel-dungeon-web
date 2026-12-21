@@ -54,8 +54,11 @@ function newGame(depth: number): Hero {
   Dungeon.hero = hero
 
   const level = new SewerLevel()
-  Dungeon.level = level
+  // Built as Dungeon.newLevel builds it, with no current level: Level.drop
+  // would otherwise consult the previous floor's static pit map.
+  Dungeon.level = null as unknown as Level
   level.create()
+  Dungeon.level = level
 
   hero.pos = level.entrance
   Actor.add(hero)
@@ -121,8 +124,11 @@ describe('the sad ghost', () => {
     newGame(4)
     // A second sewer floor, generated without a reset, must not get another.
     const level = new SewerLevel()
-    Dungeon.level = level
+    // Built as Dungeon.newLevel builds it, with no current level: Level.drop
+    // would otherwise consult the previous floor's static pit map.
+    Dungeon.level = null as unknown as Level
     level.create()
+    Dungeon.level = level
     expect(ghostOnLevel()).toBeUndefined()
   })
 

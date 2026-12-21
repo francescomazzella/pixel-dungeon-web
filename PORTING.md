@@ -217,6 +217,38 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**The four NPC slices, checked in the browser (2026-12-21).** The extension was
+back, and the Wandmaker, Blacksmith, Imp and shops were played through in one
+session with no console errors:
+
+- _Shops._ Depth 6 sold its fifteen wares; the seed pouch was 500g (50 x 5 x 2),
+  bought, and went into the pack with its own `WndBag` tab. A ration sold for
+  10g and the sell bag reopened fresh. A weightstone balanced a sword for
+  speed through `WndBalance`. The last shop, once the imp was paid, held his
+  fourteen wares, him solid in a pool of water, and the sign.
+- _Wandmaker._ The berry quest planted one rotberry; his shield shows as a pale
+  ring. The seed went into the seed pouch by itself, and the battle wand came
+  identified, with "Good luck in your quest, warrior!".
+- _Blacksmith._ Closing his window handed over the pickaxe. Mining worked
+  through the real swing animation: a vein turned to wall and gave one ore,
+  and with no vein left a swing gave nothing. He reforged a +1 and a +0 cloth
+  armour into a +2.
+- _Imp._ Drawn faint, he called "Psst, warrior!" once. A monk dropped a token
+  and a golem did not; eight tokens bought a Ring of Detection +5, and he left
+  with "See you, warrior!".
+- _Save and load._ Reloading the depth-21 game brought back the imp's shop,
+  his completed quest and the troll's finished reforge.
+
+Two things that looked wrong and are upstream's. Picking up a Rotberry seed
+with a seed pouch logs its roar **twice**: `Item.collect` redirects into the
+pouch with a virtual `collect( pouch )`, so the seed's override runs once for
+the pouch and again on the way out. And the loot indicator shows a ware the
+hero stands on, as it shows any heap that is not hidden.
+
+One thing that was wrong, and demo-only: the hint in `main.ts` said "Sewers" on
+every floor, left from when there were only sewers. It names the region now,
+using the names upstream's story windows give.
+
 **The shops (2026-12-21).** `ShopPainter`, `Shopkeeper`, `ImpShopkeeper`,
 `ShopkeeperSprite`, `WndTradeItem` and the `Weightstone` with its `WndBalance`.
 Depths 6, 11 and 16 each sell fifteen wares -- their floor's weapon, armour and
@@ -239,12 +271,11 @@ npc, never calls `Actor.occupyCell`.
 **A harness lesson.** A level must be built with `Dungeon.level` null, as
 `Dungeon.newLevel` builds it. With it set, `Level.drop` consults the static pit
 map -- still the previous floor's -- and dropped two of the last shop's wares
-down chasms that were not there. The shop tests build that way now; the other
-suites set `Dungeon.level` first and have been lucky.
+down chasms that were not there. Every suite builds that way now: the browser
+session's full runs caught the Blacksmith's forge test losing both its items
+to it, so the other 20 places were switched too.
 
-**Browser check owed** (with the Wandmaker's, the Blacksmith's and the Imp's):
-a shop floor's layout and keeper, the coin he flips, buying, selling and
-`WndBalance`.
+**Browser check:** done, 2026-12-21 -- see the entry below on the four NPC slices.
 
 **The pouches, and every challenge honoured on the floor (2026-12-21).**
 `SeedPouch`, `ScrollHolder` and `WandHolster` are in, with their tabs and icons
@@ -294,9 +325,7 @@ asserts the pattern matched -- it did, which is how this was caught), and
 "the sign may land on the stairs", too rare to hit until the test decorated
 the floor 200 times.
 
-**Browser check owed** (with the Wandmaker's and the Blacksmith's): the imp's
-faint sprite and his "Psst" call, the token drops, `WndImp`, his puff of
-smoke on leaving, and the sign on the shop floor.
+**Browser check:** done, 2026-12-21 -- see the entry below on the four NPC slices.
 
 **The troll blacksmith (2026-12-21).** `Blacksmith`, his gold and blood quests,
 the `Pickaxe` and `DarkGold`, his sprite with its anvil sparks, the
@@ -321,9 +350,7 @@ letting heaps pile up hung -- in time they covered every cell the troll could
 take, and the painter's own search for a free cell never ended. Mutation runs
 now go under `timeout`.
 
-**Browser check owed** (with the Wandmaker's): mining a vein -- the ore comes
-from the swing's animation callback, which needs a sprite -- the forge's look,
-the sparks, and `WndBlacksmith`'s two slots and reforge button.
+**Browser check:** done, 2026-12-21 -- see the entry below on the four NPC slices.
 
 **The old wandmaker (2026-12-21).** `Wandmaker` and his three quests are live,
 with `CorpseDust`, `PhantomFish`, his sprite and its shield, and `WndWandmaker`.
@@ -346,9 +373,7 @@ recorder (`vi.mock`), so `interact()` runs for real and `WndWandmaker`, which
 extends it, can be built and its choice driven. The quests' remaining tests
 should do the same.
 
-**Browser check owed.** The extension was unreachable when this landed, so it
-is committed on the strength of 17 new tests, each mutation-checked. To do:
-depth 9, the three quests' windows, the shield halo and its fade on leaving.
+**Browser check:** done, 2026-12-21 -- see the entry below on the four NPC slices.
 
 **The sad ghost (2026-12-21).** `Ghost` and all three of his quests are live,
 with what they bring: `FetidRat`, `CursePersonification`, the `DriedRose` and

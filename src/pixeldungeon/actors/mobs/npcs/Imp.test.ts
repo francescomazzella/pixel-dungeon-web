@@ -68,8 +68,11 @@ function newGame(depth: number): Hero {
   Dungeon.hero = hero
 
   const level = new CityLevel()
-  Dungeon.level = level
+  // Built as Dungeon.newLevel builds it, with no current level: Level.drop
+  // would otherwise consult the previous floor's static pit map.
+  Dungeon.level = null as unknown as Level
   level.create()
+  Dungeon.level = level
 
   hero.pos = level.entrance
   Actor.add(hero)
@@ -103,8 +106,22 @@ function giveTokens(hero: Hero, n: number): DwarfToken {
   return tokens
 }
 
+/**
+ * Kills the mob on an empty patch of bare floor and says whether it left a
+ * token. Empty, or a token from an earlier kill on the same cell would count;
+ * bare, so that no chasm swallows the drop.
+ */
 function dies(mob: Monk | Golem): boolean {
-  mob.pos = Dungeon.level.randomRespawnCell()
+  // Found by one scan, not by retrying random cells: plain floor can be
+  // scarce on a city floor, and retrying until one turned up was slow
+  // enough to time the test out.
+  const free: number[] = []
+  for (let c = 0; c < Level.LENGTH; c++) {
+    if (Dungeon.level.map[c] === Terrain.EMPTY && Dungeon.level.heaps.get(c) === null) {
+      free.push(c)
+    }
+  }
+  mob.pos = free[Math.floor(Math.random() * free.length)] as number
   mob.die(null)
   return Dungeon.level.heaps.get(mob.pos)?.items.some((i) => i instanceof DwarfToken) ?? false
 }
@@ -281,8 +298,11 @@ describe('the shop floor below', () => {
     Actor.clear()
     Dungeon.depth = 21
     const level = new LastShopLevel()
-    Dungeon.level = level
+    // Built as Dungeon.newLevel builds it, with no current level: Level.drop
+    // would otherwise consult the previous floor's static pit map.
+    Dungeon.level = null as unknown as Level
     level.create()
+    Dungeon.level = level
     return level
   }
 

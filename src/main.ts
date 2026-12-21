@@ -179,6 +179,24 @@ function newLevel(depth: number): void {
   updateHint()
 }
 
+/**
+ * The region a depth lies in, for the demo hint. Upstream has no such table;
+ * the names are the ones its story windows use.
+ */
+function regionName(depth: number): string {
+  if (depth <= 5) {
+    return 'Sewers'
+  } else if (depth <= 10) {
+    return 'Prison'
+  } else if (depth <= 15) {
+    return 'Caves'
+  } else if (depth <= 20) {
+    return 'Dwarven Metropolis'
+  } else {
+    return 'Demon Halls'
+  }
+}
+
 function updateHint(): void {
   const hint = document.getElementById('demo-hint')
   if (hint === null) {
@@ -195,7 +213,7 @@ function updateHint(): void {
   }
   const feeling = Dungeon.level.feeling === 'NONE' ? '' : ` · feeling: ${Dungeon.level.feeling.toLowerCase()}`
   hint.textContent =
-    `Sewers, depth ${Dungeon.depth}${feeling}\n` +
+    `${regionName(Dungeon.depth)}, depth ${Dungeon.depth}${feeling}\n` +
     `tap to walk · drag or two-finger scroll to pan · pinch or wheel to zoom\n` +
     `R new level · 1-4 depth · P potions · S scrolls · M ${revealMap ? 'hide' : 'reveal'} map`
 }

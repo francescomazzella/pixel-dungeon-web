@@ -57,8 +57,11 @@ function newGame(): SewerLevel {
   Dungeon.hero = new Hero()
 
   const level = new SewerLevel()
-  Dungeon.level = level
+  // Built as Dungeon.newLevel builds it, with no current level: Level.drop
+  // would otherwise consult the previous floor's static pit map.
+  Dungeon.level = null as unknown as Level
   level.create()
+  Dungeon.level = level
   Dungeon.switchLevel(level, level.entrance)
 
   return level

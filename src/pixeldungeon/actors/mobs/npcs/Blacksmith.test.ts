@@ -65,8 +65,11 @@ function newGame(depth: number): Hero {
   Dungeon.hero = hero
 
   const level = new CavesLevel()
-  Dungeon.level = level
+  // Built as Dungeon.newLevel builds it, with no current level: Level.drop
+  // would otherwise consult the previous floor's static pit map.
+  Dungeon.level = null as unknown as Level
   level.create()
+  Dungeon.level = level
 
   hero.pos = level.entrance
   Actor.add(hero)
