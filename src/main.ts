@@ -88,6 +88,7 @@ const PRELOAD = [
   Assets.PLANTS,
   Assets.MIMIC,
   Assets.WRAITH,
+  Assets.GHOST,
   Assets.STATUE,
   Assets.PIRANHA,
   Assets.ITEMS,

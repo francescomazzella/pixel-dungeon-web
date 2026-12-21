@@ -40,6 +40,11 @@ import type { Cripple } from './actors/buffs/Cripple'
 import type { Buff } from './actors/buffs/Buff'
 import type { Mob } from './actors/mobs/Mob'
 import type { NPC } from './actors/mobs/npcs/NPC'
+import type { RatSkull } from './items/quest/RatSkull'
+import type { DriedRose } from './items/quest/DriedRose'
+import type { CursePersonification } from './actors/mobs/CursePersonification'
+import type { FetidRat } from './actors/mobs/FetidRat'
+import type { Ghost } from './actors/mobs/npcs/Ghost'
 import type { MirrorImage } from './actors/mobs/npcs/MirrorImage'
 import type { Burning } from './actors/buffs/Burning'
 import type { Frost } from './actors/buffs/Frost'
@@ -287,6 +292,16 @@ interface LateBound {
   Mob: typeof Mob
   /** Hero tells an NPC from an enemy; the multiplicity glyph summons one. */
   NPC: typeof NPC
+  /** Checked by the ghost quest. */
+  RatSkull: typeof RatSkull
+  /** Dropped and checked by the ghost quest. */
+  DriedRose: typeof DriedRose
+  /** Spawned by the ghost quest. */
+  CursePersonification: typeof CursePersonification
+  /** Spawned by the ghost quest. */
+  FetidRat: typeof FetidRat
+  /** CursePersonification dies back into one; WndSadGhost reads its quest. */
+  Ghost: typeof Ghost
   MirrorImage: typeof MirrorImage
   /** Heap wakes a mimic alight or frozen; a Heap cannot import a Buff. */
   Burning: typeof Burning
@@ -514,6 +529,21 @@ export const late: LateBound = {
   },
   get NPC() {
     return need('NPC')
+  },
+  get RatSkull() {
+    return need('RatSkull')
+  },
+  get DriedRose() {
+    return need('DriedRose')
+  },
+  get CursePersonification() {
+    return need('CursePersonification')
+  },
+  get FetidRat() {
+    return need('FetidRat')
+  },
+  get Ghost() {
+    return need('Ghost')
   },
   get MirrorImage() {
     return need('MirrorImage')

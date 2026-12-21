@@ -15,8 +15,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { late } from '@/pixeldungeon/late'
 import { MysteryMeat } from '@/pixeldungeon/items/food/MysteryMeat'
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
 import { CrabSprite } from '@/pixeldungeon/sprites/CrabSprite'
@@ -58,7 +58,8 @@ export class Crab extends Mob {
   }
 
   public override die(cause: unknown): void {
-    skipped('Crab.die Ghost.Quest.processSewersKill')
+    // The Ghost comes through `late`: the npcs import Mob, which imports these.
+    late.Ghost.Quest.processSewersKill(this.pos)
     super.die(cause)
   }
 

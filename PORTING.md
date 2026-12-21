@@ -217,6 +217,37 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**The sad ghost (2026-12-21).** `Ghost` and all three of his quests are live,
+with what they bring: `FetidRat`, `CursePersonification`, the `DriedRose` and
+`RatSkull` quest items, their sprites, and `WndQuest` and `WndSadGhost` -- the
+first two of the quest windows. `Dungeon` resets, saves and loads his quest;
+the Wandmaker, Blacksmith and Imp halves of those three stubs are still open.
+
+Upstream hangs each quest's handler off its enum constant; here the quest type
+is a string union and `Quest.handler()` picks the handler, with the same three
+anonymous handlers behind it. `Ghost.Quest` is a static getter because the
+`Quest` class is declared after `Ghost` in the file.
+
+Kept from upstream: the old-save path that maps a boolean `alternative` onto
+the rat or the rose, and `CursePersonificationSprite` stopping its cloud in
+`kill()` where `FetidRatSprite` does it in `die()`.
+
+One deliberate gap, marked `MISSILES:` in `Ghost.Quest.spawn`: upstream rerolls
+the ghost's weapon while it is a missile weapon. `Generator` cannot produce one
+until the missiles package lands, so the reroll is left out and must be put
+back with it.
+
+**Windows cannot be constructed headlessly** -- the chrome texture needs GL --
+so the reward test builds a `WndSadGhost` with `Object.create` and drives
+`onSelect` directly. That tests what choosing does; the layout was checked in
+the browser instead.
+
+Verified in-browser on depth 4, where the ghost always appears: the rat quest
+played end to end (crab killed, fetid rat appeared, skull dropped, armour
+chosen, "Farewell, adventurer!"), and the curse quest likewise (yes/no window,
+the ghost fading into a 22-HP curse, the curse dying back into the ghost on the
+same cell, "Thank you, warrior!", mace chosen). No console errors.
+
 **The NPC base, and the first of them (2026-12-21).** `NPC` and `MirrorImage`
 open the `actors/mobs/npcs` package -- the largest thing still unported. An
 NPC has one hit point, gives no experience, is not hostile, and never comes
@@ -1067,7 +1098,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 929 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 952 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

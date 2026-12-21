@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { late } from '@/pixeldungeon/late'
 import type { Scene } from '@/watabou/noosa/Scene'
 import { Game } from '@/watabou/noosa/Game'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
@@ -22,7 +23,6 @@ import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { ColorMath } from '@/watabou/utils/misc'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { bindLate, optionalLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
@@ -143,7 +143,7 @@ export class SewerLevel extends RegularLevel {
   protected override createMobs(): void {
     super.createMobs()
 
-    skipped('SewerLevel.createMobs Ghost.Quest.spawn')
+    late.Ghost.Quest.spawn(this)
   }
 
   protected override createItems(): void {
