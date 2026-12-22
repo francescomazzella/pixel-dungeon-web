@@ -82,12 +82,12 @@ of them.
 | `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                                                                             |
 | `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                                                                          |
 | `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                                                                                         |
-| `actors/blobs`              |    15 | 1,610 |   ◐    | all but Foliage, Regrowth and SacrificialFire: gases, fire, freezing, web, the wells, alchemy                                                                   |
+| `actors/blobs`              |    15 | 1,610 |   ◐    | all but Regrowth                                                                                                                                                |
 | `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and nineteen buffs, hunger, regeneration, barkskin and ooze among them                                                                        |
 | `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                                       |
 | `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the Sewers and Prison bestiaries: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, Goo, Shaman, Bat, Brute, Tengu; Mimic, Wraith, Statue, Piranha         |
-| `actors/mobs/npcs`          |    10 | 2,077 |   ☐    |
-| `items`                     |    18 | 3,144 |   ◐    | Item, Heap (mimics, tombs, the skeleton curse and dew), Generator, Gold, EquipableItem, KindOfWeapon, ItemStatusHandler, Dewdrop, DewVial, Ankh                 |
+| `actors/mobs/npcs`          |    10 | 2,077 |   ●    | all ten: the quest-givers, shopkeepers, mirror image, golden bee and rat king                                                                                   |
+| `items`                     |    18 | 3,144 |   ◐    | all but LloydsBeacon                                                                                                                                            |
 | `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                                                     |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
 | `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack) and Keyring; the other pouches need their item kinds                                                                                         |
@@ -104,12 +104,12 @@ of them.
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
 | `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, prizes, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel, PrisonLevel, PrisonBossLevel                        |
 | `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass, Chasm (falling; jumping needs its window), AlchemyPot                                                                                          |
-| `levels/painters`           |    25 | 2,181 |   ◐    | 22 of 25: all but Armory, Garden and Altar                                                                                                                      |
+| `levels/painters`           |    25 | 2,181 |   ●    | all 25                                                                                                                                                          |
 | `levels/traps`              |     8 |   396 |   ●    | all eight traps                                                                                                                                                 |
 | `plants`                    |     9 |   911 |   ●    | Plant and Seed, all eight plants, their buffs (herbal armour, herbal healing)                                                                                   |
 | `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification, BannerSprites, BadgeBanner                                                      |
-| `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow, energy, leaf, shaft, and MagicMissile's own six                                                                              |
-| `sprites`                   |    54 | 4,154 |   ◐    | CharSprite, HeroSprite, MobSprite + mobs, ItemSprite, PlantSprite                                                                                               |
+| `effects/particles`         |    19 | 1,334 |   ◐    | all but BloodParticle and WoolParticle                                                                                                                          |
+| `sprites`                   |    54 | 4,154 |   ◐    | all but the rare mob variants, SheepSprite and DiscardedItemSprite                                                                                              |
 | `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (resurrect included), GameScene, TitleScene, StartScene, RankingsScene, BadgesScene                                   |
 | `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags, Archs, ExitButton, PrefsButton, Banner, ScrollPane, BadgesList, CheckBox              |
 | `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions, WndGame, WndResurrect, WndRanking, WndSettings, WndChallenges, WndBadge, WndStory |
@@ -257,6 +257,23 @@ each now falls through to its own, as upstream. `Level.mobPress` sprang no
 trap at all; a monster on a plate now sets it off. The summoning trap's
 placeholder mob keeps its cells until the next `Actor.process` rebuilds the
 occupancy map, which is upstream's behaviour too.
+
+**The last special rooms, and the rat king (2026-12-22).** `ArmoryPainter`
+(with `Bomb`), `GardenPainter` (with `Foliage`, `Honeypot` and the golden
+`Bee`), `AltarPainter` (with `SacrificialFire` and its `Marked` buff) and
+`RatKingPainter` (with the `RatKing`), plus the blast, smoke and sacrificial
+particles. Every room type now has its painter. Generator's MISC row (bombs and
+honeypots, two to one) was empty until now, so those rolls had been falling
+through to other categories; `items/MiscKinds` fills it, as `PlantKinds` fills
+the seeds. Checked in the browser: a garden's light shadowmelded the hero, a
+honeypot shattered in hand let out a bee, the hero stepping on the altar was
+marked with the fire's blue flames, a bomb's blast, and the rat king asleep
+among his chests, waking with "I'm not sleeping!".
+
+Upstream crash avoided: a garden can plant both its sungrass bushes on one
+cell, and `Level.plant` then withers the first, which reaches `Dungeon.level`
+-- null while a floor is being built, so upstream throws. Here a floor under
+construction just replaces the plant.
 
 Checked in the browser: a well of awareness and one of health drunk from (the
 log line, the buff, full health, the dry well), and a laboratory found,
@@ -1443,8 +1460,8 @@ remaining five special rooms, which need plants, wells and throwing; then the
 Prison (depths 6-10). The alarm, lightning, gripping and summoning traps still
 need their own effects and buffs.
 
-**Three special rooms still paint as STANDARD** (five when this was written;
-the well room and the laboratory are done). Special rooms appear on almost
+**Special rooms painted as STANDARD** until their painters landed (all are in
+now, 2026-12-22; the fallback stays as a guard). Special rooms appear on almost
 every level (any dead-end room gets a 1-in-2 chance), so a throwing stub would
 fail nearly every generation. The five unported painters fall back to
 StandardPainter with a `skipped` warning — layout, doors and connectivity are

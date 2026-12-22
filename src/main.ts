@@ -75,6 +75,8 @@ const PRELOAD = [
   // Sewers bestiary: TextureCache.get is synchronous, so a mob's texture has to
   // be in the cache before its sprite is built.
   Assets.RAT,
+  Assets.RATKING,
+  Assets.BEE,
   Assets.GNOLL,
   Assets.CRAB,
   Assets.GOO,

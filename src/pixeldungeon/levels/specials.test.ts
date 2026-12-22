@@ -36,6 +36,12 @@ import { PotionOfInvisibility } from '@/pixeldungeon/items/potions/PotionOfInvis
 import { PotionOfLevitation } from '@/pixeldungeon/items/potions/PotionOfLevitation'
 import { PotionOfLiquidFlame } from '@/pixeldungeon/items/potions/PotionOfLiquidFlame'
 import { Potion } from '@/pixeldungeon/items/potions/Potion'
+import { Foliage } from '@/pixeldungeon/actors/blobs/Foliage'
+import { SacrificialFire } from '@/pixeldungeon/actors/blobs/SacrificialFire'
+import { Bomb } from '@/pixeldungeon/items/Bomb'
+import { Honeypot } from '@/pixeldungeon/items/Honeypot'
+import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
+import { Sungrass } from '@/pixeldungeon/plants/Sungrass'
 import { Alchemy } from '@/pixeldungeon/actors/blobs/Alchemy'
 import { WaterOfAwareness } from '@/pixeldungeon/actors/blobs/WaterOfAwareness'
 import { WaterOfHealth } from '@/pixeldungeon/actors/blobs/WaterOfHealth'
@@ -174,6 +180,9 @@ describe('special rooms', () => {
       'VAULT',
       'MAGIC_WELL',
       'LABORATORY',
+      'ARMORY',
+      'GARDEN',
+      'ALTAR',
     ]
 
     for (const type of ported) {
@@ -372,6 +381,130 @@ describe('LaboratoryPainter', () => {
         expect(heap.items.every((item) => item instanceof Potion)).toBe(true)
       }
     }
+  })
+})
+
+describe('ArmoryPainter', () => {
+  it('locks three or four weapons, suits and bombs in with a statue in a far corner', () => {
+    const counts = new Set<number>()
+    let bombs = 0
+    for (let i = 0; i < 40; i++) {
+      const [level, room] = withRoom('ARMORY')
+
+      expect(level.map[doorCell(room)]).toBe(Terrain.LOCKED_DOOR)
+      expect(allItems(level).some((item) => item instanceof IronKey)).toBe(true)
+
+      const statues = interior(room).filter((cell) => level.map[cell] === Terrain.STATUE)
+      expect(statues.length).toBe(1)
+      const x = statues[0] % Level.WIDTH
+      const y = Math.floor(statues[0] / Level.WIDTH)
+      expect([room.left + 1, room.right - 1]).toContain(x)
+      expect([room.top + 1, room.bottom - 1]).toContain(y)
+
+      const heaps = heapsIn(level, room)
+      counts.add(heaps.length)
+      for (const heap of heaps) {
+        for (const item of heap.items) {
+          expect(item instanceof Weapon || item instanceof Armor || item instanceof Bomb).toBe(true)
+          if (item instanceof Bomb) {
+            bombs++
+            expect(item.getQuantity()).toBeGreaterThanOrEqual(1)
+            expect(item.getQuantity()).toBeLessThanOrEqual(3)
+          }
+        }
+      }
+    }
+    expect([...counts].sort()).toEqual([3, 4])
+    expect(bombs).toBeGreaterThan(0)
+  })
+})
+
+describe('GardenPainter', () => {
+  it('grows grass under shafts of light, with a honeypot or sungrass', () => {
+    let honeypots = 0
+    let bushes = 0
+    for (let i = 0; i < 30; i++) {
+      const [level, room] = withRoom('GARDEN')
+
+      // Tall grass round the edge, short grass inside it.
+      for (const cell of interior(room)) {
+        const x = cell % Level.WIDTH
+        const y = Math.floor(cell / Level.WIDTH)
+        const edge =
+          x === room.left + 1 || x === room.right - 1 || y === room.top + 1 || y === room.bottom - 1
+        const tile = level.map[cell]
+        if (!edge) {
+          expect(tile).toBe(Terrain.GRASS)
+        }
+      }
+
+      const light = level.blobs.get(Foliage) as Foliage
+      expect(interior(room).every((cell) => light.cur[cell] === 1)).toBe(true)
+
+      const pots = heapsIn(level, room).filter((heap) => heap.items.some((item) => item instanceof Honeypot))
+      const plants = interior(room).filter((cell) => level.plants.get(cell) instanceof Sungrass)
+      // One or the other, never both.
+      expect(pots.length > 0 !== plants.length > 0).toBe(true)
+      honeypots += pots.length
+      bushes += plants.length
+      for (const cell of plants) {
+        expect(level.map[cell]).toBe(Terrain.GRASS)
+      }
+    }
+    expect(honeypots).toBeGreaterThan(0)
+    expect(bushes).toBeGreaterThan(0)
+  })
+})
+
+describe('AltarPainter', () => {
+  it('sets the fire on a pedestal ringed with embers, across a chasm', () => {
+    for (let i = 0; i < 10; i++) {
+      const [level, room] = withRoom('ALTAR')
+
+      const pedestals = interior(room).filter((cell) => level.map[cell] === Terrain.PEDESTAL)
+      expect(pedestals.length).toBe(1)
+      const [c] = pedestals
+      for (const d of Level.NEIGHBOURS8) {
+        expect(level.map[c + d]).toBe(Terrain.EMBERS)
+      }
+
+      const fire = level.blobs.get(SacrificialFire) as SacrificialFire
+      expect(fire.cur[c]).toBe(5 + 3 * 5)
+      // Everything else is chasm (or its edge, which Level.create redraws);
+      // in the smallest rooms the embers fill the floor and there is none.
+      for (const cell of interior(room)) {
+        const tile = level.map[cell]
+        expect(
+          tile === Terrain.EMBERS ||
+            tile === Terrain.PEDESTAL ||
+            tile === Terrain.EMPTY_SP ||
+            (Terrain.flags[tile] & Terrain.PIT) !== 0,
+        ).toBe(true)
+      }
+
+      // The door reaches the altar without crossing the chasm: along a path
+      // of special floor, or -- in a small room -- straight onto the embers.
+      const door = doorCell(room)
+      const reach = new Set<number>([door])
+      const queue = [door]
+      while (queue.length > 0) {
+        const at = queue.shift() as number
+        for (const d of Level.NEIGHBOURS8) {
+          const n = at + d
+          if (!reach.has(n) && room.insideCell(n) && Level.passable[n] && !Level.pit[n]) {
+            reach.add(n)
+            queue.push(n)
+          }
+        }
+      }
+      expect(Level.NEIGHBOURS8.some((d) => reach.has(c + d))).toBe(true)
+    }
+  })
+
+  it('plants tall grass instead of the chasm on the floor above a boss', () => {
+    const [level, room] = withRoom('ALTAR', 4)
+    expect(interior(room).some((cell) => (Terrain.flags[level.map[cell]] & Terrain.PIT) !== 0)).toBe(false)
+    expect(interior(room).some((cell) => level.map[cell] === Terrain.HIGH_GRASS)).toBe(true)
   })
 })
 

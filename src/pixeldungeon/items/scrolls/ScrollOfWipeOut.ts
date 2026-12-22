@@ -18,6 +18,7 @@
  */
 
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -131,3 +132,4 @@ export class ScrollOfWipeOut extends Item {
 }
 
 registerClass('com.watabou.pixeldungeon.items.scrolls.ScrollOfWipeOut', ScrollOfWipeOut)
+bindLate('ScrollOfWipeOut', ScrollOfWipeOut)

@@ -16,6 +16,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Bomb } from './Bomb'
+import { Honeypot } from './Honeypot'
 import '@/pixeldungeon/registry'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -89,7 +91,9 @@ describe('the generator', () => {
           item instanceof Scroll ||
           item instanceof Wand ||
           item instanceof Ring ||
-          item instanceof Seed,
+          item instanceof Seed ||
+          item instanceof Bomb ||
+          item instanceof Honeypot,
       ).toBe(true)
 
       // A wand whose effect is not ported must never be rolled: holding one is

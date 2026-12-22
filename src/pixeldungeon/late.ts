@@ -74,6 +74,13 @@ import type { FrozenCarpaccio } from './items/food/FrozenCarpaccio'
 import type { MysteryMeat } from './items/food/MysteryMeat'
 import type { Amok } from './actors/buffs/Amok'
 import type { Awareness } from './actors/buffs/Awareness'
+import type { RatKing } from './actors/mobs/npcs/RatKing'
+import type { SacrificialFire } from './actors/blobs/SacrificialFire'
+import type { Foliage } from './actors/blobs/Foliage'
+import type { Bee } from './actors/mobs/npcs/Bee'
+import type { Honeypot } from './items/Honeypot'
+import type { Bomb } from './items/Bomb'
+import type { ScrollOfWipeOut } from './items/scrolls/ScrollOfWipeOut'
 import type { Boomerang } from './items/weapon/missiles/Boomerang'
 import type { WaterOfTransmutation } from './actors/blobs/WaterOfTransmutation'
 import type { WaterOfAwareness } from './actors/blobs/WaterOfAwareness'
@@ -325,6 +332,13 @@ interface LateBound {
    */
   MindVision: typeof MindVision
   Awareness: typeof Awareness
+  RatKing: typeof RatKing
+  SacrificialFire: typeof SacrificialFire
+  Foliage: typeof Foliage
+  Bee: typeof Bee
+  Honeypot: typeof Honeypot
+  Bomb: typeof Bomb
+  ScrollOfWipeOut: typeof ScrollOfWipeOut
   Boomerang: typeof Boomerang
   WaterOfTransmutation: typeof WaterOfTransmutation
   WaterOfAwareness: typeof WaterOfAwareness
@@ -772,6 +786,27 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get RatKing() {
+    return need('RatKing')
+  },
+  get SacrificialFire() {
+    return need('SacrificialFire')
+  },
+  get Foliage() {
+    return need('Foliage')
+  },
+  get Bee() {
+    return need('Bee')
+  },
+  get Honeypot() {
+    return need('Honeypot')
+  },
+  get Bomb() {
+    return need('Bomb')
+  },
+  get ScrollOfWipeOut() {
+    return need('ScrollOfWipeOut')
   },
   get Boomerang() {
     return need('Boomerang')

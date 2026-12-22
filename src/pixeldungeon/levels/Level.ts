@@ -671,7 +671,15 @@ export abstract class Level implements Bundlable {
   public plant(seed: Seed, pos: number): Plant {
     const existing = this.plants.get(pos)
     if (existing !== null) {
-      existing.wither()
+      // Withering reaches Dungeon.level, which is null while a level is being
+      // built (Dungeon.newLevel). Upstream throws there -- the garden painter
+      // can plant both its bushes on one cell -- so a level under construction
+      // just replaces the plant.
+      if ((Dungeon.level as Level | null) === this) {
+        existing.wither()
+      } else {
+        this.uproot(pos)
+      }
     }
 
     const plant = seed.couch(pos)

@@ -27,6 +27,7 @@ import { Ooze } from '@/pixeldungeon/actors/buffs/Ooze'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Goo } from '@/pixeldungeon/actors/mobs/Goo'
+import { RatKing } from '@/pixeldungeon/actors/mobs/npcs/RatKing'
 import { Level } from './Level'
 import { SewerBossLevel } from './SewerBossLevel'
 import { Terrain } from './Terrain'
@@ -52,7 +53,7 @@ function bossFloor(): SewerBossLevel {
 }
 
 function goo(level: Level): Goo {
-  return [...level.mobs][0] as Goo
+  return [...level.mobs].find((mob) => mob instanceof Goo) as Goo
 }
 
 /** Cells a hero could eventually cross, as in SewerLevel.test.ts. */
@@ -82,7 +83,10 @@ describe('SewerBossLevel generation', () => {
       expect(Dungeon.depth).toBe(5)
       expect(level.map[level.entrance]).toBe(Terrain.ENTRANCE)
       expect(level.map[level.exit]).toBe(Terrain.LOCKED_EXIT)
-      expect(level.mobs.size).toBe(1)
+      // Goo, and the rat king when the floor found a room for him.
+      const others = [...level.mobs].filter((mob) => !(mob instanceof Goo))
+      expect(others.every((mob) => mob instanceof RatKing)).toBe(true)
+      expect(level.mobs.size - others.length).toBe(1)
       expect(goo(level)).toBeInstanceOf(Goo)
       expect(goo(level).name).toBe('Goo')
       // No respawner: nothing else ever joins the fight.
