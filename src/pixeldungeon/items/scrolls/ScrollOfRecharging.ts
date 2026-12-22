@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { bindLate } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -71,3 +72,6 @@ export class ScrollOfRecharging extends Scroll {
 }
 
 registerClass('com.watabou.pixeldungeon.items.scrolls.ScrollOfRecharging', ScrollOfRecharging)
+
+// Hero reaches ScrollOfRecharging through `late`; see late.ts.
+bindLate('ScrollOfRecharging', ScrollOfRecharging)

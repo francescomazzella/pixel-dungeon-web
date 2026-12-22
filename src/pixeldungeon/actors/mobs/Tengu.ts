@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
+import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Random } from '@/watabou/utils/Random'
@@ -73,9 +73,15 @@ export class Tengu extends Mob {
   }
 
   public override die(cause: unknown): void {
-    // Upstream drops a Tome of Mastery unless this class has already mastered
-    // its craft. The subclasses are not ported, so neither is the tome.
-    skipped('Tengu.die TomeOfMastery (needs the subclasses)')
+    // The tome drops unless this class has mastered its craft before -- or
+    // the hero already has a way, when it is a Tome of Remastery.
+    const hero = Dungeon.hero
+    if (hero !== null) {
+      const mastery = late.HeroClasses.masteryBadge(hero.heroClass)
+      if (!Badges.isUnlocked(mastery) || hero.subClass !== 'NONE') {
+        Dungeon.level.drop(new late.TomeOfMastery(), this.pos).sprite?.drop()
+      }
+    }
 
     GameScene.bossSlain()
     Dungeon.level.drop(new SkeletonKey(), this.pos).sprite?.drop()

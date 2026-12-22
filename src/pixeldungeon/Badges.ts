@@ -16,7 +16,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { FileNotFoundError, readFile, writeFile } from '@/java/files'
 import { Bundle } from '@/watabou/utils/Bundle'
 import { bindLate, late, optionalLate } from './late'
@@ -489,10 +488,11 @@ export class Badges {
     Badges.local.add(badge)
     Badges.displayBadge(badge)
 
+    if (badge === 'BOSS_SLAIN_3') {
+      Badges.validateThirdBossBySubclass()
+      return
+    }
     if (badge !== 'BOSS_SLAIN_1') {
-      if (badge === 'BOSS_SLAIN_3') {
-        skipped('Badges.validateBossSlain per-subclass badges (need the subclasses)')
-      }
       return
     }
 
@@ -520,6 +520,64 @@ export class Badges {
       Badges.displayBadge('BOSS_SLAIN_1_ALL_CLASSES')
       global.add('BOSS_SLAIN_1_ALL_CLASSES')
       Badges.saveNeeded = true
+    }
+  }
+
+  /** The third boss slain, remembered per subclass; all eight earn a badge of their own. */
+  private static validateThirdBossBySubclass(): void {
+    const hero = late.Dungeon.hero
+    if (hero === null) {
+      return
+    }
+
+    const bySubclass: Partial<Record<string, Badge>> = {
+      GLADIATOR: 'BOSS_SLAIN_3_GLADIATOR',
+      BERSERKER: 'BOSS_SLAIN_3_BERSERKER',
+      WARLOCK: 'BOSS_SLAIN_3_WARLOCK',
+      BATTLEMAGE: 'BOSS_SLAIN_3_BATTLEMAGE',
+      FREERUNNER: 'BOSS_SLAIN_3_FREERUNNER',
+      ASSASSIN: 'BOSS_SLAIN_3_ASSASSIN',
+      SNIPER: 'BOSS_SLAIN_3_SNIPER',
+      WARDEN: 'BOSS_SLAIN_3_WARDEN',
+    }
+    const badge = bySubclass[hero.subClass]
+    if (badge === undefined) {
+      return
+    }
+
+    const global = Badges.globalSet()
+    Badges.local.add(badge)
+    if (!global.has(badge)) {
+      global.add(badge)
+      Badges.saveNeeded = true
+    }
+
+    const all = Object.values(bySubclass) as Badge[]
+    if (all.every((b) => global.has(b)) && !global.has('BOSS_SLAIN_3_ALL_SUBCLASSES')) {
+      Badges.displayBadge('BOSS_SLAIN_3_ALL_SUBCLASSES')
+      global.add('BOSS_SLAIN_3_ALL_SUBCLASSES')
+      Badges.saveNeeded = true
+    }
+  }
+
+  /** Picking up a Tome of Mastery remembers it for the class, for good -- no announcement. */
+  public static validateMastery(): void {
+    const hero = late.Dungeon.hero
+    if (hero === null) {
+      return
+    }
+    const badge = late.HeroClasses.masteryBadge(hero.heroClass)
+    const global = Badges.globalSet()
+    if (!global.has(badge)) {
+      global.add(badge)
+      Badges.saveNeeded = true
+    }
+  }
+
+  public static validateMasteryCombo(n: number): void {
+    if (!Badges.local.has('MASTERY_COMBO') && n === 7) {
+      Badges.local.add('MASTERY_COMBO')
+      Badges.displayBadge('MASTERY_COMBO')
     }
   }
 

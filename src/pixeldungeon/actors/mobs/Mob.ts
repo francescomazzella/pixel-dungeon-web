@@ -15,11 +15,12 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Wound } from '@/pixeldungeon/effects/Wound'
 import { Flare } from '@/pixeldungeon/effects/Flare'
 import { bindLate } from '@/pixeldungeon/late'
 import { Badges } from '@/pixeldungeon/Badges'
 import { idiv, type NoArgType } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
 import { Actor } from '@/pixeldungeon/actors/Actor'
@@ -300,8 +301,14 @@ export abstract class Mob extends Char {
 
   public override defenseProc(enemy: Char, damage: number): number {
     // Upstream: an unseen Assassin's strike adds damage and shows a Wound.
-    if (!this.enemySeen && enemy === (Dungeon.hero as Char | null)) {
-      skipped('Mob.defenseProc Assassin bonus')
+    if (
+      !this.enemySeen &&
+      enemy === (Dungeon.hero as Char | null) &&
+      (enemy as Hero).subClass === 'ASSASSIN'
+    ) {
+      // Upstream's two-argument Random.Int, its top excluded.
+      damage += Random.IntBetween(1, damage)
+      Wound.hitChar(this)
     }
     return damage
   }

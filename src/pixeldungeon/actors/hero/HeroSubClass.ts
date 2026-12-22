@@ -60,6 +60,51 @@ export class HeroSubClasses {
     }
   }
 
+  /** Upstream `desc()`: what the way of fighting gives. Underscores mark highlights. */
+  public static desc(sub: HeroSubClass): string {
+    switch (sub) {
+      case 'GLADIATOR':
+        return (
+          'A successful attack with a melee weapon allows the _Gladiator_ to start a combo, ' +
+          'in which every next successful hit inflicts more damage.'
+        )
+      case 'BERSERKER':
+        return (
+          'When severely wounded, the _Berserker_ enters a state of wild fury ' +
+          'significantly increasing his damage output.'
+        )
+      case 'WARLOCK':
+        return (
+          'After killing an enemy the _Warlock_ consumes its soul. ' +
+          'It heals his wounds and satisfies his hunger.'
+        )
+      case 'BATTLEMAGE':
+        return (
+          'When fighting with a wand in his hands, the _Battlemage_ inflicts additional damage depending ' +
+          'on the current number of charges. Every successful hit restores 1 charge to this wand.'
+        )
+      case 'ASSASSIN':
+        return 'When performing a surprise attack, the _Assassin_ inflicts additional damage to his target.'
+      case 'FREERUNNER':
+        return (
+          'The _Freerunner_ can move almost twice faster, than most of the monsters. When he ' +
+          'is running, the Freerunner is much harder to hit. For that he must be unencumbered and not starving.'
+        )
+      case 'SNIPER':
+        return (
+          "_Snipers_ are able to detect weak points in an enemy's armor, " +
+          'effectively ignoring it when using a missile weapon.'
+        )
+      case 'WARDEN':
+        return (
+          'Having a strong connection with forces of nature gives _Wardens_ an ability to gather dewdrops and ' +
+          'seeds from plants. Also trampling a high grass grants them a temporary armor buff.'
+        )
+      case 'NONE':
+        return ''
+    }
+  }
+
   private static readonly SUBCLASS = 'subClass'
 
   /** Upstream `subClass.storeInBundle( bundle )`. */

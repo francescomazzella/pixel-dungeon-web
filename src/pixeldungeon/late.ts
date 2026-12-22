@@ -147,6 +147,12 @@ import type { Shadows } from './actors/buffs/Shadows'
 import type { Thief } from './actors/mobs/Thief'
 import type { ScrollOfMagicMapping } from './items/scrolls/ScrollOfMagicMapping'
 import type { CellEmitter } from './effects/CellEmitter'
+import type { Fury } from './actors/buffs/Fury'
+import type { SnipersMark } from './actors/buffs/SnipersMark'
+import type { TomeOfMastery } from './items/TomeOfMastery'
+import type { WndChooseWay } from './windows/WndChooseWay'
+import type { Combo } from './actors/buffs/Combo'
+import type { ScrollOfRecharging } from './items/scrolls/ScrollOfRecharging'
 import type { Keyring } from './items/bags/Keyring'
 import type { Mimic } from './actors/mobs/Mimic'
 import type { Wraith } from './actors/mobs/Wraith'
@@ -397,6 +403,18 @@ interface LateBound {
   IronKey: typeof IronKey
   SkeletonKey: typeof SkeletonKey
   Keyring: typeof Keyring
+  /** Its charge effect shows when a battlemage's blow recharges his wand. */
+  ScrollOfRecharging: typeof ScrollOfRecharging
+  /** The gladiator's combo: Hero builds it on each melee hit. */
+  Combo: typeof Combo
+  /** The Tome of Mastery opens it; it calls back into the tome. */
+  WndChooseWay: typeof WndChooseWay
+  /** Tengu drops it; HeroClass gives it to an unlocked class. */
+  TomeOfMastery: typeof TomeOfMastery
+  /** The sniper's mark: Hero sets it and Item.cast reads it. */
+  SnipersMark: typeof SnipersMark
+  /** The berserker's fury: Hero reads it. */
+  Fury: typeof Fury
   /** ItemSprite bursts coins with it; it reaches back to the sprites. */
   CellEmitter: typeof CellEmitter
   /** Hero.search marks a found secret with its discover(). */
@@ -728,6 +746,24 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get ScrollOfRecharging() {
+    return need('ScrollOfRecharging')
+  },
+  get Combo() {
+    return need('Combo')
+  },
+  get WndChooseWay() {
+    return need('WndChooseWay')
+  },
+  get TomeOfMastery() {
+    return need('TomeOfMastery')
+  },
+  get SnipersMark() {
+    return need('SnipersMark')
+  },
+  get Fury() {
+    return need('Fury')
   },
   get CellEmitter() {
     return need('CellEmitter')

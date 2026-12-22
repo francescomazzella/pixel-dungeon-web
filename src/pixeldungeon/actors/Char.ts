@@ -138,9 +138,10 @@ export abstract class Char extends Actor {
         GLog.i(Char.TXT_HIT, this.name, enemy.name)
       }
 
-      // Upstream: a Sniper firing a ranged weapon ignores armour entirely.
-      skipped('Char.attack Sniper ranged bonus')
-      const dr = Random.IntRange(0, enemy.dr())
+      // A sniper's missile finds the weak point: armour counts for nothing.
+      // Upstream marks this FIXME too. Hero comes through `late`.
+      const sniping = this instanceof late.Hero && this.rangedWeapon !== null && this.subClass === 'SNIPER'
+      const dr = sniping ? 0 : Random.IntRange(0, enemy.dr())
 
       const dmg = this.damageRoll()
       let effectiveDamage = Math.max(dmg - dr, 0)

@@ -681,9 +681,29 @@ export class Hero extends Char {
     const armor = this.belongings.armor
     const aEnc = armor !== null ? armor.STR - this.getSTR() : 0
 
-    return aEnc > 0
-      ? toInt((this.defenseSkillBase * evasion) / Math.pow(1.5, aEnc))
-      : toInt((this.defenseSkillBase - aEnc) * evasion)
+    if (aEnc > 0) {
+      return toInt((this.defenseSkillBase * evasion) / Math.pow(1.5, aEnc))
+    }
+
+    // Only a rogue turns spare strength over his armour into evasion -- and
+    // a freerunner on the move, not starving, dodges twice as well.
+    if (this.heroClass === 'ROGUE') {
+      if (this.curAction !== null && this.subClass === 'FREERUNNER' && !this.isStarving()) {
+        evasion *= 2
+      }
+      return toInt((this.defenseSkillBase - aEnc) * evasion)
+    }
+    return toInt(this.defenseSkillBase * evasion)
+  }
+
+  /** Hurt, he stops resting; and a berserker brought low enough is furious. */
+  public override damage(dmg: number, src: unknown): void {
+    this.restoreHealth = false
+    super.damage(dmg, src)
+
+    if (this.subClass === 'BERSERKER' && 0 < this.HP && this.HP <= this.HT * late.Fury.LEVEL) {
+      Buff.affect(this, late.Fury)
+    }
   }
 
   /**
@@ -691,17 +711,13 @@ export class Hero extends Char {
    * and multiplies by Fury.
    */
   public override damageRoll(): number {
-    // Upstream multiplies by the berserker's Fury, a subclass buff.
-    skipped("Hero.damageRoll Fury (needs the berserker's subclass buff)")
-
     const wep = this.rangedWeapon ?? this.belongings.weapon
     // Upstream rolls only when strong enough to: at 10 or less it is 1, with
     // no roll spent.
-    return wep !== null
-      ? wep.damageRoll(this)
-      : this.getSTR() > 10
-        ? Random.IntRange(1, this.getSTR() - 9)
-        : 1
+    const dmg =
+      wep !== null ? wep.damageRoll(this) : this.getSTR() > 10 ? Random.IntRange(1, this.getSTR() - 9) : 1
+    // A berserker's fury: half as much again, truncated as Java's (int) cast.
+    return this.buff(late.Fury) !== null ? toInt(dmg * 1.5) : dmg
   }
 
   public override attackProc(enemy: Char, damage: number): number {
@@ -709,8 +725,39 @@ export class Hero extends Char {
     if (wep !== null) {
       wep.proc(this, enemy, damage)
 
-      // Upstream's gladiator combo, battlemage wand charge and sniper's mark.
-      skipped('Hero.attackProc subclass procs')
+      switch (this.subClass) {
+        case 'GLADIATOR':
+          if (wep instanceof late.MeleeWeapon) {
+            damage += Buff.affect(this, late.Combo)?.hit(enemy, damage) ?? 0
+          }
+          break
+        case 'BATTLEMAGE':
+          // A full wand wears; otherwise each hit charges it. Its charges add
+          // to the blow.
+          if (wep instanceof late.Wand) {
+            if (wep.curCharges >= wep.maxCharges) {
+              wep.use()
+            } else if (damage > 0) {
+              wep.curCharges++
+              wep.updateQuickslot()
+
+              late.ScrollOfRecharging.charge(this)
+            }
+            damage += wep.curCharges
+          }
+        // Upstream has no break here: a battlemage falls through to the
+        // sniper's mark, so his thrown weapons mark their targets too.
+        // falls through
+        case 'SNIPER':
+          if (this.rangedWeapon !== null) {
+            const mark = Buff.prolong(this, late.SnipersMark, this.attackDelay() * 1.1)
+            if (mark !== null) {
+              mark.object = enemy.id()
+            }
+          }
+          break
+        default:
+      }
     }
 
     return damage

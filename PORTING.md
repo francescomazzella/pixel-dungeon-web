@@ -217,6 +217,30 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**The subclasses (2026-12-22).** The Tome of Mastery and its choose-your-way
+window, Tengu dropping it, a class that has mastered its craft starting with
+it, and every way of fighting: the gladiator's combo, the berserker's fury,
+the warlock's soul-eating (already ported), the battlemage's charged wand, the
+assassin's surprise attack, the freerunner's dodge on the move, the sniper's
+armour-piercing missiles and his mark, and the warden's gifts from plants and
+grass (already ported, now reachable). With them, the third-boss badge per
+way, the 7-hit combo badge, and the mastery badge on picking the tome up.
+
+Kept from upstream, with a test: the battlemage's case in `Hero.attackProc`
+has no `break`, so it falls through to the sniper's -- a battlemage's thrown
+weapons mark their targets too. And a hero who already has a way reads a Tome
+of Remastery, which offers only the other.
+
+**Two `Hero` bugs the subclasses exposed.** `defenseSkill` let every class
+turn spare strength over his armour into evasion; upstream allows only the
+rogue (where the freerunner's bonus also lives). And `Hero.damage` was never
+overridden, so taking damage did not stop resting to full health.
+
+The window's tests use a stand-in that binds itself into `late` from inside
+`vi.mock`'s factory, as the real window does; the real one was checked in the
+browser, choosing the gladiator. Still owed: the class armours and the armour
+kit (next), and the class-description window, `WndClass`.
+
 **Third stale-stub sweep (2026-12-22).** Twelve stubs closed: the weapon and
 armour info texts (which had waited on the item window long after it landed);
 fire burning the scroll a thief carries off; frozen carpaccio's barkskin and
@@ -1377,7 +1401,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 1121 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 1147 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

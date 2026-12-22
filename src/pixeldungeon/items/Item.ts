@@ -25,7 +25,6 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Degradation } from '@/pixeldungeon/effects/Degradation'
 import { Badges } from '@/pixeldungeon/Badges'
 import { toInt, type Type } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -519,8 +518,15 @@ export class Item implements Bundlable {
     if (this instanceof late.MissileWeapon) {
       delay *= this.speedFactor(user)
       if (enemy !== null) {
-        // The sniper's mark halves the time to throw at its target.
-        skipped("Item.cast SnipersMark (needs the sniper's subclass buff)")
+        // The sniper's mark halves the time to throw at its target -- and is
+        // spent by any throw at all.
+        const mark = user.buff(late.SnipersMark)
+        if (mark !== null) {
+          if (mark.object === enemy.id()) {
+            delay *= 0.5
+          }
+          user.remove(mark)
+        }
       }
     }
     const finalDelay = delay

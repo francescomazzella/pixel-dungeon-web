@@ -18,12 +18,11 @@
 import { PotionOfStrength } from '@/pixeldungeon/items/potions/PotionOfStrength'
 import { Boomerang } from '@/pixeldungeon/items/weapon/missiles/Boomerang'
 import { Dart } from '@/pixeldungeon/items/weapon/missiles/Dart'
-import type { Badge } from '@/pixeldungeon/Badges'
+import { type Badge, Badges } from '@/pixeldungeon/Badges'
 import { Food } from '@/pixeldungeon/items/food/Food'
 import { Keyring } from '@/pixeldungeon/items/bags/Keyring'
-import { skipped } from '@/java/notPorted'
 import { Assets } from '@/pixeldungeon/Assets'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { ClothArmor } from '@/pixeldungeon/items/armor/ClothArmor'
 import { Dagger } from '@/pixeldungeon/items/weapon/melee/Dagger'
 import { RingOfShadows } from '@/pixeldungeon/items/rings/RingOfShadows'
@@ -74,7 +73,9 @@ export class HeroClasses {
         break
     }
 
-    skipped('HeroClass.initHero TomeOfMastery for an unlocked mastery badge')
+    if (Badges.isUnlocked(HeroClasses.masteryBadge(cl))) {
+      new late.TomeOfMastery().collect(hero.belongings.backpack)
+    }
 
     hero.updateAwareness()
   }
