@@ -63,7 +63,7 @@ export class WandOfFirebolt extends Wand {
 
     const ch = Actor.findChar(cell)
     if (ch !== null) {
-      ch.damage(Random.IntRange(1, 8 + level * level), this)
+      ch.damage(Random.IntBetween(1, 8 + level * level), this)
       Buff.affect(ch, Burning)?.reignite(ch)
 
       ch.sprite?.emitter()?.burst(FlameParticle.FACTORY, 5)

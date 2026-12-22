@@ -70,7 +70,7 @@ export class WandOfMagicMissile extends Wand {
     if (ch !== null) {
       const level = this.power()
 
-      ch.damage(Random.IntRange(1, 6 + level * 2), this)
+      ch.damage(Random.IntBetween(1, 6 + level * 2), this)
       ch.sprite?.burst(0xff99ccff, Math.floor(level / 2) + 2)
 
       if (ch === (Item.curUser as unknown) && !ch.isAlive()) {

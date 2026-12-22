@@ -103,22 +103,22 @@ export class CavesBossLevel extends Level {
       let bottom: number
 
       if (Random.Int(2) === 0) {
-        left = Random.IntRange(1, ROOM_LEFT - 3)
+        left = Random.IntBetween(1, ROOM_LEFT - 3)
         right = ROOM_RIGHT + 3
       } else {
         left = ROOM_LEFT - 3
-        right = Random.IntRange(ROOM_RIGHT + 3, Level.WIDTH - 1)
+        right = Random.IntBetween(ROOM_RIGHT + 3, Level.WIDTH - 1)
       }
 
       if (Random.Int(2) === 0) {
-        top = Random.IntRange(2, ROOM_TOP - 3)
+        top = Random.IntBetween(2, ROOM_TOP - 3)
         bottom = ROOM_BOTTOM + 3
       } else {
         // Upstream reads ROOM_LEFT here, not ROOM_TOP. Kept: the two are equal
         // on a 32x32 map, so it has never shown, and changing it would change
         // the layouts this port generates from upstream's.
         top = ROOM_LEFT - 3
-        bottom = Random.IntRange(ROOM_TOP + 3, Level.HEIGHT - 1)
+        bottom = Random.IntBetween(ROOM_TOP + 3, Level.HEIGHT - 1)
       }
 
       Painter.fill(this, left, top, right - left + 1, bottom - top + 1, Terrain.EMPTY)
@@ -126,7 +126,7 @@ export class CavesBossLevel extends Level {
       // The exit goes in whichever slab reached highest.
       if (top < topMost) {
         topMost = top
-        this.exit = Random.IntRange(left, right) + (top - 1) * Level.WIDTH
+        this.exit = Random.IntBetween(left, right) + (top - 1) * Level.WIDTH
       }
     }
 
@@ -157,12 +157,12 @@ export class CavesBossLevel extends Level {
     )
     Painter.fill(this, ROOM_LEFT, ROOM_TOP, ROOM_RIGHT - ROOM_LEFT + 1, 1, Terrain.TOXIC_TRAP)
 
-    this.arenaDoor = Random.IntRange(ROOM_LEFT, ROOM_RIGHT) + (ROOM_BOTTOM + 1) * Level.WIDTH
+    this.arenaDoor = Random.IntBetween(ROOM_LEFT, ROOM_RIGHT) + (ROOM_BOTTOM + 1) * Level.WIDTH
     this.map[this.arenaDoor] = Terrain.DOOR
 
     this.entrance =
-      Random.IntRange(ROOM_LEFT + 1, ROOM_RIGHT - 1) +
-      Random.IntRange(ROOM_TOP + 1, ROOM_BOTTOM - 1) * Level.WIDTH
+      Random.IntBetween(ROOM_LEFT + 1, ROOM_RIGHT - 1) +
+      Random.IntBetween(ROOM_TOP + 1, ROOM_BOTTOM - 1) * Level.WIDTH
     this.map[this.entrance] = Terrain.ENTRANCE
 
     const patch = Patch.generate(0.45, 6)
@@ -198,7 +198,7 @@ export class CavesBossLevel extends Level {
 
     let sign: number
     do {
-      sign = Random.IntRange(ROOM_LEFT, ROOM_RIGHT) + Random.IntRange(ROOM_TOP, ROOM_BOTTOM) * Level.WIDTH
+      sign = Random.IntBetween(ROOM_LEFT, ROOM_RIGHT) + Random.IntBetween(ROOM_TOP, ROOM_BOTTOM) * Level.WIDTH
     } while (sign === this.entrance)
     this.map[sign] = Terrain.SIGN
   }

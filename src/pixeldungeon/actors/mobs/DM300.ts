@@ -89,7 +89,7 @@ export class DM300 extends Mob {
 
     // The dead traps in its chamber are spare parts.
     if (Dungeon.level.map[step] === Terrain.INACTIVE_TRAP && this.HP < this.HT) {
-      this.HP += Random.IntRange(1, this.HT - this.HP)
+      this.HP += Random.IntBetween(1, this.HT - this.HP)
       this.sprite?.emitter()?.burst(ElmoParticle.FACTORY, 5)
       if (Dungeon.visible[step] && Dungeon.hero?.isAlive() === true) {
         GLog.n('DM-300 repairs itself!')

@@ -38,7 +38,7 @@ export class Metabolism extends Glyph {
     const level = Math.max(0, armor.effectiveLevel())
 
     if (Random.Int(idiv(level, 2) + 5) >= 4) {
-      const healing = Math.min(defender.HT - defender.HP, Random.IntRange(1, idiv(defender.HT, 5)))
+      const healing = Math.min(defender.HT - defender.HP, Random.IntBetween(1, idiv(defender.HT, 5)))
 
       if (healing > 0) {
         const hunger = defender.buff(Hunger)

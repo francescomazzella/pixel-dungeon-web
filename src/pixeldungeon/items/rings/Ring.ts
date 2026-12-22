@@ -299,7 +299,7 @@ export class Ring extends EquipableItem {
   }
 
   public override random(): Item {
-    const lvl = Random.IntRange(1, 3)
+    const lvl = Random.IntBetween(1, 3)
     if (Random.Float() < 0.3) {
       this.degradeBy(lvl)
       this.cursed = true

@@ -89,7 +89,7 @@ export class Gold extends Item {
   }
 
   public override random(): Item {
-    this.quantity = Random.IntRange(20 + Dungeon.depth * 10, 40 + Dungeon.depth * 20)
+    this.quantity = Random.IntBetween(20 + Dungeon.depth * 10, 40 + Dungeon.depth * 20)
     return this
   }
 

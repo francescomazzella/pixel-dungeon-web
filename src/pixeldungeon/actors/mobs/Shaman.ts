@@ -83,7 +83,7 @@ export class Shaman extends Mob {
     this.spend(TIME_TO_ZAP)
 
     if (Char.hit(this, enemy, true)) {
-      let dmg = Random.IntRange(2, 12)
+      let dmg = Random.IntBetween(2, 12)
       // Standing in water conducts it.
       if (Level.water[enemy.pos] && !enemy.flying) {
         dmg = Math.trunc(dmg * 1.5)

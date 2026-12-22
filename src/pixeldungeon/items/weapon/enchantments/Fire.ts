@@ -43,7 +43,7 @@ export class Fire extends Enchantment {
     if (Random.Int(2) === 0) {
       Buff.affect(defender, Burning)?.reignite(defender)
     }
-    defender.damage(Random.IntRange(1, level + 2), this)
+    defender.damage(Random.IntBetween(1, level + 2), this)
     defender.sprite?.emitter()?.burst(FlameParticle.FACTORY, level + 1)
 
     return true

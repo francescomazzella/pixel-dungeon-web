@@ -72,7 +72,7 @@ export class WandOfAvalanche extends Wand {
         const ch = Actor.findChar(i)
         if (ch !== null) {
           ch.sprite?.flash()
-          ch.damage(Random.IntRange(2, 6 + (size - d) * 2), this)
+          ch.damage(Random.IntBetween(2, 6 + (size - d) * 2), this)
 
           if (ch.isAlive() && Random.Int(2 + d) === 0) {
             Buff.prolong(ch, Paralysis, Random.IntRange(2, 6))

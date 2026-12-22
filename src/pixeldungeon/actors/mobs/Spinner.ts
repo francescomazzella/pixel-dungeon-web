@@ -80,7 +80,7 @@ export class Spinner extends Mob {
 
   public override attackProc(enemy: Char, damage: number): number {
     if (Random.Int(2) === 0) {
-      Buff.affect(enemy, Poison)?.set(Random.IntRange(7, 9) * Poison.durationFactor(enemy))
+      Buff.affect(enemy, Poison)?.set(Random.IntBetween(7, 9) * Poison.durationFactor(enemy))
       this.state = this.FLEEING
     }
     return damage
@@ -88,7 +88,7 @@ export class Spinner extends Mob {
 
   public override move(step: number): void {
     if (this.state === this.FLEEING) {
-      GameScene.addBlob(Blob.seed(this.pos, Random.IntRange(5, 7), Web))
+      GameScene.addBlob(Blob.seed(this.pos, Random.IntBetween(5, 7), Web))
     }
     super.move(step)
   }

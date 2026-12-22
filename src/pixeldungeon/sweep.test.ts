@@ -226,8 +226,9 @@ describe('the alchemy pot', () => {
   }
 
   it('turns three seeds into a potion, mostly the seeds’ own', () => {
+    const TRIALS = 1000
     let own = 0
-    for (let n = 0; n < 200; n++) {
+    for (let n = 0; n < TRIALS; n++) {
       const before = Statistics.potionsCooked
       const potion = seedHeap(3).transmute()
       expect(potion).toBeInstanceOf(Potion)
@@ -236,10 +237,11 @@ describe('the alchemy pot', () => {
         own++
       }
     }
-    // A random potion one time in three seeds, firebloom's otherwise --
-    // and some of the random ones are liquid flame too.
-    expect(own).toBeGreaterThan(120)
-    expect(own).toBeLessThan(200)
+    // Random.Int(3) === 0 gives any potion one time in three; otherwise it is
+    // firebloom's own -- and a few of the random ones are liquid flame too.
+    // About 70%: these bounds are several standard deviations either side.
+    expect(own).toBeGreaterThan(TRIALS * 0.6)
+    expect(own).toBeLessThan(TRIALS * 0.8)
   })
 
   it('does nothing with fewer than three', () => {

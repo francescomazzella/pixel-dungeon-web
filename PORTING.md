@@ -217,6 +217,22 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**`Random.Int( min, max )` excludes `max` -- an audit (2026-12-22).** The port
+has two two-argument rolls: `IntBetween`, which is upstream's exclusive
+`Int( min, max )`, and `IntRange`, upstream's inclusive `IntRange`. Twenty-nine
+rolls in sixteen files used `IntRange` where upstream wrote `Int( a, b )`, so
+each could land one higher than upstream ever does. Among them: every
+generated ring could be +3 where upstream stops at +2; gold piles reached a
+top upstream never does; the Caves boss floor could build a room against the
+edge of the map; and the damage of four wands, two enchantments, the lightning
+trap, and the Shaman, Warlock, Spinner and DM-300 ran one point high.
+
+Found by parsing every upstream two-argument `Random.Int` call --
+parentheses balanced, since a regex missed the nested ones -- and comparing
+each file's count with the port's `IntBetween` calls. All match now but
+`Mob`'s, which is the assassin's bonus, owed to the subclasses. When porting
+a roll: upstream `Random.Int( a, b )` is `IntBetween(a, b)`, always.
+
 **Missile weapons, and throwing (2026-12-22).** `MissileWeapon` and all seven
 missiles -- dart, curare dart, incendiary dart, shuriken, javelin, tomahawk and
 boomerang -- with `MissileSprite`, `Item.cast` and `doThrow`, `Hero.shoot` and
@@ -1320,7 +1336,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 1098 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 1102 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

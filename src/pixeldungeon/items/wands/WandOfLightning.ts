@@ -88,7 +88,7 @@ export class WandOfLightning extends Wand {
     }
 
     if (ns.size > 0) {
-      this.hit(Random.element([...ns]) as Char, Random.IntRange(idiv(damage, 2), damage))
+      this.hit(Random.element([...ns]) as Char, Random.IntBetween(idiv(damage, 2), damage))
     }
   }
 
@@ -100,7 +100,7 @@ export class WandOfLightning extends Wand {
     if (ch !== null) {
       this.affected = []
       const lvl = this.power()
-      this.hit(ch, Random.IntRange(5 + idiv(lvl, 2), 10 + lvl))
+      this.hit(ch, Random.IntBetween(5 + idiv(lvl, 2), 10 + lvl))
     } else {
       this.points[this.nPoints++] = cell
       CellEmitter.center(cell)?.burst(SparkParticle.FACTORY, 3)

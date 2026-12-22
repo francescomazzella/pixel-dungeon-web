@@ -103,7 +103,7 @@ export class Warlock extends Mob {
         Buff.prolong(enemy, Weakness, Weakness.duration(enemy))
       }
 
-      const dmg = Random.IntRange(12, 18)
+      const dmg = Random.IntBetween(12, 18)
       enemy.damage(dmg, this)
 
       if (!enemy.isAlive() && enemy === Dungeon.hero) {

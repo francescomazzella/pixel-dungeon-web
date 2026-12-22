@@ -44,7 +44,7 @@ export class LightningTrap {
 
   public static trigger(pos: number, ch: Char | null): void {
     if (ch !== null) {
-      ch.damage(Math.max(1, Random.IntRange(idiv(ch.HP, 3), idiv(2 * ch.HP, 3))), LightningTrap.LIGHTNING)
+      ch.damage(Math.max(1, Random.IntBetween(idiv(ch.HP, 3), idiv(2 * ch.HP, 3))), LightningTrap.LIGHTNING)
       if (ch === Dungeon.hero) {
         Camera.main?.shake(2, 0.3)
         if (!ch.isAlive()) {

@@ -132,8 +132,8 @@ export class HallsBossLevel extends Level {
     )
 
     this.entrance =
-      Random.IntRange(ROOM_LEFT + 1, ROOM_RIGHT - 1) +
-      Random.IntRange(ROOM_TOP + 1, ROOM_BOTTOM - 1) * Level.WIDTH
+      Random.IntBetween(ROOM_LEFT + 1, ROOM_RIGHT - 1) +
+      Random.IntBetween(ROOM_TOP + 1, ROOM_BOTTOM - 1) * Level.WIDTH
     this.map[this.entrance] = Terrain.ENTRANCE
 
     const patch = Patch.generate(0.45, 6)

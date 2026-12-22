@@ -53,7 +53,7 @@ export class Shock extends Enchantment {
     // The attacker counts as already struck, so the arc never comes back.
     this.affected = [attacker]
 
-    this.hit(defender, Random.IntRange(1, idiv(damage, 2)))
+    this.hit(defender, Random.IntBetween(1, idiv(damage, 2)))
 
     attacker.sprite?.parent?.add(new Lightning(this.points, this.nPoints, null))
 
@@ -81,7 +81,7 @@ export class Shock extends Enchantment {
     }
 
     if (ns.size > 0) {
-      this.hit(Random.element([...ns]) as Char, Random.IntRange(idiv(damage, 2), damage))
+      this.hit(Random.element([...ns]) as Char, Random.IntBetween(idiv(damage, 2), damage))
     }
   }
 
