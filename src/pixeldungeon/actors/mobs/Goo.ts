@@ -19,7 +19,6 @@
 
 import { Badges } from '@/pixeldungeon/Badges'
 import type { Type } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -39,13 +38,9 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 import { SkeletonKey } from '@/pixeldungeon/items/keys/SkeletonKey'
+import { LloydsBeacon } from '@/pixeldungeon/items/LloydsBeacon'
 
-/**
- * The Sewers' boss: slow to hit, until it pumps itself up and leaps.
- *
- * PARTIAL PORT: its loot (a Lloyd's beacon) needs that item; it does not yet resist the Death enchantment, which is not
- * ported either.
- */
+/** The Sewers' boss: slow to hit, until it pumps itself up and leaps; a third of the time it leaves Lloyd's beacon. */
 export class Goo extends Mob {
   private static readonly PUMP_UP_DELAY = 2
 
@@ -62,7 +57,7 @@ export class Goo extends Mob {
     this.defenseSkillBase = 12
     this.spriteClass = GooSprite
 
-    skipped('Goo loot (needs LloydsBeacon)')
+    this.loot = new LloydsBeacon()
     this.lootChance = 0.333
   }
 
@@ -201,8 +196,8 @@ export class Goo extends Mob {
 
   /**
    * Upstream builds this in a static block; built on first use here, since
-   * ScrollOfPsionicBlast comes through `late` (Bestiary imports every mob).
-   * Upstream also lists the Death enchantment, which is not ported.
+   * the Death enchantment and ScrollOfPsionicBlast come through `late`
+   * (Bestiary imports every mob).
    */
   public override resistances(): Set<Type> {
     if (Goo.resistanceSet === null) {

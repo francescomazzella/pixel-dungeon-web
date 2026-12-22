@@ -18,7 +18,7 @@
 import type { NoArgType } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import type { Char } from '../Char'
 import { Crab } from './Crab'
 import { Goo } from './Goo'
@@ -62,12 +62,26 @@ export class Bestiary {
     return new cl()
   }
 
+  /**
+   * One in thirty comes out as its rare variant. The variants come through
+   * \`late\`: each extends a mob imported here, so importing them back would
+   * close a cycle.
+   */
   public static mutable(depth: number): Mob {
-    const cl = Bestiary.mobClass(depth)
+    let cl: NoArgType<Mob> = Bestiary.mobClass(depth)
 
-    // Upstream promotes 1 in 30 to a rare variant (Albino, Bandit, ...).
     if (Random.Int(30) === 0) {
-      skipped('Bestiary.mutable rare variants (Albino, Bandit, Shielded, Senior, Acidic)')
+      if (cl === Rat) {
+        cl = late.Albino
+      } else if (cl === Thief) {
+        cl = late.Bandit
+      } else if (cl === Brute) {
+        cl = late.Shielded
+      } else if (cl === Monk) {
+        cl = late.Senior
+      } else if (cl === Scorpio) {
+        cl = late.Acidic
+      }
     }
 
     return new cl()

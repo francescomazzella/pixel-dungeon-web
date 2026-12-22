@@ -18,7 +18,6 @@
 
 import { Charm } from '@/pixeldungeon/actors/buffs/Charm'
 import { idiv, type AbstractType, type NoArgType, type Type } from '@/java/lang'
-import { notPorted, skipped } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
 import { Camera } from '@/watabou/noosa/Camera'
@@ -47,6 +46,7 @@ import { Frost } from './buffs/Frost'
 import { Invisibility } from './buffs/Invisibility'
 import { Paralysis } from './buffs/Paralysis'
 import { Slow } from './buffs/Slow'
+import { Speed } from './buffs/Speed'
 import { Poison } from './buffs/Poison'
 import { Levitation } from './buffs/Levitation'
 import { MindVision } from './buffs/MindVision'
@@ -291,8 +291,9 @@ export abstract class Char extends Actor {
     if (this.buff(Slow) !== null) {
       timeScale *= 0.5
     }
-    // Upstream also doubles it under Speed, the ring buff; rings are not ported.
-    skipped('Char.spend (Speed)')
+    if (this.buff(Speed) !== null) {
+      timeScale *= 2.0
+    }
 
     super.spend(time / timeScale)
   }

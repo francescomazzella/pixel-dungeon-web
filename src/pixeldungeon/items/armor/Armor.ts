@@ -20,7 +20,6 @@
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Badges } from '@/pixeldungeon/Badges'
 import { toInt } from '@/java/lang'
-import { notPorted } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'

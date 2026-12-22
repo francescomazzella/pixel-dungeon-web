@@ -21,6 +21,7 @@ import { Bundle } from '@/watabou/utils/Bundle'
 import { bindLate, late, optionalLate } from './late'
 import { Statistics } from './Statistics'
 import type { Item } from './items/Item'
+import type { Mob } from './actors/mobs/Mob'
 import type { HeroClass } from './actors/hero/HeroClass'
 import { GLog } from './utils/GLog'
 
@@ -561,6 +562,42 @@ export class Badges {
   }
 
   /** Picking up a Tome of Mastery remembers it for the class, for good -- no announcement. */
+  /**
+   * A rare variant slain: its own badge, kept quietly in the global set, and
+   * the trophy once all five are in. The variants come through \`late\`: they
+   * are mobs, which import this class.
+   */
+  public static validateRare(mob: Mob): void {
+    let badge: Badge | null = null
+    if (mob instanceof late.Albino) {
+      badge = 'RARE_ALBINO'
+    } else if (mob instanceof late.Bandit) {
+      badge = 'RARE_BANDIT'
+    } else if (mob instanceof late.Shielded) {
+      badge = 'RARE_SHIELDED'
+    } else if (mob instanceof late.Senior) {
+      badge = 'RARE_SENIOR'
+    } else if (mob instanceof late.Acidic) {
+      badge = 'RARE_ACIDIC'
+    }
+    const global = Badges.globalSet()
+    // Upstream adds whatever it got, null included; only the five can call this.
+    if (badge !== null && !global.has(badge)) {
+      global.add(badge)
+      Badges.saveNeeded = true
+    }
+
+    if (
+      global.has('RARE_ALBINO') &&
+      global.has('RARE_BANDIT') &&
+      global.has('RARE_SHIELDED') &&
+      global.has('RARE_SENIOR') &&
+      global.has('RARE_ACIDIC')
+    ) {
+      Badges.displayBadge('RARE')
+    }
+  }
+
   public static validateMastery(): void {
     const hero = late.Dungeon.hero
     if (hero === null) {

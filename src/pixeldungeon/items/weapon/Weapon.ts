@@ -18,7 +18,6 @@
  */
 
 import { Badges } from '@/pixeldungeon/Badges'
-import { notPorted, skipped } from '@/java/notPorted'
 import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
 import type { Char } from '@/pixeldungeon/actors/Char'

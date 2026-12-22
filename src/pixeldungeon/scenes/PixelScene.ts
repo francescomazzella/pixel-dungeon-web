@@ -16,7 +16,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import { idiv, toInt } from '@/java/lang'
-import { notPorted as _notPorted } from '@/java/notPorted'
 import { gl } from '@/watabou/gl/context'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
 import { Touchscreen } from '@/watabou/input/Touchscreen'

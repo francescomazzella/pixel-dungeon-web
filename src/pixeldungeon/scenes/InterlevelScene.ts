@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { notPorted, skipped } from '@/java/notPorted'
+import { skipped } from '@/java/notPorted'
 import { FileNotFoundError } from '@/java/files'
 import type { BitmapText } from '@/watabou/noosa/BitmapText'
 import { Camera } from '@/watabou/noosa/Camera'
@@ -142,7 +142,7 @@ export class InterlevelScene extends PixelScene {
           this.resurrect()
           break
         case 'RETURN':
-          notPorted('InterlevelScene.returnTo (needs the quests)')
+          this.returnTo()
           break
         case 'FALL':
           this.fall()
@@ -307,6 +307,19 @@ export class InterlevelScene extends PixelScene {
       level = Dungeon.loadLevel((Dungeon.hero as Hero).heroClass)
     }
     Dungeon.switchLevel(level, InterlevelScene.fallIntoPit ? level.pitCell() : level.randomRespawnCell())
+  }
+
+  /** By Lloyd's beacon, to the floor and cell where it was set. */
+  private returnTo(): void {
+    Actor.fixTime()
+
+    Dungeon.saveLevel()
+    Dungeon.depth = InterlevelScene.returnDepth
+    const level = Dungeon.loadLevel((Dungeon.hero as Hero).heroClass)
+    Dungeon.switchLevel(
+      level,
+      Level.resizingNeeded ? level.adjustPos(InterlevelScene.returnPos) : InterlevelScene.returnPos,
+    )
   }
 
   private ascend(): void {

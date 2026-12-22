@@ -74,6 +74,12 @@ import type { FrozenCarpaccio } from './items/food/FrozenCarpaccio'
 import type { MysteryMeat } from './items/food/MysteryMeat'
 import type { Amok } from './actors/buffs/Amok'
 import type { Awareness } from './actors/buffs/Awareness'
+import type { LloydsBeacon } from './items/LloydsBeacon'
+import type { Acidic } from './actors/mobs/Acidic'
+import type { Senior } from './actors/mobs/Senior'
+import type { Shielded } from './actors/mobs/Shielded'
+import type { Bandit } from './actors/mobs/Bandit'
+import type { Albino } from './actors/mobs/Albino'
 import type { Sheep } from './actors/mobs/npcs/Sheep'
 import type { Regrowth } from './actors/blobs/Regrowth'
 import type { RatKing } from './actors/mobs/npcs/RatKing'
@@ -334,6 +340,12 @@ interface LateBound {
    */
   MindVision: typeof MindVision
   Awareness: typeof Awareness
+  LloydsBeacon: typeof LloydsBeacon
+  Acidic: typeof Acidic
+  Senior: typeof Senior
+  Shielded: typeof Shielded
+  Bandit: typeof Bandit
+  Albino: typeof Albino
   Sheep: typeof Sheep
   Regrowth: typeof Regrowth
   RatKing: typeof RatKing
@@ -790,6 +802,24 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get LloydsBeacon() {
+    return need('LloydsBeacon')
+  },
+  get Acidic() {
+    return need('Acidic')
+  },
+  get Senior() {
+    return need('Senior')
+  },
+  get Shielded() {
+    return need('Shielded')
+  },
+  get Bandit() {
+    return need('Bandit')
+  },
+  get Albino() {
+    return need('Albino')
   },
   get Sheep() {
     return need('Sheep')

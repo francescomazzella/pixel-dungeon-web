@@ -18,7 +18,7 @@
 import type { Scene } from '@/watabou/noosa/Scene'
 import { idiv, toInt } from '@/java/lang'
 import type { NoArgType } from '@/java/lang'
-import { notPorted, skipped } from '@/java/notPorted'
+import { skipped } from '@/java/notPorted'
 import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
 import { Actor } from '@/pixeldungeon/actors/Actor'

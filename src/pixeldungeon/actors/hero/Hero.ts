@@ -18,7 +18,7 @@
 import type { MissileWeapon } from '@/pixeldungeon/items/weapon/missiles/MissileWeapon'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
 import { idiv, toInt, type Type } from '@/java/lang'
-import { notPorted, skipped } from '@/java/notPorted'
+import { skipped } from '@/java/notPorted'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'

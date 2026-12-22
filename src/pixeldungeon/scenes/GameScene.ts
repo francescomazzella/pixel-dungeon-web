@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import { idiv } from '@/java/lang'
-import { notPorted, skipped } from '@/java/notPorted'
+import { skipped } from '@/java/notPorted'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
 import { Group } from '@/watabou/noosa/Group'
@@ -265,7 +265,9 @@ export class GameScene extends PixelScene {
         }
         break
       case 'RETURN':
-        notPorted('GameScene.create arrival after returning (needs the quests)')
+        if (Dungeon.hero !== null) {
+          late.WandOfBlink.appear(Dungeon.hero, Dungeon.hero.pos)
+        }
         break
       case 'FALL':
         Chasm.heroLand()
