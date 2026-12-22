@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { bindLate } from '@/pixeldungeon/late'
 import { toInt } from '@/java/lang'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
@@ -68,3 +69,5 @@ export class WndOptions extends Window {
 
   protected onSelect(_index: number): void {}
 }
+
+bindLate('WndOptions', WndOptions)

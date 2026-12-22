@@ -437,11 +437,9 @@ export class Dungeon {
         level = new late.LastLevel()
         break
       default:
-        // Undo the step down, so a failed descent leaves the hero where he was.
-        Dungeon.depth--
-        notPorted(
-          `Dungeon.newLevel for depth ${Dungeon.depth + 1} (Yog's floor and the last level are not ported yet)`,
-        )
+        // Below the last floor: a dead end, and the record does not count it.
+        level = new late.DeadEndLevel()
+        Statistics.deepestFloor--
     }
 
     level.create()

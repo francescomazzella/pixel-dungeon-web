@@ -64,7 +64,7 @@ export class Bestiary {
 
   /**
    * One in thirty comes out as its rare variant. The variants come through
-   * \`late\`: each extends a mob imported here, so importing them back would
+   * `late`: each extends a mob imported here, so importing them back would
    * close a cycle.
    */
   public static mutable(depth: number): Mob {
@@ -253,7 +253,7 @@ export class Bestiary {
         entries = [[1, Yog]]
         break
       default:
-        notPorted(`Bestiary.mobClass for depth ${depth} (Yog's floor and the last level are not ported yet)`)
+        entries = [[1, Eye]]
     }
 
     const available = entries.filter((e) => e[1] !== null)

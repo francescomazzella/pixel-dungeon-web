@@ -31,6 +31,7 @@ import { CheckedCell } from '@/pixeldungeon/effects/CheckedCell'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { AlchemyPot } from '@/pixeldungeon/levels/features/AlchemyPot'
 import { Chasm } from '@/pixeldungeon/levels/features/Chasm'
+import { Sign } from '@/pixeldungeon/levels/features/Sign'
 import { Accuracy } from '@/pixeldungeon/items/rings/RingOfAccuracy'
 import { Detection } from '@/pixeldungeon/items/rings/RingOfDetection'
 import { Resistance } from '@/pixeldungeon/items/rings/RingOfElements'
@@ -396,7 +397,7 @@ export class Hero extends Char {
       return true
     } else {
       if (Dungeon.level.map[this.pos] === Terrain.SIGN) {
-        skipped('Hero.actMove Sign.read')
+        Sign.read(this.pos)
       }
       this.becomeReady()
 
@@ -897,8 +898,7 @@ export class Hero extends Char {
     if (Level.adjacent(this.pos, target)) {
       if (Actor.findChar(target) === null) {
         if (Level.pit[target] && !this.flying && !Chasm.jumpConfirmed) {
-          // Upstream asks the player to confirm the jump first.
-          skipped('Hero.getCloser Chasm.heroJump confirmation (step refused)')
+          Chasm.heroJump(this)
           this.interrupt()
           return false
         }

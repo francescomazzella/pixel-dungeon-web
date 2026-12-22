@@ -17,11 +17,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import type { Touch } from '@/watabou/input/Touchscreen'
 import { BitmapText } from '@/watabou/noosa/BitmapText'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Image } from '@/watabou/noosa/Image'
+import { BitmaskEmitter } from '@/watabou/noosa/particles/BitmaskEmitter'
+import { Emitter } from '@/watabou/noosa/particles/Emitter'
 import { NinePatch } from '@/watabou/noosa/NinePatch'
 import { TouchArea } from '@/watabou/noosa/TouchArea'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -33,6 +34,8 @@ import { late } from '@/pixeldungeon/late'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
+import { Speck } from '@/pixeldungeon/effects/Speck'
+import { BloodParticle } from '@/pixeldungeon/effects/particles/BloodParticle'
 import { BuffIndicator } from './BuffIndicator'
 import { Compass } from './Compass'
 import { DangerIndicator } from './DangerIndicator'
@@ -45,12 +48,13 @@ import { WndHero } from '@/pixeldungeon/windows/WndHero'
  * The strip across the top: avatar, health and experience bars, level, depth,
  * keys, buffs, and the tags down the right edge.
  *
- * PARTIAL PORT — vertical slice. Not ported: the low-health blood emitter and
- * the level-up star burst (need the effects package), and the menu window.
+ * The avatar bleeds below a quarter of health, and stars burst over it on a
+ * level-up.
  */
 export class StatusPane extends Component {
   private shield!: NinePatch
   private avatar!: Image
+  private blood!: Emitter
 
   private lastTier = 0
 
@@ -89,7 +93,11 @@ export class StatusPane extends Component {
     this.avatar = HeroSprite.avatar(hero.heroClass, 0)
     this.add(this.avatar)
 
-    skipped('StatusPane blood emitter (needs BloodParticle)')
+    this.blood = new BitmaskEmitter(this.avatar)
+    this.blood.pour(BloodParticle.FACTORY, 0.3)
+    this.blood.autoKill = false
+    this.blood.on = false
+    this.add(this.blood)
 
     this.compass = new Compass(Dungeon.level.exit)
     this.add(this.compass)
@@ -196,17 +204,28 @@ export class StatusPane extends Component {
 
     if (health === 0) {
       this.avatar.tintColor(0x000000, 0.6)
+      this.blood.on = false
     } else if (health < 0.25) {
       this.avatar.tintColor(0xcc0000, 0.4)
+      this.blood.on = true
     } else {
       this.avatar.resetColor()
+      this.blood.on = false
     }
 
     this.hp.scale.x = health
     this.exp.scale.x = ((this.width / this.exp.width) * hero.exp) / hero.maxExp()
 
     if (hero.lvl !== this.lastLvl) {
-      // Upstream bursts stars over the avatar when the level goes up.
+      // Stars burst over the avatar when the level goes up -- not on the
+      // first update, which only sets the number.
+      if (this.lastLvl !== -1) {
+        const emitter = this.recycle(Emitter) as Emitter
+        emitter.revive()
+        emitter.pos(27, 27)
+        emitter.burst(Speck.factory(Speck.STAR), 12)
+      }
+
       this.lastLvl = hero.lvl
       this.level.setText(String(this.lastLvl))
       this.level.measure()

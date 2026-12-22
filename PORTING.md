@@ -76,43 +76,43 @@ of them.
 
 ### Game — `src/pixeldungeon/`
 
-| Package                     | Files | Lines | Status | Notes                                                                                                                                                           |
-| --------------------------- | ----: | ----: | :----: | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _(root)_                    |    15 | 3,200 |   ◐    | leaves, DungeonTilemap, FogOfWar, GamesInProgress, Journal; Dungeon (init, floors, game save) sliced; Badges without its validators                             |
-| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                                                                             |
-| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                                                                          |
-| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                                                                                         |
-| `actors/blobs`              |    15 | 1,610 |   ●    | all fifteen                                                                                                                                                     |
-| `actors/buffs`              |    33 | 2,001 |   ●    | all 33                                                                                                                                                          |
-| `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                                       |
-| `actors/mobs`               |    35 | 5,293 |   ●    | all 35, the five rare variants included                                                                                                                         |
-| `actors/mobs/npcs`          |    10 | 2,077 |   ●    | all ten: the quest-givers, shopkeepers, mirror image, golden bee and rat king                                                                                   |
-| `items`                     |    18 | 3,144 |   ●    | all 18                                                                                                                                                          |
-| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                                                     |
+| Package                     | Files | Lines | Status | Notes                                                                                                                               |
+| --------------------------- | ----: | ----: | :----: | ----------------------------------------------------------------------------------------------------------------------------------- |
+| _(root)_                    |    15 | 3,200 |   ◐    | leaves, DungeonTilemap, FogOfWar, GamesInProgress, Journal; Dungeon (init, floors, game save) sliced; Badges without its validators |
+| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                                                 |
+| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                                              |
+| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                                                             |
+| `actors/blobs`              |    15 | 1,610 |   ●    | all fifteen                                                                                                                         |
+| `actors/buffs`              |    33 | 2,001 |   ●    | all 33                                                                                                                              |
+| `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                           |
+| `actors/mobs`               |    35 | 5,293 |   ●    | all 35, the five rare variants included                                                                                             |
+| `actors/mobs/npcs`          |    10 | 2,077 |   ●    | all ten: the quest-givers, shopkeepers, mirror image, golden bee and rat king                                                       |
+| `items`                     |    18 | 3,144 |   ●    | all 18                                                                                                                              |
+| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                         |
 | `items/armor/glyphs`        |    11 |   829 |   ☐    |
-| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack) and Keyring; the other pouches need their item kinds                                                                                         |
-| `items/food`                |     6 |   416 |   ☑    | all six: ration, pasty, mystery meat, chargrilled, carpaccio, overpriced ration                                                                                 |
-| `items/keys`                |     4 |   200 |   ☑    | Key, and the golden, iron and skeleton keys                                                                                                                     |
-| `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                                                                                            |
+| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack) and Keyring; the other pouches need their item kinds                                                             |
+| `items/food`                |     6 |   416 |   ☑    | all six: ration, pasty, mystery meat, chargrilled, carpaccio, overpriced ration                                                     |
+| `items/keys`                |     4 |   200 |   ☑    | Key, and the golden, iron and skeleton keys                                                                                         |
+| `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                                                                |
 | `items/quest`               |     7 |   533 |   ☐    |
-| `items/rings`               |    13 |   982 |   ●    | all 13; every consumer wired but shops (haggler) and HighGrass (herbalism)                                                                                      |
-| `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial                                                                    |
-| `items/wands`               |    14 | 1,816 |   ●    | all thirteen                                                                                                                                                    |
-| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                                                                                |
+| `items/rings`               |    13 |   982 |   ●    | all 13; every consumer wired but shops (haggler) and HighGrass (herbalism)                                                          |
+| `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial                                        |
+| `items/wands`               |    14 | 1,816 |   ●    | all thirteen                                                                                                                        |
+| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                                                    |
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
-| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                                              |
+| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                  |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, prizes, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel, PrisonLevel, PrisonBossLevel                        |
-| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass, Chasm (falling; jumping needs its window), AlchemyPot                                                                                          |
-| `levels/painters`           |    25 | 2,181 |   ●    | all 25                                                                                                                                                          |
-| `levels/traps`              |     8 |   396 |   ●    | all eight traps                                                                                                                                                 |
-| `plants`                    |     9 |   911 |   ●    | Plant and Seed, all eight plants, their buffs (herbal armour, herbal healing)                                                                                   |
-| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification, BannerSprites, BadgeBanner                                                      |
-| `effects/particles`         |    19 | 1,334 |   ◐    | all but BloodParticle                                                                                                                                           |
-| `sprites`                   |    54 | 4,154 |   ◐    | all but DiscardedItemSprite                                                                                                                                     |
-| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (resurrect included), GameScene, TitleScene, StartScene, RankingsScene, BadgesScene                                   |
-| `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags, Archs, ExitButton, PrefsButton, Banner, ScrollPane, BadgesList, CheckBox              |
-| `windows`                   |    30 | 4,107 |   ◐    | WndBag, WndItem, WndHero, WndInfo*, WndMessage, WndTitledMessage, WndOptions, WndGame, WndResurrect, WndRanking, WndSettings, WndChallenges, WndBadge, WndStory |
+| `levels`                    |    18 | 5,221 |   ●    | all 18, the dead end below depth 26 included                                                                                        |
+| `levels/features`           |     5 |   377 |   ●    | all five: Door, HighGrass, Chasm, AlchemyPot, Sign                                                                                  |
+| `levels/painters`           |    25 | 2,181 |   ●    | all 25                                                                                                                              |
+| `levels/traps`              |     8 |   396 |   ●    | all eight traps                                                                                                                     |
+| `plants`                    |     9 |   911 |   ●    | Plant and Seed, all eight plants, their buffs (herbal armour, herbal healing)                                                       |
+| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification, BannerSprites, BadgeBanner                          |
+| `effects/particles`         |    19 | 1,334 |   ●    | all 19                                                                                                                              |
+| `sprites`                   |    54 | 4,154 |   ●    | all 54                                                                                                                              |
+| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (resurrect included), GameScene, TitleScene, StartScene, RankingsScene, BadgesScene       |
+| `ui`                        |    29 | 3,628 |   ●    | all 29                                                                                                                              |
+| `windows`                   |    30 | 4,107 |   ◐    | all but WndJournal, WndCatalogus and WndClass                                                                                       |
 
 ### Done so far
 
@@ -297,6 +297,17 @@ read; it is left out. Also the `Speed` buff, so `Char.spend` is whole (nothing
 upstream grants it). Checked in the browser: the variants' sprites (swapped
 in through an edited save, which also loaded them), a flock of sheep, and the
 beacon set on depth 1, carried down and used to return.
+
+**Signs, the dead end, the jump, and the small pieces (2026-12-22).** `Sign`
+(a tip per depth, then signs that burn), `DeadEndLevel` past depth 26 (the
+Dungeon and Bestiary defaults had still claimed Yog's floor and the last
+level were unported; past 25 the bestiary sends evil eyes, as upstream),
+`Chasm.heroJump`'s confirmation, `WndInfoPlant`, `Toast` and `SimpleButton`
+(so the cell selector shows its prompt), `DiscardedItemSprite`,
+`BloodParticle`, and the status pane's level-up star burst, which had been
+missing without a stub. Checked in the browser: the examine prompt, a sign's
+tip, the sungrass window, the bleeding avatar and the star burst, an item
+spinning away into a chasm, and the jump window, then the fall to depth 4.
 
 Checked in the browser: a well of awareness and one of health drunk from (the
 log line, the buff, full health, the dry well), and a laboratory found,

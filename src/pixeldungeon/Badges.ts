@@ -564,7 +564,7 @@ export class Badges {
   /** Picking up a Tome of Mastery remembers it for the class, for good -- no announcement. */
   /**
    * A rare variant slain: its own badge, kept quietly in the global set, and
-   * the trophy once all five are in. The variants come through \`late\`: they
+   * the trophy once all five are in. The variants come through `late`: they
    * are mobs, which import this class.
    */
   public static validateRare(mob: Mob): void {

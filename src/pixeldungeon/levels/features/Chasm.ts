@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import { Badges } from '@/pixeldungeon/Badges'
-import { notPorted, skipped } from '@/java/notPorted'
+
 import { idiv } from '@/java/lang'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
@@ -33,17 +33,32 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 
-/**
- * PARTIAL PORT — vertical slice. Falling is ported; jumping in on purpose
- * needs its confirmation window.
- */
+const TXT_CHASM = 'Chasm'
+const TXT_YES = "Yes, I know what I'm doing"
+const TXT_NO = 'No, I changed my mind'
+const TXT_JUMP = 'Do you really want to jump into the chasm? You can probably die.'
+
+/** Jumping into a chasm, on purpose or not, and landing on the floor below. */
 export class Chasm {
   private constructor() {}
 
   public static jumpConfirmed = false
 
+  /**
+   * Asks before the hero steps into a chasm; a yes lets the step through.
+   * GameScene and WndOptions come through `late`, like InterlevelScene below.
+   */
   public static heroJump(hero: Hero): void {
-    notPorted('Chasm.heroJump (confirmation window)')
+    late.GameScene.show(
+      new (class extends late.WndOptions {
+        protected override onSelect(index: number): void {
+          if (index === 0) {
+            Chasm.jumpConfirmed = true
+            hero.resume()
+          }
+        }
+      })(TXT_CHASM, TXT_JUMP, TXT_YES, TXT_NO),
+    )
   }
 
   public static heroFall(pos: number): void {

@@ -74,6 +74,9 @@ import type { FrozenCarpaccio } from './items/food/FrozenCarpaccio'
 import type { MysteryMeat } from './items/food/MysteryMeat'
 import type { Amok } from './actors/buffs/Amok'
 import type { Awareness } from './actors/buffs/Awareness'
+import type { WndOptions } from './windows/WndOptions'
+import type { WndMessage } from './windows/WndMessage'
+import type { DeadEndLevel } from './levels/DeadEndLevel'
 import type { LloydsBeacon } from './items/LloydsBeacon'
 import type { Acidic } from './actors/mobs/Acidic'
 import type { Senior } from './actors/mobs/Senior'
@@ -340,6 +343,9 @@ interface LateBound {
    */
   MindVision: typeof MindVision
   Awareness: typeof Awareness
+  WndOptions: typeof WndOptions
+  WndMessage: typeof WndMessage
+  DeadEndLevel: typeof DeadEndLevel
   LloydsBeacon: typeof LloydsBeacon
   Acidic: typeof Acidic
   Senior: typeof Senior
@@ -802,6 +808,15 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get WndOptions() {
+    return need('WndOptions')
+  },
+  get WndMessage() {
+    return need('WndMessage')
+  },
+  get DeadEndLevel() {
+    return need('DeadEndLevel')
   },
   get LloydsBeacon() {
     return need('LloydsBeacon')

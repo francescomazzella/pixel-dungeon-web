@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { bindLate } from '@/pixeldungeon/late'
 import { toInt } from '@/java/lang'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
@@ -45,3 +46,5 @@ export class WndMessage extends Window {
     )
   }
 }
+
+bindLate('WndMessage', WndMessage)

@@ -41,6 +41,7 @@ import { WndHero } from '@/pixeldungeon/windows/WndHero'
 import { WndInfoCell } from '@/pixeldungeon/windows/WndInfoCell'
 import { WndInfoItem } from '@/pixeldungeon/windows/WndInfoItem'
 import { WndInfoMob } from '@/pixeldungeon/windows/WndInfoMob'
+import { WndInfoPlant } from '@/pixeldungeon/windows/WndInfoPlant'
 import { WndMessage } from '@/pixeldungeon/windows/WndMessage'
 
 /**
@@ -173,8 +174,11 @@ export class Toolbar extends Component {
         return
       }
 
-      // Upstream shows WndInfoPlant for a plant here; plants are not ported.
-      skipped('Toolbar informer WndInfoPlant')
+      const plant = Dungeon.level.plants.get(cell)
+      if (plant !== null) {
+        GameScene.show(new WndInfoPlant(plant))
+        return
+      }
 
       GameScene.show(new WndInfoCell(cell))
     },

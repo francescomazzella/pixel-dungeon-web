@@ -16,7 +16,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import { idiv } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
 import { Group } from '@/watabou/noosa/Group'
@@ -32,6 +31,8 @@ import { SpellSprite } from '@/pixeldungeon/effects/SpellSprite'
 import type { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
+import { DiscardedItemSprite } from '@/pixeldungeon/sprites/DiscardedItemSprite'
+import { Toast } from '@/pixeldungeon/ui/Toast'
 import { BusyIndicator } from '@/pixeldungeon/ui/BusyIndicator'
 import { GameLog } from '@/pixeldungeon/ui/GameLog'
 import { HealthIndicator } from '@/pixeldungeon/ui/HealthIndicator'
@@ -103,6 +104,9 @@ export class GameScene extends PixelScene {
   private fog: FogOfWar = null as unknown as FogOfWar
   private hero: HeroSprite = null as unknown as HeroSprite
   private log: GameLog = null as unknown as GameLog
+
+  /** Upstream's `prompt` field: the toast naming what the cell selector wants. */
+  private promptToast: Toast | null = null
   private toolbar: Toolbar = null as unknown as Toolbar
 
   private static cellSelector: CellSelector | null = null
@@ -388,9 +392,12 @@ export class GameScene extends PixelScene {
     this.heaps.add(sprite)
   }
 
-  /** Upstream uses a DiscardedItemSprite, which fades as it falls into the chasm. */
-  private addDiscardedSprite(_heap: Heap): void {
-    skipped('GameScene.addDiscardedSprite (needs DiscardedItemSprite)')
+  /** An item falling into a chasm: it spins away and is gone. */
+  private addDiscardedSprite(heap: Heap): void {
+    const sprite = (heap.sprite = this.heaps.recycle(DiscardedItemSprite) as DiscardedItemSprite)
+    sprite.revive()
+    sprite.link(heap)
+    this.heaps.add(sprite)
   }
 
   /** Upstream `add( Heap )`. */
@@ -516,6 +523,26 @@ export class GameScene extends PixelScene {
   }
 
   /** Places a banner centred across, a third of the way down the UI camera. */
+  /** Shows what the cell selector is asking for; closing the toast cancels it. */
+  private prompt(text: string | null): void {
+    if (this.promptToast !== null) {
+      this.promptToast.killAndErase()
+      this.promptToast = null
+    }
+
+    if (text !== null) {
+      const toast = new (class extends Toast {
+        protected override onClose(): void {
+          GameScene.cancel()
+        }
+      })(text)
+      toast.camera = PixelScene.uiCamera
+      toast.setPos((PixelScene.uiCamera.width - toast.getWidth()) / 2, PixelScene.uiCamera.height - 60)
+      this.add(toast)
+      this.promptToast = toast
+    }
+  }
+
   private showBanner(banner: Banner): void {
     banner.camera = PixelScene.uiCamera
     banner.x = PixelScene.align(PixelScene.uiCamera, (PixelScene.uiCamera.width - banner.getWidth()) / 2)
@@ -605,10 +632,7 @@ export class GameScene extends PixelScene {
     if (GameScene.cellSelector !== null) {
       GameScene.cellSelector.listener = listener
     }
-    // Upstream shows listener.prompt() in a toast.
-    if (listener.prompt() !== null) {
-      skipped('GameScene.selectCell prompt toast')
-    }
+    GameScene.scene?.prompt(listener.prompt())
   }
 
   private static cancelCellSelector(): boolean {
