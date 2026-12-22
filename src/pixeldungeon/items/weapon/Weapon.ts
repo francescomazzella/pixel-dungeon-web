@@ -125,9 +125,20 @@ export abstract class Weapon extends KindOfWeapon {
   }
 
   public override acuracyFactor(hero: Hero): number {
-    const encumbrance = this.STR - hero.STR
-    // Upstream adjusts a missile weapon's encumbrance by hero class.
-    skipped('Weapon.acuracyFactor missile-weapon class bonus')
+    let encumbrance = this.STR - hero.STR
+
+    // A warrior throws badly, a huntress well.
+    if (this instanceof late.MissileWeapon) {
+      switch (hero.heroClass) {
+        case 'WARRIOR':
+          encumbrance += 3
+          break
+        case 'HUNTRESS':
+          encumbrance -= 2
+          break
+        default:
+      }
+    }
 
     return (
       (encumbrance > 0 ? this.ACU / Math.pow(1.5, encumbrance) : this.ACU) *
@@ -136,8 +147,10 @@ export abstract class Weapon extends KindOfWeapon {
   }
 
   public override speedFactor(hero: Hero): number {
-    const encumrance = this.STR - hero.STR
-    skipped('Weapon.speedFactor huntress missile bonus')
+    let encumrance = this.STR - hero.STR
+    if (this instanceof late.MissileWeapon && hero.heroClass === 'HUNTRESS') {
+      encumrance -= 2
+    }
 
     return (
       (encumrance > 0 ? this.DLY * Math.pow(1.2, encumrance) : this.DLY) *
@@ -148,10 +161,13 @@ export abstract class Weapon extends KindOfWeapon {
   public override damageRoll(hero: Hero): number {
     let damage = super.damageRoll(hero)
 
-    // Upstream gives the bonus to a melee hero, or to a huntress throwing.
-    const exStr = hero.STR - this.STR
-    if (exStr > 0) {
-      damage += Random.IntRange(0, exStr)
+    // Excess strength adds damage in melee -- or, for a huntress, only when
+    // she throws.
+    if ((hero.rangedWeapon !== null) === (hero.heroClass === 'HUNTRESS')) {
+      const exStr = hero.STR - this.STR
+      if (exStr > 0) {
+        damage += Random.IntRange(0, exStr)
+      }
     }
 
     return damage

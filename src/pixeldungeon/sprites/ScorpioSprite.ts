@@ -16,7 +16,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
+import { MissileSprite } from './MissileSprite'
+import { Dart } from '@/pixeldungeon/items/weapon/missiles/Dart'
 import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -65,10 +66,16 @@ export class ScorpioSprite extends MobSprite {
 
     this.idle()
 
-    // Upstream throws a dart with a MissileSprite; neither the sprite nor the
-    // missile weapons are ported, so the spike is invisible and the attack
-    // completes at once rather than when it lands.
-    skipped('ScorpioSprite.onComplete thrown dart (needs MissileSprite)')
-    this.ch?.onAttackComplete()
+    // The spike flies as a dart, and the attack lands when it does.
+    const ch = this.ch
+    if (ch === null) {
+      return
+    }
+    const missile = this.parent?.recycle(MissileSprite) as MissileSprite | null | undefined
+    if (missile === null || missile === undefined) {
+      ch.onAttackComplete()
+      return
+    }
+    missile.reset(ch.pos, this.cellToAttack, new Dart(), { call: () => ch.onAttackComplete() })
   }
 }

@@ -17,13 +17,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Bleeding } from '@/pixeldungeon/actors/buffs/Bleeding'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Weakness } from '@/pixeldungeon/actors/buffs/Weakness'
 import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
 import { Cripple } from '@/pixeldungeon/actors/buffs/Cripple'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { bindLate } from '@/pixeldungeon/late'
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -47,7 +47,7 @@ export class PotionOfHealing extends Potion {
     Buff.detachFrom(hero, Poison)
     Buff.detachFrom(hero, Cripple)
     Buff.detachFrom(hero, Weakness)
-    skipped('PotionOfHealing.heal cures Bleeding (needs the Bleeding buff)')
+    Buff.detachFrom(hero, Bleeding)
 
     hero.sprite?.emitter()?.start(Speck.factory(Speck.HEALING), 0.4, 4)
   }

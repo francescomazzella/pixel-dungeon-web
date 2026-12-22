@@ -41,6 +41,13 @@ import { ShortSword } from '@/pixeldungeon/items/weapon/melee/ShortSword'
 import { Spear } from '@/pixeldungeon/items/weapon/melee/Spear'
 import { Sword } from '@/pixeldungeon/items/weapon/melee/Sword'
 import { WarHammer } from '@/pixeldungeon/items/weapon/melee/WarHammer'
+import { Boomerang } from '@/pixeldungeon/items/weapon/missiles/Boomerang'
+import { CurareDart } from '@/pixeldungeon/items/weapon/missiles/CurareDart'
+import { Dart } from '@/pixeldungeon/items/weapon/missiles/Dart'
+import { IncendiaryDart } from '@/pixeldungeon/items/weapon/missiles/IncendiaryDart'
+import { Javelin } from '@/pixeldungeon/items/weapon/missiles/Javelin'
+import { Shuriken } from '@/pixeldungeon/items/weapon/missiles/Shuriken'
+import { Tamahawk } from '@/pixeldungeon/items/weapon/missiles/Tamahawk'
 import { Food } from './food/Food'
 import { MysteryMeat } from './food/MysteryMeat'
 import { Pasty } from './food/Pasty'
@@ -136,16 +143,15 @@ interface CategoryTable {
  *
  * PARTIAL PORT — vertical slice. Weapons, armour, gold, potions, scrolls,
  * wands, rings, seeds and food are real; the misc package is not ported, so
- * that category carries no classes and rolling it throws. The missile weapons
- * are likewise absent from the weapon table.
+ * that category carries no classes and rolling it throws.
  */
 export class Generator {
   private static readonly tables: Record<Category, CategoryTable> = {
     WEAPON: {
       prob: 15,
       superClass: Weapon,
-      // Upstream also lists Dart, Javelin, IncendiaryDart, CurareDart, Shuriken,
-      // Boomerang and Tamahawk; the missiles package is not ported.
+      // The short sword, the dart and the boomerang are starting kit only:
+      // weight 0, never found.
       classes: [
         Dagger,
         Knuckles,
@@ -158,8 +164,15 @@ export class Generator {
         WarHammer,
         Glaive,
         ShortSword,
+        Dart,
+        Javelin,
+        IncendiaryDart,
+        CurareDart,
+        Shuriken,
+        Boomerang,
+        Tamahawk,
       ],
-      probs: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0],
+      probs: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1],
     },
     ARMOR: {
       prob: 10,

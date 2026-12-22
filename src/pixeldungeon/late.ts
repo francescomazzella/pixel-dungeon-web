@@ -142,6 +142,7 @@ import type { LightningTrap } from './levels/traps/LightningTrap'
 import type { Warlock } from './actors/mobs/Warlock'
 import type { Eye } from './actors/mobs/Eye'
 import type { BurningFist } from './actors/mobs/Yog'
+import type { MissileWeapon } from './items/weapon/missiles/MissileWeapon'
 import type { Keyring } from './items/bags/Keyring'
 import type { Mimic } from './actors/mobs/Mimic'
 import type { Wraith } from './actors/mobs/Wraith'
@@ -392,6 +393,8 @@ interface LateBound {
   IronKey: typeof IronKey
   SkeletonKey: typeof SkeletonKey
   Keyring: typeof Keyring
+  /** Item.cast and Weapon's factors read it; the missiles are weapons, which are items. */
+  MissileWeapon: typeof MissileWeapon
   /** Upstream `Yog.BurningFist`: RingOfElements resists it. */
   BurningFist: typeof BurningFist
   /** RingOfElements resists it. */
@@ -713,6 +716,9 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get MissileWeapon() {
+    return need('MissileWeapon')
   },
   get BurningFist() {
     return need('BurningFist')

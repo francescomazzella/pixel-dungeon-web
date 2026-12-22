@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import type { MissileWeapon } from '@/pixeldungeon/items/weapon/missiles/MissileWeapon'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
 import { idiv, toInt, type Type } from '@/java/lang'
 import { notPorted, skipped } from '@/java/notPorted'
@@ -143,7 +144,7 @@ export class Hero extends Char {
 
   public restoreHealth = false
 
-  public rangedWeapon: unknown = null
+  public rangedWeapon: MissileWeapon | null = null
 
   public STR: number
   public weakened = false
@@ -623,26 +624,32 @@ export class Hero extends Char {
 
   public attackDelay(): number {
     // Upstream prefers a readied missile weapon; those are not ported.
-    const wep = this.belongings.weapon
+    const wep = this.rangedWeapon ?? this.belongings.weapon
     return wep !== null ? wep.speedFactor(this) : 1
   }
 
-  /**
-   * Upstream also halves the accuracy of a ranged weapon used in melee;
-   * `rangedWeapon` needs the missiles package, which is not ported.
-   */
-  public override attackSkill(_target: Char): number {
+  /** A missile weapon's attack: an ordinary one, made with the missile in hand. */
+  public shoot(enemy: Char, wep: MissileWeapon): boolean {
+    this.rangedWeapon = wep
+    const result = this.attack(enemy)
+    this.rangedWeapon = null
+
+    return result
+  }
+
+  public override attackSkill(target: Char): number {
     let bonus = 0
     for (const buff of this.buffsOf(Accuracy)) {
       bonus += buff.level
     }
     let accuracy = bonus === 0 ? 1 : Math.pow(1.4, bonus)
 
-    // Upstream halves this when a ranged weapon is swung in melee.
-    skipped('Hero.attackSkill ranged-in-melee penalty (needs the missiles)')
-    accuracy *= 1
+    // A missile thrown at point-blank range is half as likely to land.
+    if (this.rangedWeapon !== null && Level.distance(this.pos, target.pos) === 1) {
+      accuracy *= 0.5
+    }
 
-    const wep = this.belongings.weapon
+    const wep = this.rangedWeapon ?? this.belongings.weapon
     return wep !== null
       ? toInt(this.attackSkillBase * accuracy * wep.acuracyFactor(this))
       : toInt(this.attackSkillBase * accuracy)
@@ -672,15 +679,17 @@ export class Hero extends Char {
    * and multiplies by Fury. `STR()` upstream drops 2 while weakened.
    */
   public override damageRoll(): number {
-    // Upstream adds RingOfForce and multiplies by Fury.
-    skipped('Hero.damageRoll RingOfForce / Fury')
+    // Upstream multiplies by the berserker's Fury, a subclass buff.
+    skipped("Hero.damageRoll Fury (needs the berserker's subclass buff)")
 
-    const wep = this.belongings.weapon
-    return wep !== null ? wep.damageRoll(this) : Random.IntRange(1, this.STR > 10 ? this.STR - 9 : 1)
+    const wep = this.rangedWeapon ?? this.belongings.weapon
+    // Upstream rolls only when strong enough to: at 10 or less it is 1, with
+    // no roll spent.
+    return wep !== null ? wep.damageRoll(this) : this.STR > 10 ? Random.IntRange(1, this.STR - 9) : 1
   }
 
   public override attackProc(enemy: Char, damage: number): number {
-    const wep = this.belongings.weapon
+    const wep = this.rangedWeapon ?? this.belongings.weapon
     if (wep !== null) {
       wep.proc(this, enemy, damage)
 

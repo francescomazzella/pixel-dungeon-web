@@ -15,8 +15,9 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { MissileSprite } from './MissileSprite'
+import { Shuriken } from '@/pixeldungeon/items/weapon/missiles/Shuriken'
 import { late } from '@/pixeldungeon/late'
-import { skipped } from '@/java/notPorted'
 import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -66,14 +67,16 @@ export class TenguSprite extends MobSprite {
   public override attack(cell: number): void {
     const ch = this.ch
     if (ch !== null && !Level.adjacent(cell, ch.pos)) {
-      // Upstream throws a shuriken with a MissileSprite; neither the sprite
-      // nor the missile weapons are ported, so the throw is invisible and the
-      // attack completes at once rather than when the missile lands.
-      skipped('TenguSprite.attack thrown shuriken (needs MissileSprite)')
+      // At range he throws a shuriken, and the attack lands when it does.
+      const missile = this.parent?.recycle(MissileSprite) as MissileSprite | null | undefined
+      if (missile === null || missile === undefined) {
+        ch.onAttackComplete()
+      } else {
+        missile.reset(ch.pos, cell, new Shuriken(), { call: () => ch.onAttackComplete() })
+      }
 
       this.play(this.castAnim)
       this.turnTo(ch.pos, cell)
-      ch.onAttackComplete()
     } else {
       super.attack(cell)
     }

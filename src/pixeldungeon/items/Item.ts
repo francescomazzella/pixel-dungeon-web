@@ -17,11 +17,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import type { CellSelectorListener } from '@/pixeldungeon/scenes/CellSelector'
+import { MissileSprite } from '@/pixeldungeon/sprites/MissileSprite'
+import { Actor } from '@/pixeldungeon/actors/Actor'
+import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Degradation } from '@/pixeldungeon/effects/Degradation'
 import { Badges } from '@/pixeldungeon/Badges'
 import { toInt, type Type } from '@/java/lang'
-import { notPorted, skipped } from '@/java/notPorted'
+import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -104,9 +108,7 @@ export class Item implements Bundlable {
   }
 
   public doThrow(_hero: Hero): void {
-    // The backpack's THROW button reaches this now, so it warns rather than
-    // throwing: an exception inside an input handler would stall the game loop.
-    skipped('Item.doThrow (needs MissileSprite)')
+    late.GameScene.selectCell(Item.thrower)
   }
 
   public execute(hero: Hero, action: string = this.defaultAction): void {
@@ -501,10 +503,54 @@ export class Item implements Bundlable {
     late.QuickSlot.restoreItem(bundle, this)
   }
 
-  public cast(_user: Hero, _dst: number): void {
-    notPorted('Item.cast (needs MissileSprite)')
+  /** Throws this at a cell: it flies as far as the first thing in the way. */
+  public cast(user: Hero, dst: number): void {
+    const cell = Ballistica.cast(user.pos, dst, false, true)
+    user.sprite?.zap(cell)
+    user.busy()
+
+    Sample.INSTANCE.play(Assets.SND_MISS, 0.6, 0.6, 1.5)
+
+    const enemy = Actor.findChar(cell)
+    late.QuickSlot.target(this, enemy)
+
+    // Upstream's own "FIXME!!!": a missile weapon's speed is read here.
+    let delay = Item.TIME_TO_THROW
+    if (this instanceof late.MissileWeapon) {
+      delay *= this.speedFactor(user)
+      if (enemy !== null) {
+        // The sniper's mark halves the time to throw at its target.
+        skipped("Item.cast SnipersMark (needs the sniper's subclass buff)")
+      }
+    }
+    const finalDelay = delay
+
+    const sprite = user.sprite?.parent?.recycle(MissileSprite) as MissileSprite | null | undefined
+    if (sprite === null || sprite === undefined) {
+      // No scene to fly through: land it at once.
+      this.detach(user.belongings.backpack)?.onThrow(cell)
+      user.spendAndNext(finalDelay)
+      return
+    }
+    sprite.reset(user.pos, cell, this, {
+      call: () => {
+        this.detach(user.belongings.backpack)?.onThrow(cell)
+        user.spendAndNext(finalDelay)
+      },
+    })
   }
 
   protected static curUser: Hero | null = null
   protected static curItem: Item | null = null
+
+  protected static readonly thrower: CellSelectorListener = {
+    onSelect(target: number | null): void {
+      if (target !== null) {
+        Item.curItem?.cast(Item.curUser as Hero, target)
+      }
+    },
+    prompt(): string {
+      return 'Choose direction of throw'
+    },
+  }
 }

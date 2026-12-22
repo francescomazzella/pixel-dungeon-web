@@ -150,7 +150,8 @@ describe('drinking', () => {
 
   it('identifies the potion it just drank', () => {
     const hero = newHero()
-    const potion = new PotionOfStrength()
+    // Not strength: a warrior starts out knowing that one, as upstream.
+    const potion = new PotionOfExperience()
     expect(potion.isKnown()).toBe(false)
 
     drink(potion, hero)

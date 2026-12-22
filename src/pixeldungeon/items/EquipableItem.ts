@@ -61,6 +61,20 @@ export abstract class EquipableItem extends Item {
   public abstract doEquip(hero: Hero): boolean
 
   /** Upstream `doUnequip( hero, collect, single )` and its `final` two-arg form. */
+  /**
+   * Something held is let go of before it is thrown -- unless it is cursed and
+   * will not come off, in which case it is not thrown at all.
+   */
+  public override cast(user: Hero, dst: number): void {
+    if (this.isEquipped(user)) {
+      if (this.quantity === 1 && !this.doUnequip(user, false, false)) {
+        return
+      }
+    }
+
+    super.cast(user, dst)
+  }
+
   public doUnequip(hero: Hero, collect: boolean, single = true): boolean {
     if (this.cursed) {
       GLog.w(EquipableItem.TXT_UNEQUIP_CURSED, this.getName())

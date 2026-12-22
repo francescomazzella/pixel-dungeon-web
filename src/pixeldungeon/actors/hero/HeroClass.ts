@@ -15,6 +15,9 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { PotionOfStrength } from '@/pixeldungeon/items/potions/PotionOfStrength'
+import { Boomerang } from '@/pixeldungeon/items/weapon/missiles/Boomerang'
+import { Dart } from '@/pixeldungeon/items/weapon/missiles/Dart'
 import type { Badge } from '@/pixeldungeon/Badges'
 import { Food } from '@/pixeldungeon/items/food/Food'
 import { Keyring } from '@/pixeldungeon/items/bags/Keyring'
@@ -90,8 +93,12 @@ export class HeroClasses {
 
     hero.belongings.weapon = new ShortSword()
     hero.belongings.weapon.identify()
+    new Dart(8).identify().collect(hero.belongings.backpack)
 
-    skipped('HeroClass.initWarrior darts, quickslot and PotionOfStrength')
+    // The class, not one stack: whatever darts he holds fill the slot.
+    QuickSlot.primaryValue = Dart
+
+    new PotionOfStrength().setKnown()
   }
 
   private static initMage(hero: Hero): void {
@@ -116,9 +123,9 @@ export class HeroClasses {
     hero.belongings.ring1 = ring
     ring.activate(hero)
 
-    // Upstream also gives the rogue 8 darts, quickslotted; the missiles are
-    // not ported.
-    skipped('HeroClass.initRogue darts (needs the missiles)')
+    new Dart(8).identify().collect(hero.belongings.backpack)
+
+    QuickSlot.primaryValue = Dart
 
     new ScrollOfMagicMapping().setKnown()
   }
@@ -129,7 +136,10 @@ export class HeroClasses {
     hero.belongings.weapon = new Dagger()
     hero.belongings.weapon.identify()
 
-    skipped('HeroClass.initHuntress Boomerang')
+    const boomerang = new Boomerang()
+    boomerang.identify().collect(hero.belongings.backpack)
+
+    QuickSlot.primaryValue = boomerang
   }
 
   /** The badge that unlocks this class's Tome of Mastery. */

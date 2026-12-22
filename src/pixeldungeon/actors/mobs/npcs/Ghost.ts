@@ -296,10 +296,11 @@ class Quest {
 
     // The weapon is the best of four melee rolls.
     for (let i = 0; i < 4; i++) {
-      // MISSILES: upstream rerolls while the roll is a MissileWeapon. The
-      // missiles package is not ported, so Generator cannot produce one yet;
-      // add the reroll back when it lands.
-      const another = Generator.random('WEAPON') as Weapon
+      // A missile weapon is no reward from a ghost: reroll it.
+      let another: Weapon
+      do {
+        another = Generator.random('WEAPON') as Weapon
+      } while (another instanceof late.MissileWeapon)
       if (Quest.weapon === null || another.getLevel() > Quest.weapon.getLevel()) {
         Quest.weapon = another
       }

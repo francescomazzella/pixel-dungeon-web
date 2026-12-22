@@ -217,6 +217,48 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Missile weapons, and throwing (2026-12-22).** `MissileWeapon` and all seven
+missiles -- dart, curare dart, incendiary dart, shuriken, javelin, tomahawk and
+boomerang -- with `MissileSprite`, `Item.cast` and `doThrow`, `Hero.shoot` and
+its ranged weapon, and the `Bleeding` buff the tomahawk leaves. Anything can be
+thrown now: it flies to the first creature or wall in its way and lands or
+strikes there. The warrior and rogue start with eight darts quickslotted, the
+huntress with her boomerang; the Scorpio and Tengu throw a dart and a shuriken
+that are seen in flight, their attacks landing when the missile does. The
+generator rolls the five findable missiles (the dart, the boomerang and the
+short sword are kit-only, weight 0), and the Ghost's `MISSILES:` reroll is back.
+
+Missile-dependent upstream rules now in force: a warrior throws as if three
+points weaker and a huntress two stronger, and throws faster too; a missile is
+half as accurate at point-blank range; and excess strength adds damage in melee
+-- or, for a huntress, only when she throws. That last condition had been lost:
+the port gave the bonus always.
+
+**Two things the missiles exposed.** `EquipableItem.cast` was missing:
+upstream lets go of a held item before throwing it, so without it a thrown
+weapon landed on the floor _and_ stayed in the hand. A mutation that kept the
+boomerang out of the hand survived because of it, which is how it was found.
+And upstream's two-argument `Random.Int( min, max )` _excludes_ `max`; it is
+the port's `IntBetween`, not `IntRange`. Every missile's stack roll and the
+bleed's decay use it -- with `IntRange`, a bleed of 1 could roll 1 for ever.
+
+`Hero.damageRoll`'s unarmed formula spent a random roll where upstream returns
+1 outright at strength 10 or less; it matches now. Still owed to the subclasses:
+the sniper's mark speeding a throw, and the berserker's fury.
+
+**A mistake of mine in the mutation run, recorded so it is not repeated.** I
+kept the files to mutate in a space-separated string, which zsh does not split:
+no backup was made, and seventeen mutations piled up unrestored in files whose
+work was not yet committed. Each mutation was an exact replacement, so each was
+reversed by its unique context, asserting exactly one match. Mutation runs now
+use an array, and check after every mutation that its file is byte-identical
+to its backup, stopping if not.
+
+Checked in the browser: a warrior's dart flew point-first from the quickslot
+and struck a rat for 3; a held boomerang left the hand in flight, struck, and
+came back to it; and a Tengu's shuriken flew spinning, his attack landing with
+it. No console errors.
+
 **Second stale-stub sweep (2026-12-22).** Eleven stubs whose dependencies had
 landed, closed against the Java: the thief's ring of haggler, the evoke burst,
 the scroll of challenge waking mimics, the healing potion's cures and sparkle,
@@ -1278,7 +1320,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 1059 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 1098 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and
