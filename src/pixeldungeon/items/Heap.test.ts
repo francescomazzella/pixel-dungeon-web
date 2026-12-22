@@ -67,9 +67,14 @@ function newGame(): SewerLevel {
   return level
 }
 
+/**
+ * A cell of bare floor with nothing on it. Bare, because a drop presses the
+ * cell, and trampled high grass can shake a seed or dewdrop into the heap.
+ */
 function floorCell(level: SewerLevel): number {
   const cell = Level.passable.findIndex(
-    (passable, i) => passable && level.heaps.get(i) === null && i !== level.entrance,
+    (passable, i) =>
+      passable && level.map[i] === Terrain.EMPTY && level.heaps.get(i) === null && i !== level.entrance,
   )
   expect(cell).toBeGreaterThan(-1)
   return cell
