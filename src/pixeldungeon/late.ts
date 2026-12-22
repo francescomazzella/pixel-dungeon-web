@@ -74,6 +74,12 @@ import type { FrozenCarpaccio } from './items/food/FrozenCarpaccio'
 import type { MysteryMeat } from './items/food/MysteryMeat'
 import type { Amok } from './actors/buffs/Amok'
 import type { Awareness } from './actors/buffs/Awareness'
+import type { WaterOfTransmutation } from './actors/blobs/WaterOfTransmutation'
+import type { WaterOfAwareness } from './actors/blobs/WaterOfAwareness'
+import type { WaterOfHealth } from './actors/blobs/WaterOfHealth'
+import type { WellWater } from './actors/blobs/WellWater'
+import type { Alchemy } from './actors/blobs/Alchemy'
+import type { ScrollOfRemoveCurse } from './items/scrolls/ScrollOfRemoveCurse'
 import type { Blindness } from './actors/buffs/Blindness'
 import type { MindVision } from './actors/buffs/MindVision'
 import type { Rage } from './actors/buffs/Rage'
@@ -318,6 +324,12 @@ interface LateBound {
    */
   MindVision: typeof MindVision
   Awareness: typeof Awareness
+  WaterOfTransmutation: typeof WaterOfTransmutation
+  WaterOfAwareness: typeof WaterOfAwareness
+  WaterOfHealth: typeof WaterOfHealth
+  WellWater: typeof WellWater
+  Alchemy: typeof Alchemy
+  ScrollOfRemoveCurse: typeof ScrollOfRemoveCurse
   Blindness: typeof Blindness
   /** Dungeon.switchLevel keeps a lit hero's view; Light imports Dungeon back. */
   Light: typeof Light
@@ -758,6 +770,24 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get WaterOfTransmutation() {
+    return need('WaterOfTransmutation')
+  },
+  get WaterOfAwareness() {
+    return need('WaterOfAwareness')
+  },
+  get WaterOfHealth() {
+    return need('WaterOfHealth')
+  },
+  get WellWater() {
+    return need('WellWater')
+  },
+  get Alchemy() {
+    return need('Alchemy')
+  },
+  get ScrollOfRemoveCurse() {
+    return need('ScrollOfRemoveCurse')
   },
   get HuntressArmor() {
     return need('HuntressArmor')

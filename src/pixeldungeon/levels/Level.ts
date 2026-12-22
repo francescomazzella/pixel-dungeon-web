@@ -815,7 +815,15 @@ export abstract class Level implements Bundlable {
    * `late`, so a trap only fires once its module has loaded (registry.ts).
    */
   private static trap(
-    name: 'FireTrap' | 'ParalyticTrap' | 'PoisonTrap' | 'ToxicTrap',
+    name:
+      | 'AlarmTrap'
+      | 'FireTrap'
+      | 'GrippingTrap'
+      | 'LightningTrap'
+      | 'ParalyticTrap'
+      | 'PoisonTrap'
+      | 'SummoningTrap'
+      | 'ToxicTrap',
     cell: number,
     ch: Char | null,
   ): void {
@@ -841,13 +849,6 @@ export abstract class Level implements Bundlable {
 
     switch (this.map[cell]) {
       case Terrain.SECRET_TOXIC_TRAP:
-      case Terrain.SECRET_FIRE_TRAP:
-      case Terrain.SECRET_PARALYTIC_TRAP:
-      case Terrain.SECRET_POISON_TRAP:
-      case Terrain.SECRET_ALARM_TRAP:
-      case Terrain.SECRET_LIGHTNING_TRAP:
-      case Terrain.SECRET_GRIPPING_TRAP:
-      case Terrain.SECRET_SUMMONING_TRAP:
         GLog.i(Level.TXT_HIDDEN_PLATE_CLICKS)
       // falls through
       case Terrain.TOXIC_TRAP:
@@ -855,27 +856,60 @@ export abstract class Level implements Bundlable {
         Level.trap('ToxicTrap', cell, ch)
         break
 
+      case Terrain.SECRET_FIRE_TRAP:
+        GLog.i(Level.TXT_HIDDEN_PLATE_CLICKS)
+      // falls through
       case Terrain.FIRE_TRAP:
         trap = true
         Level.trap('FireTrap', cell, ch)
         break
 
+      case Terrain.SECRET_PARALYTIC_TRAP:
+        GLog.i(Level.TXT_HIDDEN_PLATE_CLICKS)
+      // falls through
       case Terrain.PARALYTIC_TRAP:
         trap = true
         Level.trap('ParalyticTrap', cell, ch)
         break
 
+      case Terrain.SECRET_POISON_TRAP:
+        GLog.i(Level.TXT_HIDDEN_PLATE_CLICKS)
+      // falls through
       case Terrain.POISON_TRAP:
         trap = true
         Level.trap('PoisonTrap', cell, ch)
         break
 
+      case Terrain.SECRET_ALARM_TRAP:
+        GLog.i(Level.TXT_HIDDEN_PLATE_CLICKS)
+      // falls through
       case Terrain.ALARM_TRAP:
+        trap = true
+        Level.trap('AlarmTrap', cell, ch)
+        break
+
+      case Terrain.SECRET_LIGHTNING_TRAP:
+        GLog.i(Level.TXT_HIDDEN_PLATE_CLICKS)
+      // falls through
       case Terrain.LIGHTNING_TRAP:
+        trap = true
+        Level.trap('LightningTrap', cell, ch)
+        break
+
+      case Terrain.SECRET_GRIPPING_TRAP:
+        GLog.i(Level.TXT_HIDDEN_PLATE_CLICKS)
+      // falls through
       case Terrain.GRIPPING_TRAP:
+        trap = true
+        Level.trap('GrippingTrap', cell, ch)
+        break
+
+      case Terrain.SECRET_SUMMONING_TRAP:
+        GLog.i(Level.TXT_HIDDEN_PLATE_CLICKS)
+      // falls through
       case Terrain.SUMMONING_TRAP:
         trap = true
-        skipped(`Level.press trap effect for terrain ${this.map[cell]} (needs levels/traps)`)
+        Level.trap('SummoningTrap', cell, ch)
         break
 
       case Terrain.HIGH_GRASS:
@@ -883,12 +917,12 @@ export abstract class Level implements Bundlable {
         break
 
       case Terrain.WELL:
-        skipped('Level.press WellWater.affectCell')
+        late.WellWater.affectCell(cell)
         break
 
       case Terrain.ALCHEMY:
         if (ch === null) {
-          skipped('Level.press Alchemy.transmute')
+          late.Alchemy.transmute(cell)
         }
         break
 
@@ -924,14 +958,35 @@ export abstract class Level implements Bundlable {
     let trap = true
     switch (this.map[cell]) {
       case Terrain.TOXIC_TRAP:
+        Level.trap('ToxicTrap', cell, mob)
+        break
+
       case Terrain.FIRE_TRAP:
+        Level.trap('FireTrap', cell, mob)
+        break
+
       case Terrain.PARALYTIC_TRAP:
+        Level.trap('ParalyticTrap', cell, mob)
+        break
+
       case Terrain.POISON_TRAP:
+        Level.trap('PoisonTrap', cell, mob)
+        break
+
       case Terrain.ALARM_TRAP:
+        Level.trap('AlarmTrap', cell, mob)
+        break
+
       case Terrain.LIGHTNING_TRAP:
+        Level.trap('LightningTrap', cell, mob)
+        break
+
       case Terrain.GRIPPING_TRAP:
+        Level.trap('GrippingTrap', cell, mob)
+        break
+
       case Terrain.SUMMONING_TRAP:
-        skipped(`Level.mobPress trap effect for terrain ${this.map[cell]} (needs levels/traps)`)
+        Level.trap('SummoningTrap', cell, mob)
         break
 
       case Terrain.DOOR:

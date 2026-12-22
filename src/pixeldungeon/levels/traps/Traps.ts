@@ -18,9 +18,13 @@
  */
 
 import { bindLate } from '@/pixeldungeon/late'
+import { AlarmTrap } from './AlarmTrap'
 import { FireTrap } from './FireTrap'
+import { GrippingTrap } from './GrippingTrap'
+import { LightningTrap } from './LightningTrap'
 import { ParalyticTrap } from './ParalyticTrap'
 import { PoisonTrap } from './PoisonTrap'
+import { SummoningTrap } from './SummoningTrap'
 import { ToxicTrap } from './ToxicTrap'
 
 /**
@@ -36,9 +40,13 @@ import { ToxicTrap } from './ToxicTrap'
 export class Traps {
   private constructor() {}
 
+  public static readonly AlarmTrap = AlarmTrap
   public static readonly FireTrap = FireTrap
+  public static readonly GrippingTrap = GrippingTrap
+  public static readonly LightningTrap = LightningTrap
   public static readonly ParalyticTrap = ParalyticTrap
   public static readonly PoisonTrap = PoisonTrap
+  public static readonly SummoningTrap = SummoningTrap
   public static readonly ToxicTrap = ToxicTrap
 }
 

@@ -35,6 +35,12 @@ import { IronKey } from '@/pixeldungeon/items/keys/IronKey'
 import { PotionOfInvisibility } from '@/pixeldungeon/items/potions/PotionOfInvisibility'
 import { PotionOfLevitation } from '@/pixeldungeon/items/potions/PotionOfLevitation'
 import { PotionOfLiquidFlame } from '@/pixeldungeon/items/potions/PotionOfLiquidFlame'
+import { Potion } from '@/pixeldungeon/items/potions/Potion'
+import { Alchemy } from '@/pixeldungeon/actors/blobs/Alchemy'
+import { WaterOfAwareness } from '@/pixeldungeon/actors/blobs/WaterOfAwareness'
+import { WaterOfHealth } from '@/pixeldungeon/actors/blobs/WaterOfHealth'
+import { WaterOfTransmutation } from '@/pixeldungeon/actors/blobs/WaterOfTransmutation'
+import type { WellWater } from '@/pixeldungeon/actors/blobs/WellWater'
 import { Level } from './Level'
 import { Room, type RoomType } from './Room'
 import { SewerLevel } from './SewerLevel'
@@ -166,6 +172,8 @@ describe('special rooms', () => {
       'STORAGE',
       'STATUE',
       'VAULT',
+      'MAGIC_WELL',
+      'LABORATORY',
     ]
 
     for (const type of ported) {
@@ -302,6 +310,68 @@ describe('StoragePainter', () => {
     // Three or four prizes go in, but identical items stack into one heap.
     expect(heapsIn(level, room).length).toBeGreaterThanOrEqual(1)
     expect(allItems(level).some((item) => item instanceof PotionOfLiquidFlame)).toBe(true)
+  })
+})
+
+describe('MagicWellPainter', () => {
+  it('sinks a well of one of the three waters in the middle, behind a plain door', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 30 && seen.size < 3; i++) {
+      const [level, room] = withRoom('MAGIC_WELL')
+
+      const wells = interior(room).filter((cell) => level.map[cell] === Terrain.WELL)
+      expect(wells.length).toBe(1)
+      const [cell] = wells
+      const x = cell % Level.WIDTH
+      const y = Math.floor(cell / Level.WIDTH)
+      expect(Math.abs(2 * x - (room.left + room.right))).toBeLessThanOrEqual(1)
+      expect(Math.abs(2 * y - (room.top + room.bottom))).toBeLessThanOrEqual(1)
+      // A regular door, which the level may paint as a secret one.
+      expect([Terrain.DOOR, Terrain.SECRET_DOOR]).toContain(level.map[doorCell(room)])
+
+      const waters = [WaterOfAwareness, WaterOfHealth, WaterOfTransmutation]
+        .map((type) => level.blobs.get(type) as WellWater | undefined)
+        .filter((water) => water !== undefined && water.cur[cell] === 1)
+      expect(waters.length).toBe(1)
+      seen.add((waters[0] as WellWater).constructor.name)
+    }
+    // All three waters come up.
+    expect(seen.size).toBe(3)
+  })
+})
+
+describe('LaboratoryPainter', () => {
+  it('puts the pot in a far corner of a locked room, with two or three potions', () => {
+    for (let i = 0; i < 10; i++) {
+      const [level, room] = withRoom('LABORATORY')
+
+      const pots = interior(room).filter((cell) => level.map[cell] === Terrain.ALCHEMY)
+      expect(pots.length).toBe(1)
+      const [cell] = pots
+      const x = cell % Level.WIDTH
+      const y = Math.floor(cell / Level.WIDTH)
+      // A corner of the interior...
+      expect([room.left + 1, room.right - 1]).toContain(x)
+      expect([room.top + 1, room.bottom - 1]).toContain(y)
+      // ...on the side away from the door.
+      const door = room.entrance()
+      if (door.x === room.left) expect(x).toBe(room.right - 1)
+      if (door.x === room.right) expect(x).toBe(room.left + 1)
+      if (door.y === room.top) expect(y).toBe(room.bottom - 1)
+      if (door.y === room.bottom) expect(y).toBe(room.top + 1)
+
+      expect((level.blobs.get(Alchemy) as Alchemy).cur[cell]).toBe(1)
+      expect(level.map[doorCell(room)]).toBe(Terrain.LOCKED_DOOR)
+      expect(allItems(level).some((item) => item instanceof IronKey)).toBe(true)
+
+      const heaps = heapsIn(level, room)
+      expect(heaps.length).toBeGreaterThanOrEqual(2)
+      expect(heaps.length).toBeLessThanOrEqual(3)
+      for (const heap of heaps) {
+        expect(level.map[heap.pos]).toBe(Terrain.EMPTY_SP)
+        expect(heap.items.every((item) => item instanceof Potion)).toBe(true)
+      }
+    }
   })
 })
 

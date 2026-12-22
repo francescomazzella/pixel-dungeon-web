@@ -82,7 +82,7 @@ of them.
 | `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                                                                             |
 | `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                                                                          |
 | `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                                                                                         |
-| `actors/blobs`              |    15 | 1,610 |   ◐    | Blob's diffusion and seeding; toxic, paralytic and confusion gas, fire, freezing                                                                                |
+| `actors/blobs`              |    15 | 1,610 |   ◐    | all but Foliage, Regrowth and SacrificialFire: gases, fire, freezing, web, the wells, alchemy                                                                   |
 | `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and nineteen buffs, hunger, regeneration, barkskin and ooze among them                                                                        |
 | `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                                       |
 | `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the Sewers and Prison bestiaries: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, Goo, Shaman, Bat, Brute, Tengu; Mimic, Wraith, Statue, Piranha         |
@@ -103,9 +103,9 @@ of them.
 | `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                                              |
 | `items/weapon/missiles`     |     8 |   732 |   ☐    |
 | `levels`                    |    18 | 5,221 |   ◐    | generation, respawner, quota, prizes, save and load: Level, Room, RegularLevel, SewerLevel, SewerBossLevel, PrisonLevel, PrisonBossLevel                        |
-| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass (dew and leaves; the seed needs the plants), Chasm (falling; jumping needs its window)                                                          |
-| `levels/painters`           |    25 | 2,181 |   ◐    | 17 of 25: the six core painters, plus WeakFloor, Pit, Crypt, Pool, Library, Treasury, Traps, Storage, Statue and Vault                                          |
-| `levels/traps`              |     8 |   396 |   ◐    | the gas, fire and poison traps; alarm, lightning, gripping and summoning need their own effects                                                                 |
+| `levels/features`           |     5 |   377 |   ◐    | Door, HighGrass, Chasm (falling; jumping needs its window), AlchemyPot                                                                                          |
+| `levels/painters`           |    25 | 2,181 |   ◐    | 22 of 25: all but Armory, Garden and Altar                                                                                                                      |
+| `levels/traps`              |     8 |   396 |   ●    | all eight traps                                                                                                                                                 |
 | `plants`                    |     9 |   911 |   ●    | Plant and Seed, all eight plants, their buffs (herbal armour, herbal healing)                                                                                   |
 | `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification, BannerSprites, BadgeBanner                                                      |
 | `effects/particles`         |    19 | 1,334 |   ◐    | flame, snow, elmo, poison, shadow, energy, leaf, shaft, and MagicMissile's own six                                                                              |
@@ -230,6 +230,33 @@ is `drValue` here. `Armor.inscribe` now takes `Glyph | null` -- null clears, a
 bare call rolls -- as upstream's overloads do, so a plain armour stays plain.
 The kit's private `upgrade( Armor )` is `applyTo` here, since it would clash
 with `Item.upgrade()`.
+
+**The wells, the alchemy pot, and the last four traps (2026-12-22).**
+`WellWater` and its three waters, `Alchemy`, the `MagicWell` and `Laboratory`
+painters, the `AlchemyPot` feature and `Hero.actCook`, and
+`Belongings.observe` / `uncurseEquipped`. Health heals, uncurses what is worn
+and sates hunger, or fills a dew vial thrown in; awareness identifies what is
+worn, opens every secret on the floor and grants `Awareness`, or identifies an
+item thrown in; transmutation swaps a melee weapon for its tier partner and
+turns potions, scrolls, rings, wands and seeds into others of their kind. A
+water spends itself on use (the tile becomes `EMPTY_WELL`); an item it has no
+use for is thrown back out. Tapping the pot walks the hero over and opens the
+seed pouch; three seeds brew a potion, which pops out beside the pot (it is
+no seed, so `Level.drop` bounces it, as upstream). Twelve special rooms of
+fourteen now paint; ARMORY, GARDEN and ALTAR are left.
+
+Kept from upstream: transmutation asks about strength before might, and might
+extends strength, so a potion of might comes back as might. The three waters
+are reached from `WellWater` through `optionalLate`.
+
+With them, `AlarmTrap`, `GrippingTrap` and `SummoningTrap`, and
+`LightningTrap` wired in: `Level.press` and `Level.mobPress` now spring all
+eight traps. **Bug fixed:** every hidden trap fell through to the toxic trap,
+so a hidden fire, paralysis or poison plate released toxic gas instead;
+each now falls through to its own, as upstream. `Level.mobPress` sprang no
+trap at all; a monster on a plate now sets it off. The summoning trap's
+placeholder mob keeps its cells until the next `Actor.process` rebuilds the
+occupancy map, which is upstream's behaviour too.
 
 The huntress's blades are thrown, and land, after her turn is paid for. With
 no scene to fly through they would land at once instead -- each emptying the
@@ -1171,8 +1198,8 @@ armour equal to full health that soaked a blow, firebloom lit a real fire,
 rotberry gassed and rooted the hero and left a seed, fadeleaf teleported him,
 and as a Warden he took barkskin that raised damage reduction from 2 to 8.
 
-Still not ported: the alchemy pot itself, which is what the seeds' potions are
-for, and the Warden subclass beyond the barkskin hook.
+Still not ported then: the alchemy pot (since ported, 2026-12-22) and the Warden
+subclass beyond the barkskin hook (since ported).
 
 **Milestone reached (2026-12-14): dew, and a scroll that works again.**
 `ScrollOfRecharging` was the last thing the wands slice left dangling — it
@@ -1406,7 +1433,8 @@ remaining five special rooms, which need plants, wells and throwing; then the
 Prison (depths 6-10). The alarm, lightning, gripping and summoning traps still
 need their own effects and buffs.
 
-**Five special rooms still paint as STANDARD.** Special rooms appear on almost
+**Three special rooms still paint as STANDARD** (five when this was written;
+the well room and the laboratory are done). Special rooms appear on almost
 every level (any dead-end room gets a 1-in-2 chance), so a throwing stub would
 fail nearly every generation. The five unported painters fall back to
 StandardPainter with a `skipped` warning — layout, doors and connectivity are

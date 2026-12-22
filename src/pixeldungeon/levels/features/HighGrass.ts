@@ -32,9 +32,6 @@ import { Terrain } from '../Terrain'
  * can shake loose a seed or a dewdrop.
  *
  * A ring of herbalism makes both likelier; a degraded one stops them entirely.
- *
- * Not ported: the seed, which needs the plants package, and the Warden
- * rogue's barkskin.
  */
 export class HighGrass {
   private constructor() {}

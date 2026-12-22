@@ -37,10 +37,16 @@
 import './Journal'
 
 // actors
+import './actors/blobs/Alchemy'
 import './actors/blobs/ConfusionGas'
 import './actors/blobs/Fire'
 import './actors/blobs/ParalyticGas'
 import './actors/blobs/ToxicGas'
+import './actors/blobs/Web'
+import './actors/blobs/WaterOfAwareness'
+import './actors/blobs/WaterOfHealth'
+import './actors/blobs/WaterOfTransmutation'
+import './actors/blobs/WellWater'
 import './actors/buffs/Amok'
 import './actors/buffs/Awareness'
 import './actors/buffs/Barkskin'

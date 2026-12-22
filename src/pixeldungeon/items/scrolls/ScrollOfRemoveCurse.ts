@@ -20,6 +20,7 @@
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Weakness } from '@/pixeldungeon/actors/buffs/Weakness'
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -103,3 +104,4 @@ export class ScrollOfRemoveCurse extends Scroll {
 }
 
 registerClass('com.watabou.pixeldungeon.items.scrolls.ScrollOfRemoveCurse', ScrollOfRemoveCurse)
+bindLate('ScrollOfRemoveCurse', ScrollOfRemoveCurse)

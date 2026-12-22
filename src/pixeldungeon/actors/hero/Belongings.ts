@@ -113,6 +113,33 @@ export class Belongings implements Iterable<Item> {
     return count
   }
 
+  /** Identifies everything worn, and reveals whether anything carried is cursed. */
+  public observe(): void {
+    if (this.weapon !== null) {
+      this.weapon.identify()
+      late.Badges.validateItemLevelAquired(this.weapon)
+    }
+    if (this.armor !== null) {
+      this.armor.identify()
+      late.Badges.validateItemLevelAquired(this.armor)
+    }
+    if (this.ring1 !== null) {
+      this.ring1.identify()
+      late.Badges.validateItemLevelAquired(this.ring1)
+    }
+    if (this.ring2 !== null) {
+      this.ring2.identify()
+      late.Badges.validateItemLevelAquired(this.ring2)
+    }
+    for (const item of this.backpack) {
+      item.cursedKnown = true
+    }
+  }
+
+  public uncurseEquipped(): void {
+    late.ScrollOfRemoveCurse.uncurse(this.owner, this.armor, this.weapon, this.ring1, this.ring2)
+  }
+
   /** The reverse, for a disarming trap or a thief. */
   public discharge(): number {
     let count = 0

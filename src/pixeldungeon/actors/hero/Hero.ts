@@ -29,6 +29,7 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Badges } from '@/pixeldungeon/Badges'
 import { CheckedCell } from '@/pixeldungeon/effects/CheckedCell'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { AlchemyPot } from '@/pixeldungeon/levels/features/AlchemyPot'
 import { Chasm } from '@/pixeldungeon/levels/features/Chasm'
 import { Accuracy } from '@/pixeldungeon/items/rings/RingOfAccuracy'
 import { Detection } from '@/pixeldungeon/items/rings/RingOfDetection'
@@ -315,7 +316,7 @@ export class Hero extends Char {
       } else if (action instanceof Attack) {
         return this.actAttack(action)
       } else if (action instanceof Cook) {
-        notPorted('Hero.actCook (needs Alchemy)')
+        return this.actCook(action)
       }
     }
 
@@ -399,6 +400,20 @@ export class Hero extends Char {
       }
       this.becomeReady()
 
+      return false
+    }
+  }
+
+  private actCook(action: Cook): boolean {
+    const dst = action.dst
+    if (Dungeon.visible[dst]) {
+      this.becomeReady()
+      AlchemyPot.operate(this, dst)
+      return false
+    } else if (this.getCloser(dst)) {
+      return true
+    } else {
+      this.becomeReady()
       return false
     }
   }

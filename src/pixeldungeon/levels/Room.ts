@@ -30,7 +30,9 @@ import { BossExitPainter } from './painters/BossExitPainter'
 import { CryptPainter } from './painters/CryptPainter'
 import { EntrancePainter } from './painters/EntrancePainter'
 import { ExitPainter } from './painters/ExitPainter'
+import { LaboratoryPainter } from './painters/LaboratoryPainter'
 import { LibraryPainter } from './painters/LibraryPainter'
+import { MagicWellPainter } from './painters/MagicWellPainter'
 import { PassagePainter } from './painters/PassagePainter'
 import { PitPainter } from './painters/PitPainter'
 import { PoolPainter } from './painters/PoolPainter'
@@ -81,9 +83,8 @@ type PaintFn = (level: Level, room: Room) => void
  * Upstream binds each Type to its painter by reflection
  * (`painter.getMethod( "paint", ... )`). Here the binding is an explicit table.
  *
- * PARTIAL — five special rooms are still missing their painter: ARMORY (needs
- * the throwable Bomb), GARDEN (plants), MAGIC_WELL (the well waters),
- * LABORATORY (Alchemy) and ALTAR (SacrificialFire). A room whose painter is
+ * PARTIAL — three special rooms are still missing their painter: ARMORY (needs
+ * the throwable Bomb), GARDEN (plants) and ALTAR (SacrificialFire). A room whose painter is
  * missing is painted as a STANDARD room instead, with a warning. That keeps
  * generation working (special rooms appear on almost every level, so throwing
  * would fail nearly every attempt) at the cost of the room's special contents.
@@ -108,6 +109,8 @@ const PAINTERS: Partial<Record<RoomType, PaintFn>> = {
   VAULT: VaultPainter.paint,
   BLACKSMITH: BlacksmithPainter.paint,
   SHOP: ShopPainter.paint,
+  MAGIC_WELL: MagicWellPainter.paint,
+  LABORATORY: LaboratoryPainter.paint,
 }
 
 /** Upstream `Room.Door.Type`, ordered: `set` only ever upgrades along this order. */
