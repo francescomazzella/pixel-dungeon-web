@@ -217,6 +217,29 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Class armour, and the armour kit (2026-12-22).** `ClassArmor` and the four
+class armours, made by the King's armour kit from any armour, keeping its
+strength, protection and glyph. Each class's special costs a third of the
+wearer's health: the warrior's heroic leap, landing short of anyone in the way
+and stunning everything round him; the mage's molten earth, burning and
+rooting all in sight; the rogue's smoke bomb, blinding whoever sees him as he
+jumps; and the huntress's spectral blades, one at every enemy in sight.
+
+Upstream's `ClassArmor` has a `DR` field beside its `DR()` method; the field
+is `drValue` here. `Armor.inscribe` now takes `Glyph | null` -- null clears, a
+bare call rolls -- as upstream's overloads do, so a plain armour stays plain.
+The kit's private `upgrade( Armor )` is `applyTo` here, since it would clash
+with `Item.upgrade()`.
+
+The huntress's blades are thrown, and land, after her turn is paid for. With
+no scene to fly through they would land at once instead -- each emptying the
+target map and ending her turn again -- so headlessly their landings wait
+until the throw is done, which is the order upstream's always come in.
+
+Checked in the browser: the kit turned a warrior's cloth armour into the
+warrior suit, and his leap, through the real jump animation, landed one short
+of a rat and stunned it, for a third of his health.
+
 **The subclasses (2026-12-22).** The Tome of Mastery and its choose-your-way
 window, Tengu dropping it, a class that has mastered its craft starting with
 it, and every way of fighting: the gladiator's combo, the berserker's fury,
@@ -238,8 +261,8 @@ overridden, so taking damage did not stop resting to full health.
 
 The window's tests use a stand-in that binds itself into `late` from inside
 `vi.mock`'s factory, as the real window does; the real one was checked in the
-browser, choosing the gladiator. Still owed: the class armours and the armour
-kit (next), and the class-description window, `WndClass`.
+browser, choosing the gladiator. Still owed: the class-description window,
+`WndClass`.
 
 **Third stale-stub sweep (2026-12-22).** Twelve stubs closed: the weapon and
 armour info texts (which had waited on the item window long after it landed);
@@ -1401,7 +1424,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 1147 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 1167 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

@@ -293,7 +293,11 @@ export class Armor extends EquipableItem {
   }
 
   /** Upstream's `inscribe( Glyph )`; the no-arg form rolls a different one. */
-  public inscribe(glyph?: Glyph): Armor {
+  /**
+   * Upstream overloads this: `inscribe( Glyph )` sets the glyph -- null
+   * clearing it -- and `inscribe()` rolls a new one, different from the last.
+   */
+  public inscribe(glyph?: Glyph | null): Armor {
     if (glyph !== undefined) {
       this.glyph = glyph
       return this

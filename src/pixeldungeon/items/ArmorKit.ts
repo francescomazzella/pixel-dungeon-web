@@ -17,21 +17,31 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import { Assets } from '@/pixeldungeon/Assets'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Speck } from '@/pixeldungeon/effects/Speck'
+import type { Armor } from '@/pixeldungeon/items/armor/Armor'
+import { late } from '@/pixeldungeon/late'
+import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
+import { GLog } from '@/pixeldungeon/utils/GLog'
+import type { WndBagListener } from '@/pixeldungeon/windows/WndBag'
 import { Item } from '@/pixeldungeon/items/Item'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 const AC_APPLY = 'APPLY'
 
+const TXT_SELECT_ARMOR = 'Select an armor to upgrade'
+const TXT_UPGRADED = 'you applied the armor kit to upgrade your %s'
+
+const TIME_TO_UPGRADE = 2
+
 /**
  * The King's prize: it turns any armour into the wearer's class armour.
  *
- * PARTIAL PORT — the kit itself is here so the King's drop is faithful and a
- * save round-trips it, but applying it needs `ClassArmor`, which belongs to the
- * subclasses and is not ported. Choosing APPLY says so rather than doing
- * nothing silently.
+ * It is spent in the making, and the new armour keeps the old one's strength,
+ * protection and glyph.
  */
 export class ArmorKit extends Item {
   constructor() {
@@ -51,10 +61,49 @@ export class ArmorKit extends Item {
 
   public override execute(hero: Hero, action: string): void {
     if (action === AC_APPLY) {
-      skipped('ArmorKit.execute APPLY (needs ClassArmor and the subclasses)')
+      ArmorKit.curUser = hero
+      // GameScene comes through `late`: it reaches the items.
+      late.GameScene.selectItem(this.itemSelector, 'ARMOR', TXT_SELECT_ARMOR)
     } else {
       super.execute(hero, action)
     }
+  }
+
+  /**
+   * Upstream's private `upgrade( Armor )`, renamed: it would clash with
+   * `Item.upgrade()`. The armour picker calls it.
+   */
+  public applyTo(armor: Armor): void {
+    const user = ArmorKit.curUser as Hero
+
+    this.detach(user.belongings.backpack)
+
+    user.sprite?.centerEmitter()?.start(Speck.factory(Speck.KIT), 0.05, 10)
+    user.spend(TIME_TO_UPGRADE)
+    user.busy()
+
+    GLog.w(TXT_UPGRADED, armor.getName())
+
+    // ClassArmor comes through `late`: armour reaches the items.
+    const classArmor = late.ClassArmor.upgrade(user, armor)
+    if (user.belongings.armor === armor) {
+      user.belongings.armor = classArmor
+      ;(user.sprite as HeroSprite | null)?.updateArmor()
+    } else {
+      armor.detach(user.belongings.backpack)
+      classArmor.collect(user.belongings.backpack)
+    }
+
+    user.sprite?.operate(user.pos)
+    Sample.INSTANCE.play(Assets.SND_EVOKE)
+  }
+
+  private readonly itemSelector: WndBagListener = {
+    onSelect: (item: Item | null): void => {
+      if (item !== null) {
+        this.applyTo(item as Armor)
+      }
+    },
   }
 
   public override isUpgradable(): boolean {
