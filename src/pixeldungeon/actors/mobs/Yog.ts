@@ -41,7 +41,7 @@ import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
 import { SkeletonKey } from '@/pixeldungeon/items/keys/SkeletonKey'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
-import { late } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { BurningFistSprite } from '@/pixeldungeon/sprites/BurningFistSprite'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
@@ -380,3 +380,6 @@ registerClass('com.watabou.pixeldungeon.actors.mobs.Yog', Yog)
 registerClass('com.watabou.pixeldungeon.actors.mobs.Yog$RottingFist', RottingFist)
 registerClass('com.watabou.pixeldungeon.actors.mobs.Yog$BurningFist', BurningFist)
 registerClass('com.watabou.pixeldungeon.actors.mobs.Yog$Larva', Larva)
+
+// RingOfElements reaches BurningFist through `late`; see late.ts.
+bindLate('BurningFist', BurningFist)

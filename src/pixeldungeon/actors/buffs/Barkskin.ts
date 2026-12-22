@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { bindLate } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { Buff } from './Buff'
@@ -66,3 +67,6 @@ export class Barkskin extends Buff {
 }
 
 registerClass('com.watabou.pixeldungeon.actors.buffs.Barkskin', Barkskin)
+
+// HighGrass reaches Barkskin through `late`; see late.ts.
+bindLate('Barkskin', Barkskin)

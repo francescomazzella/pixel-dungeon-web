@@ -21,7 +21,7 @@ import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { Shrinking } from '@/watabou/noosa/particles/PixelParticle'
 import type { PointF } from '@/watabou/utils/PointF'
 import { Random } from '@/watabou/utils/Random'
-import { late } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 
 /**
  * A burst of coloured droplets: blood from a wound, or whatever a potion was
@@ -84,3 +84,6 @@ export class Splash {
     emitter.burst(FACTORY, n)
   }
 }
+
+// Heap reaches Splash through `late`; see late.ts.
+bindLate('Splash', Splash)

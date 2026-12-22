@@ -135,6 +135,13 @@ import type { Seed as PlantSeed } from './plants/Plant'
 import type { Food } from './items/food/Food'
 import type { PotionOfHealing } from './items/potions/PotionOfHealing'
 import type { WndBag } from './windows/WndBag'
+import type { Barkskin } from './actors/buffs/Barkskin'
+import type { Statistics } from './Statistics'
+import type { Splash } from './effects/Splash'
+import type { LightningTrap } from './levels/traps/LightningTrap'
+import type { Warlock } from './actors/mobs/Warlock'
+import type { Eye } from './actors/mobs/Eye'
+import type { BurningFist } from './actors/mobs/Yog'
 import type { Keyring } from './items/bags/Keyring'
 import type { Mimic } from './actors/mobs/Mimic'
 import type { Wraith } from './actors/mobs/Wraith'
@@ -385,6 +392,20 @@ interface LateBound {
   IronKey: typeof IronKey
   SkeletonKey: typeof SkeletonKey
   Keyring: typeof Keyring
+  /** Upstream `Yog.BurningFist`: RingOfElements resists it. */
+  BurningFist: typeof BurningFist
+  /** RingOfElements resists it. */
+  Eye: typeof Eye
+  /** RingOfElements resists it. */
+  Warlock: typeof Warlock
+  /** RingOfElements resists its electricity; the rings load before the traps. */
+  LightningTrap: typeof LightningTrap
+  /** Heap.transmute splashes the pot. */
+  Splash: typeof Splash
+  /** Heap.transmute counts the potions cooked. */
+  Statistics: typeof Statistics
+  /** HighGrass armours a warden with it; level features sit beneath the buffs. */
+  Barkskin: typeof Barkskin
   /** Bag.execute opens one; WndBag reaches the bags. */
   WndBag: typeof WndBag
   /** Level.drop turns it to gold under the no-healing challenge. */
@@ -692,6 +713,27 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get BurningFist() {
+    return need('BurningFist')
+  },
+  get Eye() {
+    return need('Eye')
+  },
+  get Warlock() {
+    return need('Warlock')
+  },
+  get LightningTrap() {
+    return need('LightningTrap')
+  },
+  get Splash() {
+    return need('Splash')
+  },
+  get Statistics() {
+    return need('Statistics')
+  },
+  get Barkskin() {
+    return need('Barkskin')
   },
   get WndBag() {
     return need('WndBag')

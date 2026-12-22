@@ -123,7 +123,11 @@ export class GameScene extends PixelScene {
     Music.INSTANCE.play(Assets.TUNE, true)
     Music.INSTANCE.volume(1)
 
-    skipped('GameScene.create PixelDungeon.lastClass (needs HeroClass)')
+    const hero = Dungeon.hero
+    if (hero !== null) {
+      // HeroClasses comes through `late`: the hero's classes reach the scenes.
+      PixelDungeon.setLastClass(late.HeroClasses.ordinal(hero.heroClass))
+    }
 
     super.create()
     Camera.main.setZoom(PixelScene.defaultZoom + PixelDungeon.zoom())

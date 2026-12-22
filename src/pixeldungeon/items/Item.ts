@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Degradation } from '@/pixeldungeon/effects/Degradation'
 import { Badges } from '@/pixeldungeon/Badges'
 import { toInt, type Type } from '@/java/lang'
@@ -356,8 +357,8 @@ export class Item implements Bundlable {
     return this
   }
 
-  public static evoke(_hero: Hero): void {
-    skipped('Item.evoke (needs Speck)')
+  public static evoke(hero: Hero): void {
+    hero.sprite?.emitter()?.burst(Speck.factory(Speck.EVOKE), 5)
   }
 
   public toString(): string {

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { bindLate } from '@/pixeldungeon/late'
 import type { Bundle } from '@/watabou/utils/Bundle'
 
 /** Per-run tallies, shown on the death screen and fed to Badges. */
@@ -92,3 +93,6 @@ export class Statistics {
     Statistics.amuletObtained = bundle.getBoolean(Statistics.AMULET)
   }
 }
+
+// Heap reaches Statistics through `late`; see late.ts.
+bindLate('Statistics', Statistics)

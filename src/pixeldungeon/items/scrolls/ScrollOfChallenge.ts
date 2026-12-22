@@ -17,8 +17,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
-import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -50,8 +50,12 @@ export class ScrollOfChallenge extends Scroll {
 
     for (const heap of Dungeon.level.heaps.values()) {
       if (heap.type === 'MIMIC') {
-        // Upstream springs the mimic and sends it after the reader.
-        skipped('ScrollOfChallenge mimics (needs Mimic)')
+        // Mimic comes through `late`: the mobs reach the items.
+        const m = late.Mimic.spawnAt(heap.pos, heap.items)
+        if (m !== null) {
+          m.beckon((Item.curUser as Hero).pos)
+          heap.destroy()
+        }
       }
     }
 

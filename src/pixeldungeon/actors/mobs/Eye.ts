@@ -29,7 +29,7 @@ import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { PurpleParticle } from '@/pixeldungeon/effects/particles/PurpleParticle'
 import { Dewdrop } from '@/pixeldungeon/items/Dewdrop'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
-import { late } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { EyeSprite } from '@/pixeldungeon/sprites/EyeSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -165,3 +165,6 @@ export class Eye extends Mob {
 }
 
 registerClass('com.watabou.pixeldungeon.actors.mobs.Eye', Eye)
+
+// RingOfElements reaches Eye through `late`; see late.ts.
+bindLate('Eye', Eye)

@@ -18,7 +18,7 @@
 
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
-import { late } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -140,3 +140,6 @@ export class Warlock extends Mob {
 }
 
 registerClass('com.watabou.pixeldungeon.actors.mobs.Warlock', Warlock)
+
+// RingOfElements reaches Warlock through `late`; see late.ts.
+bindLate('Warlock', Warlock)

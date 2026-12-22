@@ -18,7 +18,7 @@
  */
 
 import { idiv } from '@/java/lang'
-import { notPorted, skipped } from '@/java/notPorted'
+import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
 import type { Bundlable, Bundle } from '@/watabou/utils/Bundle'
@@ -48,12 +48,14 @@ export type HeapType =
  *
  * PARTIAL PORT — vertical slice. Ported: the stack itself, its image and glow,
  * dropping, picking up, opening, and burning and freezing (scrolls and meat).
- * Not ported: dewdrops evaporating and alchemy (`transmute`).
+ * Not ported: dewdrops evaporating.
  */
 export class Heap implements Bundlable {
   private static readonly TXT_MIMIC = 'This is a mimic!'
 
   private static readonly FADE_TIME = 0.6
+
+  private static readonly SEEDS_TO_POTION = 3
 
   public type: HeapType = 'HEAP'
 
@@ -293,8 +295,58 @@ export class Heap implements Bundlable {
     CellEmitter.get(pos)?.burst(Speck.factory(Speck.STEAM), 5)
   }
 
+  /**
+   * The alchemy pot's work: a heap of three or more seeds, and nothing else,
+   * becomes a potion -- usually the one the seeds were weighted towards, now
+   * and then any potion at all. Anything less, or anything mixed in, and the
+   * pot does nothing.
+   */
   public transmute(): Item | null {
-    notPorted('Heap.transmute (needs Seed and Generator)')
+    CellEmitter.get(this.pos)?.burst(Speck.factory(Speck.BUBBLE), 3)
+    late.Splash.atCell(this.pos, 0xffffff, 3)
+
+    const chances: number[] = new Array<number>(this.items.length).fill(0)
+    let count = 0
+
+    let index = 0
+    for (const item of this.items) {
+      if (item instanceof late.PlantSeed) {
+        count += item.getQuantity()
+        chances[index++] = item.getQuantity()
+      } else {
+        count = 0
+        break
+      }
+    }
+
+    if (count < Heap.SEEDS_TO_POTION) {
+      return null
+    }
+
+    CellEmitter.get(this.pos)?.burst(Speck.factory(Speck.WOOL), 6)
+    Sample.INSTANCE.play(Assets.SND_PUFF)
+
+    if (Random.Int(count) === 0) {
+      CellEmitter.center(this.pos)?.burst(Speck.factory(Speck.EVOKE), 3)
+
+      this.destroy()
+
+      late.Statistics.potionsCooked++
+      late.Badges.validatePotionsCooked()
+
+      return late.Generator.random('POTION')
+    }
+
+    // Which seed sets the potion is weighted by how many of each there are.
+    const proto = this.items[Random.chances(chances)] as InstanceType<typeof late.PlantSeed>
+    const itemClass = proto.alchemyClass
+
+    this.destroy()
+
+    late.Statistics.potionsCooked++
+    late.Badges.validatePotionsCooked()
+
+    return itemClass === null ? late.Generator.random('POTION') : new (itemClass as new () => Item)()
   }
 
   public isEmpty(): boolean {

@@ -15,7 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-import { skipped } from '@/java/notPorted'
+import { toInt } from '@/java/lang'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { Random } from '@/watabou/utils/Random'
 import { Challenges } from '@/pixeldungeon/Challenges'
@@ -70,10 +70,14 @@ export class HighGrass {
       }
     }
 
-    const leaves = 4
+    let leaves = 4
 
-    // Upstream gives a Warden rogue barkskin here, and doubles the leaves.
-    skipped('HighGrass.trample Warden barkskin (needs Barkskin)')
+    // A warden is armoured by the grass he walks through. Hero and Barkskin
+    // come through `late`: level features sit beneath the actors.
+    if (ch instanceof late.Hero && ch.subClass === 'WARDEN') {
+      late.Buff.affect(ch, late.Barkskin)?.setLevel(toInt(ch.HT / 3))
+      leaves = 8
+    }
 
     CellEmitter.get(pos)?.burst(LeafParticle.LEVEL_SPECIFIC, leaves)
     Dungeon.observe()

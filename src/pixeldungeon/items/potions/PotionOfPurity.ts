@@ -17,8 +17,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Assets } from '@/pixeldungeon/Assets'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import { Speck } from '@/pixeldungeon/effects/Speck'
+import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
+import { ParalyticGas } from '@/pixeldungeon/actors/blobs/ParalyticGas'
+import { ToxicGas } from '@/pixeldungeon/actors/blobs/ToxicGas'
 import { INT_MAX } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { PathFinder } from '@/watabou/utils/PathFinder'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -45,16 +50,44 @@ export class PotionOfPurity extends Potion {
   public override shatter(cell: number): void {
     PathFinder.buildDistanceMap(cell, BArray.not(Level.losBlocking, null), PotionOfPurity.DISTANCE)
 
-    // Upstream clears ToxicGas and ParalyticGas within the blast here, and only
-    // counts the potion as used if it found some.
-    skipped('PotionOfPurity.shatter clearing gases (needs the gas blobs)')
-    const procd = false
+    let procd = false
+
+    // Every cell of gas the blast reaches is cleared.
+    for (const blob of [Dungeon.level.blobs.get(ToxicGas), Dungeon.level.blobs.get(ParalyticGas)]) {
+      if (blob === undefined || blob === null) {
+        continue
+      }
+
+      for (let i = 0; i < Level.LENGTH; i++) {
+        if (PathFinder.distance[i] < INT_MAX) {
+          const value = blob.cur[i]
+          if (value > 0) {
+            blob.cur[i] = 0
+            blob.volume -= value
+            procd = true
+
+            if (Dungeon.visible[i]) {
+              CellEmitter.get(i)?.burst(Speck.factory(Speck.DISCOVER), 1)
+            }
+          }
+        }
+      }
+    }
 
     const hero = Dungeon.hero as Hero
     const heroAffected = PathFinder.distance[hero.pos] < INT_MAX
 
     if (procd) {
-      // (unreachable until the gases land)
+      if (Dungeon.visible[cell]) {
+        this.splash(cell)
+        Sample.INSTANCE.play(Assets.SND_SHATTER)
+      }
+
+      this.setKnown()
+
+      if (heroAffected) {
+        GLog.p(PotionOfPurity.TXT_FRESHNESS)
+      }
     } else {
       super.shatter(cell)
 

@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
+import { RingOfHaggler } from '@/pixeldungeon/items/rings/RingOfHaggler'
 import { registerClass } from '@/java/registry'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
@@ -52,8 +52,7 @@ export class Thief extends Mob {
     this.EXP = 5
     this.maxLvl = 10
 
-    // Upstream: a 1% chance of a RingOfHaggler; rings are not ported.
-    skipped('Thief loot (needs RingOfHaggler)')
+    this.loot = RingOfHaggler
     this.lootChance = 0.01
 
     this.FLEEING = new ThiefFleeing(this)

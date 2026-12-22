@@ -17,6 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Speck } from '@/pixeldungeon/effects/Speck'
+import { Weakness } from '@/pixeldungeon/actors/buffs/Weakness'
+import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
+import { Cripple } from '@/pixeldungeon/actors/buffs/Cripple'
+import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { bindLate } from '@/pixeldungeon/late'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
@@ -39,10 +44,12 @@ export class PotionOfHealing extends Potion {
 
   public static heal(hero: Hero): void {
     hero.HP = hero.HT
-    // Upstream also lifts Poison, Cripple, Weakness and Bleeding.
-    skipped('PotionOfHealing.heal cures (need those buffs)')
+    Buff.detachFrom(hero, Poison)
+    Buff.detachFrom(hero, Cripple)
+    Buff.detachFrom(hero, Weakness)
+    skipped('PotionOfHealing.heal cures Bleeding (needs the Bleeding buff)')
 
-    skipped('PotionOfHealing.heal healing sparkle (needs Speck)')
+    hero.sprite?.emitter()?.start(Speck.factory(Speck.HEALING), 0.4, 4)
   }
 
   protected override isBeneficial(): boolean {

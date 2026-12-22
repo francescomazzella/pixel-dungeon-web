@@ -18,13 +18,12 @@
  */
 
 import { registerClass, registerInnerClass } from '@/java/registry'
-import { skipped } from '@/java/notPorted'
 import type { NoArgType } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
 import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
 import { ToxicGas } from '@/pixeldungeon/actors/blobs/ToxicGas'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { Ring, RingBuff } from './Ring'
 
 /**
@@ -59,10 +58,18 @@ let fullSet: Set<NoArgType> | null = null
 /** Built lazily, like Statue's: upstream's static block runs at class-load. */
 function FULL(): Set<NoArgType> {
   if (fullSet === null) {
-    // Upstream also resists LightningTrap.Electricity, Warlock, Eye and
-    // Yog.BurningFist; none of the four is ported.
-    skipped('RingOfElements FULL (needs LightningTrap, Warlock, Eye and Yog)')
-    fullSet = new Set<NoArgType>([Burning, ToxicGas, Poison])
+    // LightningTrap's Electricity is a singleton instance here; the damage
+    // source is matched by its class, so its constructor is what goes in.
+    // The trap and the three mobs come through `late`: the rings load first.
+    fullSet = new Set<NoArgType>([
+      Burning,
+      ToxicGas,
+      Poison,
+      late.LightningTrap.LIGHTNING.constructor as NoArgType,
+      late.Warlock,
+      late.Eye,
+      late.BurningFist,
+    ])
   }
   return fullSet
 }

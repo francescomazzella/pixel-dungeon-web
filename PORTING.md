@@ -217,6 +217,28 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Second stale-stub sweep (2026-12-22).** Eleven stubs whose dependencies had
+landed, closed against the Java: the thief's ring of haggler, the evoke burst,
+the scroll of challenge waking mimics, the healing potion's cures and sparkle,
+the mage's meal charging his wands, the hero picker remembering the last class,
+a warden's barkskin from high grass, the ring of elements' full list, the
+potion of purity clearing gases, and `Heap.transmute` -- a `notPorted` that had
+waited on seeds and the generator. Transmute's only caller is the alchemy pot,
+still unported, but the method is whole and tested.
+
+Narrowed rather than closed: the healing potion's cure for Bleeding, which is
+not ported. The warden's barkskin is live, but nobody can become a warden
+until the subclasses land.
+
+Two of the new imports made cycles, found by putting each touched file back
+alone and counting load failures in `imports.test.ts`: GameScene importing
+`HeroClass`, and the ring of elements importing three mobs and a trap. Both go
+through `late` now. `LightningTrap`'s electricity is a singleton instance in
+this port, so the ring resists its constructor.
+
+Checked in the browser: the healing crosses and the evoke sparkles show on the
+hero, and after a mage game the hero picker opens on the mage.
+
 **The four NPC slices, checked in the browser (2026-12-21).** The extension was
 back, and the Wandmaker, Blacksmith, Imp and shops were played through in one
 session with no console errors:
@@ -1256,7 +1278,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 1048 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 1059 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

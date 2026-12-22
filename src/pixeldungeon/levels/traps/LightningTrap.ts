@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { bindLate } from '@/pixeldungeon/late'
 import { idiv } from '@/java/lang'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Random } from '@/watabou/utils/Random'
@@ -66,3 +67,6 @@ export class LightningTrap {
     CellEmitter.center(pos)?.burst(SparkParticle.FACTORY, Random.IntRange(3, 4))
   }
 }
+
+// RingOfElements reaches LightningTrap through `late`; see late.ts.
+bindLate('LightningTrap', LightningTrap)

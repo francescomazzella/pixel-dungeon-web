@@ -19,7 +19,6 @@
 
 import { bindLate } from '@/pixeldungeon/late'
 import { Badges } from '@/pixeldungeon/Badges'
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -70,8 +69,7 @@ export class Food extends Item {
           }
           break
         case 'MAGE':
-          // Upstream: `belongings.charge( false )`; there are no wands to charge.
-          skipped('Food.execute mage recharge (needs wands)')
+          hero.belongings.charge(false)
           ScrollOfRecharging.charge(hero)
           break
         case 'ROGUE':
