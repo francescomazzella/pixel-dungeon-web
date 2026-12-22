@@ -17,8 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Random } from '@/watabou/utils/Random'
+import { Speck } from '@/pixeldungeon/effects/Speck'
 import { idiv } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
 import { getPixel, pixelsOf } from '@/java/bitmap'
 import { Game } from '@/watabou/noosa/Game'
@@ -155,9 +156,11 @@ export class ItemSprite extends MovieClip {
     this.speed.set(0, -100)
     this.acc.set(0, (-this.speed.y / ItemSprite.DROP_INTERVAL) * 2)
 
-    if (this.visible) {
-      // Upstream bursts coins and plays the gold sound for a Gold heap.
-      skipped('ItemSprite.drop Gold coin burst')
+    // Gold lands with a scatter of coins and their chink. Gold and the cell
+    // emitter come through `late`: both reach back to the sprites.
+    if (this.visible && heap.peek() instanceof late.Gold) {
+      late.CellEmitter.center(heap.pos)?.burst(Speck.factory(Speck.COIN), 5)
+      Sample.INSTANCE.play(Assets.SND_GOLD, 1, 1, Random.FloatRange(0.9, 1.1))
     }
   }
 

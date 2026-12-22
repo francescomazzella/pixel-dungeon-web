@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { bindLate } from '@/pixeldungeon/late'
 import type { Emitter } from '@/watabou/noosa/particles/Emitter'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
@@ -57,3 +58,6 @@ export class CellEmitter {
     return emitter
   }
 }
+
+// ItemSprite reaches CellEmitter through `late`; see late.ts.
+bindLate('CellEmitter', CellEmitter)

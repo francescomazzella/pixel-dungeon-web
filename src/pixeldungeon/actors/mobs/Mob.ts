@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { Flare } from '@/pixeldungeon/effects/Flare'
 import { bindLate } from '@/pixeldungeon/late'
 import { Badges } from '@/pixeldungeon/Badges'
 import { idiv, type NoArgType } from '@/java/lang'
@@ -212,7 +213,7 @@ export abstract class Mob extends Char {
       this.state = this.FLEEING
     } else if (buff instanceof Sleep) {
       if (this.sprite !== null) {
-        skipped('Mob.add(Sleep) Flare effect')
+        new Flare(4, 32).flareColor(0x44ffff, true).show(this.sprite, 2)
       }
       this.state = this.SLEEPEING
       this.postpone(Sleep.SWS)

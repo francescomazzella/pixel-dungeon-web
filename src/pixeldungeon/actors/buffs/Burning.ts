@@ -17,10 +17,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
 import { Light } from './Light'
 import { Badges } from '@/pixeldungeon/Badges'
-import { bindLate, optionalLate } from '@/pixeldungeon/late'
-import { skipped } from '@/java/notPorted'
+import { bindLate, optionalLate, late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
@@ -93,9 +93,10 @@ export class Burning extends Buff implements Doom {
 
           Heap.burnFX(target.pos)
         }
-      } else {
-        // Upstream: a thief carrying a stolen scroll loses it.
-        skipped('Burning.act Thief')
+      } else if (target instanceof late.Thief && target.item instanceof late.Scroll) {
+        // A thief carrying off a scroll loses it to the flames.
+        target.item = null
+        target.sprite?.emitter()?.burst(ElmoParticle.FACTORY, 6)
       }
     } else {
       this.detach()

@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
+import { Slow } from '@/pixeldungeon/actors/buffs/Slow'
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
@@ -62,8 +62,7 @@ export class MysteryMeat extends Food {
           break
         case 3:
           GLog.w('You are stuffed.')
-          // Upstream: Slow for Slow.duration( hero ); Slow is not ported.
-          skipped('MysteryMeat Slow')
+          Buff.prolong(hero, Slow, Slow.duration(hero))
           break
       }
     }

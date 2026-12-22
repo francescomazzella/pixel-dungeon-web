@@ -15,8 +15,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { late } from '@/pixeldungeon/late'
 import { idiv } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Level } from '../Level'
@@ -135,10 +135,8 @@ export class StandardPainter extends Painter {
         w > h
           ? room.left + 1 + shift + i * 2 + (room.top + 2 + Random.Int(h - 2)) * Level.WIDTH
           : room.left + 2 + Random.Int(w - 2) + (room.top + 1 + shift + i * 2) * Level.WIDTH
-      // Upstream drops a tomb here: Generator.random() at `index`, Gold elsewhere.
-      void pos
-      void index
-      skipped('StandardPainter.paintGraveyard tomb drops')
+      // One grave holds something random; the rest hold gold.
+      level.drop(i === index ? late.Generator.random() : new late.Gold(), pos).type = 'TOMB'
     }
   }
 

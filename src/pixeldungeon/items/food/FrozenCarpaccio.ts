@@ -17,11 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Barkskin } from '@/pixeldungeon/actors/buffs/Barkskin'
 import { Bleeding } from '@/pixeldungeon/actors/buffs/Bleeding'
 import { Weakness } from '@/pixeldungeon/actors/buffs/Weakness'
 import { Cripple } from '@/pixeldungeon/actors/buffs/Cripple'
 import { idiv } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
@@ -56,8 +56,7 @@ export class FrozenCarpaccio extends Food {
           break
         case 1:
           GLog.i('You feel your skin hardens!')
-          // Upstream: Barkskin at HT / 4; Barkskin is not ported.
-          skipped('FrozenCarpaccio Barkskin')
+          Buff.affect(hero, Barkskin)?.setLevel(idiv(hero.HT, 4))
           break
         case 2:
           GLog.i('Refreshing!')

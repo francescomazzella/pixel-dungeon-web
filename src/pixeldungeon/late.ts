@@ -143,6 +143,10 @@ import type { Warlock } from './actors/mobs/Warlock'
 import type { Eye } from './actors/mobs/Eye'
 import type { BurningFist } from './actors/mobs/Yog'
 import type { MissileWeapon } from './items/weapon/missiles/MissileWeapon'
+import type { Shadows } from './actors/buffs/Shadows'
+import type { Thief } from './actors/mobs/Thief'
+import type { ScrollOfMagicMapping } from './items/scrolls/ScrollOfMagicMapping'
+import type { CellEmitter } from './effects/CellEmitter'
 import type { Keyring } from './items/bags/Keyring'
 import type { Mimic } from './actors/mobs/Mimic'
 import type { Wraith } from './actors/mobs/Wraith'
@@ -393,6 +397,14 @@ interface LateBound {
   IronKey: typeof IronKey
   SkeletonKey: typeof SkeletonKey
   Keyring: typeof Keyring
+  /** ItemSprite bursts coins with it; it reaches back to the sprites. */
+  CellEmitter: typeof CellEmitter
+  /** Hero.search marks a found secret with its discover(). */
+  ScrollOfMagicMapping: typeof ScrollOfMagicMapping
+  /** Burning takes the scroll a burning thief carries. */
+  Thief: typeof Thief
+  /** Hunger, Char and the field of view read it; buffs sit beneath them. */
+  Shadows: typeof Shadows
   /** Item.cast and Weapon's factors read it; the missiles are weapons, which are items. */
   MissileWeapon: typeof MissileWeapon
   /** Upstream `Yog.BurningFist`: RingOfElements resists it. */
@@ -716,6 +728,18 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get CellEmitter() {
+    return need('CellEmitter')
+  },
+  get ScrollOfMagicMapping() {
+    return need('ScrollOfMagicMapping')
+  },
+  get Thief() {
+    return need('Thief')
+  },
+  get Shadows() {
+    return need('Shadows')
   },
   get MissileWeapon() {
     return need('MissileWeapon')

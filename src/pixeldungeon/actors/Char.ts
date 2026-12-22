@@ -28,7 +28,7 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { PoisonParticle } from '@/pixeldungeon/effects/particles/PoisonParticle'
-import { late } from '@/pixeldungeon/late'
+import { late, optionalLate } from '@/pixeldungeon/late'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -367,8 +367,11 @@ export abstract class Char extends Actor {
       } else if (buff instanceof Frost) {
         sprite.add('FROZEN')
       } else if (buff instanceof Invisibility) {
-        // Upstream stays quiet for Shadows, which is not ported.
-        sprite.showStatus(CharSprite.POSITIVE, 'invisible')
+        // Shadowmelding is invisibility without the announcement.
+        const shadows = optionalLate('Shadows')
+        if (shadows === null || !(buff instanceof shadows)) {
+          sprite.showStatus(CharSprite.POSITIVE, 'invisible')
+        }
         sprite.add('INVISIBLE')
       }
     }
@@ -408,8 +411,27 @@ export abstract class Char extends Actor {
     }
   }
 
+  /** Puts back the states a sprite shows for this character's buffs -- after a reload, say. */
   public updateSpriteState(): void {
-    skipped('Char.updateSpriteState')
+    const sprite = this.sprite
+    if (sprite === null) {
+      return
+    }
+    for (const buff of this.buffSet) {
+      if (buff instanceof Burning) {
+        sprite.add('BURNING')
+      } else if (buff instanceof Levitation) {
+        sprite.add('LEVITATING')
+      } else if (buff instanceof Invisibility) {
+        sprite.add('INVISIBLE')
+      } else if (buff instanceof Paralysis) {
+        sprite.add('PARALYSED')
+      } else if (buff instanceof Frost) {
+        sprite.add('FROZEN')
+      } else if (buff instanceof late.Light) {
+        sprite.add('ILLUMINATED')
+      }
+    }
   }
 
   public stealth(): number {

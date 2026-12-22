@@ -17,9 +17,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Badges } from '@/pixeldungeon/Badges'
 import { toInt } from '@/java/lang'
-import { notPorted, skipped } from '@/java/notPorted'
+import { notPorted } from '@/java/notPorted'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -219,9 +220,48 @@ export class Armor extends EquipableItem {
       : super.toString()
   }
 
+  /** The armour described in full: its protection, its weight, its glyph and its curse. */
   public override info(): string {
-    skipped('Armor.info (needs the item window)')
-    return this.desc()
+    const hero = Dungeon.hero as Hero
+    const name = this.getName()
+    let info = this.desc()
+
+    if (this.levelKnown) {
+      info += `\n\nThis ${name} provides damage absorption up to ${Math.max(this.DR(), 0)} points per attack. `
+
+      if (this.STR > hero.getSTR()) {
+        info += this.isEquipped(hero)
+          ? '\n\nBecause of your inadequate strength your movement speed and defense skill is decreased. '
+          : '\n\nBecause of your inadequate strength wearing this armor ' +
+            'will decrease your movement speed and defense skill. '
+      }
+    } else {
+      // Upstream's text has a doubled space before "and"; kept.
+      info +=
+        `\n\nTypical ${name} provides damage absorption up to ${this.typicalDR()} points per attack ` +
+        ` and requires ${this.typicalSTR()} points of strength. `
+      if (this.typicalSTR() > hero.getSTR()) {
+        info += 'Probably this armor is too heavy for you. '
+      }
+    }
+
+    if (this.glyph !== null) {
+      info += 'It is enchanted.'
+    }
+
+    if (this.isEquipped(hero)) {
+      info +=
+        `\n\nYou are wearing the ${name}` +
+        (this.cursed ? ', and because it is cursed, you are powerless to remove it.' : '.')
+    } else if (this.cursedKnown && this.cursed) {
+      info += `\n\nYou can feel a malevolent magic lurking within the ${name}.`
+    }
+
+    return info
+  }
+
+  public typicalDR(): number {
+    return this.tier * 2
   }
 
   public override price(): number {

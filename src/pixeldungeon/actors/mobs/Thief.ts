@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { bindLate } from '@/pixeldungeon/late'
 import { RingOfHaggler } from '@/pixeldungeon/items/rings/RingOfHaggler'
 import { registerClass } from '@/java/registry'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -160,3 +161,6 @@ class ThiefFleeing extends Fleeing {
 }
 
 registerClass('com.watabou.pixeldungeon.actors.mobs.Thief', Thief)
+
+// Reached through `late`; see late.ts.
+bindLate('Thief', Thief)

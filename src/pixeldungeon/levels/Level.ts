@@ -958,10 +958,13 @@ export abstract class Level implements Bundlable {
     const cx = c.pos % WIDTH
     const cy = idiv(c.pos, WIDTH)
 
-    // Upstream also counts Shadows, which is not ported.
-    skipped('Level.updateFieldOfView Shadows')
+    // Blind or shadowmelded, he sees only his own cell.
     const blindness = optionalLate('Blindness')
-    const sighted = (blindness === null || c.buff(blindness) === null) && c.isAlive()
+    const shadows = optionalLate('Shadows')
+    const sighted =
+      (blindness === null || c.buff(blindness) === null) &&
+      (shadows === null || c.buff(shadows) === null) &&
+      c.isAlive()
     if (sighted) {
       ShadowCaster.castShadow(cx, cy, fieldOfView, c.viewDistance)
     } else {

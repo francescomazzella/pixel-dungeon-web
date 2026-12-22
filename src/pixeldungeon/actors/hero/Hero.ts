@@ -1082,7 +1082,7 @@ export class Hero extends Char {
 
             GameScene.updateMapCell(p)
 
-            skipped('Hero.search ScrollOfMagicMapping.discover')
+            late.ScrollOfMagicMapping.discover(p)
 
             smthFound = true
           }

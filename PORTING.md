@@ -217,6 +217,33 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Third stale-stub sweep (2026-12-22).** Twelve stubs closed: the weapon and
+armour info texts (which had waited on the item window long after it landed);
+fire burning the scroll a thief carries off; frozen carpaccio's barkskin and
+mystery meat's slowness; a found secret door marked as discovered; gold landing
+with a scatter of coins and its chink; the cyan flare over a monster put to
+sleep; the graveyard's tombs, gold but for one random item; `Char.
+updateSpriteState`, which puts a sprite's states back after a reload; and the
+`Shadows` buff -- shadowmelding, from the garden's foliage -- with the two
+things it does upstream: slowing hunger by half again, and narrowing sight to
+the hero's own cell. The foliage itself waits on the Garden room.
+
+`MeleeWeapon.info` keeps upstream's use of the raw `name` field where
+`Armor.info` calls `name()`, so a weapon's text omits its enchantment's prefix
+and an armour's includes its glyph's. `Armor.typicalDR()` is new.
+
+One new cycle: `ItemSprite` importing `CellEmitter`, found by the same
+one-file-at-a-time bisect; it goes through `late`. And the harness lesson
+again: the graveyard test painted with `Dungeon.level` set, so two graves of
+three fell down the previous floor's pits. The painting now happens with no
+current level, as in the game. That test was also too weak at first -- "at
+most one grave is not gold" holds when none is -- and now requires, over thirty
+graveyards, that most have exactly one.
+
+Checked in the browser: the coins scatter, the flare shows over a sleeping
+rat, and the short sword's window reads "This short sword is a tier-1 melee
+weapon. Its average damage is 6 points per hit." No console errors.
+
 **Weakness, and the hero's speed in heavy armour (2026-12-22).** Upstream reads
 strength through `STR()`, two less while weakened, in fifteen places. The port
 had read the raw `STR` field in all of them, so the Weakness buff set its flag
@@ -230,9 +257,6 @@ window, and the potions and kits that raise it.
 `Hero.speed()` had also skipped armour encumbrance outright, though it needed
 nothing unported: armour heavier than the hero's strength slows him by 1.3 a
 point now, as upstream.
-
-Still stubbed, noticed on the way, for the next sweep: `MeleeWeapon.info` and
-`Armor.info` say they need the item window, which has long existed.
 
 **`Random.Int( min, max )` excludes `max` -- an audit (2026-12-22).** The port
 has two two-argument rolls: `IntBetween`, which is upstream's exclusive
@@ -1353,7 +1377,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 1106 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 1121 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

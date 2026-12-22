@@ -17,8 +17,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Utils } from '@/pixeldungeon/utils/Utils'
+import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { toInt } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
@@ -78,10 +80,91 @@ export class MeleeWeapon extends Weapon {
     return 8 + this.tier * 2
   }
 
+  /**
+   * The weapon described in full: its tier and damage, its speed and
+   * accuracy, its balance and enchantment, and how the hero's strength suits
+   * it. Upstream uses the raw `name` field here, not `name()`, so an
+   * enchantment's prefix does not appear.
+   */
   public override info(): string {
-    // Upstream writes a paragraph about tier, damage, speed and strength.
-    skipped('MeleeWeapon.info (needs the item window)')
-    return this.desc()
+    const hero = Dungeon.hero as Hero
+    const p = '\n\n'
+
+    let info = this.desc()
+
+    const lvl = this.visiblyUpgraded()
+    const quality = lvl !== 0 ? (lvl > 0 ? (this.isBroken() ? 'broken' : 'upgraded') : 'degraded') : ''
+    info += p
+    info += `This ${this.name} is ${Utils.indefinite(quality)}`
+    info += ` tier-${this.tier} melee weapon. `
+
+    // Java's integer division in both averages.
+    if (this.levelKnown) {
+      const min = this.min()
+      const max = this.max()
+      info += `Its average damage is ${min + toInt((max - min) / 2)} points per hit. `
+    } else {
+      const min = this.min0()
+      const max = this.max0()
+      info +=
+        `Its typical average damage is ${min + toInt((max - min) / 2)} points per hit ` +
+        `and usually it requires ${this.typicalSTR()} points of strength. `
+      if (this.typicalSTR() > hero.getSTR()) {
+        info += 'Probably this weapon is too heavy for you. '
+      }
+    }
+
+    if (this.DLY !== 1) {
+      info += `This is a rather ${this.DLY < 1 ? 'fast' : 'slow'}`
+      if (this.ACU !== 1) {
+        info += this.ACU > 1 === this.DLY < 1 ? ' and ' : ' but '
+        info += this.ACU > 1 ? 'accurate' : 'inaccurate'
+      }
+      info += ' weapon. '
+    } else if (this.ACU !== 1) {
+      info += `This is a rather ${this.ACU > 1 ? 'accurate' : 'inaccurate'} weapon. `
+    }
+
+    switch (this.imbue) {
+      case 'SPEED':
+        info += 'It was balanced to make it faster. '
+        break
+      case 'ACCURACY':
+        info += 'It was balanced to make it more accurate. '
+        break
+      case 'NONE':
+    }
+
+    if (this.enchantment !== null) {
+      info += 'It is enchanted.'
+    }
+
+    if (this.levelKnown && hero.belongings.backpack.items.includes(this)) {
+      if (this.STR > hero.getSTR()) {
+        info += p
+        info +=
+          'Because of your inadequate strength the accuracy and speed ' +
+          `of your attack with this ${this.name} is decreased.`
+      }
+      if (this.STR < hero.getSTR()) {
+        info += p
+        info +=
+          'Because of your excess strength the damage ' +
+          `of your attack with this ${this.name} is increased.`
+      }
+    }
+
+    if (this.isEquipped(hero)) {
+      info += p
+      info +=
+        `You hold the ${this.name} at the ready` +
+        (this.cursed ? ', and because it is cursed, you are powerless to let go.' : '.')
+    } else if (this.cursedKnown && this.cursed) {
+      info += p
+      info += `You can feel a malevolent magic lurking within ${this.name}.`
+    }
+
+    return info
   }
 
   public override price(): number {
