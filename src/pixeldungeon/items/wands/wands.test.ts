@@ -45,6 +45,10 @@ import { WandOfFirebolt } from './WandOfFirebolt'
 import { WandOfLightning } from './WandOfLightning'
 import { WandOfDisintegration } from './WandOfDisintegration'
 import { WandOfFlock } from './WandOfFlock'
+import { WandOfRegrowth } from './WandOfRegrowth'
+import { Regrowth } from '@/pixeldungeon/actors/blobs/Regrowth'
+import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
+import { Sheep } from '@/pixeldungeon/actors/mobs/npcs/Sheep'
 import { WandOfMagicMissile } from './WandOfMagicMissile'
 import { WandOfPoison } from './WandOfPoison'
 import { WandOfSlowness } from './WandOfSlowness'
@@ -316,16 +320,156 @@ describe('zapping', () => {
   })
 })
 
-describe('the wands with no ported effect', () => {
-  it('still take a wood, so the others keep theirs', () => {
-    expect(WandKinds.all()).toContain(WandOfFlock)
-    expect(new WandOfFlock().getName()).toMatch(/ wand$/)
+/** A straight run of open floor from the hero, n cells long and walled at the end; its cells in order. */
+function corridor(hero: Hero, n: number): number[] {
+  for (const d of Level.NEIGHBOURS4) {
+    const cells = Array.from({ length: n }, (_, k) => hero.pos + d * (k + 1))
+    if (cells.every((c) => Level.passable[c] && !Level.avoid[c] && Actor.findChar(c) === null)) {
+      for (const c of cells) {
+        Level.set(c, Terrain.EMPTY)
+      }
+      // A wand's bolt flies on past its target until something stops it; a
+      // wall at the end makes the last cell the landing.
+      Level.set(hero.pos + d * (n + 1), Terrain.WALL)
+      return cells
+    }
+  }
+  return []
+}
+
+describe('the wand of regrowth', () => {
+  function setup(): [Hero, number[]] {
+    for (let i = 0; i < 50; i++) {
+      const hero = newGame()
+      const cells = corridor(hero, 4)
+      if (cells.length > 0) {
+        return [hero, cells]
+      }
+    }
+    throw new Error('no corridor')
+  }
+
+  it('grows grass along the bolt and seeds a burst of growth where it lands', () => {
+    const [hero, cells] = setup()
+    const wand = new WandOfRegrowth()
+    const target = cells[3]
+    zap(wand, hero, target)
+
+    // The cells between the hero and the landing turn to grass.
+    for (const c of cells.slice(0, 3)) {
+      expect(Dungeon.level.map[c]).toBe(Terrain.GRASS)
+    }
+    const growth = Dungeon.level.blobs.get(Regrowth) as Regrowth
+    expect(growth.cur[target]).toBe((wand.power() + 2) * 20)
   })
 
-  it('throw when zapped rather than doing nothing', () => {
-    const hero = newGame()
-    const cell = openNeighbour(hero)
-    expect(() => zap(new WandOfFlock(), hero, cell)).toThrow(/not ported/i)
+  it('roots what it spreads over and turns the floor to tall grass', () => {
+    const [hero, cells] = setup()
+    const rat = ratAt(cells[2])
+    zap(new WandOfRegrowth(), hero, cells[3])
+    const growth = Dungeon.level.blobs.get(Regrowth) as Regrowth
+    ;(growth as unknown as { act(): boolean }).act()
+
+    expect(rat.buff(Roots)).not.toBeNull()
+    expect(Dungeon.level.map[cells[3]]).toBe(Terrain.HIGH_GRASS)
+  })
+
+  it('does nothing landing on a wall or water', () => {
+    const [hero, cells] = setup()
+    Level.set(cells[3], Terrain.WATER)
+    zap(new WandOfRegrowth(), hero, cells[3])
+    expect(Dungeon.level.blobs.get(Regrowth)).toBeUndefined()
+  })
+})
+
+describe('the wand of flock', () => {
+  function setup(): [Hero, number] {
+    for (let i = 0; i < 50; i++) {
+      const hero = newGame()
+      const cells = corridor(hero, 3)
+      if (cells.length > 0) {
+        // Clear a patch round the landing so every sheep has a cell.
+        for (const d of Level.NEIGHBOURS8) {
+          if (Level.passable[cells[2] + d] && Actor.findChar(cells[2] + d) === null) {
+            Level.set(cells[2] + d, Terrain.EMPTY)
+          }
+        }
+        return [hero, cells[2]]
+      }
+    }
+    throw new Error('no corridor')
+  }
+
+  const sheepOf = () => [...Dungeon.level.mobs].filter((mob) => mob instanceof Sheep) as Sheep[]
+
+  it('brings a flock of power + 2 sheep, nearest cells first, each on its own cell', () => {
+    const [hero, target] = setup()
+    const wand = new WandOfFlock()
+    zap(wand, hero, target)
+
+    const flock = sheepOf()
+    expect(flock.length).toBe(wand.power() + 2)
+    expect(new Set(flock.map((sheep) => sheep.pos)).size).toBe(flock.length)
+    expect(flock.map((sheep) => sheep.pos)).toContain(target)
+    for (const sheep of flock) {
+      expect(Level.distance(sheep.pos, target)).toBeLessThanOrEqual(2)
+      expect(sheep.pos).not.toBe(hero.pos)
+      expect(sheep.lifespan).toBe(wand.power() + 3)
+    }
+  })
+
+  it('lands one short of a creature in the way, and puts no sheep on anyone', () => {
+    let hero: Hero | null = null
+    let cells: number[] = []
+    for (let k = 0; k < 50 && cells.length === 0; k++) {
+      hero = newGame()
+      cells = corridor(hero, 3)
+    }
+    hero = hero as Hero
+    const rat = ratAt(cells[2])
+    // A strong wand, so the flock fills every cell round where it lands.
+    const wand = new WandOfFlock()
+    wand.upgradeBy(6)
+    zap(wand, hero, cells[2])
+
+    const at = sheepOf().map((sheep) => sheep.pos)
+    expect(at).toContain(cells[1])
+    expect(at).not.toContain(rat.pos)
+    expect(at).not.toContain(hero.pos)
+    // Every free cell round the landing has a sheep in it.
+    for (const d of Level.NEIGHBOURS8) {
+      const c = cells[1] + d
+      if ((Level.passable[c] || Level.avoid[c]) && c !== rat.pos && c !== hero.pos) {
+        expect(at).toContain(c)
+      }
+    }
+  })
+
+  it('sheep cannot be hurt, bleat when spoken to, and are gone when their time is up', () => {
+    const sheep = new Sheep()
+    sheep.HP = sheep.HT = 5
+    sheep.damage(10, new Rat())
+    expect(sheep.HP).toBe(5)
+
+    const yell = vi.spyOn(sheep, 'yell').mockImplementation(() => {})
+    sheep.interact()
+    expect(['Baa!', 'Baa?', 'Baa.', 'Baa...']).toContain(yell.mock.calls[0][0])
+
+    newGame()
+    sheep.lifespan = 4
+    sheep.pos = Dungeon.level.randomRespawnCell()
+    Dungeon.level.mobs.add(sheep)
+    Actor.add(sheep)
+    const act = () => (sheep as unknown as { act(): boolean }).act()
+    act()
+    expect(sheep.isAlive()).toBe(true)
+    // It stands its lifespan, plus up to two turns more.
+    const waited = (sheep as unknown as { cooldown(): number }).cooldown()
+    expect(waited).toBeGreaterThanOrEqual(4)
+    expect(waited).toBeLessThan(6)
+    act()
+    expect(sheep.isAlive()).toBe(false)
+    expect(Dungeon.level.mobs.has(sheep)).toBe(false)
   })
 })
 

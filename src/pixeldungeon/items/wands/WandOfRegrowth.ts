@@ -17,17 +17,24 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { notPorted } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
+import { Sample } from '@/watabou/noosa/audio/Sample'
+import type { Callback } from '@/watabou/utils/misc'
+import { Assets } from '@/pixeldungeon/Assets'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Blob } from '@/pixeldungeon/actors/blobs/Blob'
+import { Regrowth } from '@/pixeldungeon/actors/blobs/Regrowth'
+import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
+import { Item } from '@/pixeldungeon/items/Item'
+import { Level } from '@/pixeldungeon/levels/Level'
+import { Terrain } from '@/pixeldungeon/levels/Terrain'
+import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
+import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Wand } from './Wand'
 
-/**
- * STUB — the class is here so the wand still takes its place among the kinds
- * (which is what decides who gets which wood, and what a save round-trips),
- * but zapping it throws.
- *
- * Not ported: the Regrowth blob and the plants.
- */
+/** Grass along the bolt's path, and where it lands a burst of growth that roots all in it. */
 export class WandOfRegrowth extends Wand {
   constructor() {
     super()
@@ -35,8 +42,37 @@ export class WandOfRegrowth extends Wand {
     this.name = 'Wand of Regrowth'
   }
 
-  protected override onZap(_cell: number): void {
-    notPorted('WandOfRegrowth.onZap (the Regrowth blob and the plants)')
+  protected override onZap(cell: number): void {
+    for (let i = 1; i < Ballistica.distance - 1; i++) {
+      const p = Ballistica.trace[i]
+      const c = Dungeon.level.map[p]
+      if (c === Terrain.EMPTY || c === Terrain.EMBERS || c === Terrain.EMPTY_DECO) {
+        Level.set(p, Terrain.GRASS)
+        GameScene.updateMapCell(p)
+        if (Dungeon.visible[p]) {
+          GameScene.discoverTile(p, c)
+        }
+      }
+    }
+
+    const c = Dungeon.level.map[cell]
+    if (
+      c === Terrain.EMPTY ||
+      c === Terrain.EMBERS ||
+      c === Terrain.EMPTY_DECO ||
+      c === Terrain.GRASS ||
+      c === Terrain.HIGH_GRASS
+    ) {
+      GameScene.addBlob(Blob.seed(cell, (this.power() + 2) * 20, Regrowth))
+    } else {
+      GLog.i('nothing happened')
+    }
+  }
+
+  protected override fx(cell: number, callback: Callback): void {
+    const user = Item.curUser as Hero
+    MagicMissile.foliage(user.sprite!.parent!, user.pos, cell, callback)
+    Sample.INSTANCE.play(Assets.SND_ZAP)
   }
 
   public override desc(): string {

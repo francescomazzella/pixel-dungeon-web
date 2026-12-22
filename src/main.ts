@@ -76,6 +76,7 @@ const PRELOAD = [
   // be in the cache before its sprite is built.
   Assets.RAT,
   Assets.RATKING,
+  Assets.SHEEP,
   Assets.BEE,
   Assets.GNOLL,
   Assets.CRAB,

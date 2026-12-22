@@ -36,8 +36,6 @@ import { Wand } from './wands/Wand'
 /** The two rings the generator must never roll: one is a drop, one is placed. */
 const unrolledRings = ['RingOfHaggler', 'RingOfThorns']
 
-/** The wands with no ported effect: WandKinds still lists them, the table must not roll them. */
-const unportedWands = ['WandOfFlock', 'WandOfRegrowth']
 import { Food } from './food/Food'
 import { Gold } from './Gold'
 import { Potion } from './potions/Potion'
@@ -96,8 +94,6 @@ describe('the generator', () => {
           item instanceof Honeypot,
       ).toBe(true)
 
-      // A wand whose effect is not ported must never be rolled: holding one is
-      // harmless, but zapping it throws. Their probs are 0 in the WAND table.
       // Haggler and thorns are placed, never rolled.
       if (item instanceof Ring) {
         expect(unrolledRings).not.toContain(item.constructor.name)
@@ -105,9 +101,19 @@ describe('the generator', () => {
 
       if (item instanceof Wand) {
         expect(() => item.desc()).not.toThrow()
-        expect(unportedWands).not.toContain(item.constructor.name)
       }
     }
+  })
+
+  it('rolls every wand but magic missile, regrowth and flock included', () => {
+    const seen = new Set<string>()
+    for (let i = 0; i < 2000; i++) {
+      seen.add(Generator.random('WAND').constructor.name)
+    }
+    expect(seen).toContain('WandOfRegrowth')
+    expect(seen).toContain('WandOfFlock')
+    expect(seen).not.toContain('WandOfMagicMissile')
+    expect(seen.size).toBe(12)
   })
 
   it('picks the armour closer to the strength the hero can expect', () => {

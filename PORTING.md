@@ -82,7 +82,7 @@ of them.
 | `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                                                                             |
 | `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                                                                          |
 | `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                                                                                         |
-| `actors/blobs`              |    15 | 1,610 |   ◐    | all but Regrowth                                                                                                                                                |
+| `actors/blobs`              |    15 | 1,610 |   ●    | all fifteen                                                                                                                                                     |
 | `actors/buffs`              |    33 | 2,001 |   ◐    | Buff, FlavourBuff and nineteen buffs, hunger, regeneration, barkskin and ooze among them                                                                        |
 | `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                                                       |
 | `actors/mobs`               |    35 | 5,293 |   ◐    | Mob AI full; the Sewers and Prison bestiaries: Rat, Gnoll, Crab, Swarm, Skeleton, Thief, Goo, Shaman, Bat, Brute, Tengu; Mimic, Wraith, Statue, Piranha         |
@@ -97,7 +97,7 @@ of them.
 | `items/quest`               |     7 |   533 |   ☐    |
 | `items/rings`               |    13 |   982 |   ●    | all 13; every consumer wired but shops (haggler) and HighGrass (herbalism)                                                                                      |
 | `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial                                                                    |
-| `items/wands`               |    14 | 1,816 |   ●    | all 14; 8 wands zap, 5 throw (lightning, disintegration, flock, regrowth, reach)                                                                                |
+| `items/wands`               |    14 | 1,816 |   ●    | all thirteen                                                                                                                                                    |
 | `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                                                                                |
 | `items/weapon/enchantments` |    11 |   699 |   ☐    |
 | `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                                              |
@@ -108,7 +108,7 @@ of them.
 | `levels/traps`              |     8 |   396 |   ●    | all eight traps                                                                                                                                                 |
 | `plants`                    |     9 |   911 |   ●    | Plant and Seed, all eight plants, their buffs (herbal armour, herbal healing)                                                                                   |
 | `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification, BannerSprites, BadgeBanner                                                      |
-| `effects/particles`         |    19 | 1,334 |   ◐    | all but BloodParticle and WoolParticle                                                                                                                          |
+| `effects/particles`         |    19 | 1,334 |   ◐    | all but BloodParticle                                                                                                                                           |
 | `sprites`                   |    54 | 4,154 |   ◐    | all but the rare mob variants, SheepSprite and DiscardedItemSprite                                                                                              |
 | `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (resurrect included), GameScene, TitleScene, StartScene, RankingsScene, BadgesScene                                   |
 | `ui`                        |    29 | 3,628 |   ◐    | Window, RedButton, status pane, log, toolbar, quickslot, item slot, tags, Archs, ExitButton, PrefsButton, Banner, ScrollPane, BadgesList, CheckBox              |
@@ -274,6 +274,16 @@ Upstream crash avoided: a garden can plant both its sungrass bushes on one
 cell, and `Level.plant` then withers the first, which reaches `Dungeon.level`
 -- null while a floor is being built, so upstream throws. Here a floor under
 construction just replaces the plant.
+
+**The last two wands (2026-12-22).** `WandOfRegrowth` with the `Regrowth`
+blob, and `WandOfFlock` with its `Sheep`, `SheepSprite` and `WoolParticle`
+(so `MagicMissile.wool` draws its own trail now). Both are back in
+Generator's WAND row at upstream's numbers, 6 and 10; until now they could
+not drop. Upstream's inner `WandOfFlock.Sheep` is its own module here,
+`actors/mobs/npcs/Sheep`, reached through `late`: the wand sits in the WAND
+row, the Generator is imported by Mob, and a sheep extends Mob. Kept from
+upstream: Regrowth works out whether a cell should become grass or tall
+grass, then always sets tall grass.
 
 Checked in the browser: a well of awareness and one of health drunk from (the
 log line, the buff, full health, the dry well), and a laboratory found,

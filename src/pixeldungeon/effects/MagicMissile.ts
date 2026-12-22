@@ -30,15 +30,11 @@ import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { LeafParticle } from '@/pixeldungeon/effects/particles/LeafParticle'
 import { PoisonParticle } from '@/pixeldungeon/effects/particles/PoisonParticle'
 import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
-import { skipped } from '@/java/notPorted'
+import { WoolParticle } from '@/pixeldungeon/effects/particles/WoolParticle'
 
 /**
  * A bolt of magic travelling from one cell to another, trailing particles and
  * calling back when it lands. Every wand's `fx` is one of the statics below.
- *
- * Not ported: `wool`, whose WoolParticle belongs to the wand of flock, which
- * is not ported either. It falls back to `blueLight` so a caller still gets
- * its callback.
  */
 export class MagicMissile extends Emitter {
   private static readonly SPEED = 200
@@ -125,8 +121,9 @@ export class MagicMissile extends Emitter {
   }
 
   public static wool(group: Group, from: number, to: number, callback: Callback | null): void {
-    skipped('MagicMissile.wool (needs WoolParticle) — using blueLight')
-    MagicMissile.blueLight(group, from, to, callback)
+    const missile = MagicMissile.missile(group, from, to, callback)
+    missile.setMissileSize(3)
+    missile.pour(WoolParticle.FACTORY, 0.01)
   }
 
   public static poison(group: Group, from: number, to: number, callback: Callback | null): void {

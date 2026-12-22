@@ -224,12 +224,6 @@ export class Generator {
       prob: 4,
       superClass: Wand,
       // Magic missile is 0 upstream too -- it is the mage's own wand.
-      //
-      // The two wands whose effects are not ported are 0 here as well, so
-      // they cannot drop and then throw when zapped. Upstream's full row is
-      //   10, 10, 15, 6, 10, 11, 15, 10, 6, 10, 0, 5, 5
-      // in the order below; restoring a wand means restoring its number.
-      // Only regrowth and flock are still held back.
       classes: [
         WandOfTeleportation,
         WandOfSlowness,
@@ -245,7 +239,7 @@ export class Generator {
         WandOfDisintegration,
         WandOfAvalanche,
       ],
-      probs: [10, 10, 15, 0, 10, 11, 15, 10, 6, 0, 0, 5, 5],
+      probs: [10, 10, 15, 6, 10, 11, 15, 10, 6, 10, 0, 5, 5],
     },
     RING: {
       prob: 2,

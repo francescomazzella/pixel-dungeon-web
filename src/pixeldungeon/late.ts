@@ -74,6 +74,8 @@ import type { FrozenCarpaccio } from './items/food/FrozenCarpaccio'
 import type { MysteryMeat } from './items/food/MysteryMeat'
 import type { Amok } from './actors/buffs/Amok'
 import type { Awareness } from './actors/buffs/Awareness'
+import type { Sheep } from './actors/mobs/npcs/Sheep'
+import type { Regrowth } from './actors/blobs/Regrowth'
 import type { RatKing } from './actors/mobs/npcs/RatKing'
 import type { SacrificialFire } from './actors/blobs/SacrificialFire'
 import type { Foliage } from './actors/blobs/Foliage'
@@ -332,6 +334,8 @@ interface LateBound {
    */
   MindVision: typeof MindVision
   Awareness: typeof Awareness
+  Sheep: typeof Sheep
+  Regrowth: typeof Regrowth
   RatKing: typeof RatKing
   SacrificialFire: typeof SacrificialFire
   Foliage: typeof Foliage
@@ -786,6 +790,12 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get Sheep() {
+    return need('Sheep')
+  },
+  get Regrowth() {
+    return need('Regrowth')
   },
   get RatKing() {
     return need('RatKing')
