@@ -147,6 +147,14 @@ export class Hero extends Char {
   public rangedWeapon: MissileWeapon | null = null
 
   public STR: number
+
+  /**
+   * Upstream `STR()`: strength as it counts -- two less while weakened. The
+   * field is the hero's own strength, which potions raise and saves keep.
+   */
+  public getSTR(): number {
+    return this.weakened ? this.STR - 2 : this.STR
+  }
   public weakened = false
 
   public awareness: number
@@ -229,8 +237,12 @@ export class Hero extends Char {
   }
 
   public override speed(): number {
-    // Upstream first slows the hero for armour heavier than their strength.
-    skipped('Hero.speed armour encumbrance')
+    // Armour heavier than the hero can bear slows him.
+    const armor = this.belongings.armor
+    const aEnc = armor !== null ? armor.STR - this.getSTR() : 0
+    if (aEnc > 0) {
+      return super.speed() * Math.pow(1.3, -aEnc)
+    }
 
     const speed = super.speed()
     return (this.sprite as HeroSprite).sprint(this.subClass === 'FREERUNNER' && !this.isStarving())
@@ -667,7 +679,7 @@ export class Hero extends Char {
     }
 
     const armor = this.belongings.armor
-    const aEnc = armor !== null ? armor.STR - this.STR : 0
+    const aEnc = armor !== null ? armor.STR - this.getSTR() : 0
 
     return aEnc > 0
       ? toInt((this.defenseSkillBase * evasion) / Math.pow(1.5, aEnc))
@@ -676,7 +688,7 @@ export class Hero extends Char {
 
   /**
    * Bare fists: upstream rolls the equipped weapon's damage, adds RingOfForce
-   * and multiplies by Fury. `STR()` upstream drops 2 while weakened.
+   * and multiplies by Fury.
    */
   public override damageRoll(): number {
     // Upstream multiplies by the berserker's Fury, a subclass buff.
@@ -685,7 +697,11 @@ export class Hero extends Char {
     const wep = this.rangedWeapon ?? this.belongings.weapon
     // Upstream rolls only when strong enough to: at 10 or less it is 1, with
     // no roll spent.
-    return wep !== null ? wep.damageRoll(this) : this.STR > 10 ? Random.IntRange(1, this.STR - 9) : 1
+    return wep !== null
+      ? wep.damageRoll(this)
+      : this.getSTR() > 10
+        ? Random.IntRange(1, this.getSTR() - 9)
+        : 1
   }
 
   public override attackProc(enemy: Char, damage: number): number {

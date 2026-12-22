@@ -217,6 +217,23 @@ of them.
   finally have somewhere to come from, and `Room.entrance` throws rather than
   returning null, as upstream's iterator does.
 
+**Weakness, and the hero's speed in heavy armour (2026-12-22).** Upstream reads
+strength through `STR()`, two less while weakened, in fifteen places. The port
+had read the raw `STR` field in all of them, so the Weakness buff set its flag
+and nothing ever looked at it. The method is `Hero.getSTR()` here -- the field
+keeps upstream's name, as `Item.getLevel()` does -- and it is used for the
+hero's evasion, unarmed damage and speed, the weapons' accuracy, speed and
+damage, the missile info text, the item slot's strength warning and the hero
+window. The raw field stays where upstream reads it raw: saving, the rankings
+window, and the potions and kits that raise it.
+
+`Hero.speed()` had also skipped armour encumbrance outright, though it needed
+nothing unported: armour heavier than the hero's strength slows him by 1.3 a
+point now, as upstream.
+
+Still stubbed, noticed on the way, for the next sweep: `MeleeWeapon.info` and
+`Armor.info` say they need the item window, which has long existed.
+
 **`Random.Int( min, max )` excludes `max` -- an audit (2026-12-22).** The port
 has two two-argument rolls: `IntBetween`, which is upstream's exclusive
 `Int( min, max )`, and `IntRange`, upstream's inclusive `IntRange`. Twenty-nine
@@ -1336,7 +1353,7 @@ Then burn down the stub list package by package: buffs, mobs, items, sprites.
 
 ### Tests
 
-`pnpm test` — 1102 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
+`pnpm test` — 1106 tests, ~6s. `pnpm stubs` — the open-stub ledger. Coverage is deliberately thin and aimed at logic that is
 easy to get subtly wrong and cheap to pin down: `Highlighter`'s mask indexing,
 the `java/lang` shims (`idiv`, `toInt`, `format`), `Utils.indefinite`'s vowel
 rule, `BArray`'s fill-or-allocate contract — and level generation and

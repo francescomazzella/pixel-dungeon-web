@@ -125,7 +125,7 @@ export abstract class Weapon extends KindOfWeapon {
   }
 
   public override acuracyFactor(hero: Hero): number {
-    let encumbrance = this.STR - hero.STR
+    let encumbrance = this.STR - hero.getSTR()
 
     // A warrior throws badly, a huntress well.
     if (this instanceof late.MissileWeapon) {
@@ -147,7 +147,7 @@ export abstract class Weapon extends KindOfWeapon {
   }
 
   public override speedFactor(hero: Hero): number {
-    let encumrance = this.STR - hero.STR
+    let encumrance = this.STR - hero.getSTR()
     if (this instanceof late.MissileWeapon && hero.heroClass === 'HUNTRESS') {
       encumrance -= 2
     }
@@ -164,7 +164,7 @@ export abstract class Weapon extends KindOfWeapon {
     // Excess strength adds damage in melee -- or, for a huntress, only when
     // she throws.
     if ((hero.rangedWeapon !== null) === (hero.heroClass === 'HUNTRESS')) {
-      const exStr = hero.STR - this.STR
+      const exStr = hero.getSTR() - this.STR
       if (exStr > 0) {
         damage += Random.IntRange(0, exStr)
       }

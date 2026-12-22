@@ -133,12 +133,12 @@ export abstract class MissileWeapon extends Weapon {
     info += `\n\nAverage damage of this weapon equals to ${min + Math.trunc((max - min) / 2)} points per hit. `
 
     if (hero.belongings.backpack.items.includes(this)) {
-      if (this.STR > hero.STR) {
+      if (this.STR > hero.getSTR()) {
         info +=
           'Because of your inadequate strength the accuracy and speed ' +
           `of your attack with this ${this.name} is decreased.`
       }
-      if (this.STR < hero.STR) {
+      if (this.STR < hero.getSTR()) {
         info +=
           'Because of your excess strength the damage ' +
           `of your attack with this ${this.name} is increased.`

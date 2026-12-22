@@ -153,7 +153,7 @@ class StatsTab extends Group {
     this.pos = btnCatalogus.bottom() + StatsTab.GAP
 
     // Upstream shows STR(), which the Weakness buff lowers; that buff is not ported.
-    this.statSlot(WndHero.TXT_STR, hero.STR)
+    this.statSlot(WndHero.TXT_STR, hero.getSTR())
     this.statSlot(WndHero.TXT_HEALTH, hero.HP + '/' + hero.HT)
     this.statSlot(WndHero.TXT_EXP, hero.exp + '/' + hero.maxExp())
 

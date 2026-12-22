@@ -155,7 +155,7 @@ export class ItemSlot extends Button {
         const str = (item as unknown as { STR: number }).STR
         this.topRight.setText(Utils.format(ItemSlot.TXT_STRENGTH, str))
         const hero = late.Dungeon.hero
-        if (hero !== null && str > hero.STR) {
+        if (hero !== null && str > hero.getSTR()) {
           this.topRight.hardlightColor(ItemSlot.DEGRADED)
         } else {
           this.topRight.resetColor()
