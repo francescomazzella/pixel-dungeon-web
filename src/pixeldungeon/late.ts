@@ -74,6 +74,7 @@ import type { FrozenCarpaccio } from './items/food/FrozenCarpaccio'
 import type { MysteryMeat } from './items/food/MysteryMeat'
 import type { Amok } from './actors/buffs/Amok'
 import type { Awareness } from './actors/buffs/Awareness'
+import type { Boomerang } from './items/weapon/missiles/Boomerang'
 import type { WaterOfTransmutation } from './actors/blobs/WaterOfTransmutation'
 import type { WaterOfAwareness } from './actors/blobs/WaterOfAwareness'
 import type { WaterOfHealth } from './actors/blobs/WaterOfHealth'
@@ -324,6 +325,7 @@ interface LateBound {
    */
   MindVision: typeof MindVision
   Awareness: typeof Awareness
+  Boomerang: typeof Boomerang
   WaterOfTransmutation: typeof WaterOfTransmutation
   WaterOfAwareness: typeof WaterOfAwareness
   WaterOfHealth: typeof WaterOfHealth
@@ -770,6 +772,9 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get Boomerang() {
+    return need('Boomerang')
   },
   get WaterOfTransmutation() {
     return need('WaterOfTransmutation')

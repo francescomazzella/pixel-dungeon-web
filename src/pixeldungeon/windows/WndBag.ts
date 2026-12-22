@@ -314,6 +314,27 @@ function placeholder(image: number): Item {
   return new placeholderClass(image)
 }
 
+/**
+ * Whether a slot of the given item takes a tap in the given mode: upstream's
+ * condition inside `ItemButton.item`, lifted out so a test can ask it
+ * without building the slot's textures.
+ */
+export function selectable(mode: WndBagMode, item: Item, hero: Hero): boolean {
+  return (
+    (mode === 'QUICKSLOT' && item.defaultAction !== '') ||
+    (mode === 'FOR_SALE' && item.price() > 0 && (!item.isEquipped(hero) || !item.cursed)) ||
+    (mode === 'UPGRADEABLE' && item.isUpgradable()) ||
+    (mode === 'UNIDENTIFED' && !item.isIdentified()) ||
+    (mode === 'WEAPON' && (item instanceof late.MeleeWeapon || item instanceof late.Boomerang)) ||
+    (mode === 'ARMOR' && item instanceof late.Armor) ||
+    (mode === 'ENCHANTABLE' &&
+      (item instanceof late.MeleeWeapon || item instanceof late.Boomerang || item instanceof late.Armor)) ||
+    (mode === 'WAND' && item instanceof late.Wand) ||
+    (mode === 'SEED' && item instanceof late.PlantSeed) ||
+    mode === 'ALL'
+  )
+}
+
 type ItemButtonType = new (wnd: WndBag, item: Item | null) => ItemSlot
 
 let itemButtonClass: ItemButtonType | null = null
@@ -414,18 +435,7 @@ function itemButton(wnd: WndBag, item: Item | null): ItemSlot {
         if (item.getName() === '') {
           this.enable(false)
         } else {
-          const mode = this.wnd.mode
-          this.enable(
-            (mode === 'QUICKSLOT' && item.defaultAction !== '') ||
-              (mode === 'FOR_SALE' && item.price() > 0 && (!item.isEquipped(hero) || !item.cursed)) ||
-              (mode === 'UPGRADEABLE' && item.isUpgradable()) ||
-              (mode === 'UNIDENTIFED' && !item.isIdentified()) ||
-              // Upstream also accepts a Boomerang, and Wand and Seed modes; those are not ported.
-              (mode === 'WEAPON' && item instanceof late.MeleeWeapon) ||
-              (mode === 'ARMOR' && item instanceof late.Armor) ||
-              (mode === 'ENCHANTABLE' && (item instanceof late.MeleeWeapon || item instanceof late.Armor)) ||
-              mode === 'ALL',
-          )
+          this.enable(selectable(this.wnd.mode, item, hero))
         }
       } else {
         this.bg.setColor(NORMAL_COLOR)

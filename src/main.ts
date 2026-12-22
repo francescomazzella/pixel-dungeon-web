@@ -165,6 +165,12 @@ function newLevel(depth: number): void {
     return
   }
 
+  // As the stairs do (InterlevelScene.descend): bring every clock back to
+  // zero first. Actor.clear restarts the world at zero but the hero keeps his
+  // own time, so without this each jump left him further behind, and the
+  // monsters took that many free turns before he could move.
+  Actor.fixTime()
+
   // A demo jump starts the dungeon over from this floor: forget the floors
   // saved so far, so the stairs build fresh ones instead of loading old ones.
   Dungeon.deleteGame(Dungeon.hero.heroClass, true)

@@ -258,6 +258,16 @@ trap at all; a monster on a plate now sets it off. The summoning trap's
 placeholder mob keeps its cells until the next `Actor.process` rebuilds the
 occupancy map, which is upstream's behaviour too.
 
+Checked in the browser: a well of awareness and one of health drunk from (the
+log line, the buff, full health, the dry well), and a laboratory found,
+unlocked with its own key, and three seeds thrown in one by one through the
+seed pouch, the third brewing a potion beside the pot; the pot's liquid also
+survived a save and reload. That check found **`WndBag` had never ported its
+SEED and WAND modes**, nor the boomerang counting as a weapon: the pot's
+picker showed the seeds but ignored taps on them, and the magic missile's
+disenchant greyed out every wand. The slot's condition is now a module
+function, `selectable`, so a test can ask it without building textures.
+
 The huntress's blades are thrown, and land, after her turn is paid for. With
 no scene to fly through they would land at once instead -- each emptying the
 target map and ending her turn again -- so headlessly their landings wait
@@ -1811,6 +1821,12 @@ nothing to do with the missing feature.
   of seconds of transforms that look exactly like a hung game. Use the `PD`
   handle instead. (A page mid-HMR-reload, or one whose source has a transient
   syntax error, hangs console imports the same way.)
+- **`PD.newLevel` from the console needs `Game.switchScene(GameScene)` after
+  it**, as the R key does. Without it the old scene stays up over the new
+  floor, its monsters have no sprites, and the first one to attack waits
+  forever for an animation. The demo jump also calls `Actor.fixTime` now, as
+  the stairs do; before, every jump left the hero's clock further ahead of the
+  restarted world, and the monsters took that many free turns first.
 - **The turn loop only advances when the hero acts.** `Actor.process` stops at
   the hero the moment it has no action queued, so mobs appear frozen — including
   when a test taps the hero's own cell, which is a no-op until `Hero.search` is

@@ -36,6 +36,7 @@ import type { HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
 import { GameLog } from '@/pixeldungeon/ui/GameLog'
 import { StartScene } from './StartScene'
 import { WndError } from '@/pixeldungeon/windows/WndError'
+import { ID_SEWERS } from '@/pixeldungeon/windows/WndStory'
 import { GameScene } from './GameScene'
 import { PixelScene } from './PixelScene'
 
@@ -237,7 +238,7 @@ export class InterlevelScene extends PixelScene {
     if (Dungeon.hero === null) {
       Dungeon.init()
       if (InterlevelScene.noStory) {
-        Dungeon.chapters.add(0) // WndStory.ID_SEWERS; WndStory is not ported
+        Dungeon.chapters.add(ID_SEWERS)
         InterlevelScene.noStory = false
       }
       GameLog.wipe()

@@ -18,6 +18,7 @@
  */
 
 import { registerClass } from '@/java/registry'
+import { bindLate } from '@/pixeldungeon/late'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -108,3 +109,4 @@ export class Boomerang extends MissileWeapon {
 }
 
 registerClass('com.watabou.pixeldungeon.items.weapon.missiles.Boomerang', Boomerang)
+bindLate('Boomerang', Boomerang)
