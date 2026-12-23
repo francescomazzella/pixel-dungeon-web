@@ -18,7 +18,6 @@
 import type { MissileWeapon } from '@/pixeldungeon/items/weapon/missiles/MissileWeapon'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
 import { idiv, toInt, type Type } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
@@ -622,10 +621,23 @@ export class Hero extends Char {
       if (heap !== null) {
         const item = heap.pickUp()
         if (item.doPickUp(this)) {
-          // Upstream announces an identified Scroll of Upgrade or Potion of
-          // Strength in the highlight colour; those items are not ported yet.
-          skipped('Hero.actPickUp important-item highlight')
-          GLog.i(Hero.TXT_YOU_NOW_HAVE, item.getName())
+          // A dewdrop goes unannounced. A known scroll of upgrade or
+          // enchantment, or potion of strength or might, is announced in the
+          // highlight colour. All come through `late`: the items import Hero.
+          if (item instanceof late.Dewdrop) {
+            // Do nothing
+          } else {
+            const important =
+              ((item instanceof late.ScrollOfUpgrade || item instanceof late.ScrollOfEnchantment) &&
+                item.isKnown()) ||
+              ((item instanceof late.PotionOfStrength || item instanceof late.PotionOfMight) &&
+                item.isKnown())
+            if (important) {
+              GLog.p(Hero.TXT_YOU_NOW_HAVE, item.getName())
+            } else {
+              GLog.i(Hero.TXT_YOU_NOW_HAVE, item.getName())
+            }
+          }
 
           if (!heap.isEmpty()) {
             GLog.i(Hero.TXT_SOMETHING_ELSE)

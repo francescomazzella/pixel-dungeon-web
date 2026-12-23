@@ -17,7 +17,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { FileNotFoundError } from '@/java/files'
 import type { BitmapText } from '@/watabou/noosa/BitmapText'
 import { Camera } from '@/watabou/noosa/Camera'
@@ -219,17 +218,9 @@ export class InterlevelScene extends PixelScene {
     }
   }
 
-  /**
-   * Upstream leaves for StartScene, which is not ported. The level the hero was
-   * leaving was saved first, so put him back on it instead.
-   */
+  /** After the error window: back to the hero picker, as upstream. */
   private static backToSafety(): void {
-    skipped('InterlevelScene error exits to StartScene (not ported); reloading the last floor')
-    const hero = Dungeon.hero as Hero
-    const level = Dungeon.loadLevel(hero.heroClass)
-    Dungeon.switchLevel(level, hero.pos)
-    InterlevelScene.mode = 'NONE'
-    Game.switchScene(GameScene)
+    Game.switchScene(StartScene)
   }
 
   private descend(): void {

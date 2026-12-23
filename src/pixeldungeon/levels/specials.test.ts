@@ -502,9 +502,20 @@ describe('AltarPainter', () => {
   })
 
   it('plants tall grass instead of the chasm on the floor above a boss', () => {
+    // A chasm there would drop the hero into the boss's lair. As above, the
+    // smallest rooms are all embers, so ask what every cell is.
     const [level, room] = withRoom('ALTAR', 4)
-    expect(interior(room).some((cell) => (Terrain.flags[level.map[cell]] & Terrain.PIT) !== 0)).toBe(false)
-    expect(interior(room).some((cell) => level.map[cell] === Terrain.HIGH_GRASS)).toBe(true)
+    for (const cell of interior(room)) {
+      const tile = level.map[cell]
+      expect((Terrain.flags[tile] & Terrain.PIT) !== 0).toBe(false)
+      expect([
+        Terrain.EMBERS,
+        Terrain.PEDESTAL,
+        Terrain.EMPTY_SP,
+        Terrain.HIGH_GRASS,
+        Terrain.GRASS,
+      ]).toContain(tile)
+    }
   })
 })
 

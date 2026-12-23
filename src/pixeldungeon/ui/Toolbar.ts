@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { late } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { Game } from '@/watabou/noosa/Game'
 import { Image } from '@/watabou/noosa/Image'
 import { Button } from '@/watabou/noosa/ui/Button'
@@ -392,3 +392,5 @@ class PickedUpItem extends ItemSprite {
     }
   }
 }
+
+bindLate('Toolbar', Toolbar)

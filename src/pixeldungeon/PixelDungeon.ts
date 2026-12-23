@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import type { NoArgType } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
+import { Bundle } from '@/watabou/utils/Bundle'
 import { Game } from '@/watabou/noosa/Game'
 import { late } from '@/pixeldungeon/late'
 import { Music } from '@/watabou/noosa/audio/Music'
@@ -26,18 +26,96 @@ import { Assets } from './Assets'
 import { Preferences } from './Preferences'
 
 /**
- * PARTIAL PORT — vertical slice.
- *
  * The game's `Game` subclass. The preference accessors are ported in full, since
- * the scenes read them. Upstream always starts on TitleScene and registers
- * Bundle aliases for classes renamed across versions; both wait on packages not
- * ported yet, so the first scene is passed in for now.
+ * the scenes read them. It also registers the Bundle aliases for classes
+ * renamed across versions. The first scene is passed in (main.ts passes
+ * TitleScene, as upstream starts on).
  */
+/**
+ * Upstream's `Bundle.addAlias` calls, by registered name: the old name a save
+ * may carry, mapped to the class that now answers to it.
+ */
+export const ALIASES: readonly (readonly [string, string])[] = [
+  [
+    'com.watabou.pixeldungeon.items.scrolls.ScrollOfUpgrade',
+    'com.watabou.pixeldungeon.items.scrolls.ScrollOfEnhancement',
+  ],
+  ['com.watabou.pixeldungeon.actors.blobs.WaterOfHealth', 'com.watabou.pixeldungeon.actors.blobs.Light'],
+  [
+    'com.watabou.pixeldungeon.items.rings.RingOfMending',
+    'com.watabou.pixeldungeon.items.rings.RingOfRejuvenation',
+  ],
+  [
+    'com.watabou.pixeldungeon.items.wands.WandOfReach',
+    'com.watabou.pixeldungeon.items.wands.WandOfTelekenesis',
+  ],
+  ['com.watabou.pixeldungeon.actors.blobs.Foliage', 'com.watabou.pixeldungeon.actors.blobs.Blooming'],
+  ['com.watabou.pixeldungeon.actors.buffs.Shadows', 'com.watabou.pixeldungeon.actors.buffs.Rejuvenation'],
+  [
+    'com.watabou.pixeldungeon.items.scrolls.ScrollOfPsionicBlast',
+    'com.watabou.pixeldungeon.items.scrolls.ScrollOfNuclearBlast',
+  ],
+  ['com.watabou.pixeldungeon.actors.hero.Hero', 'com.watabou.pixeldungeon.actors.Hero'],
+  ['com.watabou.pixeldungeon.actors.mobs.npcs.Shopkeeper', 'com.watabou.pixeldungeon.actors.mobs.Shopkeeper'],
+  ['com.watabou.pixeldungeon.items.quest.DriedRose', 'com.watabou.pixeldungeon.items.DriedRose'],
+  [
+    'com.watabou.pixeldungeon.actors.mobs.npcs.MirrorImage',
+    'com.watabou.pixeldungeon.items.scrolls.ScrollOfMirrorImage$MirrorImage',
+  ],
+  [
+    'com.watabou.pixeldungeon.items.rings.RingOfElements',
+    'com.watabou.pixeldungeon.items.rings.RingOfCleansing',
+  ],
+  [
+    'com.watabou.pixeldungeon.items.rings.RingOfElements',
+    'com.watabou.pixeldungeon.items.rings.RingOfResistance',
+  ],
+  [
+    'com.watabou.pixeldungeon.items.weapon.missiles.Boomerang',
+    'com.watabou.pixeldungeon.items.weapon.missiles.RangersBoomerang',
+  ],
+  ['com.watabou.pixeldungeon.items.rings.RingOfPower', 'com.watabou.pixeldungeon.items.rings.RingOfEnergy'],
+  ['com.watabou.pixeldungeon.plants.Dreamweed', 'com.watabou.pixeldungeon.plants.Blindweed'],
+  ['com.watabou.pixeldungeon.plants.Dreamweed$Seed', 'com.watabou.pixeldungeon.plants.Blindweed$Seed'],
+  [
+    'com.watabou.pixeldungeon.items.weapon.enchantments.Shock',
+    'com.watabou.pixeldungeon.items.weapon.enchantments.Piercing',
+  ],
+  [
+    'com.watabou.pixeldungeon.items.weapon.enchantments.Shock',
+    'com.watabou.pixeldungeon.items.weapon.enchantments.Swing',
+  ],
+  [
+    'com.watabou.pixeldungeon.items.scrolls.ScrollOfEnchantment',
+    'com.watabou.pixeldungeon.items.scrolls.ScrollOfWeaponUpgrade',
+  ],
+  ['com.watabou.pixeldungeon.items.scrolls.ScrollOfEnchantment', 'com.watabou.pixeldungeon.items.Stylus'],
+  [
+    'com.watabou.pixeldungeon.actors.mobs.FetidRat',
+    'com.watabou.pixeldungeon.actors.mobs.npcs.Ghost$FetidRat',
+  ],
+  [
+    'com.watabou.pixeldungeon.plants.Rotberry',
+    'com.watabou.pixeldungeon.actors.mobs.npcs.Wandmaker$Rotberry',
+  ],
+  [
+    'com.watabou.pixeldungeon.plants.Rotberry$Seed',
+    'com.watabou.pixeldungeon.actors.mobs.npcs.Wandmaker$Rotberry$Seed',
+  ],
+  [
+    'com.watabou.pixeldungeon.items.wands.WandOfReach',
+    'com.watabou.pixeldungeon.items.wands.WandOfTelekinesis',
+  ],
+]
+
 export class PixelDungeon extends Game {
   constructor(sceneClass: NoArgType<Scene>) {
     super(sceneClass)
 
-    skipped('PixelDungeon Bundle aliases for renamed classes')
+    // Saves from older versions name classes since renamed or moved.
+    for (const [className, alias] of ALIASES) {
+      Bundle.addAliasFor(className, alias)
+    }
   }
 
   /** Upstream `onCreate`: apply the audio preferences once the game exists. */
@@ -125,7 +203,9 @@ export class PixelDungeon extends Game {
 
   public static setScaleUp(value: boolean): void {
     Preferences.INSTANCE.putBoolean(Preferences.KEY_SCALE_UP, value)
-    skipped('PixelDungeon.setScaleUp switch to TitleScene')
+    // Rebuilt from the title, at the new scale. The scenes import this class,
+    // so they come through `late`.
+    Game.switchScene(late.TitleScene)
   }
 
   public static scaleUp(): boolean {
@@ -158,10 +238,10 @@ export class PixelDungeon extends Game {
     return Preferences.INSTANCE.getBoolean(Preferences.KEY_SOUND_FX, true)
   }
 
-  /** Upstream also pushes the change into a live GameScene. */
+  /** Also lights a game in progress at once: GameScene.scene is set only while it is showing. */
   public static setBrightness(value: boolean): void {
     Preferences.INSTANCE.putBoolean(Preferences.KEY_BRIGHTNESS, value)
-    skipped('PixelDungeon.setBrightness live GameScene update')
+    late.GameScene.scene?.brightness(value)
   }
 
   public static brightness(): boolean {

@@ -321,6 +321,19 @@ window, the catalogue (both tabs, and a known potion's description), the
 journal listing a well, and the walk out with the Amulet to the sunrise and
 back to the title.
 
+**The last soft stubs (2026-12-23).** Upstream's 25 Bundle aliases (old saves'
+class names, registered by name in PixelDungeon's constructor); the scale-up
+setting rebuilding from the title; the brightness setting lighting a game in
+progress; the second quickslot saved only while shown (both its saves had
+ignored the toggle); picking up a known scroll of upgrade or enchantment, or
+potion of strength or might, announced in the highlight colour, and a dewdrop
+not announced at all (the port had announced it); and the scene-switch error
+returning to the hero picker, as upstream, instead of reloading the floor.
+What remains of `skipped` is six deliberate guards (a category, painter, trap
+module or spawn entry that is missing falls back with a warning) and the
+Android-only immersive mode. Every one of upstream's 505 source files has its
+port.
+
 Checked in the browser: a well of awareness and one of health drunk from (the
 log line, the buff, full health, the dry well), and a laboratory found,
 unlocked with its own key, and three seeds thrown in one by one through the

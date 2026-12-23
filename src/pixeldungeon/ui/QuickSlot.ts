@@ -18,7 +18,6 @@
  */
 
 import type { NoArgType } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { forName, nameOfClass } from '@/java/registry'
 import { Image } from '@/watabou/noosa/Image'
 import { Button } from '@/watabou/noosa/ui/Button'
@@ -29,7 +28,7 @@ import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Item } from '@/pixeldungeon/items/Item'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
@@ -270,8 +269,13 @@ export class QuickSlot extends Button {
       bundle.put(QuickSlot.QUICKSLOT1, nameOfClass(primary) ?? '')
     }
     const secondary = QuickSlot.secondaryValue
-    if (typeof secondary === 'function' && stuff.getItem(secondary) !== null) {
-      skipped('QuickSlot.save second quickslot check (Toolbar.secondQuickslot)')
+    // Only while the second slot is shown. Toolbar comes through `late`: it
+    // imports this class.
+    if (
+      typeof secondary === 'function' &&
+      stuff.getItem(secondary) !== null &&
+      late.Toolbar.secondQuickslot()
+    ) {
       bundle.put(QuickSlot.QUICKSLOT2, nameOfClass(secondary) ?? '')
     }
   }
@@ -281,7 +285,7 @@ export class QuickSlot extends Button {
     if (item === QuickSlot.primaryValue) {
       bundle.put(QuickSlot.QUICKSLOT1, true)
     }
-    if (item === QuickSlot.secondaryValue) {
+    if (item === QuickSlot.secondaryValue && late.Toolbar.secondQuickslot()) {
       bundle.put(QuickSlot.QUICKSLOT2, true)
     }
   }
