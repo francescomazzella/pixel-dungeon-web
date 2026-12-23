@@ -571,11 +571,9 @@ export class Hero extends Char {
         } else {
           Dungeon.win(ResultDescriptions.WIN)
           Dungeon.deleteGame(this.heroClass, true)
-          // Upstream walks out into SurfaceScene, a sunrise over the fields,
-          // which is not ported. The win is recorded either way; only the
-          // celebration is missing, so the rankings stand in for it.
-          skipped('Hero.actAscend SurfaceScene (the sunrise)')
-          Game.switchScene(late.RankingsScene)
+          // Out under the open sky. The scene comes through `late`: it is a
+          // scene, and the scenes import Hero.
+          Game.switchScene(late.SurfaceScene)
         }
       } else {
         this.curAction = null

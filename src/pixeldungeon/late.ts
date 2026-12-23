@@ -74,6 +74,7 @@ import type { FrozenCarpaccio } from './items/food/FrozenCarpaccio'
 import type { MysteryMeat } from './items/food/MysteryMeat'
 import type { Amok } from './actors/buffs/Amok'
 import type { Awareness } from './actors/buffs/Awareness'
+import type { SurfaceScene } from './scenes/SurfaceScene'
 import type { WndOptions } from './windows/WndOptions'
 import type { WndMessage } from './windows/WndMessage'
 import type { DeadEndLevel } from './levels/DeadEndLevel'
@@ -343,6 +344,7 @@ interface LateBound {
    */
   MindVision: typeof MindVision
   Awareness: typeof Awareness
+  SurfaceScene: typeof SurfaceScene
   WndOptions: typeof WndOptions
   WndMessage: typeof WndMessage
   DeadEndLevel: typeof DeadEndLevel
@@ -808,6 +810,9 @@ export const late: LateBound = {
   },
   get Keyring() {
     return need('Keyring')
+  },
+  get SurfaceScene() {
+    return need('SurfaceScene')
   },
   get WndOptions() {
     return need('WndOptions')

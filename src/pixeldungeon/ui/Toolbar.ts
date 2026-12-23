@@ -18,7 +18,6 @@
  */
 
 import { late } from '@/pixeldungeon/late'
-import { skipped } from '@/java/notPorted'
 import { Game } from '@/watabou/noosa/Game'
 import { Image } from '@/watabou/noosa/Image'
 import { Button } from '@/watabou/noosa/ui/Button'
@@ -38,6 +37,7 @@ import { QuickSlot } from './QuickSlot'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import { WndBag } from '@/pixeldungeon/windows/WndBag'
 import { WndHero } from '@/pixeldungeon/windows/WndHero'
+import { WndCatalogus } from '@/pixeldungeon/windows/WndCatalogus'
 import { WndInfoCell } from '@/pixeldungeon/windows/WndInfoCell'
 import { WndInfoItem } from '@/pixeldungeon/windows/WndInfoItem'
 import { WndInfoMob } from '@/pixeldungeon/windows/WndInfoMob'
@@ -294,7 +294,7 @@ class InventoryTool extends Tool {
   }
 
   protected override onLongClick(): boolean {
-    skipped('Toolbar inventory long-press opens WndCatalogus')
+    GameScene.show(new WndCatalogus())
     return true
   }
 

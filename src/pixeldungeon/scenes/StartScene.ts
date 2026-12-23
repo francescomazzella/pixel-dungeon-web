@@ -17,7 +17,6 @@
  */
 import { idiv, toInt } from '@/java/lang'
 
-import { skipped } from '@/java/notPorted'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { BitmapText } from '@/watabou/noosa/BitmapText'
 import { Camera } from '@/watabou/noosa/Camera'
@@ -41,6 +40,7 @@ import { ExitButton } from '@/pixeldungeon/ui/ExitButton'
 import { Icons } from '@/pixeldungeon/ui/Icons'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { WndMessage } from '@/pixeldungeon/windows/WndMessage'
+import { WndClass } from '@/pixeldungeon/windows/WndClass'
 import { WndChallenges } from '@/pixeldungeon/windows/WndChallenges'
 import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
 import { Utils } from '@/pixeldungeon/utils/Utils'
@@ -74,10 +74,8 @@ const HEIGHT_L = 124
 
 /**
  * The class picker: four shields, a New Game button, and a Load Game button
- * when that class has a run going.
- *
- * Not ported: WndClass (tapping the class you already have selected), the
- * challenge window, and the intro scene a first run shows before descending.
+ * when that class has a run going. Tapping the chosen class again describes
+ * it (WndClass).
  */
 export class StartScene extends PixelScene {
   // Static, like upstream: the scene is rebuilt whenever badges finish loading.
@@ -234,8 +232,7 @@ export class StartScene extends PixelScene {
 
   private updateClass(cl: HeroClass): void {
     if (StartScene.curClass === cl) {
-      // Upstream opens WndClass here, which shows the class's perks.
-      skipped('StartScene.updateClass (needs WndClass)')
+      this.add(new WndClass(cl))
       return
     }
 

@@ -18,7 +18,6 @@
  */
 
 import { toInt } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import type { RectF } from '@/java/RectF'
 import type { SmartTexture } from '@/watabou/gltextures/SmartTexture'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
@@ -35,14 +34,14 @@ import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { Window } from '@/pixeldungeon/ui/Window'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { LabeledTab, WndTabbed } from './WndTabbed'
+import { WndCatalogus } from './WndCatalogus'
+import { WndJournal } from './WndJournal'
 
 /**
  * The hero's stats and active buffs, in two tabs. Opened from the avatar, or by
  * examining the hero's own cell.
- *
- * PARTIAL PORT — vertical slice: the Catalogus and Journal buttons need those
- * windows.
  */
 export class WndHero extends WndTabbed {
   private static readonly TXT_STATS = 'Stats'
@@ -111,7 +110,7 @@ class StatsTab extends Group {
 
   private pos = 0
 
-  constructor(_wnd: WndHero) {
+  constructor(wnd: WndHero) {
     super()
 
     const hero = Dungeon.hero as Hero
@@ -126,7 +125,8 @@ class StatsTab extends Group {
 
     const btnCatalogus = new (class extends RedButton {
       protected override onClick(): void {
-        skipped('WndHero Catalogus button (needs WndCatalogus)')
+        wnd.hide()
+        GameScene.show(new WndCatalogus())
       }
     })(StatsTab.TXT_CATALOGUS)
     btnCatalogus.setRect(
@@ -139,7 +139,8 @@ class StatsTab extends Group {
 
     const btnJournal = new (class extends RedButton {
       protected override onClick(): void {
-        skipped('WndHero Journal button (needs WndJournal)')
+        wnd.hide()
+        GameScene.show(new WndJournal())
       }
     })(StatsTab.TXT_JOURNAL)
     btnJournal.setRect(
@@ -152,7 +153,6 @@ class StatsTab extends Group {
 
     this.pos = btnCatalogus.bottom() + StatsTab.GAP
 
-    // Upstream shows STR(), which the Weakness buff lowers; that buff is not ported.
     this.statSlot(WndHero.TXT_STR, hero.getSTR())
     this.statSlot(WndHero.TXT_HEALTH, hero.HP + '/' + hero.HT)
     this.statSlot(WndHero.TXT_EXP, hero.exp + '/' + hero.maxExp())

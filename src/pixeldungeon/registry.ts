@@ -260,6 +260,7 @@ import './items/quest/RatSkull'
 import './items/armor/glyphs/GlyphKinds'
 import './items/Amulet'
 import './scenes/AmuletScene'
+import './scenes/SurfaceScene'
 import './items/Torch'
 import './items/ArmorKit'
 

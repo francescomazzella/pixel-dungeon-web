@@ -110,9 +110,9 @@ of them.
 | `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification, BannerSprites, BadgeBanner                          |
 | `effects/particles`         |    19 | 1,334 |   ●    | all 19                                                                                                                              |
 | `sprites`                   |    54 | 4,154 |   ●    | all 54                                                                                                                              |
-| `scenes`                    |    12 | 3,255 |   ◐    | PixelScene, CellSelector, InterlevelScene (resurrect included), GameScene, TitleScene, StartScene, RankingsScene, BadgesScene       |
+| `scenes`                    |    12 | 3,255 |   ●    | all 12, the sunrise (SurfaceScene) included                                                                                         |
 | `ui`                        |    29 | 3,628 |   ●    | all 29                                                                                                                              |
-| `windows`                   |    30 | 4,107 |   ◐    | all but WndJournal, WndCatalogus and WndClass                                                                                       |
+| `windows`                   |    30 | 4,107 |   ●    | all 30                                                                                                                              |
 
 ### Done so far
 
@@ -308,6 +308,18 @@ level were unported; past 25 the bestiary sends evil eyes, as upstream),
 missing without a stub. Checked in the browser: the examine prompt, a sign's
 tip, the sungrass window, the bleeding avatar and the star burst, an item
 spinning away into a chasm, and the jump window, then the fall to depth 4.
+
+**The last windows and the sunrise (2026-12-23).** `WndJournal` and
+`WndCatalogus` (from the hero window, and the catalogue from a long press on
+the pack), `WndClass` with `HeroClasses.perks` (tapping the chosen class on
+the hero picker), and `SurfaceScene`: climbing out of depth 1 with the Amulet
+now ends under the open sky -- a gradient sky, drifting clouds, swaying
+grass, the hero's portrait and a pet that jumps when the sky is tapped --
+instead of on the rankings. Upstream's grass patch declares its own `angle`,
+hiding Visual's; it is `swayAngle` here. Checked in the browser: the class
+window, the catalogue (both tabs, and a known potion's description), the
+journal listing a well, and the walk out with the Amulet to the sunrise and
+back to the title.
 
 Checked in the browser: a well of awareness and one of health drunk from (the
 log line, the buff, full health, the dry well), and a laboratory found,

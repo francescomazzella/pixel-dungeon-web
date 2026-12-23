@@ -108,6 +108,8 @@ const PRELOAD = [
   Assets.BANNERS,
   Assets.DASHBOARD,
   Assets.AVATARS,
+  Assets.SURFACE,
+  Assets.PET,
   // The badge sheet and the padlock that stands in for one not yet earned.
   Assets.BADGES,
   Assets.LOCKED,

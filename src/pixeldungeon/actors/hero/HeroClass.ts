@@ -170,6 +170,53 @@ export class HeroClasses {
     }
   }
 
+  public static readonly WAR_PERKS: readonly string[] = [
+    'Warriors start with 11 points of Strength.',
+    'Warriors start with a unique short sword. This sword can be later "reforged" to upgrade another melee weapon.',
+    'Warriors are less proficient with missile weapons.',
+    'Any piece of food restores some health when eaten.',
+    'Potions of Strength are identified from the beginning.',
+  ]
+
+  public static readonly MAG_PERKS: readonly string[] = [
+    'Mages start with a unique Wand of Magic Missile. This wand can be later "disenchanted" to upgrade another wand.',
+    'Mages recharge their wands faster.',
+    'When eaten, any piece of food restores 1 charge for all wands in the inventory.',
+    'Mages can use wands as a melee weapon.',
+    'Scrolls of Identify are identified from the beginning.',
+  ]
+
+  public static readonly ROG_PERKS: readonly string[] = [
+    'Rogues start with a Ring of Shadows+1.',
+    'Rogues identify a type of a ring on equipping it.',
+    'Rogues are proficient with light armor, dodging better while wearing one.',
+    'Rogues are proficient in detecting hidden doors and traps.',
+    'Rogues can go without food longer.',
+    'Scrolls of Magic Mapping are identified from the beginning.',
+  ]
+
+  public static readonly HUN_PERKS: readonly string[] = [
+    'Huntresses start with 15 points of Health.',
+    'Huntresses start with a unique upgradeable boomerang.',
+    'Huntresses are proficient with missile weapons and get a damage bonus for excessive strength when using them.',
+    'Huntresses gain more health from dewdrops.',
+    'Huntresses sense neighbouring monsters even if they are hidden behind obstacles.',
+  ]
+
+  /** What the class-description window lists. */
+  public static perks(cl: HeroClass): readonly string[] {
+    switch (cl) {
+      case 'WARRIOR':
+        return HeroClasses.WAR_PERKS
+      case 'MAGE':
+        return HeroClasses.MAG_PERKS
+      case 'ROGUE':
+        return HeroClasses.ROG_PERKS
+      case 'HUNTRESS':
+        return HeroClasses.HUN_PERKS
+    }
+  }
+
   public static spritesheet(cl: HeroClass): string {
     switch (cl) {
       case 'WARRIOR':
