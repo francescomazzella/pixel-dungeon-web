@@ -50,7 +50,14 @@ import { Belongings } from './Belongings'
 import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
 import { Barkskin } from '@/pixeldungeon/actors/buffs/Barkskin'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
+import { Bleeding } from '@/pixeldungeon/actors/buffs/Bleeding'
 import { Blindness } from '@/pixeldungeon/actors/buffs/Blindness'
+import { Charm } from '@/pixeldungeon/actors/buffs/Charm'
+import { Cripple } from '@/pixeldungeon/actors/buffs/Cripple'
+import { Fury } from '@/pixeldungeon/actors/buffs/Fury'
+import { Light } from '@/pixeldungeon/actors/buffs/Light'
+import { Vertigo } from '@/pixeldungeon/actors/buffs/Vertigo'
+import { Weakness } from '@/pixeldungeon/actors/buffs/Weakness'
 import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
 import { GasesImmunity } from '@/pixeldungeon/actors/buffs/GasesImmunity'
 import { Hunger } from '@/pixeldungeon/actors/buffs/Hunger'
@@ -92,11 +99,6 @@ import { registerClass } from '@/java/registry'
  * The hero is driven by `curAction`: a tap sets it via `handle`, and each turn
  * `act` advances it — one step of a walk, say — until it finishes and the hero
  * becomes `ready` for input again.
- *
- * PARTIAL PORT — vertical slice. Ported: the action loop, walking (including to
- * the stairs), path-finding, doors and grass underfoot. Not ported: combat,
- * items and inventory, levelling, searching, resting, and the level change at
- * the stairs.
  *
  * Name collisions, per PORTING.md: upstream's `ready` field and `ready()` method
  * become `ready` / `becomeReady()`, and the `attackSkill`/`defenseSkill` fields
@@ -355,8 +357,7 @@ export class Hero extends Char {
   public override add(buff: Buff): void {
     super.add(buff)
 
-    // Upstream's chain, in its order. Weakness, Fury, Charm, Cripple,
-    // Bleeding, Vertigo and Light are not ported.
+    // Upstream's chain, in its order.
     if (this.sprite !== null) {
       if (buff instanceof Burning) {
         GLog.w('You catch fire!')
@@ -371,8 +372,24 @@ export class Hero extends Char {
         GLog.w('Caustic ooze eats your flesh. Wash away it!')
       } else if (buff instanceof Roots) {
         GLog.w("You can't move!")
+      } else if (buff instanceof Weakness) {
+        GLog.w('You feel weakened!')
       } else if (buff instanceof Blindness) {
         GLog.w('You are blinded!')
+      } else if (buff instanceof Fury) {
+        GLog.w('You become furious!')
+        this.sprite.showStatus(CharSprite.POSITIVE, 'furious')
+      } else if (buff instanceof Charm) {
+        GLog.w('You are charmed!')
+      } else if (buff instanceof Cripple) {
+        GLog.w('You are crippled!')
+      } else if (buff instanceof Bleeding) {
+        GLog.w('You are bleeding!')
+      } else if (buff instanceof Vertigo) {
+        GLog.w('Everything is spinning around you!')
+        this.interrupt()
+      } else if (buff instanceof Light) {
+        this.sprite.add('ILLUMINATED')
       }
     }
 
@@ -661,7 +678,7 @@ export class Hero extends Char {
   }
 
   public attackDelay(): number {
-    // Upstream prefers a readied missile weapon; those are not ported.
+    // A missile in flight counts, rather than the weapon in hand.
     const wep = this.rangedWeapon ?? this.belongings.weapon
     return wep !== null ? wep.speedFactor(this) : 1
   }

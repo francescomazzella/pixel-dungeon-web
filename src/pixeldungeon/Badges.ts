@@ -135,11 +135,9 @@ function isBadge(name: string): name is Badge {
 }
 
 /**
- * PARTIAL PORT — the badge list and its persistence: the run's local badges
- * travel in the game save, the global ones in `badges.dat`. The `validate*`
- * family, which decides when a badge is earned, needs rings, wands, bags and
- * the later bosses, and is not ported yet; `displayBadge` is, but nothing
- * calls it until they are.
+ * The badge list, its persistence and the `validate*` family that decides
+ * when a badge is earned: the run's local badges travel in the game save, the
+ * global ones in `badges.dat`.
  */
 export class Badges {
   private constructor() {}

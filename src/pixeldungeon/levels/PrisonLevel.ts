@@ -36,8 +36,6 @@ import { Terrain } from './Terrain'
  * Depths 6-9. An abandoned underground prison: blood on the flagstones,
  * torches in the walls, and no tunnels -- every corridor here is a corridor
  * someone was marched down.
- *
- * PARTIAL PORT — the Wandmaker quest is not ported.
  */
 export class PrisonLevel extends RegularLevel {
   constructor() {

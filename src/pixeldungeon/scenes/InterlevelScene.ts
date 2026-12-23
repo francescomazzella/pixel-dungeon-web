@@ -51,9 +51,6 @@ type Phase = 'FADE_IN' | 'STATIC' | 'FADE_OUT'
  * Upstream does that work on a background thread while the message fades in.
  * There are no threads here; it runs on the scene's first update instead, and
  * the phases carry on exactly as they would once the thread had finished.
- *
- * PARTIAL PORT: descending, ascending and falling. Continuing a saved game,
- * resurrecting and returning need the game save, the ankh and the quests.
  */
 export class InterlevelScene extends PixelScene {
   private static readonly TIME_TO_FADE = 0.3

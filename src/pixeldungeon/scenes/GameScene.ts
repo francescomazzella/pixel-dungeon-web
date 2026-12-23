@@ -78,11 +78,9 @@ import { PixelScene } from './PixelScene'
 /**
  * The dungeon itself.
  *
- * PARTIAL PORT — vertical slice, render only. Ported: the layer stack (water,
- * terrain, fog), camera zoom, brightness and fog refresh. Not ported: every
- * sprite (hero, mobs, heaps, plants, gases), the HUD (status pane, toolbar,
- * log, attack and busy indicators), cell selection. The arrival sequence is
- * ported for descending, ascending and falling.
+ * The layer stack (water, terrain, heaps, plants, mobs, gases, effects, fog),
+ * the HUD, the cell selector and its prompt, the windows, and the arrival on a
+ * floor by each of the ways in.
  */
 export class GameScene extends PixelScene {
   private static readonly TXT_WELCOME = 'Welcome to the level %d of Pixel Dungeon!'
@@ -309,8 +307,9 @@ export class GameScene extends PixelScene {
         const pos = Dungeon.level.randomRespawnCell()
         if (item instanceof late.Potion) {
           item.shatter(pos)
+        } else if (item instanceof late.PlantSeed) {
+          Dungeon.level.plant(item, pos)
         } else {
-          // Upstream plants a fallen Plant.Seed; plants are not ported, so none can fall.
           Dungeon.level.drop(item, pos)
         }
       }

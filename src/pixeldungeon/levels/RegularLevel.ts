@@ -35,9 +35,6 @@ import { Terrain } from './Terrain'
  * A level built from rooms: recursively split the map into rectangles, connect
  * them into a graph with a guaranteed entrance-to-exit path, assign room types,
  * then paint everything, pour water and grass, and scatter traps.
- *
- * PARTIAL PORT — vertical slice. Generation is ported in full; populating the
- * level with mobs and items is not (both need packages still to come).
  */
 export abstract class RegularLevel extends Level {
   protected rooms = new Set<Room>()

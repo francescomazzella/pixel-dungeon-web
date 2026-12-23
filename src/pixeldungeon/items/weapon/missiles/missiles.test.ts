@@ -50,7 +50,24 @@ import { MissileWeapon } from './MissileWeapon'
 import { Shuriken } from './Shuriken'
 import { Tamahawk } from './Tamahawk'
 
+/**
+ * A fresh floor, rerolled until the hero is not boxed in: the entrance can sit
+ * in a corner with no clear line of throw, which the tests here all need.
+ */
 function newGame(): Hero {
+  for (let i = 0; i < 50; i++) {
+    const hero = buildGame()
+    try {
+      lineFromHero(hero, 3)
+      return hero
+    } catch {
+      // boxed in: roll another floor
+    }
+  }
+  throw new Error('no floor with a clear line from the entrance')
+}
+
+function buildGame(): Hero {
   Actor.clear()
   Dungeon.depth = 1
   Dungeon.challenges = 0

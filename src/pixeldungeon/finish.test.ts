@@ -31,8 +31,25 @@ import { Statistics } from '@/pixeldungeon/Statistics'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
+import { Bleeding } from '@/pixeldungeon/actors/buffs/Bleeding'
+import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
+import { Charm } from '@/pixeldungeon/actors/buffs/Charm'
+import { Cripple } from '@/pixeldungeon/actors/buffs/Cripple'
+import { Fury } from '@/pixeldungeon/actors/buffs/Fury'
+import { Light } from '@/pixeldungeon/actors/buffs/Light'
+import { Slow } from '@/pixeldungeon/actors/buffs/Slow'
+import { Vertigo } from '@/pixeldungeon/actors/buffs/Vertigo'
+import { Weakness } from '@/pixeldungeon/actors/buffs/Weakness'
+import { Bestiary } from '@/pixeldungeon/actors/mobs/Bestiary'
+import { DM300 } from '@/pixeldungeon/actors/mobs/DM300'
+import { Goo } from '@/pixeldungeon/actors/mobs/Goo'
+import { King } from '@/pixeldungeon/actors/mobs/King'
+import { Rat } from '@/pixeldungeon/actors/mobs/Rat'
+import { Tengu } from '@/pixeldungeon/actors/mobs/Tengu'
+import { BurningFist, RottingFist, Yog } from '@/pixeldungeon/actors/mobs/Yog'
+import { ScrollOfWipeOut } from '@/pixeldungeon/items/scrolls/ScrollOfWipeOut'
 import { Dewdrop } from '@/pixeldungeon/items/Dewdrop'
-import type { Item } from '@/pixeldungeon/items/Item'
+import { Item } from '@/pixeldungeon/items/Item'
 import { PotionOfStrength } from '@/pixeldungeon/items/potions/PotionOfStrength'
 import { ScrollOfUpgrade } from '@/pixeldungeon/items/scrolls/ScrollOfUpgrade'
 import { Level } from '@/pixeldungeon/levels/Level'
@@ -148,5 +165,95 @@ describe('the settings', () => {
     expect(brightness).toHaveBeenCalledWith(true)
     GameScene.scene = null
     PixelDungeon.setBrightness(false)
+  })
+})
+
+/** A stand-in sprite: real ones need textures. It records what it is told. */
+function fakeSprite() {
+  return { showStatus: vi.fn(), add: vi.fn(), idle: vi.fn(), remove: vi.fn() }
+}
+
+describe('buffs announced as they land', () => {
+  it('a creature shows slowed, crippled, bleeding and dizzy over its head', () => {
+    newGame()
+    for (const [type, text] of [
+      [Slow, 'slowed'],
+      [Cripple, 'crippled'],
+      [Bleeding, 'bleeding'],
+      [Vertigo, 'dizzy'],
+    ] as const) {
+      const rat = new Rat()
+      const sprite = fakeSprite()
+      rat.sprite = sprite as never
+      Buff.affect(rat, type as never)
+      expect(
+        sprite.showStatus.mock.calls.map((c) => c[1]),
+        text,
+      ).toContain(text)
+    }
+  })
+
+  it('the hero is told of weakness, fury, charm, a limp, bleeding and dizziness, and lit by a torch', () => {
+    for (const [type, text] of [
+      [Weakness, 'You feel weakened!'],
+      [Fury, 'You become furious!'],
+      [Charm, 'You are charmed!'],
+      [Cripple, 'You are crippled!'],
+      [Bleeding, 'You are bleeding!'],
+      [Vertigo, 'Everything is spinning around you!'],
+    ] as const) {
+      const hero = newGame()
+      hero.sprite = fakeSprite() as never
+      const w = vi.spyOn(GLog, 'w').mockImplementation(() => {})
+      Buff.affect(hero, type as never)
+      expect(w, text).toHaveBeenCalledWith(text)
+      w.mockRestore()
+    }
+
+    const hero = newGame()
+    const sprite = fakeSprite()
+    hero.sprite = sprite as never
+    Buff.affect(hero, Light)
+    expect(sprite.add).toHaveBeenCalledWith('ILLUMINATED')
+  })
+
+  it('fury shows over the hero, and dizziness stops what he is doing', () => {
+    const hero = newGame()
+    const sprite = fakeSprite()
+    hero.sprite = sprite as never
+    vi.spyOn(GLog, 'w').mockImplementation(() => {})
+    Buff.affect(hero, Fury)
+    expect(sprite.showStatus.mock.calls.map((c) => c[1])).toContain('furious')
+
+    const interrupt = vi.spyOn(hero, 'interrupt')
+    Buff.affect(hero, Vertigo)
+    expect(interrupt).toHaveBeenCalled()
+  })
+})
+
+describe('the bosses', () => {
+  it('are Goo, Tengu, DM-300, the King, Yog and his fists, and nothing else', () => {
+    for (const Boss of [Goo, Tengu, DM300, King, Yog, BurningFist, RottingFist]) {
+      expect(Bestiary.isBoss(new Boss()), Boss.name).toBe(true)
+    }
+    expect(Bestiary.isBoss(new Rat())).toBe(false)
+  })
+
+  it('outlast a Scroll of Wipe Out, which kills everything else', () => {
+    const hero = newGame()
+    const goo = new Goo()
+    const rat = new Rat()
+    for (const mob of [goo, rat]) {
+      mob.pos = Dungeon.level.randomRespawnCell()
+      Dungeon.level.mobs.add(mob)
+      Actor.add(mob)
+    }
+    vi.spyOn(GameScene, 'flash').mockImplementation(() => {})
+    // The reader, as Item.execute sets him.
+    ;(Item as unknown as { curUser: Hero }).curUser = hero
+    ;(ScrollOfWipeOut.prototype as unknown as { doRead(): void }).doRead.call(new ScrollOfWipeOut())
+    expect(goo.isAlive()).toBe(true)
+    expect(rat.isAlive()).toBe(false)
+    expect(hero.isAlive()).toBe(true)
   })
 })

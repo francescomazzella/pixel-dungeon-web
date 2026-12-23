@@ -76,43 +76,43 @@ of them.
 
 ### Game — `src/pixeldungeon/`
 
-| Package                     | Files | Lines | Status | Notes                                                                                                                               |
-| --------------------------- | ----: | ----: | :----: | ----------------------------------------------------------------------------------------------------------------------------------- |
-| _(root)_                    |    15 | 3,200 |   ◐    | leaves, DungeonTilemap, FogOfWar, GamesInProgress, Journal; Dungeon (init, floors, game save) sliced; Badges without its validators |
-| `utils`                     |     3 |   241 |   ☑    | Utils, GLog, BArray                                                                                                                 |
-| `mechanics`                 |     2 |   251 |   ☑    | ShadowCaster (float-exact), Ballistica                                                                                              |
-| `actors`                    |     2 |   789 |   ◐    | Actor full; Char has combat, movement, damage and buffs                                                                             |
-| `actors/blobs`              |    15 | 1,610 |   ●    | all fifteen                                                                                                                         |
-| `actors/buffs`              |    33 | 2,001 |   ●    | all 33                                                                                                                              |
-| `actors/hero`               |     5 | 2,116 |   ◐    | Hero (saved and restored), Belongings, HeroClass (starting kit), HeroAction, HeroSubClass                                           |
-| `actors/mobs`               |    35 | 5,293 |   ●    | all 35, the five rare variants included                                                                                             |
-| `actors/mobs/npcs`          |    10 | 2,077 |   ●    | all ten: the quest-givers, shopkeepers, mirror image, golden bee and rat king                                                       |
-| `items`                     |    18 | 3,144 |   ●    | all 18                                                                                                                              |
-| `items/armor`               |    11 | 1,151 |   ◐    | Armor and all five suits; glyphs not rolled                                                                                         |
-| `items/armor/glyphs`        |    11 |   829 |   ☐    |
-| `items/bags`                |     5 |   401 |   ◐    | Bag (the backpack) and Keyring; the other pouches need their item kinds                                                             |
-| `items/food`                |     6 |   416 |   ☑    | all six: ration, pasty, mystery meat, chargrilled, carpaccio, overpriced ration                                                     |
-| `items/keys`                |     4 |   200 |   ☑    | Key, and the golden, iron and skeleton keys                                                                                         |
-| `items/potions`             |    13 | 1,051 |   ☑    | Potion, its per-game colours, and all twelve potions                                                                                |
-| `items/quest`               |     7 |   533 |   ☐    |
-| `items/rings`               |    13 |   982 |   ●    | all 13; every consumer wired but shops (haggler) and HighGrass (herbalism)                                                          |
-| `items/scrolls`             |    15 | 1,362 |   ◐    | Scroll, its runes, all twelve and Wipe Out; mirror image, enchantment and recharging partial                                        |
-| `items/wands`               |    14 | 1,816 |   ●    | all thirteen                                                                                                                        |
-| `items/weapon`              |     1 |   261 |   ☑    | Weapon, with Enchantment stubbed                                                                                                    |
-| `items/weapon/enchantments` |    11 |   699 |   ☐    |
-| `items/weapon/melee`        |    12 |   696 |   ☑    | MeleeWeapon and all eleven weapons                                                                                                  |
-| `items/weapon/missiles`     |     8 |   732 |   ☐    |
-| `levels`                    |    18 | 5,221 |   ●    | all 18, the dead end below depth 26 included                                                                                        |
-| `levels/features`           |     5 |   377 |   ●    | all five: Door, HighGrass, Chasm, AlchemyPot, Sign                                                                                  |
-| `levels/painters`           |    25 | 2,181 |   ●    | all 25                                                                                                                              |
-| `levels/traps`              |     8 |   396 |   ●    | all eight traps                                                                                                                     |
-| `plants`                    |     9 |   911 |   ●    | Plant and Seed, all eight plants, their buffs (herbal armour, herbal healing)                                                       |
-| `effects`                   |    27 | 3,397 |   ◐    | ShadowBox, Speck, CellEmitter, BlobEmitter, Flare, SpellSprite, Identification, BannerSprites, BadgeBanner                          |
-| `effects/particles`         |    19 | 1,334 |   ●    | all 19                                                                                                                              |
-| `sprites`                   |    54 | 4,154 |   ●    | all 54                                                                                                                              |
-| `scenes`                    |    12 | 3,255 |   ●    | all 12, the sunrise (SurfaceScene) included                                                                                         |
-| `ui`                        |    29 | 3,628 |   ●    | all 29                                                                                                                              |
-| `windows`                   |    30 | 4,107 |   ●    | all 30                                                                                                                              |
+| Package                     | Files | Lines | Status | Notes                                                                                    |
+| --------------------------- | ----: | ----: | :----: | ---------------------------------------------------------------------------------------- |
+| _(root)_                    |    15 | 3,200 |   ✔    | Dungeon, Badges and its validators, Journal, Statistics, Rankings, Bones, the save       |
+| `utils`                     |     3 |   241 |   ✔    | Utils, GLog, BArray                                                                      |
+| `mechanics`                 |     2 |   251 |   ✔    | ShadowCaster (float-exact), Ballistica                                                   |
+| `actors`                    |     2 |   789 |   ✔    | Actor, Char                                                                              |
+| `actors/blobs`              |    15 | 1,610 |   ✔    | all fifteen                                                                              |
+| `actors/buffs`              |    33 | 2,001 |   ✔    | all 33                                                                                   |
+| `actors/hero`               |     5 | 2,116 |   ✔    | Hero, Belongings, HeroClass, HeroSubClass, HeroAction                                    |
+| `actors/mobs`               |    35 | 5,293 |   ✔    | all 35, the five rare variants included                                                  |
+| `actors/mobs/npcs`          |    10 | 2,077 |   ✔    | all ten: the quest-givers, shopkeepers, mirror image, golden bee and rat king            |
+| `items`                     |    18 | 3,144 |   ✔    | all 18                                                                                   |
+| `items/armor`               |    11 | 1,151 |   ✔    | Armor, the five suits and the four class armours                                         |
+| `items/armor/glyphs`        |    11 |   829 |   ✔    | all eleven glyphs                                                                        |
+| `items/bags`                |     5 |   401 |   ✔    | the backpack, keyring, seed pouch, scroll holder and wand holster                        |
+| `items/food`                |     6 |   416 |   ✔    | all six                                                                                  |
+| `items/keys`                |     4 |   200 |   ✔    | Key, and the golden, iron and skeleton keys                                              |
+| `items/potions`             |    13 | 1,051 |   ✔    | Potion, its per-game colours, and all twelve potions                                     |
+| `items/quest`               |     7 |   533 |   ✔    | the dried rose, rat skull, phantom fish, corpse dust, pickaxe, dark gold and dwarf token |
+| `items/rings`               |    13 |   982 |   ✔    | all twelve and Ring                                                                      |
+| `items/scrolls`             |    15 | 1,362 |   ✔    | Scroll, its runes, all twelve and Wipe Out                                               |
+| `items/wands`               |    14 | 1,816 |   ✔    | Wand and all thirteen                                                                    |
+| `items/weapon`              |     1 |   261 |   ✔    | Weapon                                                                                   |
+| `items/weapon/enchantments` |    11 |   699 |   ✔    | all eleven enchantments                                                                  |
+| `items/weapon/melee`        |    12 |   696 |   ✔    | MeleeWeapon and all eleven weapons                                                       |
+| `items/weapon/missiles`     |     8 |   732 |   ✔    | MissileWeapon and all seven missiles                                                     |
+| `levels`                    |    18 | 5,221 |   ✔    | all 18, the dead end below depth 26 included                                             |
+| `levels/features`           |     5 |   377 |   ✔    | Door, HighGrass, Chasm, AlchemyPot, Sign                                                 |
+| `levels/painters`           |    25 | 2,181 |   ✔    | all 25                                                                                   |
+| `levels/traps`              |     8 |   396 |   ✔    | all eight traps                                                                          |
+| `plants`                    |     9 |   911 |   ✔    | Plant and Seed, all eight plants and their buffs                                         |
+| `effects`                   |    27 | 3,397 |   ✔    | all 27                                                                                   |
+| `effects/particles`         |    19 | 1,334 |   ✔    | all 19                                                                                   |
+| `sprites`                   |    54 | 4,154 |   ✔    | all 54                                                                                   |
+| `scenes`                    |    12 | 3,255 |   ✔    | all 12, the sunrise included                                                             |
+| `ui`                        |    29 | 3,628 |   ✔    | all 29                                                                                   |
+| `windows`                   |    30 | 4,107 |   ✔    | all 30                                                                                   |
 
 ### Done so far
 
@@ -1420,121 +1420,47 @@ sound effects and looping music — verified in-browser, no console errors.
 whose closure is ~40k lines — most of the game. No ordering ports them with a
 green typecheck, so the plan changed (2026-09-07): **port every file in the
 cluster at its real path and shape, but implement only the paths the current
-milestone needs.** Everything else is an explicit stub.
-
-Current milestone: **a hero walking a generated Sewers level.**
-
-Stubs are deliberately loud rather than plausible defaults, because a forgotten
-stub is the main risk of this approach:
+milestone needs.** Everything else was an explicit stub, deliberately loud
+rather than a plausible default, because a forgotten stub is the main risk of
+this approach:
 
 - `notPorted( what )` — **throws**. For paths that must not be reached yet.
 - `skipped( what )` — warns once, then continues. For per-turn or per-frame
   hooks the slice can safely skip.
 
-`pnpm stubs` lists every one with its file and line. **191 open** as of 2026-12-14. Treat that number as the debt to burn down; it should fall, not
-grow, once the slice is walkable.
+`pnpm stubs` lists every one with its file and line. The count peaked at 191
+open (2026-12-14) and was burned down to none: there is no `notPorted` left.
 
-A file marked ◐ above is present at its real path with its real class shape —
-only some method bodies are stubbed.
+### Where it stands (2026-12-23)
 
-### Up next
+**Every one of upstream's 505 source files has its port**, at its real path and
+with its real shape, and the game plays from the title screen to the sunrise.
 
-1. ~~`mechanics/ShadowCaster` + `Ballistica`~~ — done; FOV is real.
-2. ~~`levels/Room`, `RegularLevel`, `SewerLevel`~~ — done. Verified by
-   generating 600 levels across depths 1-4 (`SewerLevel.test.ts`): entrance and
-   exit always placed and connected, border always sealed, terrain always valid.
-3. ~~`DungeonTilemap` + a minimal `GameScene`~~ — done. `main.ts` generates a
-   Sewers level and shows it through the real GameScene: tilemap, scrolling
-   water, FogOfWar, pixel-snapped camera. Verified in-browser.
-4. ~~`Hero` movement and `Dungeon.switchLevel`~~ — done. **The slice milestone
-   is reached:** a hero walks a generated Sewers level — tap to walk, drag to
-   pan, doors open and close, grass is trampled, field of view follows.
+What `pnpm stubs` still lists is deliberate:
 
-5. ~~Mobs and combat~~ — done. The Sewers bestiary (marsupial rat, gnoll
-   scout, sewer crab) spawns with the level, sleeps, wakes, wanders, hunts,
-   attacks and dies; the hero fights back and earns experience. `Level.respawner`
-   keeps the population topped up. Verified in-browser: a hero crossed a level,
-   a wandering rat noticed it, closed the distance and traded blows.
+- Four guards, which fall back with a warning rather than fail level
+  generation if a module is missing from the registry: an empty
+  `Generator` row (two calls), a room type without a painter, and the trap
+  module not loaded. None fires in a normal run.
+- `WndSettings`' immersive mode, an Android-only window flag with no web
+  counterpart.
 
-6. ~~Items~~ — done for the spine: items on the floor, in the pack, wielded
-   and worn, and rolled into generated levels. The remaining item packages
-   (potions, scrolls, wands, rings, food, keys, seeds, missiles, and the
-   enchantments and glyphs) are still `notPorted`, and `Generator` rolls only
-   what exists.
+The stale "not ported" notes that the slices left in file headers were
+swept on 2026-12-23. That sweep also turned up three gaps with no stub to
+flag them, all fixed:
 
-7. ~~The HUD~~ — done: status pane, log, toolbar, quickslot, the tags, and the
-   backpack and item windows. Still stubbed: the menu (`WndGame`), hero
-   (`WndHero`) and examine windows, the catalogue, and the effects the HUD
-   triggers (level-up stars, blood, the searched-cell flash).
+- the buff announcements: the status text over a creature for slow, cripple,
+  bleeding and dizziness, and the hero's messages for weakness, fury, charm, a
+  limp, bleeding and dizziness, and the torch halo when a light is lit (it
+  only showed after a reload);
+- a seed falling through a chasm, which is now planted below;
+- `Bestiary.isBoss`, which always answered no. So a Scroll of Wipe Out
+  would have killed Goo, Tengu, DM-300, the King or Yog outright, and a hero
+  killed by one died with the ordinary epitaph.
 
-8. ~~Examine and hero windows~~ — done: the toolbar's examine tool and the
-   avatar open real windows. Still stubbed: the menu (`WndGame`), Catalogus,
-   Journal, trade and plant windows.
-
-9. ~~Potions~~ and ~~the buffs they need~~ — done: all twelve potions, and
-   `Generator`'s POTION table is upstream's again.
-
-10. ~~Blobs~~ — done: gases, fire and freezing, the buffs they inflict, the
-    particle layer that draws them, and the four traps that set them off. The
-    remaining blobs (`Web`, `Regrowth`, `Foliage`, the well waters, `Alchemy`,
-    `SacrificialFire`, `ConfusionGas`) need plants, wells and quest rooms.
-
-11. ~~Scrolls~~ — done: all twelve read, identify and generate. Mirror
-    Image and Enchantment, once partial, are whole now that the `MirrorImage`
-    npc and the glyphs have landed. Recharging is now unblocked: wands exist.
-
-12. ~~Food and hunger~~ — done: the hero gets hungry, starves, eats, and
-    heals over time; every floor carries its meal and its quota items.
-
-13. ~~The stairs~~ — done: the hero walks down and back up through saved
-    floors, and falls through chasms. The Sewers' four regular floors exist;
-    the stairs down from the fourth hit an error window.
-
-14. ~~The Sewers~~ — done: all five floors and their whole bestiary, Goo
-    included. Missing still: the skeleton key Goo drops (so the stairs down
-    from depth 5 stay locked, which is also where the port ends), the Sad
-    Ghost's quest, the rat king's room, and the special rooms.
-
-15. ~~The game save~~ — done: a run survives a reload. Not saved yet: the
-    quests (no npcs). The wand woods and ring gems do save.
-
-16. ~~Keys~~ — done: Goo drops the skeleton key, and it opens the stairs
-    down from depth 5, which now lead to the error window for the unported
-    Prison. Iron and golden keys work, but nothing places them yet: the
-    special-room painters do.
-
-17. ~~The special rooms~~ — done for nine of the fourteen, plus the pit room.
-    Each is checked by generating levels with `Room.SPECIALS` narrowed to one
-    type and reading the painted room back off the level
-    (`levels/specials.test.ts`). Still STANDARD: ARMORY (needs the throwable
-    `Bomb`, so `MissileSprite`), GARDEN (`Sungrass`, `Foliage`, `Honeypot`),
-    MAGIC_WELL (the three well waters), LABORATORY (`Alchemy`) and ALTAR
-    (`SacrificialFire`). RAT_KING is not in `SPECIALS` and needs its
-    npc (SHOP and BLACKSMITH, likewise outside it, are done).
-
-**Next phase:** wands and rings. They are the biggest hole left in `Generator`:
-the vault's prize is a wand or a ring, the pit's one-in-five drop is a ring, and
-`ScrollOfRecharging` and the `WandHolster` are both waiting on wands. Then the
-remaining five special rooms, which need plants, wells and throwing; then the
-Prison (depths 6-10). The alarm, lightning, gripping and summoning traps still
-need their own effects and buffs.
-
-**Special rooms painted as STANDARD** until their painters landed (all are in
-now, 2026-12-22; the fallback stays as a guard). Special rooms appear on almost
-every level (any dead-end room gets a 1-in-2 chance), so a throwing stub would
-fail nearly every generation. The five unported painters fall back to
-StandardPainter with a `skipped` warning — layout, doors and connectivity are
-unaffected; only the room's special contents are missing.
-
-**`Generator.random( Category )` no longer throws on an unported category.** The
-special-room painters name WAND, RING and MISC directly, and those tables are
-still empty. Throwing there would fail most generations, so the roll falls
-through to a category that does exist, with a `skipped` warning — the same thing
-`randomCategory` already did. The room still gets a prize; it is the wrong kind
-of prize, and the vault in particular is a disappointment until the wands and
-rings land.
-
-Then burn down the stub list package by package: buffs, mobs, items, sprites.
+Further work would be verification rather than porting: longer play-throughs
+in the browser, deeper floors especially, which the tests reach only by
+generating them.
 
 ### Tests
 
@@ -1858,6 +1784,18 @@ enchantment, `Armor.random`'s glyph — keep the `Random` call and skip only the
 effect. Dropping the roll shifts every later number in the sequence, so levels
 generated from the same seed would diverge from upstream for reasons that have
 nothing to do with the missing feature.
+
+### Tests that build on a random floor
+
+Most behaviour tests generate a real level and then pick cells on it, so a
+helper that is not strict enough fails only now and then -- once in a dozen
+full runs. Four did, all fixed 2026-12-23: a second open 3x3 patch that some
+floors lack, a cell chosen with a heap already on it (a chest turns a drop
+aside, as upstream), a floor monster standing where a test expected a sheep,
+and a hero whose entrance had no clear line of throw. The rules: clear or
+check heaps and creatures as well as terrain, reroll the floor rather than
+assume a shape, and find flakes by looping the suite with
+`--reporter=json` and reading the failures by name.
 
 ### Gotchas that are not bugs
 

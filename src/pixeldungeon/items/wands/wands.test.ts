@@ -436,10 +436,12 @@ describe('the wand of flock', () => {
     expect(at).toContain(cells[1])
     expect(at).not.toContain(rat.pos)
     expect(at).not.toContain(hero.pos)
-    // Every free cell round the landing has a sheep in it.
+    // Every free cell round the landing has a sheep in it -- free of the
+    // floor's own monsters too, which the flock also steps round.
     for (const d of Level.NEIGHBOURS8) {
       const c = cells[1] + d
-      if ((Level.passable[c] || Level.avoid[c]) && c !== rat.pos && c !== hero.pos) {
+      const ch = Actor.findChar(c)
+      if ((Level.passable[c] || Level.avoid[c]) && (ch === null || ch instanceof Sheep)) {
         expect(at).toContain(c)
       }
     }

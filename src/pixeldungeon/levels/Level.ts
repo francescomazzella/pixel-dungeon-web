@@ -48,12 +48,9 @@ import { Terrain } from './Terrain'
 export type Feeling = 'NONE' | 'CHASM' | 'WATER' | 'GRASS'
 
 /**
- * PARTIAL PORT — vertical slice.
- *
- * Ported: the grid and its derived flag maps (with water/chasm tile stitching),
- * the generation pipeline in `create`, wall cleanup, field of view, and cell
- * helpers. Not ported: item/plant/heap population, respawning, traps and the
- * the per-cell visuals.
+ * A floor: the grid and its derived flag maps, the generation pipeline in
+ * `create`, its mobs, heaps, plants and blobs, field of view, and what
+ * happens when a cell is pressed.
  *
  * Cells are a single index, `y * WIDTH + x`. `pos / WIDTH` is integer division
  * upstream — see `idiv`.
@@ -716,20 +713,7 @@ export abstract class Level implements Bundlable {
     return this.randomRespawnCell()
   }
 
-  /**
-   * Something has stepped on `cell`: open a door, flatten grass, spring a trap.
-   *
-   * PARTIAL — the gas, fire and poison traps do what they do upstream; the
-   * alarm, lightning, gripping and summoning ones are still only sprung and
-   * spent. Wells, alchemy pots and plants are not ported.
-   */
-  /**
-   * Puts an item on the floor, merging it into whatever is already there.
-   *
-   * Upstream first swaps the item for gold under the various item-denying
-   * challenges, and diverts a drop onto an alchemy pot to a neighbouring cell;
-   * neither the challenge items nor Gold are ported yet.
-   */
+  /** Queues an item for createItems to place somewhere on the floor. */
   public addItemToSpawn(item: Item | null): void {
     if (item !== null) {
       this.itemsToSpawn.push(item)
@@ -757,6 +741,11 @@ export abstract class Level implements Bundlable {
     }
   }
 
+  /**
+   * Puts an item on the floor, merging it into whatever is already there. Under
+   * an item-denying challenge it turns to its worth in gold first, and a drop
+   * onto an alchemy pot that is no seed lands beside it.
+   */
   public drop(item: Item, cell: number): Heap {
     // Under a challenge, what it forbids turns to its worth in gold. The
     // classes come through `late`: they are items, and the items reach Level.
@@ -843,6 +832,10 @@ export abstract class Level implements Bundlable {
     traps[name].trigger(cell, ch)
   }
 
+  /**
+   * Something has stepped on `cell`, or something has landed on it: open a
+   * door, flatten grass, spring a trap, sip from a well, brew in the pot.
+   */
   public press(cell: number, ch: Char | null): void {
     // `ch` is null when nothing pressed the cell -- an item landing on it.
     // Upstream's `ch == Dungeon.hero` also matches when both are null, which

@@ -41,14 +41,8 @@ export const HERO_CLASSES = ['WARRIOR', 'MAGE', 'ROGUE', 'HUNTRESS'] as const
 export type HeroClass = (typeof HERO_CLASSES)[number]
 
 /**
- * PARTIAL PORT — vertical slice.
- *
  * Upstream is an enum with methods; here the enum is a string union and the
  * methods are statics taking the value.
- *
- * PARTIAL PORT — vertical slice: each class is armed, armoured, fed and given a
- * keyring, but the darts, wand, ring and starting scrolls of `initCommon` and the class
- * initialisers need the item packages that are not ported yet.
  */
 export class HeroClasses {
   private constructor() {}

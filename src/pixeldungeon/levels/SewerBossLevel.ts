@@ -37,10 +37,7 @@ import { Terrain } from './Terrain'
 /**
  * Depth 5: Goo's floor. The stairs down sit locked in the boss room's wall,
  * and the stairs up flood shut behind the hero once the fight starts.
- *
- * PARTIAL PORT: the rat king's hidden treasure room paints as an ordinary
- * room (its chests include a mimic, and the rat king is an npc), there are no
- * bones yet, and the dripping-sink visuals are not ported.
+ * Off to one side, now and then, the rat king's hidden treasure room.
  */
 export class SewerBossLevel extends RegularLevel {
   private stairs = 0

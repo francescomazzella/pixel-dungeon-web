@@ -34,8 +34,6 @@ import { Terrain } from './Terrain'
 /**
  * Depths 16-19. The dwarven metropolis: carpeted floors, bookshelves, and
  * chimneys smoking in the walls.
- *
- * PARTIAL PORT — the Imp quest is not ported.
  */
 export class CityLevel extends RegularLevel {
   constructor() {

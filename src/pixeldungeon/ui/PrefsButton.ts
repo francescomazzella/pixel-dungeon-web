@@ -25,7 +25,7 @@ import { WndSettings } from '@/pixeldungeon/windows/WndSettings'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Icons } from './Icons'
 
-/** The cogwheel. Upstream opens WndSettings, which is not ported. */
+/** The cogwheel: opens WndSettings. */
 export class PrefsButton extends Button {
   private image!: Image
 

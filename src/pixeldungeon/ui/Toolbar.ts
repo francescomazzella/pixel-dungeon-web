@@ -46,9 +46,6 @@ import { WndMessage } from '@/pixeldungeon/windows/WndMessage'
 
 /**
  * The bar along the bottom: wait, search, examine, backpack and the quickslots.
- *
- * PARTIAL PORT — vertical slice: the catalogue, the trade window and plant info
- * need packages that are not ported yet.
  */
 export class Toolbar extends Component {
   private btnWait!: Tool

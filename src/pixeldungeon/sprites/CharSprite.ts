@@ -46,14 +46,9 @@ export type CharSpriteState = 'BURNING' | 'LEVITATING' | 'INVISIBLE' | 'PARALYSE
  * A creature on the map: its animations, its movement between cells, and the
  * visual states buffs put it in.
  *
- * PARTIAL PORT — vertical slice. Ported: placement, walking and jumping, the
- * animation hand-offs back to the Char, flashing, and the paralysed/frozen
- * pause. Not ported: floating status text, blood and splash bursts, the emitter
- * behind each state, and the sleep/alert icons.
- *
  * This is a sprite base class, so it imports nothing from the game logic or
- * scenes: `Level`, `DungeonTilemap` (and, once the effects are ported,
- * GameScene) are reached through `late` at call time. See `@/pixeldungeon/late`.
+ * scenes: `Level`, `DungeonTilemap` and GameScene are reached through
+ * `late` at call time. See `@/pixeldungeon/late`.
  */
 export class CharSprite extends MovieClip implements TweenerListener, AnimationListener {
   public static readonly DEFAULT = 0xffffff

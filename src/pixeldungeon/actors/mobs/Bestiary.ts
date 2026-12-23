@@ -16,7 +16,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import type { NoArgType } from '@/java/lang'
-import { notPorted, skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
 import { bindLate, late } from '@/pixeldungeon/late'
 import type { Char } from '../Char'
@@ -36,7 +35,7 @@ import { Succubus } from './Succubus'
 import { King } from './King'
 import { Eye } from './Eye'
 import { Scorpio } from './Scorpio'
-import { Yog } from './Yog'
+import { BurningFist, RottingFist, Yog } from './Yog'
 import { Skeleton } from './Skeleton'
 import { Swarm } from './Swarm'
 import { Thief } from './Thief'
@@ -44,15 +43,13 @@ import { Gnoll } from './Gnoll'
 import type { Mob } from './Mob'
 import { Rat } from './Rat'
 
-/** A spawn table entry; a null class is a mob that is not ported yet. */
-type Entry = [chance: number, mob: NoArgType<Mob> | null]
+/** A spawn table entry: how often, and what. */
+type Entry = [chance: number, mob: NoArgType<Mob>]
 
 /**
  * Which monsters a depth spawns, and how often.
  *
- * PARTIAL PORT — vertical slice. The Sewers (depths 1-4) are ported. Their rare
- * guests (Swarm, Skeleton, Thief) are not, and are re-rolled with a warning
- * rather than crashing; together they account for under 1% of spawns there.
+ * Past depth 25 there is only the evil eye, as upstream.
  */
 export class Bestiary {
   private constructor() {}
@@ -256,18 +253,20 @@ export class Bestiary {
         entries = [[1, Eye]]
     }
 
-    const available = entries.filter((e) => e[1] !== null)
-    if (available.length < entries.length) {
-      skipped(`Bestiary spawn table at depth ${depth} has mobs that are not ported`)
-    }
-
-    const chosen = available[Random.chances(available.map((e) => e[0]))]
+    const chosen = entries[Random.chances(entries.map((e) => e[0]))]
     return chosen[1] as NoArgType<Mob>
   }
 
   public static isBoss(mob: Char): boolean {
-    // Goo, Tengu, DM300, King, Yog and Yog's fists are all still to come.
-    return false
+    return (
+      mob instanceof Goo ||
+      mob instanceof Tengu ||
+      mob instanceof DM300 ||
+      mob instanceof King ||
+      mob instanceof Yog ||
+      mob instanceof BurningFist ||
+      mob instanceof RottingFist
+    )
   }
 }
 

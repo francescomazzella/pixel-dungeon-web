@@ -46,10 +46,8 @@ const TXT_BADGES = 'Badges'
 const TXT_ABOUT = 'About'
 
 /**
- * The front door: the banner, the four dashboard buttons, and the version.
- *
- * Not ported: the torches (they need Fireball), and three of the four
- * destinations — badges, rankings and about have no scene yet. Play works.
+ * The front door: the banner and its torches, the four dashboard buttons, and
+ * the version.
  */
 export class TitleScene extends PixelScene {
   public override create(): void {

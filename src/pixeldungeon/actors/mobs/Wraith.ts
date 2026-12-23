@@ -132,7 +132,7 @@ export class Wraith extends Mob {
   // `late` and their modules have not loaded when this one is evaluated.
   private static immunitySet: Set<Type> | null = null
 
-  /** Upstream also lists the Death enchantment, which is not ported. */
+  /** Nor the Death enchantment, nor terror, touch a wraith. */
   public override immunities(): Set<Type> {
     if (Wraith.immunitySet === null) {
       Wraith.immunitySet = new Set<Type>([late.Death, Terror])

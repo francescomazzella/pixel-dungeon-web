@@ -94,7 +94,7 @@ export abstract class Scroll extends Item {
     )
   }
 
-  /** Upstream calls initLabels() from Dungeon.init; that is not ported, so this also serves as a fallback. */
+  /** Dungeon.init calls initLabels(); this lazy start covers a test or tool that skips it. */
   private static statusHandler(): ItemStatusHandler<Scroll> {
     if (Scroll.handler === null) {
       Scroll.initLabels()

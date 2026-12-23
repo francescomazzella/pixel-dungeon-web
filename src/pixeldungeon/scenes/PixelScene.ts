@@ -36,8 +36,6 @@ import { bindLate, late } from '@/pixeldungeon/late'
  * Base of every game scene. Picks an integer zoom so the virtual screen is at
  * least MIN_WIDTH x MIN_HEIGHT, builds the pixel-snapped main camera and a UI
  * camera, and owns the five bitmap fonts.
- *
- * PARTIAL PORT — vertical slice. Only `showBadge` is stubbed.
  */
 export class PixelScene extends Scene {
   // Minimum virtual display size for portrait orientation

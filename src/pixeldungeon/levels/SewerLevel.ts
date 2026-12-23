@@ -35,9 +35,6 @@ import { Terrain } from './Terrain'
 
 /**
  * Depths 1-4. Murky water, mossy floors, and wall sinks dripping into the pools.
- *
- * PARTIAL PORT — vertical slice. Layout and decoration are ported; the Sad
- * Ghost quest, the dew vial drop, and the dripping-sink visuals are not.
  */
 export class SewerLevel extends RegularLevel {
   constructor() {

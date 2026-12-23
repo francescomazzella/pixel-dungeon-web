@@ -71,7 +71,16 @@ function openCell(): number {
       continue
     }
     const around = [cell, ...Level.NEIGHBOURS8.map((d) => cell + d)]
-    if (around.every((c) => Level.passable[c] && !Level.avoid[c] && Actor.findChar(c) === null)) {
+    // No creature and no heap: a chest on the cell would turn a drop aside.
+    if (
+      around.every(
+        (c) =>
+          Level.passable[c] &&
+          !Level.avoid[c] &&
+          Actor.findChar(c) === null &&
+          Dungeon.level.heaps.get(c) === null,
+      )
+    ) {
       for (const c of around) {
         Level.set(c, Terrain.EMPTY)
       }

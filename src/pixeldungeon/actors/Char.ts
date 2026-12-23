@@ -39,6 +39,7 @@ import { Actor } from './Actor'
 // The buffs Char reacts to when one is attached or removed. These import Char
 // as a type only, so they add no runtime edge back.
 import { Amok } from './buffs/Amok'
+import { Bleeding } from './buffs/Bleeding'
 import { Buff } from './buffs/Buff'
 import { Cripple } from '@/pixeldungeon/actors/buffs/Cripple'
 import { Burning } from './buffs/Burning'
@@ -56,11 +57,8 @@ import { Terror } from './buffs/Terror'
 import { Vertigo } from './buffs/Vertigo'
 
 /**
- * PARTIAL PORT — vertical slice.
- *
- * Ported: position and movement, the buff collection, damage and death, and the
- * turn hooks. Not ported: `attack` and the buff-specific sprite reactions, both
- * of which need the concrete buff classes, `Hero`'s weapons and `Bestiary`.
+ * Anything that lives on the map: position and movement, attacking and being
+ * hit, buffs and the sprite reactions they bring, damage and death.
  */
 export abstract class Char extends Actor {
   protected static readonly TXT_HIT = '%s hit %s'
@@ -343,13 +341,14 @@ export abstract class Char extends Actor {
 
     const sprite = this.sprite
     if (sprite !== null) {
-      // The chain is upstream's, in its order; Slow, Cripple, Bleeding and
-      // Vertigo are not ported.
+      // The chain is upstream's, in its order.
       if (buff instanceof Poison) {
         CellEmitter.center(this.pos)?.burst(PoisonParticle.SPLASH, 5)
         sprite.showStatus(CharSprite.NEGATIVE, 'poisoned')
       } else if (buff instanceof Amok) {
         sprite.showStatus(CharSprite.NEGATIVE, 'amok')
+      } else if (buff instanceof Slow) {
+        sprite.showStatus(CharSprite.NEGATIVE, 'slowed')
       } else if (buff instanceof MindVision) {
         sprite.showStatus(CharSprite.POSITIVE, 'mind')
         sprite.showStatus(CharSprite.POSITIVE, 'vision')
@@ -360,6 +359,12 @@ export abstract class Char extends Actor {
         sprite.showStatus(CharSprite.NEGATIVE, 'frightened')
       } else if (buff instanceof Roots) {
         sprite.showStatus(CharSprite.NEGATIVE, 'rooted')
+      } else if (buff instanceof Cripple) {
+        sprite.showStatus(CharSprite.NEGATIVE, 'crippled')
+      } else if (buff instanceof Bleeding) {
+        sprite.showStatus(CharSprite.NEGATIVE, 'bleeding')
+      } else if (buff instanceof Vertigo) {
+        sprite.showStatus(CharSprite.NEGATIVE, 'dizzy')
       } else if (buff instanceof Sleep) {
         sprite.idle()
       } else if (buff instanceof Burning) {

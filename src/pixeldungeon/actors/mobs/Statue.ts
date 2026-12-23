@@ -147,8 +147,8 @@ export class Statue extends Mob {
 
   /**
    * Upstream builds this in a static block; built on first use here, since
-   * ScrollOfPsionicBlast comes through `late` (see Goo). Upstream also lists
-   * the Death enchantment, which is not ported.
+   * the Death enchantment and ScrollOfPsionicBlast come through `late` (see
+   * Goo).
    */
   public override resistances(): Set<Type> {
     if (Statue.resistanceSet === null) {
@@ -157,7 +157,7 @@ export class Statue extends Mob {
     return Statue.resistanceSet
   }
 
-  /** Upstream lists the Leech enchantment, which is not ported. */
+  /** Stone has no blood for the Leech enchantment to drink. */
   public override immunities(): Set<Type> {
     if (Statue.immunitySet === null) {
       Statue.immunitySet = new Set<Type>([late.Leech])

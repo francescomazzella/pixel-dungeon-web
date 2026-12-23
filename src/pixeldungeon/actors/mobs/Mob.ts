@@ -51,10 +51,6 @@ export interface AiState {
  * Asleep until it notices the hero, then hunting; it wanders when it loses the
  * trail, flees when terrified, and does nothing at all when passive.
  *
- * PARTIAL PORT — vertical slice. Ported: the whole AI, movement, attacking, and
- * death. Not ported: loot drops (items), badges, and the visual flourishes
- * (Flare on falling asleep, Wound on an assassin's strike).
- *
  * Note: upstream's states are inner classes, which can reach the mob's
  * protected members. TypeScript has no inner classes, so each state takes the
  * mob explicitly and the members they use are public here.

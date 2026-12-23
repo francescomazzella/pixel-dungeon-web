@@ -46,9 +46,8 @@ export type HeapType =
 /**
  * The items lying on one cell.
  *
- * PARTIAL PORT — vertical slice. Ported: the stack itself, its image and glow,
- * dropping, picking up, opening, and burning and freezing (scrolls and meat).
- * Not ported: dewdrops evaporating.
+ * Dropped, picked up and opened; it burns (scrolls, meat, dewdrops), freezes
+ * (meat, potions), and transmutes in the alchemy pot.
  */
 export class Heap implements Bundlable {
   private static readonly TXT_MIMIC = 'This is a mimic!'

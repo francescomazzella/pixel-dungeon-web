@@ -35,9 +35,6 @@ import { Terrain } from './Terrain'
 /**
  * Depth 21. The last outpost before the halls: one large room is given over to
  * a shop, and nothing lives here.
- *
- * PARTIAL PORT — the shop stocks itself through the Imp quest, which is not
- * ported, so the room is laid out but left as an ordinary one.
  */
 export class LastShopLevel extends RegularLevel {
   constructor() {

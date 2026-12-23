@@ -113,7 +113,7 @@ export class Potion extends Item {
     )
   }
 
-  /** Upstream calls initColors() from Dungeon.init; that is not ported, so this also serves as a fallback. */
+  /** Dungeon.init calls initColors(); this lazy start covers a test or tool that skips it. */
   private static statusHandler(): ItemStatusHandler<Potion> {
     if (Potion.handler === null) {
       Potion.initColors()

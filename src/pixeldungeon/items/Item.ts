@@ -40,10 +40,6 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
 /**
  * Anything that can sit in a heap or a backpack.
  *
- * PARTIAL PORT — vertical slice. Ported: identity and stacking, collecting and
- * detaching, levels, durability, and the bundle format. Not ported: throwing
- * (needs MissileSprite), the quickslot, badges, and the degradation effects.
- *
  * Upstream's `level`, `quantity`, `name`, `image` and `durability` are fields
  * shadowed by same-named accessors; TypeScript collapses the two, so the
  * accessors here are `getLevel()`/`setLevel()` and so on (PORTING.md, "Fields

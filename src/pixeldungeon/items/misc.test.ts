@@ -89,7 +89,16 @@ function openCell(): number {
       continue
     }
     const around = [cell, ...Level.NEIGHBOURS8.map((d) => cell + d)]
-    if (around.every((c) => Level.passable[c] && !Level.avoid[c] && Actor.findChar(c) === null)) {
+    // No creature and no heap: a chest on the cell would turn a drop aside.
+    if (
+      around.every(
+        (c) =>
+          Level.passable[c] &&
+          !Level.avoid[c] &&
+          Actor.findChar(c) === null &&
+          Dungeon.level.heaps.get(c) === null,
+      )
+    ) {
       for (const c of around) {
         Level.set(c, Terrain.EMPTY)
       }
@@ -410,7 +419,18 @@ describe('SacrificialFire', () => {
 
     rat.die(null)
     expect(fire.volume).toBe(0)
-    expect(Dungeon.level.heaps.get(cell)?.items.some((item) => item instanceof ScrollOfWipeOut)).toBe(true)
+    const onAltar = Dungeon.level.heaps.get(cell)?.items ?? []
+    const around = Level.NEIGHBOURS8.flatMap((d) =>
+      (Dungeon.level.heaps.get(cell + d)?.items ?? []).map((i) => i.constructor.name + '@' + d),
+    )
+    expect(
+      onAltar.some((item) => item instanceof ScrollOfWipeOut),
+      JSON.stringify({
+        onAltar: onAltar.map((i) => i.constructor.name),
+        around,
+        tile: Dungeon.level.map[cell],
+      }),
+    ).toBe(true)
     expect(Journal.records).toEqual([])
   })
 

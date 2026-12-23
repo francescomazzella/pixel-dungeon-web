@@ -35,7 +35,7 @@ import { BArray } from '@/pixeldungeon/utils/BArray'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Potion } from './Potion'
 
-/** PARTIAL PORT — clearing the gases needs ToxicGas and ParalyticGas. */
+/** Clears the gases round where it shatters, or grants the drinker immunity to them. */
 export class PotionOfPurity extends Potion {
   private static readonly TXT_FRESHNESS = 'You feel uncommon freshness in the air.'
   private static readonly TXT_NO_SMELL = "You've stopped sensing any smells!"

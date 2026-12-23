@@ -40,11 +40,8 @@ import { Journal } from './Journal'
 import { PixelDungeon } from './PixelDungeon'
 
 /**
- * PARTIAL PORT — vertical slice.
- *
- * The global game state: which floor we are on, its level, and the hero.
- * Not ported: the win/lose paths, the quests (their NPCs are not ported), and
- * everything but the quests.
+ * The global game state: which floor we are on, its level, the hero, the
+ * quests, the saves, and winning and losing.
  */
 export class Dungeon {
   private constructor() {}
@@ -363,10 +360,7 @@ export class Dungeon {
   private static readonly QUESTS = 'quests'
   private static readonly BADGES = 'badges'
 
-  /**
-   * PARTIAL: only the Sewers are ported, boss floor included; everything below
-   * needs its own level classes.
-   */
+  /** Builds the next floor down; below depth 26 there is only a dead end. */
   public static newLevel(): Level {
     Dungeon.level = null as unknown as Level
     Actor.clear()

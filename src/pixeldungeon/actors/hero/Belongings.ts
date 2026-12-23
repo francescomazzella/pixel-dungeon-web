@@ -34,13 +34,6 @@ import { late, optionalLate } from '@/pixeldungeon/late'
 
 /**
  * What the hero carries: the backpack, and what is worn or wielded.
- *
- * PARTIAL PORT — vertical slice. Ported: the backpack and iteration over
- * everything in it, and the keys. Not ported: wand charging, curse removal and the
- * random-unequipped pick, which need those item packages.
- *
- * Upstream types the two rings as `Ring`; that class is not ported yet, so they
- * hold `Item` until it lands.
  */
 export class Belongings implements Iterable<Item> {
   public static readonly BACKPACK_SIZE = 19

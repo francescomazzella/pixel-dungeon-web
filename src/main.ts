@@ -53,16 +53,11 @@ import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 
 /**
- * Temporary entry point — vertical-slice milestone 4: a walkable level.
+ * The entry point: preloads the assets and starts the game on TitleScene, as
+ * upstream does.
  *
- * Stands in for the scenes that are not ported yet: TitleScene and StartScene.
- * Like StartScene's start button, it picks the warrior and enters
- * InterlevelScene — continuing the saved run if there is one (the game saves
- * whenever the tab is hidden), otherwise starting a new one through
- * Dungeon.init. Everything after that is the real port.
- *
- * The keyboard shortcuts and wheel zoom below are demo scaffolding, not part of
- * the port. Tapping and dragging go through the ported CellSelector.
+ * The keyboard shortcuts, the wheel zoom and the `window.PD` handle below are
+ * demo and debugging scaffolding, not part of the port.
  */
 
 const PRELOAD = [

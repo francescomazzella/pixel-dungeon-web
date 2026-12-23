@@ -139,11 +139,8 @@ interface CategoryTable {
 }
 
 /**
- * Rolls random items.
- *
- * PARTIAL PORT — vertical slice. Weapons, armour, gold, potions, scrolls,
- * wands, rings, seeds and food are real; the misc package is not ported, so
- * that category carries no classes and rolling it throws.
+ * Rolls random items. The SEED and MISC rows are filled from outside
+ * (plants/PlantKinds, items/MiscKinds); see `fillCategory`.
  */
 export class Generator {
   private static readonly tables: Record<Category, CategoryTable> = {
@@ -338,13 +335,11 @@ export class Generator {
     const cat = what
     const table = Generator.tables[cat]
 
-    // PARTIAL PORT — wands, rings, seeds and the misc items have no classes
-    // yet, and the special-room painters ask for those categories by name. A
-    // throw here would fail nearly every level generation, so the roll falls
-    // through to a category that does exist, as `randomCategory` already does.
-    // The room still gets a prize; it is the wrong kind of prize.
+    // A guard: every row is filled once registry has loaded. A row still empty
+    // -- a module missing from the registry -- falls through to another
+    // category with a warning, since a throw here would fail level generation.
     if (!Generator.isPorted(cat)) {
-      skipped(`Generator.random(${cat}) (that item package is not ported) — rolling another category`)
+      skipped(`Generator.random(${cat}) (its row is empty) — rolling another category`)
       return Generator.random()
     }
 
@@ -371,7 +366,7 @@ export class Generator {
   private static randomCategory(): Category {
     const categories = [...CATEGORIES].filter((cat) => Generator.isPorted(cat))
     if (categories.length < CATEGORIES.length) {
-      skipped('Generator.random skips the categories whose items are not ported')
+      skipped('Generator.random skips the categories whose rows are empty')
     }
 
     const chances = categories.map((cat) => Generator.categoryProbs.get(cat) ?? 0)

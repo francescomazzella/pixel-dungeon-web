@@ -39,8 +39,6 @@ import { Terrain } from './Terrain'
  * walls, and chasms opening between rooms that were never joined.
  *
  * The view is shorter here than above: `viewDistance` is 6, not 8.
- *
- * PARTIAL PORT — the Blacksmith quest is not ported.
  */
 export class CavesLevel extends RegularLevel {
   constructor() {

@@ -31,10 +31,7 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { InventoryScroll } from './InventoryScroll'
 import { ScrollOfRemoveCurse } from './ScrollOfRemoveCurse'
 
-/**
- * PARTIAL PORT: the enchantments and glyphs packages are not ported, so the
- * item is uncursed and repaired as upstream does but gains no enchantment.
- */
+/** Enchants a weapon or inscribes an armour, uncursing and repairing it. */
 export class ScrollOfEnchantment extends InventoryScroll {
   private static readonly TXT_GLOWS = 'your %s glows in the dark'
 

@@ -214,7 +214,16 @@ describe('the well of awareness', () => {
     carried.collect(hero.belongings.backpack)
     expect(weapon.isIdentified()).toBe(false)
 
-    const secret = openCell()
+    // Any inner wall will do for the hidden door: it need not be open ground.
+    const secret = Dungeon.level.map.findIndex(
+      (t, i) =>
+        t === Terrain.WALL &&
+        i % Level.WIDTH > 0 &&
+        i % Level.WIDTH < Level.WIDTH - 1 &&
+        i > Level.WIDTH &&
+        i < Level.LENGTH - Level.WIDTH &&
+        Level.distance(i, cell) > 2,
+    )
     Level.set(secret, Terrain.SECRET_DOOR)
 
     hero.pos = cell
