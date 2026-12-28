@@ -46,7 +46,11 @@ export class Game {
   // Density: mdpi=1, hdpi=1.5, xhdpi=2...
   public static density = 1
 
-  public static version = '1.9.2a'
+  /**
+   * Upstream reads this from the Android manifest's `versionName` at runtime;
+   * there is no manifest here, so it is the ported release's, written out.
+   */
+  public static version = '1.9.1'
 
   // Current scene
   protected scene: Scene | null = null

@@ -1617,6 +1617,12 @@ calling code stays unchanged.
   come from the APK) and all 61k lines assume it. `TextureCache.preload` fetches
   and decodes everything up front so `get` can stay synchronous; a `get` for an
   asset that was never preloaded throws rather than returning blank.
+- **The version is written out.** Upstream's `Game.version` comes from the
+  Android manifest's `versionName` at runtime. Here it is the literal
+  `'1.9.1'`, the release the reference checkout holds; `Game.test.ts` checks
+  it against the manifest when `reference/` is present. (Until 2026-12-28 it
+  said "1.9.2a", which no source supported. Saves from before then carry that
+  string, which upstream writes but never reads.)
 - **Shaders stay GLSL ES 1.00.** WebGL2 accepts `attribute`/`varying`/
   `gl_FragColor` when there is no `#version` directive, so every shader source in
   the port is byte-identical to upstream.
