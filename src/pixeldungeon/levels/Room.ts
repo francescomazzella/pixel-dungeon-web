@@ -175,6 +175,13 @@ export class Room extends Rect implements GraphNode, Bundlable {
     'ALTAR',
   ]
 
+  /**
+   * Web addition (PORTING.md, "Divergences"): SPECIALS as declared. `useType`
+   * reorders SPECIALS as rooms are used, so a seeded run puts it back in this
+   * order before shuffling, or the last run's choices would leak into the next.
+   */
+  public static readonly SPECIALS_ORDER: readonly RoomType[] = [...Room.SPECIALS]
+
   public type: RoomType = 'NULL'
 
   /** Upstream `Type.paint( level, room )`. */

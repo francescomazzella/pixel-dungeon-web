@@ -26,6 +26,7 @@ import { Image } from '@/watabou/noosa/Image'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Seed } from '@/pixeldungeon/Seed'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import type { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -52,6 +53,8 @@ export class WndHero extends WndTabbed {
   public static readonly TXT_HEALTH = 'Health'
   public static readonly TXT_GOLD = 'Gold Collected'
   public static readonly TXT_DEPTH = 'Maximum Depth'
+  /** Web addition (PORTING.md, "Divergences"): the run's seed. */
+  public static readonly TXT_SEED = 'Seed'
 
   public static readonly WIDTH = 100
   private static readonly TAB_WIDTH = 40
@@ -161,6 +164,7 @@ class StatsTab extends Group {
 
     this.statSlot(WndHero.TXT_GOLD, Statistics.goldCollected)
     this.statSlot(WndHero.TXT_DEPTH, Statistics.deepestFloor)
+    this.statSlot(WndHero.TXT_SEED, Seed.toCode(Dungeon.seed))
 
     this.pos += StatsTab.GAP
   }

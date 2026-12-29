@@ -16,10 +16,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { notPorted, skipped } from '@/java/notPorted'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
+import { Seed } from '@/pixeldungeon/Seed'
 import { Level } from './levels/Level'
 import { GameScene } from './scenes/GameScene'
 import { BArray } from './utils/BArray'
@@ -75,10 +75,13 @@ export class Dungeon {
 
     PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
 
-    late.Scroll.initLabels()
-    late.Potion.initColors()
-    late.Wand.initWoods()
-    late.Ring.initGems()
+    Dungeon.seed = Seed.forNewRun()
+    Random.withSeed(Random.deriveSeed(Dungeon.seed, Seed.PART_ITEM_NAMES), () => {
+      late.Scroll.initLabels()
+      late.Potion.initColors()
+      late.Wand.initWoods()
+      late.Ring.initGems()
+    })
 
     Statistics.reset()
     Journal.reset()
@@ -100,7 +103,8 @@ export class Dungeon {
     late.Blacksmith.Quest.reset()
     late.Imp.Quest.reset()
 
-    late.Room.shuffleTypes()
+    late.Room.SPECIALS.splice(0, late.Room.SPECIALS.length, ...late.Room.SPECIALS_ORDER)
+    Random.withSeed(Random.deriveSeed(Dungeon.seed, Seed.PART_SPECIAL_ROOMS), () => late.Room.shuffleTypes())
 
     late.QuickSlot.primaryValue = null
     late.QuickSlot.secondaryValue = null
@@ -117,6 +121,12 @@ export class Dungeon {
   }
 
   public static challenges = 0
+
+  /**
+   * Web addition (PORTING.md, "Divergences"): the run's seed. The floors, the
+   * item names and the special rooms' order are drawn from it (Seed).
+   */
+  public static seed = 0
 
   /**
    * Cells the hero can currently see. Upstream sizes it in a static
@@ -347,6 +357,7 @@ export class Dungeon {
 
   private static readonly VERSION = 'version'
   private static readonly CHALLENGES = 'challenges'
+  private static readonly SEED = 'seed'
   private static readonly HERO = 'hero'
   private static readonly GOLD = 'gold'
   private static readonly DEPTH = 'depth'
@@ -436,7 +447,9 @@ export class Dungeon {
         Statistics.deepestFloor--
     }
 
-    level.create()
+    // Each floor draws from its own seed, so what happens between floors --
+    // a fight, a particle -- leaves it as it would have been.
+    Random.withSeed(Random.deriveSeed(Dungeon.seed, Dungeon.depth), () => level.create())
 
     Statistics.qualifiedForNoKilling = !Dungeon.bossLevel()
 
@@ -485,6 +498,7 @@ export class Dungeon {
 
       bundle.put(Dungeon.VERSION, Game.version)
       bundle.put(Dungeon.CHALLENGES, Dungeon.challenges)
+      bundle.put(Dungeon.SEED, Dungeon.seed)
       bundle.put(Dungeon.HERO, hero)
       bundle.put(Dungeon.GOLD, Dungeon.gold)
       bundle.put(Dungeon.DEPTH, Dungeon.depth)
@@ -565,6 +579,9 @@ export class Dungeon {
     const bundle = Dungeon.gameBundle(fileName)
 
     Dungeon.challenges = bundle.getInt(Dungeon.CHALLENGES)
+    // A save from upstream, or from before seeds, carries none: its floors
+    // still to come take a fresh one.
+    Dungeon.seed = bundle.contains(Dungeon.SEED) ? bundle.getInt(Dungeon.SEED) : Random.newSeed()
 
     Dungeon.level = null as unknown as Level
     Dungeon.depth = -1

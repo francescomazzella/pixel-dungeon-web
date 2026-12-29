@@ -1545,6 +1545,35 @@ pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
   pressed there: one downloads a file and the other opens the system file
   picker. Tests cover both paths.
 
+### Determinism (2026-12-29)
+
+- **Seeded `Random`** (`watabou/utils/Random.ts`). With nothing pushed it
+  draws from `Math.random()`, as upstream. `pushGenerator(seed)` /
+  `popGenerator` (or `withSeed`) put a seeded source (sfc32) on top;
+  `deriveSeed(seed, part)` splits a run's seed into one per part.
+- **A run's seed** (`Dungeon.seed`, `Seed.ts`, new). Every run gets one and
+  saves it under `seed`; a save without one (upstream's, or older) takes a
+  fresh one for the floors to come. The item names (scroll labels, potion
+  colours, wand woods, ring gems), the special rooms' order and each floor's
+  build (`level.create()`) draw from their own derived seed, so what happens
+  between floors (fights, particles) can't shift them. Same seed and same
+  choices, same dungeon; floor 1 is always the same, and later floors also
+  depend on what the run has done so far (items found, quests), as in later
+  Pixel Dungeon forks. Shown as a six-character code in the hero window's
+  stats; a page opened with `?seed=CODE` (or any text) starts every new run
+  on that seed.
+- **Two upstream leaks closed**, which made a seed give different floors run
+  to run: `Room.SPECIALS` keeps the order the last run left it in
+  (`useType`), so a new run restores `Room.SPECIALS_ORDER` before shuffling;
+  and `Patch` reuses static buffers whose border it never writes, so the last
+  floor's edge fed into the next one's water and grass. It now clears it
+  (the border is wall on every level).
+- `RegularLevel.split` called `Math.random()` directly upstream; it goes
+  through `Random.Float()` now, the same draw.
+- Checked by tests: the same seed gives the same floors to depth 12 on four
+  seeds, whichever class plays, and unseeded draws between floors change
+  nothing.
+
 ## Porting hazards
 
 Notes accumulated while translating. Read this before porting a new file.

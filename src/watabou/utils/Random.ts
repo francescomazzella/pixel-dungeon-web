@@ -18,39 +18,127 @@
 import { toInt } from '@/java/lang'
 
 /**
- * Upstream is a thin wrapper over `Math.random()`, so this port keeps the same
- * source. The overloaded `Float`/`Int`/`element` methods are split into
+ * A seeded source: sfc32, its state filled by splitmix32 from the seed. Fast,
+ * a long period, and the same numbers on every browser.
+ */
+class SeededGenerator {
+  private a: number
+  private b: number
+  private c: number
+  private d: number
+
+  constructor(seed: number) {
+    let x = seed >>> 0
+    const mix = (): number => {
+      x = (x + 0x9e3779b9) | 0
+      let z = x
+      z = Math.imul(z ^ (z >>> 16), 0x85ebca6b)
+      z = Math.imul(z ^ (z >>> 13), 0xc2b2ae35)
+      return (z ^ (z >>> 16)) >>> 0
+    }
+    this.a = mix()
+    this.b = mix()
+    this.c = mix()
+    this.d = mix()
+    // The first outputs of a fresh state are the weakest: let it run in.
+    for (let i = 0; i < 12; i++) {
+      this.next()
+    }
+  }
+
+  /** A float in [0, 1), as `Random.next()`. */
+  public next(): number {
+    const t = (((this.a + this.b) | 0) + this.d) | 0
+    this.d = (this.d + 1) | 0
+    this.a = this.b ^ (this.b >>> 9)
+    this.b = (this.c + (this.c << 3)) | 0
+    this.c = (this.c << 21) | (this.c >>> 11)
+    this.c = (this.c + t) | 0
+    return (t >>> 0) / 4294967296
+  }
+}
+
+/**
+ * Upstream is a thin wrapper over `Math.random()`, and with nothing pushed so
+ * is this. The overloaded `Float`/`Int`/`element` methods are split into
  * distinctly named variants where TypeScript cannot resolve them by arity.
+ *
+ * Web addition (PORTING.md, "Divergences"): `pushGenerator` puts a seeded
+ * source on top of a stack until `popGenerator`, so a run's floors can be
+ * built the same from the same seed.
  */
 export class Random {
   private constructor() {}
 
+  /** Seeds are whole numbers in [0, 2^31), a Java int's positive half. */
+  public static readonly SEED_LIMIT = 0x80000000
+
+  private static readonly generators: SeededGenerator[] = []
+
+  /** Where every other method draws from. */
+  private static next(): number {
+    const g = Random.generators
+    return g.length > 0 ? g[g.length - 1].next() : Math.random()
+  }
+
+  /** Draws from `seed` until the matching `popGenerator`. */
+  public static pushGenerator(seed: number): void {
+    Random.generators.push(new SeededGenerator(seed))
+  }
+
+  public static popGenerator(): void {
+    Random.generators.pop()
+  }
+
+  /** `fn()` with draws from `seed`, the stack put back however it ends. */
+  public static withSeed<T>(seed: number, fn: () => T): T {
+    Random.pushGenerator(seed)
+    try {
+      return fn()
+    } finally {
+      Random.popGenerator()
+    }
+  }
+
+  /** A fresh seed, from the unseeded source. */
+  public static newSeed(): number {
+    return Math.floor(Math.random() * Random.SEED_LIMIT)
+  }
+
+  /** A seed for one part of a run (a floor, the item names), from its seed. */
+  public static deriveSeed(seed: number, part: number): number {
+    let h = Math.imul(seed ^ 0x5bd1e995, 0x01000193) ^ Math.imul(part + 0x7f4a7c15, 0x9e3779b1)
+    h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d)
+    h = Math.imul(h ^ (h >>> 12), 0x297a2d39)
+    return ((h ^ (h >>> 15)) >>> 0) % Random.SEED_LIMIT
+  }
+
   public static Float(): number {
-    return Math.random()
+    return Random.next()
   }
 
   public static FloatMax(max: number): number {
-    return Math.random() * max
+    return Random.next() * max
   }
 
   public static FloatRange(min: number, max: number): number {
-    return min + Math.random() * (max - min)
+    return min + Random.next() * (max - min)
   }
 
   public static Int(max: number): number {
-    return max > 0 ? toInt(Math.random() * max) : 0
+    return max > 0 ? toInt(Random.next() * max) : 0
   }
 
   public static IntBetween(min: number, max: number): number {
-    return min + toInt(Math.random() * (max - min))
+    return min + toInt(Random.next() * (max - min))
   }
 
   public static IntRange(min: number, max: number): number {
-    return min + toInt(Math.random() * (max - min + 1))
+    return min + toInt(Random.next() * (max - min + 1))
   }
 
   public static NormalIntRange(min: number, max: number): number {
-    return min + toInt(((Math.random() + Math.random()) * (max - min + 1)) / 2)
+    return min + toInt(((Random.next() + Random.next()) * (max - min + 1)) / 2)
   }
 
   /** Weighted pick over an array of weights, returning the chosen index. */
@@ -109,15 +197,15 @@ export class Random {
 
   public static index(collection: { length: number } | { size: number }): number {
     const size = 'length' in collection ? collection.length : collection.size
-    return toInt(Math.random() * size)
+    return toInt(Random.next() * size)
   }
 
   public static oneOf<T>(...array: T[]): T {
-    return array[toInt(Math.random() * array.length)]
+    return array[toInt(Random.next() * array.length)]
   }
 
   public static element<T>(array: readonly T[], max: number = array.length): T {
-    return array[toInt(Math.random() * max)]
+    return array[toInt(Random.next() * max)]
   }
 
   public static elementOf<T>(collection: Iterable<T>): T | null {

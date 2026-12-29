@@ -49,6 +49,7 @@ import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
 import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 import { initFiles } from '@/java/files'
+import { Seed } from '@/pixeldungeon/Seed'
 
 /**
  * The entry point: preloads the assets and starts the game on TitleScene, as
@@ -326,6 +327,10 @@ async function main(): Promise<void> {
   await Promise.all([TextureCache.preload(PRELOAD), initFiles()])
 
   PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
+
+  // ?seed=CODE: every new run in this page starts on that seed.
+  const seedParam = new URLSearchParams(location.search).get('seed')
+  Seed.custom = seedParam === null ? null : Seed.parse(seedParam)
 
   new PixelDungeon(TitleScene).start(canvas)
 

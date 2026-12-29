@@ -43,6 +43,12 @@ export class Patch {
     let cur = Patch.cur
     let off = Patch.off
 
+    // Web addition (PORTING.md, "Divergences"): the generations never write
+    // the border, so upstream leaves the last call's there, and a floor's
+    // patches depend on the floor built before. Clearing it makes a seeded
+    // floor the same every time. The border is wall on every level.
+    cur.fill(false)
+
     for (let i = 0; i < Level.LENGTH; i++) {
       off[i] = Random.Float() < seed
     }

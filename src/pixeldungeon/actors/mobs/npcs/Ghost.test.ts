@@ -22,6 +22,7 @@ import '@/pixeldungeon/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Bundle } from '@/watabou/utils/Bundle'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { Journal } from '@/pixeldungeon/Journal'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
@@ -92,9 +93,19 @@ function spawnGhost(type: QuestType): Ghost {
   throw new Error(`no ${type} ghost in 200 games`)
 }
 
-function killSewerRat(): void {
+/** `clean`: on a plain, empty cell, where a dropped rose stays on top. */
+function killSewerRat(clean = false): void {
   const rat = new Rat()
-  rat.pos = Dungeon.level.randomRespawnCell()
+  // A plain, empty cell: a rose dropped on another heap or into a chasm
+  // would hide from the checks (PORTING.md, random floors in tests).
+  let pos: number
+  do {
+    pos = Dungeon.level.randomRespawnCell()
+  } while (
+    clean &&
+    (pos === -1 || Dungeon.level.map[pos] !== Terrain.EMPTY || Dungeon.level.heaps.get(pos) != null)
+  )
+  rat.pos = pos
   rat.die(null)
 }
 
@@ -176,7 +187,7 @@ describe('the rose quest', () => {
     expect(Dungeon.level.heaps.values().some((h) => h.peek() instanceof DriedRose)).toBe(false)
 
     Ghost.Quest.setGiven()
-    for (let n = 0; n < 8; n++) killSewerRat()
+    for (let n = 0; n < 8; n++) killSewerRat(true)
 
     const roses = Dungeon.level.heaps.values().filter((h) => h.peek() instanceof DriedRose)
     // left2kill counts down to one, and Random.Int(1) is always 0: by the

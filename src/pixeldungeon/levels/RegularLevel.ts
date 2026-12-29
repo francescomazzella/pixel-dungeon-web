@@ -358,7 +358,7 @@ export abstract class RegularLevel extends Level {
       this.split(new Rect(rect.left, rect.top, rect.right, vh))
       this.split(new Rect(rect.left, vh, rect.right, rect.bottom))
     } else if (
-      (Math.random() <= idiv(this.minRoomSize * this.minRoomSize, rect.square()) &&
+      (Random.Float() <= idiv(this.minRoomSize * this.minRoomSize, rect.square()) &&
         w <= this.maxRoomSize &&
         h <= this.maxRoomSize) ||
       w < this.minRoomSize ||
