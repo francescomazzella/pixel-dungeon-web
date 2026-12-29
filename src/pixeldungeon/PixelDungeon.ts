@@ -201,6 +201,20 @@ export class PixelDungeon extends Game {
     return Game.width > Game.height
   }
 
+  /**
+   * Upstream's immersive mode, on the web: fullscreen. The preference is kept
+   * as upstream keeps it, but a browser will not enter fullscreen without a
+   * click, so `immersed` reports the page as it actually is.
+   */
+  public static immerse(value: boolean): void {
+    Preferences.INSTANCE.putBoolean(Preferences.KEY_IMMERSIVE, value)
+    Game.setFullscreen(value)
+  }
+
+  public static immersed(): boolean {
+    return Game.isFullscreen()
+  }
+
   public static setScaleUp(value: boolean): void {
     Preferences.INSTANCE.putBoolean(Preferences.KEY_SCALE_UP, value)
     // Rebuilt from the title, at the new scale. The scenes import this class,

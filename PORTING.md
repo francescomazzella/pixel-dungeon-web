@@ -1508,6 +1508,21 @@ Found on the way, and not a divergence: upstream's `GameScene.onBackPressed`
 (cancel what is pending, or else open the menu) and `onMenuPressed` (open the
 pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
 
+### Rendering (2026-12-29)
+
+- **Fullscreen** (`Game.setFullscreen` / `isFullscreen`, new;
+  `PixelDungeon.immerse` / `immersed`). Upstream's "Immersive mode" box (an
+  Android window flag) is now "Fullscreen", through the browser's Fullscreen
+  API; it is enabled wherever `document.fullscreenEnabled`. The preference is
+  stored as upstream stores it, but the box shows the page as it is, since a
+  browser enters fullscreen only on a click. The automated Chrome used for
+  checks refuses fullscreen to every caller ("not granted"), so this was
+  checked by tests only.
+- **Measured, and left alone.** With fire and two gases burning on depth 1, a
+  frame takes about 52 draw calls (25 idle) and holds the 60 Hz vsync with a
+  p95 of 17.5 ms, so the renderer is not batched further. Pause on a hidden
+  tab and `devicePixelRatio` changes were already handled (`Game`).
+
 ## Porting hazards
 
 Notes accumulated while translating. Read this before porting a new file.

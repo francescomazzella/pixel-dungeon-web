@@ -18,7 +18,7 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Game } from './Game'
 
 const MANIFEST = 'reference/pixel-dungeon/AndroidManifest.xml'
@@ -33,5 +33,47 @@ describe('Game.version', () => {
   it.runIf(existsSync(MANIFEST))('matches the versionName in the upstream manifest', () => {
     const versionName = /android:versionName="([^"]+)"/.exec(readFileSync(MANIFEST, 'utf8'))?.[1]
     expect(Game.version).toBe(versionName)
+  })
+})
+
+describe('fullscreen', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  function stubDocument(fullscreenElement: unknown) {
+    const doc = {
+      fullscreenElement,
+      documentElement: { requestFullscreen: vi.fn(() => Promise.resolve()) },
+      exitFullscreen: vi.fn(() => Promise.resolve()),
+    }
+    vi.stubGlobal('document', doc)
+    return doc
+  }
+
+  it('asks the browser to enter, and to leave, only when that changes something', () => {
+    let doc = stubDocument(null)
+    Game.setFullscreen(true)
+    expect(doc.documentElement.requestFullscreen).toHaveBeenCalledTimes(1)
+    Game.setFullscreen(false)
+    expect(doc.exitFullscreen).not.toHaveBeenCalled()
+
+    doc = stubDocument({})
+    Game.setFullscreen(false)
+    expect(doc.exitFullscreen).toHaveBeenCalledTimes(1)
+    Game.setFullscreen(true)
+    expect(doc.documentElement.requestFullscreen).not.toHaveBeenCalled()
+  })
+
+  it('reports the page as it is', () => {
+    stubDocument(null)
+    expect(Game.isFullscreen()).toBe(false)
+    stubDocument({})
+    expect(Game.isFullscreen()).toBe(true)
+  })
+
+  it('does nothing without a document', () => {
+    expect(() => Game.setFullscreen(true)).not.toThrow()
+    expect(Game.isFullscreen()).toBe(false)
   })
 })

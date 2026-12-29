@@ -290,6 +290,31 @@ export class Game {
   /** Upstream `Activity.finish()`, which quits the app. A web page cannot. */
   public finish(): void {}
 
+  /**
+   * Web addition (PORTING.md, "Divergences"): the page in fullscreen, through
+   * the browser's Fullscreen API -- what Android's immersive mode was for. A
+   * browser allows it only in answer to a click or a key, which the caller's
+   * tap is; the canvas's ResizeObserver handles the change of size.
+   */
+  public static setFullscreen(value: boolean): void {
+    if (typeof document === 'undefined') {
+      return
+    }
+    if (value && document.fullscreenElement === null) {
+      void document.documentElement.requestFullscreen?.().catch(() => {})
+    } else if (!value && document.fullscreenElement !== null) {
+      void document.exitFullscreen?.().catch(() => {})
+    }
+  }
+
+  public static isFullscreen(): boolean {
+    return (
+      typeof document !== 'undefined' &&
+      document.fullscreenElement !== null &&
+      document.fullscreenElement !== undefined
+    )
+  }
+
   private readonly onDrawFrame = (): void => {
     if (!this.running) {
       return

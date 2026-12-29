@@ -18,7 +18,6 @@
  */
 
 import { toInt } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -39,7 +38,7 @@ export class WndSettings extends Window {
   private static readonly TXT_ZOOM_DEFAULT = 'Default Zoom'
 
   private static readonly TXT_SCALE_UP = 'Scale up UI'
-  private static readonly TXT_IMMERSIVE = 'Immersive mode'
+  private static readonly TXT_IMMERSIVE = 'Fullscreen'
 
   private static readonly TXT_MUSIC = 'Music'
   private static readonly TXT_SOUND = 'Sound FX'
@@ -109,7 +108,7 @@ export class WndSettings extends Window {
       btnImmersive = new (class extends CheckBox {
         protected override onClick(): void {
           super.onClick()
-          skipped('WndSettings immersive mode (an Android-only window flag)')
+          PixelDungeon.immerse(this.checked())
         }
       })(WndSettings.TXT_IMMERSIVE)
       btnImmersive.setRect(
@@ -118,9 +117,11 @@ export class WndSettings extends Window {
         WndSettings.WIDTH,
         WndSettings.BTN_HEIGHT,
       )
-      // Upstream gates this on Android API 19; there is no such thing here, so
-      // the box is shown and disabled rather than quietly doing nothing.
-      btnImmersive.enable(false)
+      // Upstream's immersive mode is the browser's fullscreen here (PORTING.md,
+      // "Divergences"); upstream gates it on Android API 19, which every
+      // browser with the Fullscreen API passes.
+      btnImmersive.setChecked(PixelDungeon.immersed())
+      btnImmersive.enable(document.fullscreenEnabled)
       this.add(btnImmersive)
     }
 
