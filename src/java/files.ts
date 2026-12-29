@@ -15,16 +15,26 @@
  *
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
-
+ */
 
 /**
- * The app's private files — what upstream reaches as Android's
+ * The app's private files: what upstream reaches as Android's
  * `Game.instance.openFileOutput / openFileInput / deleteFile`.
  *
- * Each file is one string under a namespaced `localStorage` key. Every write
- * also lands in an in-memory copy, which reads prefer: storage throws in
- * private browsing and when it is full, and a level the hero just left must
- * still be there when he climbs back, even if it could not be persisted.
+ * Files live in IndexedDB (web addition, PORTING.md "Divergences"): `initFiles`
+ * loads them all into memory before the game starts, reads come from memory,
+ * and writes go to memory at once and to the database behind it, so the game
+ * keeps upstream's synchronous file calls. Saves written by an older build
+ * to `localStorage` move across the first time. Where IndexedDB can't be
+ * opened, files stay in `localStorage` as before, each one string under a
+ * namespaced key.
+ *
+ * Either way, every write also lands in memory: storage throws in private
+ * browsing and when it is full, and a level the hero just left must still be
+ * there when he climbs back, even if it could not be persisted.
+ *
+ * `exportFiles` / `importFiles` carry them all in and out as one JSON
+ * document (`SaveTransfer` offers them in the settings).
  *
  * No upstream counterpart.
  */
@@ -37,9 +47,31 @@ export class FileNotFoundError extends Error {
   }
 }
 
+/** Where files persist, when it isn't `localStorage`. */
+export interface FileStore {
+  loadAll(): Promise<Map<string, string>>
+  put(name: string, data: string): Promise<void>
+  remove(name: string): Promise<void>
+}
+
 const PREFIX = 'pd.file.'
 
 const memory = new Map<string, string>()
+
+/** Set once `initFiles` has loaded a store; memory is then the whole truth. */
+let store: FileStore | null = null
+
+/** The writes still on their way to the store. */
+let pending: Promise<unknown> = Promise.resolve()
+
+function persist(write: Promise<void>): void {
+  pending = Promise.all([pending, write.catch(reportFailure)])
+}
+
+/** Resolves once every write made so far has reached the store. */
+export function flushFiles(): Promise<void> {
+  return pending.then(() => {})
+}
 
 function storage(): Storage | null {
   try {
@@ -49,8 +81,83 @@ function storage(): Storage | null {
   }
 }
 
+function reportFailure(e: unknown): void {
+  // A failed write leaves the in-memory copy serving this session.
+  console.error('Saving a file failed', e)
+}
+
+/** The files `localStorage` holds, by name. */
+function storedFiles(): Map<string, string> {
+  const found = new Map<string, string>()
+  try {
+    const s = storage()
+    if (s === null) {
+      return found
+    }
+    for (let i = 0; i < s.length; i++) {
+      const key = s.key(i)
+      if (key !== null && key.startsWith(PREFIX)) {
+        const data = s.getItem(key)
+        if (data !== null) {
+          found.set(key.substring(PREFIX.length), data)
+        }
+      }
+    }
+  } catch {
+    // Blocked: nothing to find.
+  }
+  return found
+}
+
+/**
+ * Loads every file from `backend` (IndexedDB unless told otherwise) into
+ * memory, after moving across any still in `localStorage`. If the store can't
+ * be opened or read, files stay in `localStorage`, and this still resolves.
+ */
+export async function initFiles(backend?: FileStore | null): Promise<void> {
+  try {
+    const opened = backend === undefined ? await openIndexedDB() : backend
+    if (opened === null) {
+      return
+    }
+    const files = await opened.loadAll()
+
+    // Saves from before the move: the store's copy, if it has one, is newer.
+    const legacy = storedFiles()
+    for (const [name, data] of legacy) {
+      if (!files.has(name)) {
+        await opened.put(name, data)
+        files.set(name, data)
+      }
+    }
+    const s = storage()
+    for (const name of legacy.keys()) {
+      s?.removeItem(PREFIX + name)
+    }
+
+    // Anything written while the store was loading is newer still.
+    for (const [name, data] of memory) {
+      if (files.get(name) !== data) {
+        persist(opened.put(name, data))
+      }
+    }
+    for (const [name, data] of files) {
+      if (!memory.has(name)) {
+        memory.set(name, data)
+      }
+    }
+    store = opened
+  } catch (e) {
+    console.error('Opening the save store failed; using localStorage', e)
+  }
+}
+
 export function writeFile(name: string, data: string): void {
   memory.set(name, data)
+  if (store !== null) {
+    persist(store.put(name, data))
+    return
+  }
   try {
     storage()?.setItem(PREFIX + name, data)
   } catch {
@@ -62,6 +169,9 @@ export function readFile(name: string): string {
   const cached = memory.get(name)
   if (cached !== undefined) {
     return cached
+  }
+  if (store !== null) {
+    throw new FileNotFoundError(name)
   }
 
   let stored: string | null = null
@@ -81,6 +191,12 @@ export function readFile(name: string): string {
 /** Returns whether there was a file to delete, as Android's does. */
 export function deleteFile(name: string): boolean {
   let existed = memory.delete(name)
+  if (store !== null) {
+    if (existed) {
+      persist(store.remove(name))
+    }
+    return existed
+  }
   try {
     const s = storage()
     if (s !== null && s.getItem(PREFIX + name) !== null) {
@@ -91,4 +207,127 @@ export function deleteFile(name: string): boolean {
     // Nothing more to do.
   }
   return existed
+}
+
+/** Every file's name, sorted. */
+export function listFiles(): string[] {
+  const names = new Set(memory.keys())
+  if (store === null) {
+    for (const name of storedFiles().keys()) {
+      names.add(name)
+    }
+  }
+  return [...names].sort()
+}
+
+// ---- Export and import ------------------------------------------------------
+
+const FORMAT = 'pixel-dungeon-web-saves'
+const FORMAT_VERSION = 1
+const NAME = /^[A-Za-z0-9._-]+$/
+
+/** Every file, as one JSON document. */
+export function exportFiles(gameVersion: string): string {
+  const files: Record<string, string> = {}
+  for (const name of listFiles()) {
+    files[name] = readFile(name)
+  }
+  return JSON.stringify({ format: FORMAT, version: FORMAT_VERSION, game: gameVersion, files })
+}
+
+/**
+ * Replaces every file with those in `json`, a document from `exportFiles`,
+ * and returns how many there were. A document that isn't one throws before
+ * anything is touched.
+ */
+export function importFiles(json: string): number {
+  let doc: unknown
+  try {
+    doc = JSON.parse(json)
+  } catch {
+    throw new Error('This is not a Pixel Dungeon save file.')
+  }
+  const d = doc as { format?: unknown; version?: unknown; files?: unknown }
+  if (typeof doc !== 'object' || doc === null || d.format !== FORMAT) {
+    throw new Error('This is not a Pixel Dungeon save file.')
+  }
+  if (typeof d.version !== 'number' || d.version > FORMAT_VERSION) {
+    throw new Error('This save file comes from a newer version of the game.')
+  }
+  if (typeof d.files !== 'object' || d.files === null || Array.isArray(d.files)) {
+    throw new Error('This save file is damaged.')
+  }
+  const entries = Object.entries(d.files as Record<string, unknown>)
+  for (const [name, data] of entries) {
+    if (!NAME.test(name) || typeof data !== 'string') {
+      throw new Error('This save file is damaged.')
+    }
+  }
+
+  for (const name of listFiles()) {
+    deleteFile(name)
+  }
+  for (const [name, data] of entries) {
+    writeFile(name, data as string)
+  }
+  return entries.length
+}
+
+// ---- IndexedDB --------------------------------------------------------------
+
+const DB_NAME = 'pixel-dungeon'
+const DB_STORE = 'files'
+
+function request<T>(r: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    r.onsuccess = () => resolve(r.result)
+    r.onerror = () => reject(r.error)
+  })
+}
+
+/** The files store in IndexedDB, or null where there is no IndexedDB. */
+async function openIndexedDB(): Promise<FileStore | null> {
+  if (typeof indexedDB === 'undefined') {
+    return null
+  }
+  const open = indexedDB.open(DB_NAME, 1)
+  open.onupgradeneeded = () => {
+    open.result.createObjectStore(DB_STORE)
+  }
+  const db = await request(open)
+
+  // Each call is its own transaction; IndexedDB runs read-write transactions
+  // on one store in the order they were made, so the last write wins.
+  const run = (mode: IDBTransactionMode, op: (s: IDBObjectStore) => IDBRequest): Promise<unknown> =>
+    new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, mode)
+      const r = op(tx.objectStore(DB_STORE))
+      tx.oncomplete = () => resolve(r.result)
+      tx.onerror = () => reject(tx.error)
+      tx.onabort = () => reject(tx.error)
+    })
+
+  return {
+    async loadAll() {
+      const tx = db.transaction(DB_STORE, 'readonly')
+      const s = tx.objectStore(DB_STORE)
+      const [keys, values] = await Promise.all([request(s.getAllKeys()), request(s.getAll())])
+      const files = new Map<string, string>()
+      keys.forEach((k, i) => files.set(String(k), values[i] as string))
+      return files
+    },
+    async put(name, data) {
+      await run('readwrite', (s) => s.put(data, name))
+    },
+    async remove(name) {
+      await run('readwrite', (s) => s.delete(name))
+    },
+  }
+}
+
+/** Tests only: forget the store and every file in memory. */
+export function resetFilesForTests(): void {
+  store = null
+  pending = Promise.resolve()
+  memory.clear()
 }

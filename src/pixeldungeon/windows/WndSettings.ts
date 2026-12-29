@@ -22,6 +22,7 @@ import { Camera } from '@/watabou/noosa/Camera'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
+import { SaveTransfer } from '@/pixeldungeon/SaveTransfer'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { CheckBox } from '@/pixeldungeon/ui/CheckBox'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
@@ -47,6 +48,9 @@ export class WndSettings extends Window {
 
   private static readonly TXT_SWITCH_PORT = 'Switch to portrait'
   private static readonly TXT_SWITCH_LAND = 'Switch to landscape'
+
+  private static readonly TXT_EXPORT = 'Export saves'
+  private static readonly TXT_IMPORT = 'Import saves'
 
   private static readonly WIDTH = 112
   private static readonly BTN_HEIGHT = 20
@@ -192,7 +196,27 @@ export class WndSettings extends Window {
       )
       this.add(btnOrientation)
 
-      this.resize(WndSettings.WIDTH, toInt(btnOrientation.bottom()))
+      // Web addition (PORTING.md, "Divergences"): saves in and out.
+      const btnExport = new (class extends RedButton {
+        protected override onClick(): void {
+          SaveTransfer.exportSaves()
+        }
+      })(WndSettings.TXT_EXPORT)
+      const half = (WndSettings.WIDTH - WndSettings.GAP) / 2
+      btnExport.setRect(0, btnOrientation.bottom() + WndSettings.GAP, half, WndSettings.BTN_HEIGHT)
+      this.add(btnExport)
+
+      const wnd = this
+      const btnImport = new (class extends RedButton {
+        protected override onClick(): void {
+          wnd.hide()
+          SaveTransfer.importSaves()
+        }
+      })(WndSettings.TXT_IMPORT)
+      btnImport.setRect(btnExport.right() + WndSettings.GAP, btnExport.top(), half, WndSettings.BTN_HEIGHT)
+      this.add(btnImport)
+
+      this.resize(WndSettings.WIDTH, toInt(btnExport.bottom()))
     }
   }
 

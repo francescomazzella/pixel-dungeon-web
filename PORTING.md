@@ -1523,6 +1523,28 @@ pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
   p95 of 17.5 ms, so the renderer is not batched further. Pause on a hidden
   tab and `devicePixelRatio` changes were already handled (`Game`).
 
+### Saves (2026-12-29)
+
+- **IndexedDB** (`java/files.ts`). Files live in an IndexedDB store, not
+  `localStorage` (about 5 MB, which a long run's floors can fill). `initFiles`
+  loads them all into memory while the textures load (`main.ts`); reads come
+  from memory, and writes go to memory at once and to the store behind it, so
+  every upstream call site keeps its synchronous `openFileInput` /
+  `openFileOutput` shape. Saves an older build left in `localStorage` move
+  across on the first load, and if IndexedDB can't be opened, files stay in
+  `localStorage` as before. `flushFiles` waits for the writes in flight.
+- **Export and import** (`SaveTransfer.ts`, new; two buttons in the title's
+  settings). Export downloads every file (games in progress, rankings, badges)
+  as one `pixel-dungeon-saves-<date>.json`, tagged with the format, its
+  version and the game's. Import picks such a file, asks before replacing
+  everything, then reloads the page once the files are written. A file that
+  isn't one, or comes from a newer format, is refused before anything is
+  touched. Preferences are not included; they stay with the browser.
+- Checked in the browser: the depth-1 save moved out of `localStorage`, loaded,
+  and a step taken was saved back to IndexedDB. The two buttons were not
+  pressed there: one downloads a file and the other opens the system file
+  picker. Tests cover both paths.
+
 ## Porting hazards
 
 Notes accumulated while translating. Read this before porting a new file.

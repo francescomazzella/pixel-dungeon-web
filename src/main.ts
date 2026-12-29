@@ -48,6 +48,7 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
 import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
+import { initFiles } from '@/java/files'
 
 /**
  * The entry point: preloads the assets and starts the game on TitleScene, as
@@ -321,7 +322,8 @@ async function main(): Promise<void> {
     throw new Error('Missing #game canvas')
   }
 
-  await TextureCache.preload(PRELOAD)
+  // Saves load from IndexedDB into memory while the textures load.
+  await Promise.all([TextureCache.preload(PRELOAD), initFiles()])
 
   PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
 
