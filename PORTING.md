@@ -1574,6 +1574,19 @@ pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
   seeds, whichever class plays, and unseeded draws between floors change
   nothing.
 
+### Audio (2026-12-29)
+
+- **The unlock re-arms** (`watabou/noosa/audio/context.ts`). When the browser
+  suspends or interrupts the context on its own (iOS on a call or an app
+  switch), the next gesture starts it again; a resume the browser refuses
+  waits for one too. The game's own pause (a hidden tab) holds through clicks.
+- **No late bursts** (`Sample.play`). A sound asked for before any gesture,
+  or with the game in the background, is dropped (-1, as for an unloaded
+  sample) instead of waiting on the suspended context and playing late with
+  every other such sound at once. A gesture made before anything listened
+  still counts, through `navigator.userActivation`.
+- `Sample.load` does nothing headless, so tests no longer log failed fetches.
+
 ## Porting hazards
 
 Notes accumulated while translating. Read this before porting a new file.

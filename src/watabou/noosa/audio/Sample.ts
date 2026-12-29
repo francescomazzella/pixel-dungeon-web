@@ -16,7 +16,7 @@
  */
 
 import { assetPath } from '@/java/assets'
-import { audioContext } from './context'
+import { audioContext, canPlayNow, resumeAudio, suspendAudio } from './context'
 
 /**
  * Sound effects.
@@ -61,14 +61,18 @@ export class Sample {
   }
 
   public pause(): void {
-    void audioContext().suspend()
+    suspendAudio()
   }
 
   public resume(): void {
-    void audioContext().resume()
+    resumeAudio()
   }
 
   public load(...assets: string[]): void {
+    if (typeof window === 'undefined') {
+      // Headless (tests): there is nothing to fetch from or play to.
+      return
+    }
     for (const asset of assets) {
       if (this.buffers.has(asset) || this.loading.has(asset)) {
         continue
@@ -109,10 +113,17 @@ export class Sample {
       return -1
     }
 
+    // Before any gesture, or with the game in the background, a source would
+    // wait on the suspended context and play late, all at once: drop it, as
+    // a sound nobody could hear.
+    if (!canPlayNow()) {
+      return -1
+    }
+
     const ctx = audioContext()
-    if (ctx.state === 'suspended') {
-      // The very first sound often coincides with the gesture that unlocks
-      // audio. Kick the context and play anyway rather than dropping it.
+    if (ctx.state !== 'running') {
+      // The first sound often comes with the gesture that unlocks audio, or
+      // the browser interrupted the context: kick it and play anyway.
       void ctx.resume()
     }
 
