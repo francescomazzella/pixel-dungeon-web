@@ -20,97 +20,101 @@
 import { INT_MAX, type AbstractType, type NoArgType } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
+// The item modules below load for the classes content/loot.ts names, in the
+// order Generator always loaded them.
+import { registrySize } from '@/java/registry'
+import { Content } from '@/pixeldungeon/content/Content'
 import { bindLate } from '@/pixeldungeon/late'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Armor } from '@/pixeldungeon/items/armor/Armor'
-import { ClothArmor } from '@/pixeldungeon/items/armor/ClothArmor'
-import { LeatherArmor } from '@/pixeldungeon/items/armor/LeatherArmor'
-import { MailArmor } from '@/pixeldungeon/items/armor/MailArmor'
-import { PlateArmor } from '@/pixeldungeon/items/armor/PlateArmor'
-import { ScaleArmor } from '@/pixeldungeon/items/armor/ScaleArmor'
+import '@/pixeldungeon/items/armor/ClothArmor'
+import '@/pixeldungeon/items/armor/LeatherArmor'
+import '@/pixeldungeon/items/armor/MailArmor'
+import '@/pixeldungeon/items/armor/PlateArmor'
+import '@/pixeldungeon/items/armor/ScaleArmor'
 import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
-import { BattleAxe } from '@/pixeldungeon/items/weapon/melee/BattleAxe'
-import { Dagger } from '@/pixeldungeon/items/weapon/melee/Dagger'
-import { Glaive } from '@/pixeldungeon/items/weapon/melee/Glaive'
-import { Knuckles } from '@/pixeldungeon/items/weapon/melee/Knuckles'
-import { Longsword } from '@/pixeldungeon/items/weapon/melee/Longsword'
-import { Mace } from '@/pixeldungeon/items/weapon/melee/Mace'
-import { Quarterstaff } from '@/pixeldungeon/items/weapon/melee/Quarterstaff'
-import { ShortSword } from '@/pixeldungeon/items/weapon/melee/ShortSword'
-import { Spear } from '@/pixeldungeon/items/weapon/melee/Spear'
-import { Sword } from '@/pixeldungeon/items/weapon/melee/Sword'
-import { WarHammer } from '@/pixeldungeon/items/weapon/melee/WarHammer'
-import { Boomerang } from '@/pixeldungeon/items/weapon/missiles/Boomerang'
-import { CurareDart } from '@/pixeldungeon/items/weapon/missiles/CurareDart'
-import { Dart } from '@/pixeldungeon/items/weapon/missiles/Dart'
-import { IncendiaryDart } from '@/pixeldungeon/items/weapon/missiles/IncendiaryDart'
-import { Javelin } from '@/pixeldungeon/items/weapon/missiles/Javelin'
-import { Shuriken } from '@/pixeldungeon/items/weapon/missiles/Shuriken'
-import { Tamahawk } from '@/pixeldungeon/items/weapon/missiles/Tamahawk'
-import { Food } from './food/Food'
-import { MysteryMeat } from './food/MysteryMeat'
-import { Pasty } from './food/Pasty'
-import { Gold } from './Gold'
-import { Potion } from './potions/Potion'
-import { PotionOfExperience } from './potions/PotionOfExperience'
-import { PotionOfFrost } from './potions/PotionOfFrost'
+import '@/pixeldungeon/items/weapon/melee/BattleAxe'
+import '@/pixeldungeon/items/weapon/melee/Dagger'
+import '@/pixeldungeon/items/weapon/melee/Glaive'
+import '@/pixeldungeon/items/weapon/melee/Knuckles'
+import '@/pixeldungeon/items/weapon/melee/Longsword'
+import '@/pixeldungeon/items/weapon/melee/Mace'
+import '@/pixeldungeon/items/weapon/melee/Quarterstaff'
+import '@/pixeldungeon/items/weapon/melee/ShortSword'
+import '@/pixeldungeon/items/weapon/melee/Spear'
+import '@/pixeldungeon/items/weapon/melee/Sword'
+import '@/pixeldungeon/items/weapon/melee/WarHammer'
+import '@/pixeldungeon/items/weapon/missiles/Boomerang'
+import '@/pixeldungeon/items/weapon/missiles/CurareDart'
+import '@/pixeldungeon/items/weapon/missiles/Dart'
+import '@/pixeldungeon/items/weapon/missiles/IncendiaryDart'
+import '@/pixeldungeon/items/weapon/missiles/Javelin'
+import '@/pixeldungeon/items/weapon/missiles/Shuriken'
+import '@/pixeldungeon/items/weapon/missiles/Tamahawk'
+import './food/Food'
+import './food/MysteryMeat'
+import './food/Pasty'
+import './Gold'
+import './potions/Potion'
+import './potions/PotionOfExperience'
+import './potions/PotionOfFrost'
 // The kind lists assign each potion its colour and each scroll its rune;
 // load them before building one.
 import './potions/PotionKinds'
 import './scrolls/ScrollKinds'
 import './wands/WandKinds'
 import './rings/RingKinds'
-import { PotionOfHealing } from './potions/PotionOfHealing'
-import { PotionOfInvisibility } from './potions/PotionOfInvisibility'
-import { PotionOfLevitation } from './potions/PotionOfLevitation'
-import { PotionOfLiquidFlame } from './potions/PotionOfLiquidFlame'
-import { PotionOfMight } from './potions/PotionOfMight'
-import { PotionOfMindVision } from './potions/PotionOfMindVision'
-import { PotionOfParalyticGas } from './potions/PotionOfParalyticGas'
-import { PotionOfPurity } from './potions/PotionOfPurity'
-import { PotionOfStrength } from './potions/PotionOfStrength'
-import { PotionOfToxicGas } from './potions/PotionOfToxicGas'
-import { Ring } from './rings/Ring'
-import { RingOfAccuracy } from './rings/RingOfAccuracy'
-import { RingOfDetection } from './rings/RingOfDetection'
-import { RingOfElements } from './rings/RingOfElements'
-import { RingOfEvasion } from './rings/RingOfEvasion'
-import { RingOfHaggler } from './rings/RingOfHaggler'
-import { RingOfHaste } from './rings/RingOfHaste'
-import { RingOfHerbalism } from './rings/RingOfHerbalism'
-import { RingOfMending } from './rings/RingOfMending'
-import { RingOfPower } from './rings/RingOfPower'
-import { RingOfSatiety } from './rings/RingOfSatiety'
-import { RingOfShadows } from './rings/RingOfShadows'
-import { RingOfThorns } from './rings/RingOfThorns'
-import { Wand } from './wands/Wand'
-import { WandOfAmok } from './wands/WandOfAmok'
-import { WandOfAvalanche } from './wands/WandOfAvalanche'
-import { WandOfBlink } from './wands/WandOfBlink'
-import { WandOfDisintegration } from './wands/WandOfDisintegration'
-import { WandOfFirebolt } from './wands/WandOfFirebolt'
-import { WandOfFlock } from './wands/WandOfFlock'
-import { WandOfLightning } from './wands/WandOfLightning'
-import { WandOfMagicMissile } from './wands/WandOfMagicMissile'
-import { WandOfPoison } from './wands/WandOfPoison'
-import { WandOfReach } from './wands/WandOfReach'
-import { WandOfRegrowth } from './wands/WandOfRegrowth'
-import { WandOfSlowness } from './wands/WandOfSlowness'
-import { WandOfTeleportation } from './wands/WandOfTeleportation'
-import { Scroll } from './scrolls/Scroll'
-import { ScrollOfChallenge } from './scrolls/ScrollOfChallenge'
-import { ScrollOfEnchantment } from './scrolls/ScrollOfEnchantment'
-import { ScrollOfIdentify } from './scrolls/ScrollOfIdentify'
-import { ScrollOfLullaby } from './scrolls/ScrollOfLullaby'
-import { ScrollOfMagicMapping } from './scrolls/ScrollOfMagicMapping'
-import { ScrollOfMirrorImage } from './scrolls/ScrollOfMirrorImage'
-import { ScrollOfPsionicBlast } from './scrolls/ScrollOfPsionicBlast'
-import { ScrollOfRecharging } from './scrolls/ScrollOfRecharging'
-import { ScrollOfRemoveCurse } from './scrolls/ScrollOfRemoveCurse'
-import { ScrollOfTeleportation } from './scrolls/ScrollOfTeleportation'
-import { ScrollOfTerror } from './scrolls/ScrollOfTerror'
-import { ScrollOfUpgrade } from './scrolls/ScrollOfUpgrade'
+import './potions/PotionOfHealing'
+import './potions/PotionOfInvisibility'
+import './potions/PotionOfLevitation'
+import './potions/PotionOfLiquidFlame'
+import './potions/PotionOfMight'
+import './potions/PotionOfMindVision'
+import './potions/PotionOfParalyticGas'
+import './potions/PotionOfPurity'
+import './potions/PotionOfStrength'
+import './potions/PotionOfToxicGas'
+import './rings/Ring'
+import './rings/RingOfAccuracy'
+import './rings/RingOfDetection'
+import './rings/RingOfElements'
+import './rings/RingOfEvasion'
+import './rings/RingOfHaggler'
+import './rings/RingOfHaste'
+import './rings/RingOfHerbalism'
+import './rings/RingOfMending'
+import './rings/RingOfPower'
+import './rings/RingOfSatiety'
+import './rings/RingOfShadows'
+import './rings/RingOfThorns'
+import './wands/Wand'
+import './wands/WandOfAmok'
+import './wands/WandOfAvalanche'
+import './wands/WandOfBlink'
+import './wands/WandOfDisintegration'
+import './wands/WandOfFirebolt'
+import './wands/WandOfFlock'
+import './wands/WandOfLightning'
+import './wands/WandOfMagicMissile'
+import './wands/WandOfPoison'
+import './wands/WandOfReach'
+import './wands/WandOfRegrowth'
+import './wands/WandOfSlowness'
+import './wands/WandOfTeleportation'
+import './scrolls/Scroll'
+import './scrolls/ScrollOfChallenge'
+import './scrolls/ScrollOfEnchantment'
+import './scrolls/ScrollOfIdentify'
+import './scrolls/ScrollOfLullaby'
+import './scrolls/ScrollOfMagicMapping'
+import './scrolls/ScrollOfMirrorImage'
+import './scrolls/ScrollOfPsionicBlast'
+import './scrolls/ScrollOfRecharging'
+import './scrolls/ScrollOfRemoveCurse'
+import './scrolls/ScrollOfTeleportation'
+import './scrolls/ScrollOfTerror'
+import './scrolls/ScrollOfUpgrade'
 import { Item } from './Item'
 
 /** Upstream `Generator.Category`, in declaration order — `order()` sorts the pack by it. */
@@ -139,161 +143,41 @@ interface CategoryTable {
 }
 
 /**
- * Rolls random items. The SEED and MISC rows are filled from outside
- * (plants/PlantKinds, items/MiscKinds); see `fillCategory`.
+ * Rolls random items. The rows are content (content/loot.ts); the rolls are
+ * upstream's.
  */
 export class Generator {
-  private static readonly tables: Record<Category, CategoryTable> = {
-    WEAPON: {
-      prob: 15,
-      superClass: Weapon,
-      // The short sword, the dart and the boomerang are starting kit only:
-      // weight 0, never found.
-      classes: [
-        Dagger,
-        Knuckles,
-        Quarterstaff,
-        Spear,
-        Mace,
-        Sword,
-        Longsword,
-        BattleAxe,
-        WarHammer,
-        Glaive,
-        ShortSword,
-        Dart,
-        Javelin,
-        IncendiaryDart,
-        CurareDart,
-        Shuriken,
-        Boomerang,
-        Tamahawk,
-      ],
-      probs: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1],
-    },
-    ARMOR: {
-      prob: 10,
-      superClass: Armor,
-      classes: [ClothArmor, LeatherArmor, MailArmor, ScaleArmor, PlateArmor],
-      probs: [1, 1, 1, 1, 1],
-    },
-    POTION: {
-      prob: 50,
-      superClass: Potion,
-      // Strength and might are 0: the level spawns those on a quota.
-      classes: [
-        PotionOfHealing,
-        PotionOfExperience,
-        PotionOfToxicGas,
-        PotionOfParalyticGas,
-        PotionOfLiquidFlame,
-        PotionOfLevitation,
-        PotionOfStrength,
-        PotionOfMindVision,
-        PotionOfPurity,
-        PotionOfInvisibility,
-        PotionOfMight,
-        PotionOfFrost,
-      ],
-      probs: [45, 4, 15, 10, 15, 10, 0, 20, 12, 10, 0, 10],
-    },
-    SCROLL: {
-      prob: 40,
-      superClass: Scroll,
-      // Upgrade is 0: the level spawns those on a quota.
-      classes: [
-        ScrollOfIdentify,
-        ScrollOfTeleportation,
-        ScrollOfRemoveCurse,
-        ScrollOfRecharging,
-        ScrollOfMagicMapping,
-        ScrollOfChallenge,
-        ScrollOfTerror,
-        ScrollOfLullaby,
-        ScrollOfPsionicBlast,
-        ScrollOfMirrorImage,
-        ScrollOfUpgrade,
-        ScrollOfEnchantment,
-      ],
-      probs: [30, 10, 15, 10, 15, 12, 8, 8, 4, 6, 0, 1],
-    },
-    WAND: {
-      prob: 4,
-      superClass: Wand,
-      // Magic missile is 0 upstream too -- it is the mage's own wand.
-      classes: [
-        WandOfTeleportation,
-        WandOfSlowness,
-        WandOfFirebolt,
-        WandOfRegrowth,
-        WandOfPoison,
-        WandOfBlink,
-        WandOfLightning,
-        WandOfAmok,
-        WandOfReach,
-        WandOfFlock,
-        WandOfMagicMissile,
-        WandOfDisintegration,
-        WandOfAvalanche,
-      ],
-      probs: [10, 10, 15, 6, 10, 11, 15, 10, 6, 10, 0, 5, 5],
-    },
-    RING: {
-      prob: 2,
-      superClass: Ring,
-      // Haggler and thorns are 0 upstream too: the thief drops the one, and
-      // the other is placed, never rolled.
-      classes: [
-        RingOfMending,
-        RingOfDetection,
-        RingOfShadows,
-        RingOfPower,
-        RingOfHerbalism,
-        RingOfAccuracy,
-        RingOfEvasion,
-        RingOfSatiety,
-        RingOfHaste,
-        RingOfElements,
-        RingOfHaggler,
-        RingOfThorns,
-      ],
-      probs: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0],
-    },
-    // Filled by plants/PlantKinds, which registry side-imports. Generator
-    // cannot import the seeds itself: Seed extends Item, Plant needs Buff, and
-    // Generator sits inside Actor's own import graph (Actor -> Mob ->
-    // Generator), so the import would evaluate Buff before Actor exists.
-    SEED: { prob: 5, superClass: null, classes: [], probs: [] },
-    FOOD: {
-      // 0: food is never rolled at random; each level spawns one on a quota.
-      prob: 0,
-      superClass: Food,
-      classes: [Food, Pasty, MysteryMeat],
-      probs: [4, 1, 0],
-    },
-    GOLD: { prob: 50, superClass: Gold, classes: [Gold], probs: [1] },
-    MISC: { prob: 5, superClass: Item, classes: [], probs: [] },
-  }
+  private static resolved: Record<Category, CategoryTable> | null = null
+  private static resolvedKey = ''
 
   /**
-   * Fills one category's row from outside.
-   *
-   * No upstream counterpart: upstream lists every class inside Generator. The
-   * seeds cannot be listed here, because Seed extends Item and Plant needs
-   * Buff while Generator sits inside Actor's own import graph (Actor -> Mob ->
-   * Generator) -- importing them would evaluate Buff before Actor exists.
-   * plants/PlantKinds calls this instead, and registry loads it at startup.
+   * The rows, built from content (content/loot.ts), and rebuilt whenever
+   * that changes (a mod laid over it) or more classes load. A class not
+   * loaded drops out of its row, as an unported row once did: a test that
+   * loads only part of the game rolls from the rest. Mods are checked whole
+   * when they load.
    */
-  public static fillCategory(
-    category: Category,
-    superClass: AbstractType<Item>,
-    classes: NoArgType<Item>[],
-    probs: number[],
-  ): void {
-    const table = Generator.tables[category]
-    table.superClass = superClass
-    table.classes = classes
-    table.probs = probs
+  private static get tables(): Record<Category, CategoryTable> {
+    const key = Content.version + '/' + registrySize()
+    if (Generator.resolved === null || Generator.resolvedKey !== key) {
+      const tables = {} as Record<Category, CategoryTable>
+      for (const category of CATEGORIES) {
+        const def = Content.lootCategory(category)
+        const items = def.items.filter(([, id]) => Content.hasClass(id))
+        tables[category] = {
+          prob: def.prob,
+          superClass:
+            def.superClass !== null && Content.hasClass(def.superClass)
+              ? Content.classOf<AbstractType<Item>>(def.superClass)
+              : null,
+          classes: items.map(([, id]) => Content.classOf<NoArgType<Item>>(id)),
+          probs: items.map(([weight]) => weight),
+        }
+      }
+      Generator.resolved = tables
+      Generator.resolvedKey = key
+    }
+    return Generator.resolved
   }
 
   private static categoryProbs = new Map<Category, number>()

@@ -17,44 +17,23 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Generator } from '@/pixeldungeon/items/Generator'
-import { Seed } from './Plant'
-import { Seed as FirebloomSeed } from './Firebloom'
-import { Seed as IcecapSeed } from './Icecap'
-import { Seed as SorrowmossSeed } from './Sorrowmoss'
-import { Seed as DreamweedSeed } from './Dreamweed'
-import { Seed as SungrassSeed } from './Sungrass'
-import { Seed as EarthrootSeed } from './Earthroot'
-import { Seed as FadeleafSeed } from './Fadeleaf'
-import { Seed as RotberrySeed } from './Rotberry'
+import './Plant'
+import './Firebloom'
+import './Icecap'
+import './Sorrowmoss'
+import './Dreamweed'
+import './Sungrass'
+import './Earthroot'
+import './Fadeleaf'
+import './Rotberry'
 
 /**
- * Fills Generator's SEED row, in upstream's order.
+ * Loads the seeds, which content/loot.ts names in Generator's SEED row.
  *
- * No upstream counterpart: upstream lists the seeds inside Generator itself.
- * Here they cannot live there. Seed extends Item and Plant needs Buff, while
- * Generator sits inside Actor's own import graph (Actor -> Mob -> Generator),
- * so a static import from Generator evaluates Buff before Actor exists and
- * the whole graph fails to load. Keeping the list on this side of the edge
- * leaves Generator importing nothing from the plants, and registry loads this
- * module at startup like every other.
- *
- * The other Kinds modules exist for a different reason -- they order the
- * labels a status handler hands out -- but the shape is the same.
+ * No upstream counterpart. Upstream lists the seeds inside Generator; the
+ * port once filled the row from here, because Generator sits inside Actor's
+ * import graph and importing Seed (an Item, whose Plant needs Buff) from it
+ * would evaluate Buff before Actor exists. The row is data now, resolved by
+ * name, so this only has to load them; registry does, at this point in its
+ * order.
  */
-Generator.fillCategory(
-  'SEED',
-  Seed,
-  [
-    FirebloomSeed,
-    IcecapSeed,
-    SorrowmossSeed,
-    DreamweedSeed,
-    SungrassSeed,
-    EarthrootSeed,
-    FadeleafSeed,
-    RotberrySeed,
-  ],
-  // Rotberry is 0 upstream too: its seed is a quest item, not a drop.
-  [1, 1, 1, 1, 1, 1, 1, 0],
-)

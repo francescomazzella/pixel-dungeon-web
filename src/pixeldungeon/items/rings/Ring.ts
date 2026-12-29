@@ -35,6 +35,7 @@ import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
+import { registerType } from '@/java/registry'
 
 /**
  * A ring, known by its gem until it has been worn long enough.
@@ -389,3 +390,6 @@ export class RingBuff extends Buff {
 
 // RingKinds imports every ring, so Ring cannot import it; see late.ts.
 bindLate('Ring', Ring)
+
+// Named in content data (a loot category's parent).
+registerType('com.watabou.pixeldungeon.items.rings.Ring', Ring)

@@ -16,9 +16,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { forName } from '@/java/registry'
+import { typeForName } from '@/java/registry'
+import { LOOT } from './loot'
 import { MOBS } from './mobs'
-import type { MobDef } from './types'
+import { SPAWNS } from './spawns'
+import type { LootCategoryDef, MobDef, SpawnsDef } from './types'
 
 const PACKAGE = 'com.watabou.pixeldungeon.'
 
@@ -35,6 +37,11 @@ export class Content {
   private constructor() {}
 
   private static mobs = new Map<string, MobDef>(Object.entries(MOBS))
+  private static spawnTable: SpawnsDef = SPAWNS
+  private static loot = new Map<string, LootCategoryDef>(Object.entries(LOOT))
+
+  /** Bumped on every change, so what is built from content knows to rebuild. */
+  public static version = 0
 
   /** Resolved class lists, by the array they came from. */
   private static readonly classSets = new WeakMap<readonly string[], Set<unknown>>()
@@ -60,20 +67,74 @@ export class Content {
     for (const [id, def] of Object.entries(defs)) {
       Content.mobs.set(id, { ...Content.mobs.get(id), ...def })
     }
+    Content.version++
+  }
+
+  /** The class of the mob `id`: `Yog.Larva` is upstream's `Yog$Larva`. */
+  public static mobClass<T = unknown>(id: string): T {
+    if (id.includes(':')) {
+      return Content.classOf<T>(id)
+    }
+    const direct = typeForName(PACKAGE + 'actors.mobs.' + id)
+    if (direct !== undefined) {
+      return direct as T
+    }
+    const dot = id.lastIndexOf('.')
+    return Content.classOf<T>('actors.mobs.' + id.slice(0, dot) + '$' + id.slice(dot + 1))
+  }
+
+  public static spawns(): SpawnsDef {
+    return Content.spawnTable
+  }
+
+  /** Lays `def` over the spawns: depths named are replaced, rare variants merged. */
+  public static layerSpawns(def: Partial<SpawnsDef>): void {
+    const t = Content.spawnTable
+    Content.spawnTable = {
+      depths: { ...t.depths, ...def.depths },
+      otherwise: def.otherwise ?? t.otherwise,
+      rareOneIn: def.rareOneIn ?? t.rareOneIn,
+      rare: { ...t.rare, ...def.rare },
+    }
+    Content.version++
+  }
+
+  public static lootCategory(category: string): LootCategoryDef {
+    const def = Content.loot.get(category)
+    if (def === undefined) {
+      throw new Error(`No loot category "${category}" in the content`)
+    }
+    return def
+  }
+
+  /** Lays rows over the loot categories: the fields named replace. */
+  public static layerLoot(defs: Readonly<Record<string, Partial<LootCategoryDef>>>): void {
+    for (const [category, def] of Object.entries(defs)) {
+      Content.loot.set(category, { ...Content.lootCategory(category), ...def })
+    }
+    Content.version++
   }
 
   /** Back to upstream's content alone. */
   public static reset(): void {
     Content.mobs = new Map(Object.entries(MOBS))
+    Content.spawnTable = SPAWNS
+    Content.loot = new Map(Object.entries(LOOT))
+    Content.version++
   }
 
   /** A class named in data: `items.Gold` is `com.watabou.pixeldungeon.items.Gold`. */
   public static classOf<T = unknown>(id: string): T {
-    const ctor = forName(id.includes(':') ? id : PACKAGE + id)
+    const ctor = typeForName(id.includes(':') ? id : PACKAGE + id)
     if (ctor === undefined) {
       throw new Error(`Content names a class that isn't loaded: "${id}"`)
     }
     return ctor as T
+  }
+
+  /** Whether a class named in data is loaded. */
+  public static hasClass(id: string): boolean {
+    return typeForName(id.includes(':') ? id : PACKAGE + id) !== undefined
   }
 
   /** The classes a list names, as one set, resolved once per list. */

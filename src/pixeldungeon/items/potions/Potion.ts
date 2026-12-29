@@ -37,6 +37,7 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
+import { registerType } from '@/java/registry'
 
 /**
  * A potion, worn as a colour until it is identified.
@@ -294,3 +295,6 @@ export class Potion extends Item {
 
 // Dungeon reaches Potion through `late`; see late.ts.
 bindLate('Potion', Potion)
+
+// Named in content data (a loot category's parent).
+registerType('com.watabou.pixeldungeon.items.potions.Potion', Potion)

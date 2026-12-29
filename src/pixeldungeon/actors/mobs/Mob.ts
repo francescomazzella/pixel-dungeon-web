@@ -134,6 +134,11 @@ export abstract class Mob extends Char {
     }
   }
 
+  /** Whether the content flags this mob a boss (Bestiary.isBoss). */
+  public isBoss(): boolean {
+    return this.def?.boss === true
+  }
+
   /** A number from the entry's `params`, for behaviour that reads its own. */
   protected param(name: string): number {
     const value = this.def?.params?.[name]

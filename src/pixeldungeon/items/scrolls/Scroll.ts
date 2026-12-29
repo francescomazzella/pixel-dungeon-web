@@ -29,6 +29,7 @@ import { bindLate, late } from '@/pixeldungeon/late'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
+import { registerType } from '@/java/registry'
 
 /**
  * A scroll, known by its rune until it is identified.
@@ -199,3 +200,6 @@ export abstract class Scroll extends Item {
 
 // Heap asks about scrolls through `late`; see late.ts.
 bindLate('Scroll', Scroll)
+
+// Named in content data (a loot category's parent).
+registerType('com.watabou.pixeldungeon.items.scrolls.Scroll', Scroll)

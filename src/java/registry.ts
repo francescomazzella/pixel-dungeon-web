@@ -78,6 +78,22 @@ export function registerInnerClass(name: string, ctor: abstract new (...args: ne
 }
 
 /** Java's `Class.forName`. Returns undefined for names this build does not know. */
+const types = new Map<string, abstract new (...args: never) => unknown>()
+
+/**
+ * Names a class that is never built from a save -- an abstract parent such as
+ * `Weapon` -- so content data can name it too (a loot category's parent).
+ * Web addition (PORTING.md, "Divergences").
+ */
+export function registerType(name: string, ctor: abstract new (...args: never) => object): void {
+  types.set(name, ctor)
+}
+
+/** A class content data names: a registered one, or a registered type. */
+export function typeForName(name: string): (abstract new (...args: never) => unknown) | undefined {
+  return byName.get(name) ?? types.get(name)
+}
+
 export function forName(name: string): NoArgType | undefined {
   return byName.get(name)
 }
@@ -90,6 +106,11 @@ export function classNameOf(obj: object): string | undefined {
 /** Java's `Class.getName()` for a class object. */
 export function nameOfClass(ctor: NoArgType): string | undefined {
   return byCtor.get(ctor)
+}
+
+/** How many classes and types are registered: grows as modules load. */
+export function registrySize(): number {
+  return byName.size + types.size
 }
 
 /** Every registered name, for diagnostics and save-compatibility tests. */

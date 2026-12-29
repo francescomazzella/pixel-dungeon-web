@@ -32,6 +32,7 @@ import type { Item } from '@/pixeldungeon/items/Item'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { registerType } from '@/java/registry'
 
 /**
  * Worn armour: its damage reduction, its strength requirement, and the glyph on
@@ -322,3 +323,6 @@ export class Armor extends EquipableItem {
 
 // ItemSlot checks for Armor through `late`; see late.ts.
 bindLate('Armor', Armor)
+
+// Named in content data (a loot category's parent).
+registerType('com.watabou.pixeldungeon.items.armor.Armor', Armor)

@@ -102,6 +102,7 @@ export const MOBS: Readonly<Record<string, MobDef>> = {
       'This creature resembles the sad ghost, but it swirls with darkness. Its face bears an expression of despair.',
   },
   DM300: {
+    boss: true,
     sprite: 'sprites.DM300Sprite',
     hp: 200,
     defense: 18,
@@ -199,6 +200,7 @@ export const MOBS: Readonly<Record<string, MobDef>> = {
       'The Dwarves tried to combine their knowledge of mechanisms with their newfound power of elemental binding. They used spirits of earth as the "soul" for the mechanical bodies of golems, which were believed to be most controllable of all. Despite this, the tiniest mistake in the ritual could cause an outbreak.',
   },
   Goo: {
+    boss: true,
     sprite: 'sprites.GooSprite',
     hp: 80,
     defense: 12,
@@ -213,6 +215,7 @@ export const MOBS: Readonly<Record<string, MobDef>> = {
       "Little known about The Goo. It's quite possible that it is not even a creature, but rather a conglomerate of substances from the sewers that gained rudiments of free will.",
   },
   King: {
+    boss: true,
     sprite: 'sprites.KingSprite',
     hp: 300,
     defense: 25,
@@ -394,6 +397,7 @@ export const MOBS: Readonly<Record<string, MobDef>> = {
       'The deadly swarm of flies buzzes angrily. Every non-magical attack will split it into two smaller but equally dangerous swarms.',
   },
   Tengu: {
+    boss: true,
     sprite: 'sprites.TenguSprite',
     hp: 120,
     defense: 20,
@@ -443,6 +447,7 @@ export const MOBS: Readonly<Record<string, MobDef>> = {
       'A wraith is a vengeful spirit of a sinner, whose grave or tomb was disturbed. Being an ethereal entity, it is very hard to hit with a regular weapon.',
   },
   Yog: {
+    boss: true,
     sprite: 'sprites.YogSprite',
     hp: 300,
     exp: 50,
@@ -459,6 +464,7 @@ export const MOBS: Readonly<Record<string, MobDef>> = {
     ],
   },
   'Yog.BurningFist': {
+    boss: true,
     name: 'burning fist',
     sprite: 'sprites.BurningFistSprite',
     hp: 200,
@@ -486,6 +492,7 @@ export const MOBS: Readonly<Record<string, MobDef>> = {
     state: 'HUNTING',
   },
   'Yog.RottingFist': {
+    boss: true,
     name: 'rotting fist',
     sprite: 'sprites.RottingFistSprite',
     hp: 300,

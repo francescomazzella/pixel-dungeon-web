@@ -67,4 +67,31 @@ export interface MobDef {
    * `enragedDamage`, say. Free-form, so a mod can tune them too.
    */
   readonly params?: Readonly<Record<string, number | Range>>
+  /** A boss: `Bestiary.isBoss`, which badges and the journal read. */
+  readonly boss?: boolean
+}
+
+/** One weighted entry: `[weight, id]`. */
+export type Weighted = readonly [weight: number, id: string]
+
+/** Who spawns where (upstream's Bestiary). Mob ids are `content/mobs.ts` keys. */
+export interface SpawnsDef {
+  /** By depth. */
+  readonly depths: Readonly<Record<number, readonly Weighted[]>>
+  /** Any depth not listed. */
+  readonly otherwise: readonly Weighted[]
+  /** One in this many spawns comes out as its rare variant. */
+  readonly rareOneIn: number
+  /** A mob's rare variant, by id. */
+  readonly rare: Readonly<Record<string, string>>
+}
+
+/** One row of the random item generator (upstream's Generator.Category). */
+export interface LootCategoryDef {
+  /** How likely this category is, before each roll halves it. */
+  readonly prob: number
+  /** The class every member extends: what sorts the backpack. */
+  readonly superClass: string | null
+  /** Item classes, weighted. */
+  readonly items: readonly Weighted[]
 }

@@ -36,6 +36,7 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { registerType } from '@/java/registry'
 
 /**
  * Anything that can sit in a heap or a backpack.
@@ -556,3 +557,6 @@ export class Item implements Bundlable {
     },
   }
 }
+
+// Named in content data (a loot category's parent).
+registerType('com.watabou.pixeldungeon.items.Item', Item)

@@ -19,7 +19,7 @@
 
 import { Badges } from '@/pixeldungeon/Badges'
 import { idiv } from '@/java/lang'
-import { registerInnerClass } from '@/java/registry'
+import { registerInnerClass, registerType } from '@/java/registry'
 import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -500,3 +500,6 @@ bindLate('Wand', Wand)
 
 // Written into saves but never restored -- an inner class upstream; see registry.
 registerInnerClass('com.watabou.pixeldungeon.items.wands.Wand$Charger', Charger)
+
+// Named in content data (a loot category's parent).
+registerType('com.watabou.pixeldungeon.items.wands.Wand', Wand)

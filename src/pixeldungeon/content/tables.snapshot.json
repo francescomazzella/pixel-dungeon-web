@@ -1,0 +1,909 @@
+{
+  "spawns": {
+    "1": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.Rat"
+      ]
+    },
+    "2": {
+      "weights": [
+        1,
+        1
+      ],
+      "picks": [
+        "actors.mobs.Rat",
+        "actors.mobs.Gnoll"
+      ]
+    },
+    "3": {
+      "weights": [
+        1,
+        2,
+        1,
+        0.02
+      ],
+      "picks": [
+        "actors.mobs.Rat",
+        "actors.mobs.Gnoll",
+        "actors.mobs.Crab",
+        "actors.mobs.Swarm"
+      ]
+    },
+    "4": {
+      "weights": [
+        1,
+        2,
+        3,
+        0.02,
+        0.01,
+        0.01
+      ],
+      "picks": [
+        "actors.mobs.Rat",
+        "actors.mobs.Gnoll",
+        "actors.mobs.Crab",
+        "actors.mobs.Swarm",
+        "actors.mobs.Skeleton",
+        "actors.mobs.Thief"
+      ]
+    },
+    "5": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.Goo"
+      ]
+    },
+    "6": {
+      "weights": [
+        4,
+        2,
+        1,
+        0.2
+      ],
+      "picks": [
+        "actors.mobs.Skeleton",
+        "actors.mobs.Thief",
+        "actors.mobs.Swarm",
+        "actors.mobs.Shaman"
+      ]
+    },
+    "7": {
+      "weights": [
+        3,
+        1,
+        1,
+        1
+      ],
+      "picks": [
+        "actors.mobs.Skeleton",
+        "actors.mobs.Shaman",
+        "actors.mobs.Thief",
+        "actors.mobs.Swarm"
+      ]
+    },
+    "8": {
+      "weights": [
+        3,
+        2,
+        1,
+        1,
+        1,
+        0.02
+      ],
+      "picks": [
+        "actors.mobs.Skeleton",
+        "actors.mobs.Shaman",
+        "actors.mobs.Gnoll",
+        "actors.mobs.Thief",
+        "actors.mobs.Swarm",
+        "actors.mobs.Bat"
+      ]
+    },
+    "9": {
+      "weights": [
+        3,
+        3,
+        1,
+        1,
+        0.02,
+        0.01
+      ],
+      "picks": [
+        "actors.mobs.Skeleton",
+        "actors.mobs.Shaman",
+        "actors.mobs.Thief",
+        "actors.mobs.Swarm",
+        "actors.mobs.Bat",
+        "actors.mobs.Brute"
+      ]
+    },
+    "10": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.Tengu"
+      ]
+    },
+    "11": {
+      "weights": [
+        1,
+        0.2
+      ],
+      "picks": [
+        "actors.mobs.Bat",
+        "actors.mobs.Brute"
+      ]
+    },
+    "12": {
+      "weights": [
+        1,
+        1,
+        0.2
+      ],
+      "picks": [
+        "actors.mobs.Bat",
+        "actors.mobs.Brute",
+        "actors.mobs.Spinner"
+      ]
+    },
+    "13": {
+      "weights": [
+        1,
+        3,
+        1,
+        1,
+        0.02
+      ],
+      "picks": [
+        "actors.mobs.Bat",
+        "actors.mobs.Brute",
+        "actors.mobs.Shaman",
+        "actors.mobs.Spinner",
+        "actors.mobs.Elemental"
+      ]
+    },
+    "14": {
+      "weights": [
+        1,
+        3,
+        1,
+        4,
+        0.02,
+        0.01
+      ],
+      "picks": [
+        "actors.mobs.Bat",
+        "actors.mobs.Brute",
+        "actors.mobs.Shaman",
+        "actors.mobs.Spinner",
+        "actors.mobs.Elemental",
+        "actors.mobs.Monk"
+      ]
+    },
+    "15": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.DM300"
+      ]
+    },
+    "16": {
+      "weights": [
+        1,
+        1,
+        0.2
+      ],
+      "picks": [
+        "actors.mobs.Elemental",
+        "actors.mobs.Warlock",
+        "actors.mobs.Monk"
+      ]
+    },
+    "17": {
+      "weights": [
+        1,
+        1,
+        1
+      ],
+      "picks": [
+        "actors.mobs.Elemental",
+        "actors.mobs.Monk",
+        "actors.mobs.Warlock"
+      ]
+    },
+    "18": {
+      "weights": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "picks": [
+        "actors.mobs.Elemental",
+        "actors.mobs.Monk",
+        "actors.mobs.Golem",
+        "actors.mobs.Warlock"
+      ]
+    },
+    "19": {
+      "weights": [
+        1,
+        2,
+        3,
+        1,
+        0.02
+      ],
+      "picks": [
+        "actors.mobs.Elemental",
+        "actors.mobs.Monk",
+        "actors.mobs.Golem",
+        "actors.mobs.Warlock",
+        "actors.mobs.Succubus"
+      ]
+    },
+    "20": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.King"
+      ]
+    },
+    "21": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.Eye"
+      ]
+    },
+    "22": {
+      "weights": [
+        1,
+        1
+      ],
+      "picks": [
+        "actors.mobs.Succubus",
+        "actors.mobs.Eye"
+      ]
+    },
+    "23": {
+      "weights": [
+        1,
+        2,
+        1
+      ],
+      "picks": [
+        "actors.mobs.Succubus",
+        "actors.mobs.Eye",
+        "actors.mobs.Scorpio"
+      ]
+    },
+    "24": {
+      "weights": [
+        1,
+        2,
+        3
+      ],
+      "picks": [
+        "actors.mobs.Succubus",
+        "actors.mobs.Eye",
+        "actors.mobs.Scorpio"
+      ]
+    },
+    "25": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.Yog"
+      ]
+    },
+    "26": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.Eye"
+      ]
+    },
+    "27": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.Eye"
+      ]
+    },
+    "28": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.Eye"
+      ]
+    },
+    "29": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.Eye"
+      ]
+    },
+    "30": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        "actors.mobs.Eye"
+      ]
+    }
+  },
+  "rare": {
+    "actors.mobs.Rat": "actors.mobs.Albino",
+    "actors.mobs.Thief": "actors.mobs.Bandit",
+    "actors.mobs.Brute": "actors.mobs.Shielded",
+    "actors.mobs.Monk": "actors.mobs.Senior",
+    "actors.mobs.Scorpio": "actors.mobs.Acidic"
+  },
+  "bosses": {
+    "actors.mobs.Acidic": false,
+    "actors.mobs.Albino": false,
+    "actors.mobs.Bandit": false,
+    "actors.mobs.Bat": false,
+    "actors.mobs.Brute": false,
+    "actors.mobs.Crab": false,
+    "actors.mobs.CursePersonification": false,
+    "actors.mobs.DM300": true,
+    "actors.mobs.Elemental": false,
+    "actors.mobs.Eye": false,
+    "actors.mobs.FetidRat": false,
+    "actors.mobs.Gnoll": false,
+    "actors.mobs.Golem": false,
+    "actors.mobs.Goo": true,
+    "actors.mobs.King": true,
+    "actors.mobs.King$Undead": false,
+    "actors.mobs.Mimic": false,
+    "actors.mobs.Monk": false,
+    "actors.mobs.Piranha": false,
+    "actors.mobs.Rat": false,
+    "actors.mobs.Scorpio": false,
+    "actors.mobs.Senior": false,
+    "actors.mobs.Shaman": false,
+    "actors.mobs.Shielded": false,
+    "actors.mobs.Skeleton": false,
+    "actors.mobs.Spinner": false,
+    "actors.mobs.Statue": false,
+    "actors.mobs.Succubus": false,
+    "actors.mobs.Swarm": false,
+    "actors.mobs.Tengu": true,
+    "actors.mobs.Thief": false,
+    "actors.mobs.Warlock": false,
+    "actors.mobs.Wraith": false,
+    "actors.mobs.Yog": true,
+    "actors.mobs.Yog$BurningFist": true,
+    "actors.mobs.Yog$Larva": false,
+    "actors.mobs.Yog$RottingFist": true,
+    "actors.mobs.npcs.Bee": false,
+    "actors.mobs.npcs.Blacksmith": false,
+    "actors.mobs.npcs.Ghost": false,
+    "actors.mobs.npcs.Imp": false,
+    "actors.mobs.npcs.ImpShopkeeper": false,
+    "actors.mobs.npcs.MirrorImage": false,
+    "actors.mobs.npcs.RatKing": false,
+    "actors.mobs.npcs.Shopkeeper": false,
+    "actors.mobs.npcs.Wandmaker": false
+  },
+  "loot": {
+    "WEAPON": {
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      "picks": [
+        [
+          "items.weapon.melee.Dagger",
+          0
+        ],
+        [
+          "items.weapon.melee.Knuckles",
+          0
+        ],
+        [
+          "items.weapon.melee.Quarterstaff",
+          0
+        ],
+        [
+          "items.weapon.melee.Spear",
+          0
+        ],
+        [
+          "items.weapon.melee.Mace",
+          0
+        ],
+        [
+          "items.weapon.melee.Sword",
+          0
+        ],
+        [
+          "items.weapon.melee.Longsword",
+          0
+        ],
+        [
+          "items.weapon.melee.BattleAxe",
+          0
+        ],
+        [
+          "items.weapon.melee.WarHammer",
+          0
+        ],
+        [
+          "items.weapon.melee.Glaive",
+          0
+        ],
+        [
+          "items.weapon.melee.ShortSword",
+          0
+        ],
+        [
+          "items.weapon.missiles.Dart",
+          0
+        ],
+        [
+          "items.weapon.missiles.Javelin",
+          0
+        ],
+        [
+          "items.weapon.missiles.IncendiaryDart",
+          0
+        ],
+        [
+          "items.weapon.missiles.CurareDart",
+          0
+        ],
+        [
+          "items.weapon.missiles.Shuriken",
+          0
+        ],
+        [
+          "items.weapon.missiles.Boomerang",
+          0
+        ],
+        [
+          "items.weapon.missiles.Tamahawk",
+          0
+        ]
+      ]
+    },
+    "ARMOR": {
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "picks": [
+        [
+          "items.armor.ClothArmor",
+          1
+        ],
+        [
+          "items.armor.LeatherArmor",
+          1
+        ],
+        [
+          "items.armor.MailArmor",
+          1
+        ],
+        [
+          "items.armor.ScaleArmor",
+          1
+        ],
+        [
+          "items.armor.PlateArmor",
+          1
+        ]
+      ]
+    },
+    "POTION": {
+      "weights": [
+        45,
+        4,
+        15,
+        10,
+        15,
+        10,
+        0,
+        20,
+        12,
+        10,
+        0,
+        10
+      ],
+      "picks": [
+        [
+          "items.potions.PotionOfHealing",
+          2
+        ],
+        [
+          "items.potions.PotionOfExperience",
+          2
+        ],
+        [
+          "items.potions.PotionOfToxicGas",
+          2
+        ],
+        [
+          "items.potions.PotionOfParalyticGas",
+          2
+        ],
+        [
+          "items.potions.PotionOfLiquidFlame",
+          2
+        ],
+        [
+          "items.potions.PotionOfLevitation",
+          2
+        ],
+        [
+          "items.potions.PotionOfStrength",
+          2
+        ],
+        [
+          "items.potions.PotionOfMindVision",
+          2
+        ],
+        [
+          "items.potions.PotionOfPurity",
+          2
+        ],
+        [
+          "items.potions.PotionOfInvisibility",
+          2
+        ],
+        [
+          "items.potions.PotionOfMight",
+          2
+        ],
+        [
+          "items.potions.PotionOfFrost",
+          2
+        ]
+      ]
+    },
+    "SCROLL": {
+      "weights": [
+        30,
+        10,
+        15,
+        10,
+        15,
+        12,
+        8,
+        8,
+        4,
+        6,
+        0,
+        1
+      ],
+      "picks": [
+        [
+          "items.scrolls.ScrollOfIdentify",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfTeleportation",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfRemoveCurse",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfRecharging",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfMagicMapping",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfChallenge",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfTerror",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfLullaby",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfPsionicBlast",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfMirrorImage",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfUpgrade",
+          3
+        ],
+        [
+          "items.scrolls.ScrollOfEnchantment",
+          3
+        ]
+      ]
+    },
+    "WAND": {
+      "weights": [
+        10,
+        10,
+        15,
+        6,
+        10,
+        11,
+        15,
+        10,
+        6,
+        10,
+        0,
+        5,
+        5
+      ],
+      "picks": [
+        [
+          "items.wands.WandOfTeleportation",
+          4
+        ],
+        [
+          "items.wands.WandOfSlowness",
+          4
+        ],
+        [
+          "items.wands.WandOfFirebolt",
+          4
+        ],
+        [
+          "items.wands.WandOfRegrowth",
+          4
+        ],
+        [
+          "items.wands.WandOfPoison",
+          4
+        ],
+        [
+          "items.wands.WandOfBlink",
+          4
+        ],
+        [
+          "items.wands.WandOfLightning",
+          4
+        ],
+        [
+          "items.wands.WandOfAmok",
+          4
+        ],
+        [
+          "items.wands.WandOfReach",
+          4
+        ],
+        [
+          "items.wands.WandOfFlock",
+          4
+        ],
+        [
+          "items.wands.WandOfMagicMissile",
+          4
+        ],
+        [
+          "items.wands.WandOfDisintegration",
+          4
+        ],
+        [
+          "items.wands.WandOfAvalanche",
+          4
+        ]
+      ]
+    },
+    "RING": {
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "picks": [
+        [
+          "items.rings.RingOfMending",
+          5
+        ],
+        [
+          "items.rings.RingOfDetection",
+          5
+        ],
+        [
+          "items.rings.RingOfShadows",
+          5
+        ],
+        [
+          "items.rings.RingOfPower",
+          5
+        ],
+        [
+          "items.rings.RingOfHerbalism",
+          5
+        ],
+        [
+          "items.rings.RingOfAccuracy",
+          5
+        ],
+        [
+          "items.rings.RingOfEvasion",
+          5
+        ],
+        [
+          "items.rings.RingOfSatiety",
+          5
+        ],
+        [
+          "items.rings.RingOfHaste",
+          5
+        ],
+        [
+          "items.rings.RingOfElements",
+          5
+        ],
+        [
+          "items.rings.RingOfHaggler",
+          5
+        ],
+        [
+          "items.rings.RingOfThorns",
+          5
+        ]
+      ]
+    },
+    "SEED": {
+      "weights": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "picks": [
+        [
+          "plants.Firebloom$Seed",
+          6
+        ],
+        [
+          "plants.Icecap$Seed",
+          6
+        ],
+        [
+          "plants.Sorrowmoss$Seed",
+          6
+        ],
+        [
+          "plants.Dreamweed$Seed",
+          6
+        ],
+        [
+          "plants.Sungrass$Seed",
+          6
+        ],
+        [
+          "plants.Earthroot$Seed",
+          6
+        ],
+        [
+          "plants.Fadeleaf$Seed",
+          6
+        ],
+        [
+          "plants.Rotberry$Seed",
+          6
+        ]
+      ]
+    },
+    "FOOD": {
+      "weights": [
+        4,
+        1,
+        0
+      ],
+      "picks": [
+        [
+          "items.food.Food",
+          7
+        ],
+        [
+          "items.food.Pasty",
+          7
+        ],
+        [
+          "items.food.MysteryMeat",
+          7
+        ]
+      ]
+    },
+    "GOLD": {
+      "weights": [
+        1
+      ],
+      "picks": [
+        [
+          "items.Gold",
+          8
+        ]
+      ]
+    },
+    "MISC": {
+      "weights": [
+        2,
+        1
+      ],
+      "picks": [
+        [
+          "items.Bomb",
+          9
+        ],
+        [
+          "items.Honeypot",
+          9
+        ]
+      ]
+    },
+    "categories": [
+      15,
+      10,
+      50,
+      40,
+      4,
+      2,
+      5,
+      0,
+      50,
+      5
+    ]
+  }
+}

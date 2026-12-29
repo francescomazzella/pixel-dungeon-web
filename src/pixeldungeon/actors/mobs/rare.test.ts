@@ -128,9 +128,10 @@ describe('Bestiary.mutable', () => {
       [Monk, Senior],
       [Scorpio, Acidic],
     ] as const
-    const mobClass = vi.spyOn(Bestiary as unknown as { mobClass(d: number): unknown }, 'mobClass')
+    // The depth's pick, forced: each base mob's content id is its class name.
+    const mobId = vi.spyOn(Bestiary as unknown as { mobId(d: number): string }, 'mobId')
     for (const [base, rare] of pairs) {
-      mobClass.mockReturnValue(base)
+      mobId.mockReturnValue(base.name)
       const int = vi.spyOn(Random, 'Int').mockReturnValue(0)
       expect(Bestiary.mutable(1)).toBeInstanceOf(rare)
       expect(int).toHaveBeenCalledWith(30)
@@ -140,7 +141,7 @@ describe('Bestiary.mutable', () => {
       int.mockRestore()
     }
     // Anything else stays itself.
-    mobClass.mockReturnValue(Goo)
+    mobId.mockReturnValue('Goo')
     vi.spyOn(Random, 'Int').mockReturnValue(0)
     expect(Bestiary.mutable(1).constructor).toBe(Goo)
   })

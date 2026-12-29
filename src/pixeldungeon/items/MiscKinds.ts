@@ -17,17 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Bomb } from './Bomb'
-import { Generator } from './Generator'
-import { Honeypot } from './Honeypot'
-import { Item } from './Item'
+import './Bomb'
+import './Honeypot'
 
 /**
- * Fills Generator's MISC row: the bomb and the honeypot.
- *
- * Kept out of Generator for the reason plants/PlantKinds is: both items
- * import Actor's side of the graph (the bomb hurts and stuns, the honeypot
- * lets out a mob), and Generator sits inside it. registry loads this module
- * at startup.
+ * Loads the bomb and the honeypot, which content/loot.ts names in
+ * Generator's MISC row. Kept out of Generator for the reason
+ * plants/PlantKinds is: both import Actor's side of the graph.
  */
-Generator.fillCategory('MISC', Item, [Bomb, Honeypot], [2, 1])

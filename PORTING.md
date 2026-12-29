@@ -1642,6 +1642,22 @@ consent. Saves and rankings will record the mods a run used.
   through the class registry; the 53 sprite classes now register there too,
   and `registry.ts` loads them. `Mob.spriteClass` resolves a sprite named in
   data on first use.
+- **Spawns and loot** (`content/spawns.ts`, `content/loot.ts`, new).
+  Bestiary's tables (weights and mob ids by depth, the fallback, the
+  one-in-30 rare variants) and Generator's rows (each category's chance,
+  parent class and weighted items) are data; `boss: true` on the seven boss
+  entries replaces `isBoss`'s list. The rolls are upstream's, in its order, so
+  seeded runs are unchanged. Generator's rows are resolved from content and
+  rebuilt when it changes (`Content.version`); the SEED and MISC rows, which
+  the port used to fill from `PlantKinds` / `MiscKinds` to dodge an import
+  cycle, are listed in data like the rest, and those two modules only load
+  the classes now. Abstract parents (Weapon, Potion and the rest) register
+  as types (`registerType`) so data can name them.
+- `Content.layerMobs`, `layerSpawns` and `layerLoot` lay data over the
+  defaults (what mods will use); `Content.reset` goes back to upstream.
+- `content/tables.snapshot.test.ts` freezes what the tables do: for every
+  depth and category, the weights each roll sees and what each outcome makes,
+  the rare variants and every mob's boss flag.
 - `content/mobs.snapshot.test.ts` records every mob as play sees it (fields,
   each stat method, the random range its damage asks for, text, loot, sprite,
   resistances), on fixed seeds, and must not change. The snapshot is kept out

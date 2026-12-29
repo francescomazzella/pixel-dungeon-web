@@ -28,6 +28,7 @@ import { bindLate, late } from '@/pixeldungeon/late'
 import { Glowing as GlowingImpl, type Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { registerType } from '@/java/registry'
 
 /** Upstream `Weapon.Imbue`. */
 export type Imbue = 'NONE' | 'SPEED' | 'ACCURACY'
@@ -246,3 +247,6 @@ export abstract class Weapon extends KindOfWeapon {
 
 // ItemSlot checks for Weapon through `late`; see late.ts.
 bindLate('Weapon', Weapon)
+
+// Named in content data (a loot category's parent).
+registerType('com.watabou.pixeldungeon.items.weapon.Weapon', Weapon)

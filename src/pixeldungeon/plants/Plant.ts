@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { registerClass } from '@/java/registry'
+import { registerClass, registerType } from '@/java/registry'
 import type { NoArgType, Type } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { Random } from '@/watabou/utils/Random'
@@ -183,3 +183,6 @@ registerClass('com.watabou.pixeldungeon.plants.Plant', Plant)
 
 // The seed pouch reaches Plant.Seed through `late`; see late.ts.
 bindLate('PlantSeed', Seed)
+
+// Named in content data (a loot category's parent).
+registerType('com.watabou.pixeldungeon.plants.Plant$Seed', Seed)
