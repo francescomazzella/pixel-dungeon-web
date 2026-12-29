@@ -19,6 +19,7 @@ import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class CrabSprite extends MobSprite {
   constructor() {
@@ -44,3 +45,6 @@ export class CrabSprite extends MobSprite {
     return 0xffffea80
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.CrabSprite', CrabSprite)

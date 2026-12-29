@@ -35,7 +35,6 @@ import { ScrollOfUpgrade } from '@/pixeldungeon/items/scrolls/ScrollOfUpgrade'
 import type { Room } from '@/pixeldungeon/levels/Room'
 import { bindLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { BlacksmithSprite } from '@/pixeldungeon/sprites/BlacksmithSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { WndBlacksmith } from '@/pixeldungeon/windows/WndBlacksmith'
 import { WndQuest } from '@/pixeldungeon/windows/WndQuest'
@@ -67,9 +66,7 @@ const TXT_LOOKS_BETTER = 'your %s certainly looks better now'
 export class Blacksmith extends NPC {
   constructor() {
     super()
-
-    this.name = 'troll blacksmith'
-    this.spriteClass = BlacksmithSprite
+    this.useDef('npcs.Blacksmith')
   }
 
   public override act(): boolean {
@@ -238,13 +235,6 @@ export class Blacksmith extends NPC {
 
   public override reset(): boolean {
     return true
-  }
-
-  public override description(): string {
-    return (
-      'This troll blacksmith looks like all trolls look: he is tall and lean, and his skin resembles stone ' +
-      'in both color and texture. The troll blacksmith is tinkering with unproportionally small tools.'
-    )
   }
 
   /** Static, as upstream: one blacksmith per game. A getter, as Quest is below. */

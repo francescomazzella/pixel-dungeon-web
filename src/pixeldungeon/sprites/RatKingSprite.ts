@@ -21,6 +21,7 @@ import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class RatKingSprite extends MobSprite {
   constructor() {
@@ -41,3 +42,6 @@ export class RatKingSprite extends MobSprite {
     this.play(this.idleAnim)
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.RatKingSprite', RatKingSprite)

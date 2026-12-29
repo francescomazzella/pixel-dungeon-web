@@ -17,20 +17,16 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
 import type { Bundle } from '@/watabou/utils/Bundle'
-import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
-import { bindLate, late } from '@/pixeldungeon/late'
+import { bindLate } from '@/pixeldungeon/late'
 import { Actor } from '@/pixeldungeon/actors/Actor'
-import { Terror } from '@/pixeldungeon/actors/buffs/Terror'
 import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { WraithSprite } from '@/pixeldungeon/sprites/WraithSprite'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -45,14 +41,7 @@ export class Wraith extends Mob {
 
   constructor() {
     super()
-
-    this.name = 'wraith'
-    this.spriteClass = WraithSprite
-
-    this.HP = this.HT = 1
-    this.EXP = 0
-
-    this.flying = true
+    this.useDef('Wraith')
   }
 
   private static readonly LEVEL = 'level'
@@ -91,13 +80,6 @@ export class Wraith extends Mob {
     return true
   }
 
-  public override description(): string {
-    return (
-      'A wraith is a vengeful spirit of a sinner, whose grave or tomb was disturbed. ' +
-      'Being an ethereal entity, it is very hard to hit with a regular weapon.'
-    )
-  }
-
   public static spawnAround(pos: number): void {
     for (const n of Level.NEIGHBOURS4) {
       const cell = pos + n
@@ -130,15 +112,8 @@ export class Wraith extends Mob {
 
   // Lazy, not a static initialiser: the enchantments are bound through
   // `late` and their modules have not loaded when this one is evaluated.
-  private static immunitySet: Set<Type> | null = null
 
   /** Nor the Death enchantment, nor terror, touch a wraith. */
-  public override immunities(): Set<Type> {
-    if (Wraith.immunitySet === null) {
-      Wraith.immunitySet = new Set<Type>([late.Death, Terror])
-    }
-    return Wraith.immunitySet
-  }
 }
 
 registerClass('com.watabou.pixeldungeon.actors.mobs.Wraith', Wraith)

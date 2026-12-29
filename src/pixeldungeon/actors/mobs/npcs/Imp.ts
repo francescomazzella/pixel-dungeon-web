@@ -31,7 +31,6 @@ import type { Level } from '@/pixeldungeon/levels/Level'
 import type { Room } from '@/pixeldungeon/levels/Room'
 import { bindLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { ImpSprite } from '@/pixeldungeon/sprites/ImpSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { WndImp } from '@/pixeldungeon/windows/WndImp'
 import { WndQuest } from '@/pixeldungeon/windows/WndQuest'
@@ -71,9 +70,7 @@ export class Imp extends NPC {
 
   constructor() {
     super()
-
-    this.name = 'ambitious imp'
-    this.spriteClass = ImpSprite
+    this.useDef('npcs.Imp')
   }
 
   /** Calls out to the hero each time he comes into view, until asked. */
@@ -143,13 +140,6 @@ export class Imp extends NPC {
 
     this.destroy()
     this.sprite?.die()
-  }
-
-  public override description(): string {
-    return (
-      'Imps are lesser demons. They are notable for neither their strength nor their magic talent, ' +
-      'but they are quite smart and sociable. Many imps prefer to live among non-demons.'
-    )
   }
 
   /** Static, as upstream: one imp per game. A getter, as Quest is below. */

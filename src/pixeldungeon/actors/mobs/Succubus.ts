@@ -16,9 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
-import type { Type } from '@/java/lang'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -26,13 +24,11 @@ import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Charm } from '@/pixeldungeon/actors/buffs/Charm'
 import { Light } from '@/pixeldungeon/actors/buffs/Light'
-import { Sleep } from '@/pixeldungeon/actors/buffs/Sleep'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { ScrollOfLullaby } from '@/pixeldungeon/items/scrolls/ScrollOfLullaby'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
 import { late } from '@/pixeldungeon/late'
-import { SuccubusSprite } from '@/pixeldungeon/sprites/SuccubusSprite'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -47,24 +43,12 @@ export class Succubus extends Mob {
 
   constructor() {
     super()
-
-    this.name = 'succubus'
-    this.spriteClass = SuccubusSprite
-
-    this.HP = this.HT = 80
-    this.defenseSkillBase = 25
+    this.useDef('Succubus')
     // It carries its own light, so it sees as far as a lit hero.
     this.viewDistance = Light.DISTANCE
 
-    this.EXP = 12
-    this.maxLvl = 25
-
     this.loot = new ScrollOfLullaby()
     this.lootChance = 0.05
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(15, 25)
   }
 
   public override attackProc(enemy: Char, damage: number): number {
@@ -101,39 +85,6 @@ export class Succubus extends Mob {
 
     late.WandOfBlink.appear(this, cell)
     this.delay = BLINK_DELAY
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 40
-  }
-
-  public override dr(): number {
-    return 10
-  }
-
-  public override description(): string {
-    return (
-      'The succubi are demons that look like seductive (in a slightly gothic way) girls. Using its magic, the succubus ' +
-      'can charm a hero, who will become unable to attack anything until the charm wears off.'
-    )
-  }
-
-  private static resistanceSet: Set<Type> | null = null
-
-  public override resistances(): Set<Type> {
-    if (Succubus.resistanceSet === null) {
-      Succubus.resistanceSet = new Set<Type>()
-    }
-    return Succubus.resistanceSet
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (Succubus.immunitySet === null) {
-      Succubus.immunitySet = new Set<Type>([Sleep])
-    }
-    return Succubus.immunitySet
   }
 }
 

@@ -16,10 +16,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
-import { bindLate, late } from '@/pixeldungeon/late'
-import type { Type } from '@/java/lang'
+import { bindLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
@@ -45,30 +43,7 @@ const TXT_SHADOWBOLT_KILLED = "%s's shadow bolt killed you..."
 export class Warlock extends Mob {
   constructor() {
     super()
-
-    this.name = 'dwarf warlock'
-    this.spriteClass = WarlockSprite
-
-    this.HP = this.HT = 70
-    this.defenseSkillBase = 18
-
-    this.EXP = 11
-    this.maxLvl = 21
-
-    this.loot = 'POTION'
-    this.lootChance = 0.83
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(12, 20)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 25
-  }
-
-  public override dr(): number {
-    return 8
+    this.useDef('Warlock')
   }
 
   public override canAttack(enemy: Char): boolean {
@@ -119,23 +94,6 @@ export class Warlock extends Mob {
   public onZapComplete(): void {
     this.zap()
     this.next()
-  }
-
-  public override description(): string {
-    return (
-      "When dwarves' interests have shifted from engineering to arcane arts, " +
-      'warlocks have come to power in the city. They started with elemental magic, ' +
-      'but soon switched to demonology and necromancy.'
-    )
-  }
-
-  private static resistanceSet: Set<Type> | null = null
-
-  public override resistances(): Set<Type> {
-    if (Warlock.resistanceSet === null) {
-      Warlock.resistanceSet = new Set<Type>()
-    }
-    return Warlock.resistanceSet
   }
 }
 

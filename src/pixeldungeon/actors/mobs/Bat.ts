@@ -16,14 +16,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
-import { late } from '@/pixeldungeon/late'
-import type { Type } from '@/java/lang'
-import { Random } from '@/watabou/utils/Random'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
-import { BatSprite } from '@/pixeldungeon/sprites/BatSprite'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -31,33 +26,9 @@ import { Mob } from './Mob'
 export class Bat extends Mob {
   constructor() {
     super()
-
-    this.name = 'vampire bat'
-    this.spriteClass = BatSprite
-
-    this.HP = this.HT = 30
-    this.defenseSkillBase = 15
-    this.baseSpeed = 2
-
-    this.EXP = 7
-    this.maxLvl = 15
-
-    this.flying = true
-
+    this.useDef('Bat')
     this.loot = new PotionOfHealing()
     this.lootChance = 0.125
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(6, 12)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 16
-  }
-
-  public override dr(): number {
-    return 4
   }
 
   public override defenseVerb(): string {
@@ -73,22 +44,6 @@ export class Bat extends Mob {
     }
 
     return damage
-  }
-
-  public override description(): string {
-    return (
-      'These brisk and tenacious inhabitants of cave domes may defeat much larger opponents by ' +
-      'replenishing their health with each successful attack.'
-    )
-  }
-
-  private static resistanceSet: Set<Type> | null = null
-
-  public override resistances(): Set<Type> {
-    if (Bat.resistanceSet === null) {
-      Bat.resistanceSet = new Set<Type>([late.Leech])
-    }
-    return Bat.resistanceSet
   }
 }
 

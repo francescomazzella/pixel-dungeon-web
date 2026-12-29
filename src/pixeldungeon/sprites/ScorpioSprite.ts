@@ -23,6 +23,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class ScorpioSprite extends MobSprite {
   private cellToAttack = 0
@@ -79,3 +80,6 @@ export class ScorpioSprite extends MobSprite {
     missile.reset(ch.pos, this.cellToAttack, new Dart(), { call: () => ch.onAttackComplete() })
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.ScorpioSprite', ScorpioSprite)

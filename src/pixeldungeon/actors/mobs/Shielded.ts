@@ -19,22 +19,13 @@
 
 import { registerClass } from '@/java/registry'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { ShieldedSprite } from '@/pixeldungeon/sprites/ShieldedSprite'
 import { Brute } from './Brute'
 
 /** One brute in thirty, behind a shield: hard to hit, and it turns most of a blow. */
 export class Shielded extends Brute {
   constructor() {
     super()
-
-    this.name = 'shielded brute'
-    this.spriteClass = ShieldedSprite
-
-    this.defenseSkillBase = 20
-  }
-
-  public override dr(): number {
-    return 10
+    this.useDef('Shielded')
   }
 
   public override defenseVerb(): string {

@@ -39,30 +39,7 @@ const TXT_LIGHTNING_KILLED = "%s's lightning bolt killed you..."
 export class Shaman extends Mob {
   constructor() {
     super()
-
-    this.name = 'gnoll shaman'
-    this.spriteClass = ShamanSprite
-
-    this.HP = this.HT = 18
-    this.defenseSkillBase = 8
-
-    this.EXP = 6
-    this.maxLvl = 14
-
-    this.loot = 'SCROLL'
-    this.lootChance = 0.33
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(2, 6)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 11
-  }
-
-  public override dr(): number {
-    return 4
+    this.useDef('Shaman')
   }
 
   /** Line of sight is enough: the bolt does not need an adjacent cell. */
@@ -105,14 +82,6 @@ export class Shaman extends Mob {
     }
 
     return !visible
-  }
-
-  public override description(): string {
-    return (
-      'The most intelligent gnolls can master shamanistic magic. Gnoll shamans prefer ' +
-      'battle spells to compensate for lack of might, not hesitating to use them ' +
-      'on those who question their status in a tribe.'
-    )
   }
 }
 

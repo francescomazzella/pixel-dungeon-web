@@ -32,7 +32,6 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { TenguSprite } from '@/pixeldungeon/sprites/TenguSprite'
 import { Actor } from '../Actor'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
@@ -48,29 +47,12 @@ const JUMP_DELAY = 5
 export class Tengu extends Mob {
   constructor() {
     super()
-
+    this.useDef('Tengu')
     // A boss fought again on a revisited floor is only a memory of itself.
     this.name = Dungeon.depth === Statistics.deepestFloor ? 'Tengu' : 'memory of Tengu'
-    this.spriteClass = TenguSprite
-
-    this.HP = this.HT = 120
-    this.EXP = 20
-    this.defenseSkillBase = 20
   }
 
   private timeToJump = JUMP_DELAY
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(8, 15)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 20
-  }
-
-  public override dr(): number {
-    return 5
-  }
 
   public override die(cause: unknown): void {
     // The tome drops unless this class has mastered its craft before -- or
@@ -150,13 +132,6 @@ export class Tengu extends Mob {
     }
 
     this.spend(1 / this.speed())
-  }
-
-  public override description(): string {
-    return (
-      'Tengu are members of the ancient assassins clan, which is also called Tengu. ' +
-      'These assassins are noted for extensive use of shuriken and traps.'
-    )
   }
 }
 

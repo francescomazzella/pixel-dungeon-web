@@ -21,6 +21,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 const FALL_SPEED = 64
 
@@ -65,3 +66,6 @@ export class RottingFistSprite extends MobSprite {
     }
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.RottingFistSprite', RottingFistSprite)

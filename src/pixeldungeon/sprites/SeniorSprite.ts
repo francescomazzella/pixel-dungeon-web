@@ -22,6 +22,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 /** The senior monk: the monk sheet's second row. */
 export class SeniorSprite extends MobSprite {
@@ -59,3 +60,6 @@ export class SeniorSprite extends MobSprite {
     super.onComplete(anim === this.kickAnim ? this.attackAnim : anim)
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.SeniorSprite', SeniorSprite)

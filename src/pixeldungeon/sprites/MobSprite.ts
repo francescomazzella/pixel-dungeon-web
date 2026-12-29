@@ -25,6 +25,7 @@ import { Random } from '@/watabou/utils/Random'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import { late } from '@/pixeldungeon/late'
 import { CharSprite } from './CharSprite'
+import { registerClass } from '@/java/registry'
 
 /**
  * A monster: it shows the sleep icon while its AI is asleep, fades out when it
@@ -88,3 +89,6 @@ export class MobSprite extends CharSprite {
     )
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.MobSprite', MobSprite)

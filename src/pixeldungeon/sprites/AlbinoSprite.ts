@@ -21,6 +21,7 @@ import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 /** The albino rat: the rat sheet's second row. */
 export class AlbinoSprite extends MobSprite {
@@ -42,3 +43,6 @@ export class AlbinoSprite extends MobSprite {
     this.play(this.idleAnim)
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.AlbinoSprite', AlbinoSprite)

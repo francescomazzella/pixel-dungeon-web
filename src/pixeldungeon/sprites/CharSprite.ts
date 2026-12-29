@@ -38,6 +38,7 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { late } from '@/pixeldungeon/late'
+import { registerClass } from '@/java/registry'
 
 /** Upstream `CharSprite.State`. */
 export type CharSpriteState = 'BURNING' | 'LEVITATING' | 'INVISIBLE' | 'PARALYSED' | 'FROZEN' | 'ILLUMINATED'
@@ -456,3 +457,6 @@ class JumpTweener extends Tweener {
     )
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.CharSprite', CharSprite)

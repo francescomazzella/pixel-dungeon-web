@@ -18,17 +18,11 @@
  */
 
 import { registerClass } from '@/java/registry'
-import type { Type } from '@/java/lang'
-import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Actor } from '@/pixeldungeon/actors/Actor'
-import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
-import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
-import { Terror } from '@/pixeldungeon/actors/buffs/Terror'
 import { Pushing } from '@/pixeldungeon/effects/Pushing'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { CursePersonificationSprite } from '@/pixeldungeon/sprites/CursePersonificationSprite'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -40,31 +34,13 @@ import { Mob } from './Mob'
 export class CursePersonification extends Mob {
   constructor() {
     super()
-
-    this.name = 'curse personification'
-    this.spriteClass = CursePersonificationSprite
-
+    this.useDef('CursePersonification')
     this.HP = this.HT = 10 + Dungeon.depth * 3
     this.defenseSkillBase = 10 + Dungeon.depth
-
-    this.EXP = 3
-    this.maxLvl = 5
-
-    this.state = this.HUNTING
-    this.baseSpeed = 0.5
-    this.flying = true
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(3, 5)
   }
 
   public override attackSkill(_target: Char): number {
     return 10 + Dungeon.depth
-  }
-
-  public override dr(): number {
-    return 1
   }
 
   public override attackProc(enemy: Char, damage: number): number {
@@ -104,22 +80,6 @@ export class CursePersonification extends Mob {
     const ghost = new late.Ghost()
     ghost.state = ghost.PASSIVE
     late.Ghost.replace(this, ghost)
-  }
-
-  public override description(): string {
-    return (
-      'This creature resembles the sad ghost, but it swirls with darkness. ' +
-      'Its face bears an expression of despair.'
-    )
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (CursePersonification.immunitySet === null) {
-      CursePersonification.immunitySet = new Set<Type>([late.Death, Terror, Paralysis, Roots])
-    }
-    return CursePersonification.immunitySet
   }
 }
 

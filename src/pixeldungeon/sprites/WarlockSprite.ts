@@ -23,6 +23,7 @@ import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class WarlockSprite extends MobSprite {
   constructor() {
@@ -77,3 +78,6 @@ export class WarlockSprite extends MobSprite {
     super.onComplete(anim)
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.WarlockSprite', WarlockSprite)

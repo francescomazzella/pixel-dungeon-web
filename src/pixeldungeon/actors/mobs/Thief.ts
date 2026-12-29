@@ -18,17 +18,14 @@
  */
 
 import { bindLate } from '@/pixeldungeon/late'
-import { RingOfHaggler } from '@/pixeldungeon/items/rings/RingOfHaggler'
 import { registerClass } from '@/java/registry'
 import type { Bundle } from '@/watabou/utils/Bundle'
-import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Terror } from '@/pixeldungeon/actors/buffs/Terror'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Gold } from '@/pixeldungeon/items/Gold'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
-import { ThiefSprite } from '@/pixeldungeon/sprites/ThiefSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import type { Char } from '../Char'
@@ -43,19 +40,7 @@ export class Thief extends Mob {
 
   constructor() {
     super()
-
-    this.name = 'crazy thief'
-    this.spriteClass = ThiefSprite
-
-    this.HP = this.HT = 20
-    this.defenseSkillBase = 12
-
-    this.EXP = 5
-    this.maxLvl = 10
-
-    this.loot = RingOfHaggler
-    this.lootChance = 0.01
-
+    this.useDef('Thief')
     this.FLEEING = new ThiefFleeing(this)
   }
 
@@ -71,28 +56,12 @@ export class Thief extends Mob {
     this.item = bundle.get(Thief.ITEM) as Item | null
   }
 
-  public override damageRoll(): number {
-    return Random.NormalIntRange(1, 7)
-  }
-
-  protected override attackDelay(): number {
-    return 0.5
-  }
-
   public override die(cause: unknown): void {
     super.die(cause)
 
     if (this.item !== null) {
       Dungeon.level.drop(this.item, this.pos).sprite?.drop()
     }
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 12
-  }
-
-  public override dr(): number {
-    return 3
   }
 
   public override attackProc(enemy: Char, damage: number): number {

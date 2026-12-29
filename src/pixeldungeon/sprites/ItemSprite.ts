@@ -34,6 +34,7 @@ import type { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { ItemSpriteSheet } from './ItemSpriteSheet'
+import { registerClass } from '@/java/registry'
 
 /** Upstream `ItemSprite.Glowing`: the pulsing tint an item shows on the floor. */
 export class Glowing {
@@ -227,3 +228,6 @@ export class ItemSprite extends MovieClip {
     return getPixel(pixels, col * ItemSprite.SIZE + x, row * ItemSprite.SIZE + y)
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.ItemSprite', ItemSprite)

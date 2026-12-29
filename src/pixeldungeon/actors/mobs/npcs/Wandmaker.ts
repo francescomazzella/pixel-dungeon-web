@@ -45,7 +45,6 @@ import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { bindLate } from '@/pixeldungeon/late'
 import { Seed as RotberrySeed } from '@/pixeldungeon/plants/Rotberry'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { WandmakerSprite } from '@/pixeldungeon/sprites/WandmakerSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { WndQuest } from '@/pixeldungeon/windows/WndQuest'
 import { WndWandmaker } from '@/pixeldungeon/windows/WndWandmaker'
@@ -62,9 +61,7 @@ import { NPC } from './NPC'
 export class Wandmaker extends NPC {
   constructor() {
     super()
-
-    this.name = 'old wandmaker'
-    this.spriteClass = WandmakerSprite
+    this.useDef('npcs.Wandmaker')
   }
 
   public override act(): boolean {
@@ -101,13 +98,6 @@ export class Wandmaker extends NPC {
   /** Says something in a quest window, filling in any `%s`. */
   public tell(format: string, ...args: unknown[]): void {
     GameScene.show(new WndQuest(this, Utils.format(format, ...args)))
-  }
-
-  public override description(): string {
-    return (
-      'This old but hale gentleman wears a slightly confused ' +
-      'expression. He is protected by a magic shield.'
-    )
   }
 
   /** Static, as upstream: one wandmaker per game. A getter, as Quest is below. */

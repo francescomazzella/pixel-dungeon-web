@@ -23,6 +23,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class TenguSprite extends MobSprite {
   private castAnim!: Animation
@@ -91,3 +92,6 @@ export class TenguSprite extends MobSprite {
     }
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.TenguSprite', TenguSprite)

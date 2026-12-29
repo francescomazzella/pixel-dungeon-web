@@ -25,6 +25,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { idiv } from '@/java/lang'
+import { registerClass } from '@/java/registry'
 
 type State = 'GROWING' | 'NORMAL' | 'WITHERING'
 
@@ -123,3 +124,6 @@ export class PlantSprite extends Image {
     this.time = PlantSprite.DELAY
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.PlantSprite', PlantSprite)

@@ -18,7 +18,6 @@
  */
 
 import { idiv } from '@/java/lang'
-import type { Type } from '@/java/lang'
 import { registerClass } from '@/java/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import type { Bundle } from '@/watabou/utils/Bundle'
@@ -31,10 +30,9 @@ import { Pushing } from '@/pixeldungeon/effects/Pushing'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Gold } from '@/pixeldungeon/items/Gold'
 import type { Item } from '@/pixeldungeon/items/Item'
-import { bindLate, late } from '@/pixeldungeon/late'
+import { bindLate } from '@/pixeldungeon/late'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { MimicSprite } from '@/pixeldungeon/sprites/MimicSprite'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -49,9 +47,7 @@ export class Mimic extends Mob {
 
   constructor() {
     super()
-
-    this.name = 'mimic'
-    this.spriteClass = MimicSprite
+    this.useDef('Mimic')
   }
 
   private static readonly LEVEL = 'level'
@@ -114,13 +110,6 @@ export class Mimic extends Mob {
     return true
   }
 
-  public override description(): string {
-    return (
-      'Mimics are magical creatures which can take any shape they wish. In dungeons they almost always ' +
-      'choose a shape of a treasure chest, because they know how to beckon an adventurer.'
-    )
-  }
-
   /**
    * Replaces the heap at `pos` with a mimic holding its items, shoving whatever
    * stands there aside. Returns null when there is nowhere to shove it.
@@ -169,18 +158,10 @@ export class Mimic extends Mob {
     return m
   }
 
-  private static immunitySet: Set<Type> | null = null
-
   /**
    * Upstream builds this in a static block; built on first use here, since
    * ScrollOfPsionicBlast comes through `late` (see Goo).
    */
-  public override immunities(): Set<Type> {
-    if (Mimic.immunitySet === null) {
-      Mimic.immunitySet = new Set<Type>([late.ScrollOfPsionicBlast])
-    }
-    return Mimic.immunitySet
-  }
 }
 
 registerClass('com.watabou.pixeldungeon.actors.mobs.Mimic', Mimic)

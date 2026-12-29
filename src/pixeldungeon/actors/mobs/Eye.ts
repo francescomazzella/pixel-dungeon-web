@@ -16,22 +16,18 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
-import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Light } from '@/pixeldungeon/actors/buffs/Light'
-import { Terror } from '@/pixeldungeon/actors/buffs/Terror'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { PurpleParticle } from '@/pixeldungeon/effects/particles/PurpleParticle'
 import { Dewdrop } from '@/pixeldungeon/items/Dewdrop'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
-import { bindLate, late } from '@/pixeldungeon/late'
+import { bindLate } from '@/pixeldungeon/late'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
-import { EyeSprite } from '@/pixeldungeon/sprites/EyeSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Char } from '../Char'
@@ -46,26 +42,12 @@ const TXT_DEATHGAZE_KILLED = "%s's deathgaze killed you..."
 export class Eye extends Mob {
   constructor() {
     super()
-
-    this.name = 'evil eye'
-    this.spriteClass = EyeSprite
-
-    this.HP = this.HT = 100
-    this.defenseSkillBase = 20
+    this.useDef('Eye')
     // It glows, so it sees as far as a lit hero.
     this.viewDistance = Light.DISTANCE
 
-    this.EXP = 13
-    this.maxLvl = 25
-
-    this.flying = true
-
     this.loot = new Dewdrop()
     this.lootChance = 0.5
-  }
-
-  public override dr(): number {
-    return 10
   }
 
   private hitCell = 0
@@ -80,14 +62,6 @@ export class Eye extends Mob {
       }
     }
     return false
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 30
-  }
-
-  protected override attackDelay(): number {
-    return 1.6
   }
 
   public override doAttack(enemy: Char): boolean {
@@ -136,31 +110,6 @@ export class Eye extends Mob {
     }
 
     return true
-  }
-
-  public override description(): string {
-    return (
-      'One of this demon\'s other names is "orb of hatred", because when it sees an enemy, ' +
-      'it uses its deathgaze recklessly, often ignoring its allies and wounding them.'
-    )
-  }
-
-  private static resistanceSet: Set<Type> | null = null
-
-  public override resistances(): Set<Type> {
-    if (Eye.resistanceSet === null) {
-      Eye.resistanceSet = new Set<Type>([late.WandOfDisintegration, late.Death, late.Leech])
-    }
-    return Eye.resistanceSet
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (Eye.immunitySet === null) {
-      Eye.immunitySet = new Set<Type>([Terror])
-    }
-    return Eye.immunitySet
   }
 }
 

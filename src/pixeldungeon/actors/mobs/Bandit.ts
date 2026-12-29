@@ -24,7 +24,6 @@ import { Blindness } from '@/pixeldungeon/actors/buffs/Blindness'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { BanditSprite } from '@/pixeldungeon/sprites/BanditSprite'
 import { Thief } from './Thief'
 
 /**
@@ -36,9 +35,7 @@ import { Thief } from './Thief'
 export class Bandit extends Thief {
   constructor() {
     super()
-
-    this.name = 'crazy bandit'
-    this.spriteClass = BanditSprite
+    this.useDef('Bandit')
   }
 
   protected override steal(hero: Hero): boolean {

@@ -19,7 +19,6 @@
 
 import { Badges } from '@/pixeldungeon/Badges'
 import type { Type } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -31,7 +30,6 @@ import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
 import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
 import { MysteryMeat } from '@/pixeldungeon/items/food/MysteryMeat'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { PiranhaSprite } from '@/pixeldungeon/sprites/PiranhaSprite'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -39,14 +37,7 @@ import { Mob } from './Mob'
 export class Piranha extends Mob {
   constructor() {
     super()
-
-    this.name = 'giant piranha'
-    this.spriteClass = PiranhaSprite
-
-    this.baseSpeed = 2
-
-    this.EXP = 0
-
+    this.useDef('Piranha')
     this.HP = this.HT = 10 + Dungeon.depth * 5
     this.defenseSkillBase = 10 + Dungeon.depth * 2
   }
@@ -107,13 +98,6 @@ export class Piranha extends Mob {
     } else {
       return false
     }
-  }
-
-  public override description(): string {
-    return (
-      'These carnivorous fish are not natural inhabitants of underground pools. ' +
-      'They were bred specifically to protect flooded treasure vaults.'
-    )
   }
 
   private static readonly IMMUNITIES = new Set<Type>([Burning, Paralysis, ToxicGas, Roots, Frost])

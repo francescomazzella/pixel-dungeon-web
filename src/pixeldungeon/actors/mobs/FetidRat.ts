@@ -18,16 +18,12 @@
  */
 
 import { registerClass } from '@/java/registry'
-import type { Type } from '@/java/lang'
-import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import { ParalyticGas } from '@/pixeldungeon/actors/blobs/ParalyticGas'
-import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
 import { RatSkull } from '@/pixeldungeon/items/quest/RatSkull'
 import { bindLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { FetidRatSprite } from '@/pixeldungeon/sprites/FetidRatSprite'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -38,29 +34,7 @@ import { Mob } from './Mob'
 export class FetidRat extends Mob {
   constructor() {
     super()
-
-    this.name = 'fetid rat'
-    this.spriteClass = FetidRatSprite
-
-    this.HP = this.HT = 15
-    this.defenseSkillBase = 5
-
-    this.EXP = 3
-    this.maxLvl = 5
-
-    this.state = this.WANDERING
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(2, 6)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 12
-  }
-
-  public override dr(): number {
-    return 2
+    this.useDef('FetidRat')
   }
 
   public override defenseVerb(): string {
@@ -75,19 +49,6 @@ export class FetidRat extends Mob {
   public override die(cause: unknown): void {
     super.die(cause)
     Dungeon.level.drop(new RatSkull(), this.pos).sprite?.drop()
-  }
-
-  public override description(): string {
-    return 'This marsupial rat is much larger than a regular one. It is surrounded by a foul cloud.'
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (FetidRat.immunitySet === null) {
-      FetidRat.immunitySet = new Set<Type>([Paralysis])
-    }
-    return FetidRat.immunitySet
   }
 }
 

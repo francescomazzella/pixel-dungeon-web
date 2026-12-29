@@ -20,6 +20,7 @@ import type { Emitter } from '@/watabou/noosa/particles/Emitter'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
 import { WraithSprite } from './WraithSprite'
+import { registerClass } from '@/java/registry'
 
 /** A wraith's shape with shadow streaming off it. */
 export class CursePersonificationSprite extends WraithSprite {
@@ -48,3 +49,6 @@ export class CursePersonificationSprite extends WraithSprite {
     }
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.CursePersonificationSprite', CursePersonificationSprite)

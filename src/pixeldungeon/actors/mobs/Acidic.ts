@@ -20,7 +20,6 @@
 import { registerClass } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { AcidicSprite } from '@/pixeldungeon/sprites/AcidicSprite'
 import type { Char } from '../Char'
 import { Scorpio } from './Scorpio'
 
@@ -28,9 +27,7 @@ import { Scorpio } from './Scorpio'
 export class Acidic extends Scorpio {
   constructor() {
     super()
-
-    this.name = 'acidic scorpio'
-    this.spriteClass = AcidicSprite
+    this.useDef('Acidic')
   }
 
   public override defenseProc(enemy: Char, damage: number): number {

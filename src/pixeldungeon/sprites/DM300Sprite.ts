@@ -21,6 +21,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class DM300Sprite extends MobSprite {
   constructor() {
@@ -54,3 +55,6 @@ export class DM300Sprite extends MobSprite {
     return 0xffffff88
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.DM300Sprite', DM300Sprite)

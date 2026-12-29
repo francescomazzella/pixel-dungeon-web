@@ -21,7 +21,6 @@ import { registerClass } from '@/java/registry'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { bindLate } from '@/pixeldungeon/late'
-import { ImpSprite } from '@/pixeldungeon/sprites/ImpSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Shopkeeper } from './Shopkeeper'
 
@@ -33,9 +32,7 @@ export class ImpShopkeeper extends Shopkeeper {
 
   constructor() {
     super()
-
-    this.name = 'ambitious imp'
-    this.spriteClass = ImpSprite
+    this.useDef('npcs.ImpShopkeeper')
   }
 
   /** Greets the hero once, the first time he sees him. */
@@ -55,13 +52,6 @@ export class ImpShopkeeper extends Shopkeeper {
 
     this.sprite?.emitter()?.burst(Speck.factory(Speck.WOOL), 15)
     this.sprite?.killAndErase()
-  }
-
-  public override description(): string {
-    return (
-      'Imps are lesser demons. They are notable for neither their strength nor their magic talent. ' +
-      'But they are quite smart and sociable, and many of imps prefer to live and do business among non-demons.'
-    )
   }
 }
 

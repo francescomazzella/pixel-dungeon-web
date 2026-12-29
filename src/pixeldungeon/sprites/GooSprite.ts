@@ -25,6 +25,7 @@ import { PointF } from '@/watabou/utils/PointF'
 import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class GooSprite extends MobSprite {
   private pumpAnim: Animation
@@ -112,3 +113,6 @@ export class GooParticle extends Shrinking {
     this.am = p > 0.5 ? (1 - p) * 2 : 1
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.GooSprite', GooSprite)

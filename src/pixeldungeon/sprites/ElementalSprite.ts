@@ -21,6 +21,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class ElementalSprite extends MobSprite {
   constructor() {
@@ -56,3 +57,6 @@ export class ElementalSprite extends MobSprite {
     return 0xffff7d13
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.ElementalSprite', ElementalSprite)

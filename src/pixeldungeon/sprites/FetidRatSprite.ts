@@ -20,6 +20,7 @@ import type { Emitter } from '@/watabou/noosa/particles/Emitter'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { RatSprite } from './RatSprite'
+import { registerClass } from '@/java/registry'
 
 /** An ordinary rat, wreathed in the paralytic cloud it carries everywhere. */
 export class FetidRatSprite extends RatSprite {
@@ -47,3 +48,6 @@ export class FetidRatSprite extends RatSprite {
     }
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.FetidRatSprite', FetidRatSprite)

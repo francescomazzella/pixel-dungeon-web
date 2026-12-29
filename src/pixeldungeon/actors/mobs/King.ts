@@ -16,9 +16,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
-import { registerClass, registerInnerClass } from '@/java/registry'
-import { idiv, INT_MAX, type Type } from '@/java/lang'
+import { registerClass } from '@/java/registry'
+import { idiv, INT_MAX } from '@/java/lang'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { PathFinder } from '@/watabou/utils/PathFinder'
 import { Random } from '@/watabou/utils/Random'
@@ -31,7 +30,6 @@ import { Actor } from '@/pixeldungeon/actors/Actor'
 import { ToxicGas } from '@/pixeldungeon/actors/blobs/ToxicGas'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
-import { Vertigo } from '@/pixeldungeon/actors/buffs/Vertigo'
 import { Flare } from '@/pixeldungeon/effects/Flare'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { ArmorKit } from '@/pixeldungeon/items/ArmorKit'
@@ -39,8 +37,6 @@ import { SkeletonKey } from '@/pixeldungeon/items/keys/SkeletonKey'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { KingSprite } from '@/pixeldungeon/sprites/KingSprite'
-import { UndeadSprite } from '@/pixeldungeon/sprites/UndeadSprite'
 import { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -56,14 +52,9 @@ const MAX_ARMY_SIZE = 5
 export class King extends Mob {
   constructor() {
     super()
-
+    this.useDef('King')
     // A boss fought again on a revisited floor is his own corpse.
     this.name = Dungeon.depth === Statistics.deepestFloor ? 'King of Dwarves' : 'undead King of Dwarves'
-    this.spriteClass = KingSprite
-
-    this.HP = this.HT = 300
-    this.EXP = 40
-    this.defenseSkillBase = 25
 
     Undead.count = 0
   }
@@ -80,18 +71,6 @@ export class King extends Mob {
   public override restoreFromBundle(bundle: Bundle): void {
     super.restoreFromBundle(bundle)
     this.nextPedestal = bundle.getBoolean(King.PEDESTAL)
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(20, 38)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 32
-  }
-
-  public override dr(): number {
-    return 14
   }
 
   public override defenseVerb(): string {
@@ -200,38 +179,6 @@ export class King extends Mob {
     super.notice()
     this.yell('How dare you!')
   }
-
-  public override description(): string {
-    return (
-      'The last king of dwarves was known for his deep understanding of processes of life and death. ' +
-      'He has persuaded members of his court to participate in a ritual, that should have granted them ' +
-      'eternal youthfulness. In the end he was the only one, who got it - and an army of undead ' +
-      'as a bonus.'
-    )
-  }
-
-  private static resistanceSet: Set<Type> | null = null
-
-  public override resistances(): Set<Type> {
-    if (King.resistanceSet === null) {
-      King.resistanceSet = new Set<Type>([
-        late.Death,
-        ToxicGas,
-        late.ScrollOfPsionicBlast,
-        late.WandOfDisintegration,
-      ])
-    }
-    return King.resistanceSet
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (King.immunitySet === null) {
-      King.immunitySet = new Set<Type>([Paralysis, Vertigo])
-    }
-    return King.immunitySet
-  }
 }
 
 /**
@@ -246,15 +193,7 @@ export class Undead extends Mob {
 
   constructor() {
     super()
-
-    this.name = 'undead dwarf'
-    this.spriteClass = UndeadSprite
-
-    this.HP = this.HT = 28
-    this.defenseSkillBase = 15
-
-    this.EXP = 0
-    this.state = this.WANDERING
+    this.useDef('King.Undead')
   }
 
   protected override onAdd(): void {
@@ -265,14 +204,6 @@ export class Undead extends Mob {
   protected override onRemove(): void {
     Undead.count--
     super.onRemove()
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(12, 16)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 16
   }
 
   public override attackProc(enemy: Char, damage: number): number {
@@ -299,28 +230,8 @@ export class Undead extends Mob {
     }
   }
 
-  public override dr(): number {
-    return 5
-  }
-
   public override defenseVerb(): string {
     return 'blocked'
-  }
-
-  public override description(): string {
-    return (
-      'These undead dwarves, risen by the will of the King of Dwarves, were members of his court. ' +
-      'They appear as skeletons with a stunning amount of facial hair.'
-    )
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (Undead.immunitySet === null) {
-      Undead.immunitySet = new Set<Type>([late.Death, Paralysis])
-    }
-    return Undead.immunitySet
   }
 }
 

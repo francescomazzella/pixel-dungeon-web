@@ -24,6 +24,7 @@ import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { type Glowing, ItemSprite } from './ItemSprite'
 import { ItemSpriteSheet } from './ItemSpriteSheet'
+import { registerClass } from '@/java/registry'
 
 const SPEED = 240
 
@@ -93,3 +94,6 @@ export class MissileSprite extends ItemSprite implements TweenerListener {
     this.callback?.call()
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.MissileSprite', MissileSprite)

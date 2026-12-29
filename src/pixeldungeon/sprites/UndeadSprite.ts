@@ -22,6 +22,7 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class UndeadSprite extends MobSprite {
   constructor() {
@@ -54,3 +55,6 @@ export class UndeadSprite extends MobSprite {
     return 0xffcccccc
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.UndeadSprite', UndeadSprite)

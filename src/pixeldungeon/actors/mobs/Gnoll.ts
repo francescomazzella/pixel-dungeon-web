@@ -17,52 +17,18 @@
  */
 import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
-import { Random } from '@/watabou/utils/Random'
-import { GnollSprite } from '@/pixeldungeon/sprites/GnollSprite'
-import type { Char } from '../Char'
-import { Gold } from '@/pixeldungeon/items/Gold'
 import { Mob } from './Mob'
 
 export class Gnoll extends Mob {
   constructor() {
     super()
-
-    this.name = 'gnoll scout'
-    this.spriteClass = GnollSprite
-
-    this.HP = this.HT = 12
-    this.defenseSkillBase = 4
-
-    this.EXP = 2
-    this.maxLvl = 8
-
-    this.loot = Gold
-    this.lootChance = 0.5
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(2, 5)
-  }
-
-  public override attackSkill(target: Char): number {
-    return 11
-  }
-
-  public override dr(): number {
-    return 2
+    this.useDef('Gnoll')
   }
 
   public override die(cause: unknown): void {
     // The Ghost comes through `late`: the npcs import Mob, which imports these.
     late.Ghost.Quest.processSewersKill(this.pos)
     super.die(cause)
-  }
-
-  public override description(): string {
-    return (
-      'Gnolls are hyena-like humanoids. They dwell in sewers and dungeons, venturing up to raid the surface from time to time. ' +
-      'Gnoll scouts are regular members of their pack, they are not as strong as brutes and not as intelligent as shamans.'
-    )
   }
 }
 

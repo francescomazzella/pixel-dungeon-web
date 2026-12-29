@@ -22,7 +22,6 @@ import { Random } from '@/watabou/utils/Random'
 import { Bleeding } from '@/pixeldungeon/actors/buffs/Bleeding'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { AlbinoSprite } from '@/pixeldungeon/sprites/AlbinoSprite'
 import type { Char } from '../Char'
 import { Rat } from './Rat'
 
@@ -30,11 +29,7 @@ import { Rat } from './Rat'
 export class Albino extends Rat {
   constructor() {
     super()
-
-    this.name = 'albino rat'
-    this.spriteClass = AlbinoSprite
-
-    this.HP = this.HT = 15
+    this.useDef('Albino')
   }
 
   public override die(cause: unknown): void {

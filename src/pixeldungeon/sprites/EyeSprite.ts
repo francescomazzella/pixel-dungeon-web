@@ -23,6 +23,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { DeathRay } from '@/pixeldungeon/effects/DeathRay'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class EyeSprite extends MobSprite {
   private attackPos = 0
@@ -61,3 +62,6 @@ export class EyeSprite extends MobSprite {
     }
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.EyeSprite', EyeSprite)

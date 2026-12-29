@@ -19,14 +19,12 @@
 
 import { bindLate } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
-import { idiv, type Type } from '@/java/lang'
+import { idiv } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Actor } from '@/pixeldungeon/actors/Actor'
-import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { BeeSprite } from '@/pixeldungeon/sprites/BeeSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import type { Char } from '../../Char'
 import { Mob, type AiState } from '../Mob'
@@ -43,15 +41,11 @@ export class Bee extends NPC {
 
   constructor() {
     super()
-
-    this.name = 'golden bee'
-    this.spriteClass = BeeSprite
-
+    this.useDef('npcs.Bee')
     this.viewDistance = 4
 
     this.WANDERING = new BeeWandering(this)
-
-    this.flying = true
+    // Here, not in data: it has to be the bee's own wandering, set just above.
     this.state = this.WANDERING
   }
 
@@ -111,13 +105,6 @@ export class Bee extends NPC {
     }
   }
 
-  public override description(): string {
-    return (
-      'Despite their small size, golden bees tend ' +
-      "to protect their master fiercely. They don't live long though."
-    )
-  }
-
   /** Walking into it swaps the two of them. */
   public override interact(): void {
     const hero = Dungeon.hero
@@ -135,15 +122,6 @@ export class Bee extends NPC {
 
     hero.spend(1 / hero.speed())
     hero.busy()
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (Bee.immunitySet === null) {
-      Bee.immunitySet = new Set<Type>([Poison])
-    }
-    return Bee.immunitySet
   }
 }
 

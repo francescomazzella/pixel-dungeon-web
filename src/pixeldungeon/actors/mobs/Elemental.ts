@@ -16,18 +16,14 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import { idiv } from '@/java/lang'
-import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
 import { Frost } from '@/pixeldungeon/actors/buffs/Frost'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { PotionOfLiquidFlame } from '@/pixeldungeon/items/potions/PotionOfLiquidFlame'
-import { late } from '@/pixeldungeon/late'
-import { ElementalSprite } from '@/pixeldungeon/sprites/ElementalSprite'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -35,32 +31,9 @@ import { Mob } from './Mob'
 export class Elemental extends Mob {
   constructor() {
     super()
-
-    this.name = 'fire elemental'
-    this.spriteClass = ElementalSprite
-
-    this.HP = this.HT = 65
-    this.defenseSkillBase = 20
-
-    this.EXP = 10
-    this.maxLvl = 20
-
-    this.flying = true
-
+    this.useDef('Elemental')
     this.loot = new PotionOfLiquidFlame()
     this.lootChance = 0.1
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(16, 20)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 25
-  }
-
-  public override dr(): number {
-    return 5
   }
 
   public override attackProc(enemy: Char, damage: number): number {
@@ -88,27 +61,6 @@ export class Elemental extends Mob {
     }
 
     super.add(buff)
-  }
-
-  public override description(): string {
-    return (
-      'Wandering fire elementals are a byproduct of summoning greater entities. ' +
-      'They are too chaotic in their nature to be controlled by even the most powerful demonologist.'
-    )
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (Elemental.immunitySet === null) {
-      Elemental.immunitySet = new Set<Type>([
-        late.FireEnchantment,
-        Burning,
-        late.WandOfFirebolt,
-        late.ScrollOfPsionicBlast,
-      ])
-    }
-    return Elemental.immunitySet
   }
 }
 

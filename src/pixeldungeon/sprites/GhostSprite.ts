@@ -23,6 +23,7 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { ShaftParticle } from '@/pixeldungeon/effects/particles/ShaftParticle'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 /** Drawn additively: a ghost is light, and should not occlude what is behind it. */
 export class GhostSprite extends MobSprite {
@@ -57,3 +58,6 @@ export class GhostSprite extends MobSprite {
     return 0xffffff
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.GhostSprite', GhostSprite)

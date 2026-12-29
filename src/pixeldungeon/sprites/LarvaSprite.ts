@@ -21,6 +21,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Splash } from '@/pixeldungeon/effects/Splash'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class LarvaSprite extends MobSprite {
   constructor() {
@@ -51,3 +52,6 @@ export class LarvaSprite extends MobSprite {
     super.die()
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.LarvaSprite', LarvaSprite)

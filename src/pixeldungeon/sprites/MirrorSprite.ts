@@ -23,6 +23,7 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { late } from '@/pixeldungeon/late'
 import { HeroSprite } from './HeroSprite'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 const FRAME_WIDTH = 12
 const FRAME_HEIGHT = 15
@@ -53,3 +54,6 @@ export class MirrorSprite extends MobSprite {
     this.idle()
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.MirrorSprite', MirrorSprite)

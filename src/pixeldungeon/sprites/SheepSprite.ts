@@ -22,6 +22,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class SheepSprite extends MobSprite {
   constructor() {
@@ -43,3 +44,6 @@ export class SheepSprite extends MobSprite {
     this.curFrame = Random.Int(this.idleAnim.frames.length)
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.SheepSprite', SheepSprite)

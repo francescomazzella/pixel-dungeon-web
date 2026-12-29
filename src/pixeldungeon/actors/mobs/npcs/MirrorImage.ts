@@ -18,15 +18,11 @@
 
 import { bindLate } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
-import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
-import { ToxicGas } from '@/pixeldungeon/actors/blobs/ToxicGas'
-import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { MirrorSprite } from '@/pixeldungeon/sprites/MirrorSprite'
 import type { Char } from '../../Char'
 import type { Mob } from '../Mob'
 import { NPC } from './NPC'
@@ -49,11 +45,7 @@ export class MirrorImage extends NPC {
 
   constructor() {
     super()
-
-    this.name = 'mirror image'
-    this.spriteClass = MirrorSprite
-
-    this.state = this.HUNTING
+    this.useDef('npcs.MirrorImage')
   }
 
   public override storeInBundle(bundle: Bundle): void {
@@ -106,10 +98,6 @@ export class MirrorImage extends NPC {
     return enemies.size > 0 ? (Random.element([...enemies]) as Char) : null
   }
 
-  public override description(): string {
-    return 'This illusion bears a close resemblance to you, ' + "but it's paler and twitches a little."
-  }
-
   /** Walking into it swaps the two of them. */
   public override interact(): void {
     const hero = Dungeon.hero
@@ -127,15 +115,6 @@ export class MirrorImage extends NPC {
 
     hero.spend(1 / hero.speed())
     hero.busy()
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (MirrorImage.immunitySet === null) {
-      MirrorImage.immunitySet = new Set<Type>([ToxicGas, Burning])
-    }
-    return MirrorImage.immunitySet
   }
 }
 

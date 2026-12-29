@@ -22,6 +22,7 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class SuccubusSprite extends MobSprite {
   constructor() {
@@ -72,3 +73,6 @@ export class SuccubusSprite extends MobSprite {
     this.emitter()?.burst(ShadowParticle.UP, 8)
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.SuccubusSprite', SuccubusSprite)

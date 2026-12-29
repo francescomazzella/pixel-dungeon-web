@@ -32,7 +32,6 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { Door } from '@/pixeldungeon/levels/features/Door'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { SwarmSprite } from '@/pixeldungeon/sprites/SwarmSprite'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -46,16 +45,7 @@ export class Swarm extends Mob {
 
   constructor() {
     super()
-
-    this.name = 'swarm of flies'
-    this.spriteClass = SwarmSprite
-
-    this.HP = this.HT = 80
-    this.defenseSkillBase = 5
-
-    this.maxLvl = 10
-
-    this.flying = true
+    this.useDef('Swarm')
   }
 
   public override storeInBundle(bundle: Bundle): void {
@@ -66,10 +56,6 @@ export class Swarm extends Mob {
   public override restoreFromBundle(bundle: Bundle): void {
     super.restoreFromBundle(bundle)
     this.generation = bundle.getInt(Swarm.GENERATION)
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(1, 4)
   }
 
   public override defenseProc(enemy: Char, damage: number): number {
@@ -104,10 +90,6 @@ export class Swarm extends Mob {
     return damage
   }
 
-  public override attackSkill(_target: Char): number {
-    return 12
-  }
-
   public override defenseVerb(): string {
     return 'evaded'
   }
@@ -128,13 +110,6 @@ export class Swarm extends Mob {
     if (Random.Int(5 * (this.generation + 1)) === 0) {
       Dungeon.level.drop(new PotionOfHealing(), this.pos).sprite?.drop()
     }
-  }
-
-  public override description(): string {
-    return (
-      'The deadly swarm of flies buzzes angrily. Every non-magical attack ' +
-      'will split it into two smaller but equally dangerous swarms.'
-    )
   }
 }
 

@@ -20,6 +20,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Lightning } from '@/pixeldungeon/effects/Lightning'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class ShamanSprite extends MobSprite {
   constructor() {
@@ -57,3 +58,6 @@ export class ShamanSprite extends MobSprite {
     this.play(this.zapAnim)
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.ShamanSprite', ShamanSprite)

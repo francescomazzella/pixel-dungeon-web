@@ -26,7 +26,6 @@ import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { ShopkeeperSprite } from '@/pixeldungeon/sprites/ShopkeeperSprite'
 import type { WndBag, WndBagListener } from '@/pixeldungeon/windows/WndBag'
 import { NPC } from './NPC'
 
@@ -37,9 +36,7 @@ import { NPC } from './NPC'
 export class Shopkeeper extends NPC {
   constructor() {
     super()
-
-    this.name = 'shopkeeper'
-    this.spriteClass = ShopkeeperSprite
+    this.useDef('npcs.Shopkeeper')
   }
 
   /** He only ever watches the hero. */
@@ -84,13 +81,6 @@ export class Shopkeeper extends NPC {
 
   public override reset(): boolean {
     return true
-  }
-
-  public override description(): string {
-    return (
-      'This stout guy looks more appropriate for a trade district in some large city ' +
-      'than for a dungeon. His prices explain why he prefers to do business here.'
-    )
   }
 
   /** Opens the hero's bag on what can be sold. */

@@ -23,6 +23,7 @@ import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class BurningFistSprite extends MobSprite {
   private posToShoot = 0
@@ -74,3 +75,6 @@ export class BurningFistSprite extends MobSprite {
     this.idle()
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.BurningFistSprite', BurningFistSprite)

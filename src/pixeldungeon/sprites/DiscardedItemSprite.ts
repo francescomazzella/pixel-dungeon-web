@@ -19,6 +19,7 @@
 
 import { Game } from '@/watabou/noosa/Game'
 import { ItemSprite } from './ItemSprite'
+import { registerClass } from '@/java/registry'
 
 /** An item dropped where it cannot lie -- into a chasm: it spins, shrinks and is gone. */
 export class DiscardedItemSprite extends ItemSprite {
@@ -43,3 +44,6 @@ export class DiscardedItemSprite extends ItemSprite {
     }
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.DiscardedItemSprite', DiscardedItemSprite)

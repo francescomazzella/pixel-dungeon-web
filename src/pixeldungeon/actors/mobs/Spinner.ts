@@ -17,7 +17,6 @@
  */
 
 import { registerClass } from '@/java/registry'
-import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import { Web } from '@/pixeldungeon/actors/blobs/Web'
@@ -26,7 +25,6 @@ import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
 import { Terror } from '@/pixeldungeon/actors/buffs/Terror'
 import { MysteryMeat } from '@/pixeldungeon/items/food/MysteryMeat'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { SpinnerSprite } from '@/pixeldungeon/sprites/SpinnerSprite'
 import type { Char } from '../Char'
 import { Fleeing, Mob } from './Mob'
 
@@ -37,32 +35,11 @@ import { Fleeing, Mob } from './Mob'
 export class Spinner extends Mob {
   constructor() {
     super()
-
-    this.name = 'cave spinner'
-    this.spriteClass = SpinnerSprite
-
-    this.HP = this.HT = 50
-    this.defenseSkillBase = 14
-
-    this.EXP = 9
-    this.maxLvl = 16
-
+    this.useDef('Spinner')
     this.loot = new MysteryMeat()
     this.lootChance = 0.125
 
     this.FLEEING = new SpinnerFleeing(this)
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(12, 16)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 20
-  }
-
-  public override dr(): number {
-    return 6
   }
 
   public override act(): boolean {
@@ -91,22 +68,6 @@ export class Spinner extends Mob {
       GameScene.addBlob(Blob.seed(this.pos, Random.IntBetween(5, 7), Web))
     }
     super.move(step)
-  }
-
-  public override description(): string {
-    return (
-      'These greenish furry cave spiders try to avoid direct combat, preferring to wait in the distance ' +
-      "while their victim, entangled in the spinner's excreted cobweb, slowly dies from their poisonous bite."
-    )
-  }
-
-  private static resistanceSet: Set<Type> | null = null
-
-  public override resistances(): Set<Type> {
-    if (Spinner.resistanceSet === null) {
-      Spinner.resistanceSet = new Set<Type>([Poison])
-    }
-    return Spinner.resistanceSet
   }
 }
 

@@ -20,7 +20,9 @@ import { Wound } from '@/pixeldungeon/effects/Wound'
 import { Flare } from '@/pixeldungeon/effects/Flare'
 import { bindLate } from '@/pixeldungeon/late'
 import { Badges } from '@/pixeldungeon/Badges'
-import { idiv, type NoArgType } from '@/java/lang'
+import { idiv, type NoArgType, type Type } from '@/java/lang'
+import { Content } from '@/pixeldungeon/content/Content'
+import type { MobDef, Range } from '@/pixeldungeon/content/types'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
 import { Actor } from '@/pixeldungeon/actors/Actor'
@@ -72,7 +74,106 @@ export abstract class Mob extends Char {
   public PASSIVE: AiState = new Passive(this)
   public state: AiState = this.SLEEPEING
 
-  public spriteClass: NoArgType<CharSprite> = null as unknown as NoArgType<CharSprite>
+  private spriteClassValue: NoArgType<CharSprite> | null = null
+  /** A sprite named by data, resolved when first asked for. */
+  private spriteId: string | null = null
+
+  public get spriteClass(): NoArgType<CharSprite> {
+    if (this.spriteClassValue === null && this.spriteId !== null) {
+      this.spriteClassValue = Content.classOf<NoArgType<CharSprite>>(this.spriteId)
+    }
+    return this.spriteClassValue as NoArgType<CharSprite>
+  }
+
+  public set spriteClass(value: NoArgType<CharSprite>) {
+    this.spriteClassValue = value
+    this.spriteId = null
+  }
+
+  /**
+   * Web addition (PORTING.md, "Divergences"): this mob's numbers and words, as
+   * data (content/). Null for a mob that sets its own, as upstream's did.
+   */
+  protected def: MobDef | null = null
+
+  /** Takes name, sprite, stats, loot and the rest from the content entry `id`. */
+  protected useDef(id: string): void {
+    const def = Content.mob(id)
+    // A subclass's entry lays over its parent's (Acidic over Scorpio).
+    this.def = this.def === null ? def : { ...this.def, ...def }
+    if (def.name !== undefined) this.name = def.name
+    if (def.sprite !== undefined) {
+      this.spriteClassValue = null
+      this.spriteId = def.sprite
+    }
+    if (def.hp !== undefined) this.HP = this.HT = def.hp
+    if (def.defense !== undefined) this.defenseSkillBase = def.defense
+    if (def.exp !== undefined) this.EXP = def.exp
+    if (def.maxLvl !== undefined) this.maxLvl = def.maxLvl
+    if (def.loot !== undefined) {
+      this.loot = 'category' in def.loot ? def.loot.category : Content.classOf(def.loot.item)
+      this.lootChance = def.loot.chance
+    }
+    if (def.speed !== undefined) this.baseSpeed = def.speed
+    if (def.flying !== undefined) this.flying = def.flying
+    if (def.state !== undefined) this.state = this.stateNamed(def.state)
+  }
+
+  private stateNamed(name: string): AiState {
+    switch (name) {
+      case 'HUNTING':
+        return this.HUNTING
+      case 'WANDERING':
+        return this.WANDERING
+      case 'FLEEING':
+        return this.FLEEING
+      case 'PASSIVE':
+        return this.PASSIVE
+      default:
+        return this.SLEEPEING
+    }
+  }
+
+  /** A number from the entry's `params`, for behaviour that reads its own. */
+  protected param(name: string): number {
+    const value = this.def?.params?.[name]
+    if (typeof value !== 'number') {
+      throw new Error(`Mob "${this.name}" has no number "${name}" in its content`)
+    }
+    return value
+  }
+
+  /** A range from the entry's `params`. */
+  protected paramRange(name: string): Range {
+    const value = this.def?.params?.[name]
+    if (!Array.isArray(value)) {
+      throw new Error(`Mob "${this.name}" has no range "${name}" in its content`)
+    }
+    return value as Range
+  }
+
+  public override damageRoll(): number {
+    const damage = this.def?.damage
+    return damage !== undefined ? Random.NormalIntRange(damage[0], damage[1]) : super.damageRoll()
+  }
+
+  public override attackSkill(target: Char): number {
+    return this.def?.attack ?? super.attackSkill(target)
+  }
+
+  public override dr(): number {
+    return this.def?.armor ?? super.dr()
+  }
+
+  public override resistances(): Set<Type> {
+    const ids = this.def?.resistances
+    return ids !== undefined ? (Content.classSet(ids) as Set<Type>) : super.resistances()
+  }
+
+  public override immunities(): Set<Type> {
+    const ids = this.def?.immunities
+    return ids !== undefined ? (Content.classSet(ids) as Set<Type>) : super.immunities()
+  }
 
   public target = -1
 
@@ -267,7 +368,7 @@ export abstract class Mob extends Char {
   }
 
   protected attackDelay(): number {
-    return 1
+    return this.def?.attackDelay ?? 1
   }
 
   public doAttack(enemy: Char): boolean {
@@ -401,7 +502,7 @@ export abstract class Mob extends Char {
   }
 
   public description(): string {
-    return 'Real description is coming soon!'
+    return this.def?.description ?? 'Real description is coming soon!'
   }
 
   public notice(): void {

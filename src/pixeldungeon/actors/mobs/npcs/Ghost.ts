@@ -18,7 +18,6 @@
  */
 
 import { registerClass } from '@/java/registry'
-import type { Type } from '@/java/lang'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
 import { Random } from '@/watabou/utils/Random'
@@ -29,8 +28,6 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Journal } from '@/pixeldungeon/Journal'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Buff } from '@/pixeldungeon/actors/buffs/Buff'
-import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
-import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
@@ -41,7 +38,6 @@ import type { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
 import type { Level } from '@/pixeldungeon/levels/Level'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { GhostSprite } from '@/pixeldungeon/sprites/GhostSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { WndQuest } from '@/pixeldungeon/windows/WndQuest'
 import { WndSadGhost } from '@/pixeldungeon/windows/WndSadGhost'
@@ -58,13 +54,7 @@ import { NPC } from './NPC'
 export class Ghost extends NPC {
   constructor() {
     super()
-
-    this.name = 'sad ghost'
-    this.spriteClass = GhostSprite
-
-    this.flying = true
-    this.state = this.WANDERING
-
+    this.useDef('npcs.Ghost')
     Sample.INSTANCE.load(Assets.SND_GHOST)
   }
 
@@ -104,19 +94,6 @@ export class Ghost extends NPC {
     Sample.INSTANCE.play(Assets.SND_GHOST)
 
     Quest.handler()?.interact(this)
-  }
-
-  public override description(): string {
-    return 'The ghost is barely visible. It looks like a shapeless spot of faint light with a sorrowful face.'
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (Ghost.immunitySet === null) {
-      Ghost.immunitySet = new Set<Type>([Paralysis, Roots])
-    }
-    return Ghost.immunitySet
   }
 
   /** One mob fades out where it stood while another fades in in its place. */

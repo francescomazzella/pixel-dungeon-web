@@ -26,6 +26,7 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { Halo, RADIUS } from '@/pixeldungeon/effects/Halo'
 import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 /** The old wandmaker, inside the magic shield that makes him untouchable. */
 export class WandmakerSprite extends MobSprite {
@@ -134,3 +135,6 @@ class Shield extends Halo {
     this.phase = 0.999
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.WandmakerSprite', WandmakerSprite)

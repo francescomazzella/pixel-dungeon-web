@@ -22,7 +22,6 @@ import { Random } from '@/watabou/utils/Random'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { SeniorSprite } from '@/pixeldungeon/sprites/SeniorSprite'
 import type { Char } from '../Char'
 import { Monk } from './Monk'
 
@@ -30,13 +29,7 @@ import { Monk } from './Monk'
 export class Senior extends Monk {
   constructor() {
     super()
-
-    this.name = 'senior monk'
-    this.spriteClass = SeniorSprite
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(12, 20)
+    this.useDef('Senior')
   }
 
   public override attackProc(enemy: Char, damage: number): number {

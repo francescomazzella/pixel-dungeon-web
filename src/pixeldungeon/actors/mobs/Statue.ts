@@ -18,20 +18,14 @@
  */
 
 import { toInt } from '@/java/lang'
-import type { Type } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Journal } from '@/pixeldungeon/Journal'
-import { ToxicGas } from '@/pixeldungeon/actors/blobs/ToxicGas'
-import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
 import { Generator } from '@/pixeldungeon/items/Generator'
-import { late } from '@/pixeldungeon/late'
 import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
 import { MeleeWeapon } from '@/pixeldungeon/items/weapon/melee/MeleeWeapon'
-import { StatueSprite } from '@/pixeldungeon/sprites/StatueSprite'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
 
@@ -44,13 +38,7 @@ export class Statue extends Mob {
 
   constructor() {
     super()
-
-    this.name = 'animated statue'
-    this.spriteClass = StatueSprite
-
-    this.EXP = 0
-    this.state = this.PASSIVE
-
+    this.useDef('Statue')
     let weapon: Weapon
     do {
       weapon = Generator.random('WEAPON') as Weapon
@@ -140,30 +128,16 @@ export class Statue extends Mob {
     )
   }
 
-  private static resistanceSet: Set<Type> | null = null
   // Lazy, not a static initialiser: the enchantments are bound through
   // `late` and their modules have not loaded when this one is evaluated.
-  private static immunitySet: Set<Type> | null = null
 
   /**
    * Upstream builds this in a static block; built on first use here, since
    * the Death enchantment and ScrollOfPsionicBlast come through `late` (see
    * Goo).
    */
-  public override resistances(): Set<Type> {
-    if (Statue.resistanceSet === null) {
-      Statue.resistanceSet = new Set<Type>([late.Death, ToxicGas, Poison, late.ScrollOfPsionicBlast])
-    }
-    return Statue.resistanceSet
-  }
 
   /** Stone has no blood for the Leech enchantment to drink. */
-  public override immunities(): Set<Type> {
-    if (Statue.immunitySet === null) {
-      Statue.immunitySet = new Set<Type>([late.Leech])
-    }
-    return Statue.immunitySet
-  }
 }
 
 registerClass('com.watabou.pixeldungeon.actors.mobs.Statue', Statue)

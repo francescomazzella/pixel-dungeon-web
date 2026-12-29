@@ -21,7 +21,6 @@ import { bindLate } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Buff } from '@/pixeldungeon/actors/buffs/Buff'
-import { RatKingSprite } from '@/pixeldungeon/sprites/RatKingSprite'
 import type { Char } from '../../Char'
 import { NPC } from './NPC'
 
@@ -29,11 +28,7 @@ import { NPC } from './NPC'
 export class RatKing extends NPC {
   constructor() {
     super()
-
-    this.name = 'rat king'
-    this.spriteClass = RatKingSprite
-
-    this.state = this.SLEEPEING
+    this.useDef('npcs.RatKing')
   }
 
   public override defenseSkill(_enemy: Char): number {
@@ -68,13 +63,6 @@ export class RatKing extends NPC {
     } else {
       this.yell("What is it? I have no time for this nonsense. My kingdom won't rule itself!")
     }
-  }
-
-  public override description(): string {
-    return (
-      'This rat is a little bigger than a regular marsupial rat ' +
-      "and it's wearing a tiny crown on its head."
-    )
   }
 }
 

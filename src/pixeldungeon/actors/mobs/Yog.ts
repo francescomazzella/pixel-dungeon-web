@@ -16,9 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
-import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
@@ -26,28 +24,16 @@ import { Statistics } from '@/pixeldungeon/Statistics'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import { Fire } from '@/pixeldungeon/actors/blobs/Fire'
-import { ToxicGas } from '@/pixeldungeon/actors/blobs/ToxicGas'
-import { Amok } from '@/pixeldungeon/actors/buffs/Amok'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
-import { Burning } from '@/pixeldungeon/actors/buffs/Burning'
-import { Charm } from '@/pixeldungeon/actors/buffs/Charm'
 import { Ooze } from '@/pixeldungeon/actors/buffs/Ooze'
-import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
-import { Sleep } from '@/pixeldungeon/actors/buffs/Sleep'
-import { Terror } from '@/pixeldungeon/actors/buffs/Terror'
-import { Vertigo } from '@/pixeldungeon/actors/buffs/Vertigo'
 import { Pushing } from '@/pixeldungeon/effects/Pushing'
 import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
 import { SkeletonKey } from '@/pixeldungeon/items/keys/SkeletonKey'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
-import { bindLate, late } from '@/pixeldungeon/late'
+import { bindLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { BurningFistSprite } from '@/pixeldungeon/sprites/BurningFistSprite'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
-import { LarvaSprite } from '@/pixeldungeon/sprites/LarvaSprite'
-import { RottingFistSprite } from '@/pixeldungeon/sprites/RottingFistSprite'
-import { YogSprite } from '@/pixeldungeon/sprites/YogSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Char } from '../Char'
@@ -71,13 +57,8 @@ export class Yog extends Mob {
 
   constructor() {
     super()
-
+    this.useDef('Yog')
     this.name = Dungeon.depth === Statistics.deepestFloor ? 'Yog-Dzewa' : 'echo of Yog-Dzewa'
-    this.spriteClass = YogSprite
-
-    this.HP = this.HT = 300
-    this.EXP = 50
-    this.state = this.PASSIVE
   }
 
   public spawnFists(): void {
@@ -154,24 +135,6 @@ export class Yog extends Mob {
   public override description(): string {
     return TXT_DESC
   }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (Yog.immunitySet === null) {
-      Yog.immunitySet = new Set<Type>([
-        late.Death,
-        Terror,
-        Amok,
-        Charm,
-        Sleep,
-        Burning,
-        ToxicGas,
-        late.ScrollOfPsionicBlast,
-      ])
-    }
-    return Yog.immunitySet
-  }
 }
 
 const REGENERATION = 4
@@ -180,33 +143,13 @@ const REGENERATION = 4
 export class RottingFist extends Mob {
   constructor() {
     super()
-
-    this.name = 'rotting fist'
-    this.spriteClass = RottingFistSprite
-
-    this.HP = this.HT = 300
-    this.defenseSkillBase = 25
-
-    this.EXP = 0
-    this.state = this.WANDERING
+    this.useDef('Yog.RottingFist')
     ;(Yog as unknown as { fistsCount: number }).fistsCount++
   }
 
   public override die(cause: unknown): void {
     super.die(cause)
     ;(Yog as unknown as { fistsCount: number }).fistsCount--
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 36
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(24, 36)
-  }
-
-  public override dr(): number {
-    return 15
   }
 
   public override attackProc(enemy: Char, damage: number): number {
@@ -228,57 +171,19 @@ export class RottingFist extends Mob {
   public override description(): string {
     return TXT_DESC
   }
-
-  private static resistanceSet: Set<Type> | null = null
-
-  public override resistances(): Set<Type> {
-    if (RottingFist.resistanceSet === null) {
-      RottingFist.resistanceSet = new Set<Type>([late.Death, ToxicGas, late.ScrollOfPsionicBlast])
-    }
-    return RottingFist.resistanceSet
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (RottingFist.immunitySet === null) {
-      RottingFist.immunitySet = new Set<Type>([Amok, Sleep, Terror, Poison, Vertigo])
-    }
-    return RottingFist.immunitySet
-  }
 }
 
 /** The far fist: it strikes down a line and leaves fire wherever it stands. */
 export class BurningFist extends Mob {
   constructor() {
     super()
-
-    this.name = 'burning fist'
-    this.spriteClass = BurningFistSprite
-
-    this.HP = this.HT = 200
-    this.defenseSkillBase = 25
-
-    this.EXP = 0
-    this.state = this.WANDERING
+    this.useDef('Yog.BurningFist')
     ;(Yog as unknown as { fistsCount: number }).fistsCount++
   }
 
   public override die(cause: unknown): void {
     super.die(cause)
     ;(Yog as unknown as { fistsCount: number }).fistsCount--
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 36
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(20, 32)
-  }
-
-  public override dr(): number {
-    return 15
   }
 
   public override canAttack(enemy: Char): boolean {
@@ -324,51 +229,14 @@ export class BurningFist extends Mob {
   public override description(): string {
     return TXT_DESC
   }
-
-  private static resistanceSet: Set<Type> | null = null
-
-  public override resistances(): Set<Type> {
-    if (BurningFist.resistanceSet === null) {
-      BurningFist.resistanceSet = new Set<Type>([late.Death, ToxicGas, late.ScrollOfPsionicBlast])
-    }
-    return BurningFist.resistanceSet
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
-  public override immunities(): Set<Type> {
-    if (BurningFist.immunitySet === null) {
-      BurningFist.immunitySet = new Set<Type>([Amok, Sleep, Terror, Burning])
-    }
-    return BurningFist.immunitySet
-  }
 }
 
 /** Budded off the god each time it is struck. */
 export class Larva extends Mob {
   constructor() {
     super()
-
+    this.useDef('Yog.Larva')
     this.name = "god's larva"
-    this.spriteClass = LarvaSprite
-
-    this.HP = this.HT = 25
-    this.defenseSkillBase = 20
-
-    this.EXP = 0
-    this.state = this.HUNTING
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 30
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(15, 20)
-  }
-
-  public override dr(): number {
-    return 8
   }
 
   public override description(): string {

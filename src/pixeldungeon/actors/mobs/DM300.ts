@@ -16,9 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
-import type { Type } from '@/java/lang'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Random } from '@/watabou/utils/Random'
@@ -38,11 +36,8 @@ import { SkeletonKey } from '@/pixeldungeon/items/keys/SkeletonKey'
 import { RingOfThorns } from '@/pixeldungeon/items/rings/RingOfThorns'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
-import { late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { DM300Sprite } from '@/pixeldungeon/sprites/DM300Sprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
-import type { Char } from '../Char'
 import { Mob } from './Mob'
 
 /**
@@ -53,29 +48,12 @@ import { Mob } from './Mob'
 export class DM300 extends Mob {
   constructor() {
     super()
-
+    this.useDef('DM300')
     // A boss fought again on a revisited floor is a later model.
     this.name = Dungeon.depth === Statistics.deepestFloor ? 'DM-300' : 'DM-350'
-    this.spriteClass = DM300Sprite
-
-    this.HP = this.HT = 200
-    this.EXP = 30
-    this.defenseSkillBase = 18
 
     this.loot = new RingOfThorns().random()
     this.lootChance = 0.333
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(18, 24)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 28
-  }
-
-  public override dr(): number {
-    return 10
   }
 
   public override act(): boolean {
@@ -139,32 +117,7 @@ export class DM300 extends Mob {
     this.yell('Mission failed. Shutting down.')
   }
 
-  public override description(): string {
-    return (
-      'This machine was created by the Dwarves several centuries ago. Later, Dwarves started to replace machines with ' +
-      'golems, elementals and even demons. Eventually it led their civilization to the decline. The DM-300 and similar ' +
-      'machines were typically used for construction and mining, and in some cases, for city defense.'
-    )
-  }
-
-  private static resistanceSet: Set<Type> | null = null
-
-  public override resistances(): Set<Type> {
-    if (DM300.resistanceSet === null) {
-      DM300.resistanceSet = new Set<Type>([late.Death, late.ScrollOfPsionicBlast])
-    }
-    return DM300.resistanceSet
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
   /** It makes the gas; it is not troubled by it. */
-  public override immunities(): Set<Type> {
-    if (DM300.immunitySet === null) {
-      DM300.immunitySet = new Set<Type>([ToxicGas])
-    }
-    return DM300.immunitySet
-  }
 }
 
 registerClass('com.watabou.pixeldungeon.actors.mobs.DM300', DM300)

@@ -27,6 +27,7 @@ import { late } from '@/pixeldungeon/late'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { CharSprite } from './CharSprite'
+import { registerClass } from '@/java/registry'
 
 /**
  * The hero. Every class shares one sheet layout: a column of rows, one per armour
@@ -152,3 +153,6 @@ export class HeroSprite extends CharSprite {
     return avatar
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.HeroSprite', HeroSprite)

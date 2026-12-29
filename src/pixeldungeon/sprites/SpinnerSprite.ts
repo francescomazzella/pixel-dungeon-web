@@ -20,6 +20,7 @@ import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class SpinnerSprite extends MobSprite {
   constructor() {
@@ -44,3 +45,6 @@ export class SpinnerSprite extends MobSprite {
     return 0xffbfe5b8
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.SpinnerSprite', SpinnerSprite)

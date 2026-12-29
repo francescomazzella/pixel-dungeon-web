@@ -17,34 +17,12 @@
  */
 import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
-import { Random } from '@/watabou/utils/Random'
-import { RatSprite } from '@/pixeldungeon/sprites/RatSprite'
-import type { Char } from '../Char'
 import { Mob } from './Mob'
 
 export class Rat extends Mob {
   constructor() {
     super()
-
-    this.name = 'marsupial rat'
-    this.spriteClass = RatSprite
-
-    this.HP = this.HT = 8
-    this.defenseSkillBase = 3
-
-    this.maxLvl = 5
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(1, 5)
-  }
-
-  public override attackSkill(target: Char): number {
-    return 8
-  }
-
-  public override dr(): number {
-    return 1
+    this.useDef('Rat')
   }
 
   public override die(cause: unknown): void {
@@ -52,13 +30,6 @@ export class Rat extends Mob {
     late.Ghost.Quest.processSewersKill(this.pos)
 
     super.die(cause)
-  }
-
-  public override description(): string {
-    return (
-      'Marsupial rats are aggressive, but rather weak denizens ' +
-      'of the sewers. They can be dangerous only in big numbers.'
-    )
   }
 }
 

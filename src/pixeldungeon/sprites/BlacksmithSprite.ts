@@ -27,6 +27,7 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { late } from '@/pixeldungeon/late'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 /** The troll at his anvil: each time his idle loop ends, a hammer blow throws sparks. */
 export class BlacksmithSprite extends MobSprite {
@@ -80,3 +81,6 @@ export class BlacksmithSprite extends MobSprite {
     }
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.BlacksmithSprite', BlacksmithSprite)

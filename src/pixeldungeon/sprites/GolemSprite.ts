@@ -21,6 +21,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class GolemSprite extends MobSprite {
   constructor() {
@@ -52,3 +53,6 @@ export class GolemSprite extends MobSprite {
     super.onComplete(anim)
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.GolemSprite', GolemSprite)

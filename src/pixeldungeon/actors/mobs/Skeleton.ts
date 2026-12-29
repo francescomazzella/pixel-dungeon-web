@@ -17,8 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { idiv, type Type } from '@/java/lang'
-import { skipped } from '@/java/notPorted'
+import { idiv } from '@/java/lang'
 import { registerClass } from '@/java/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Random } from '@/watabou/utils/Random'
@@ -28,7 +27,6 @@ import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { late } from '@/pixeldungeon/late'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { SkeletonSprite } from '@/pixeldungeon/sprites/SkeletonSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import type { Char } from '../Char'
@@ -40,19 +38,7 @@ export class Skeleton extends Mob {
 
   constructor() {
     super()
-
-    this.name = 'skeleton'
-    this.spriteClass = SkeletonSprite
-
-    this.HP = this.HT = 25
-    this.defenseSkillBase = 9
-
-    this.EXP = 5
-    this.maxLvl = 10
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(3, 8)
+    this.useDef('Skeleton')
   }
 
   public override die(cause: unknown): void {
@@ -95,37 +81,14 @@ export class Skeleton extends Mob {
     }
   }
 
-  public override attackSkill(_target: Char): number {
-    return 12
-  }
-
-  public override dr(): number {
-    return 5
-  }
-
   public override defenseVerb(): string {
     return 'blocked'
   }
 
-  public override description(): string {
-    return (
-      'Skeletons are composed of corpses bones from unlucky adventurers and inhabitants of the dungeon, ' +
-      'animated by emanations of evil magic from the depths below. After they have been ' +
-      'damaged enough, they disintegrate in an explosion of bones.'
-    )
-  }
-
   // Lazy, not a static initialiser: the enchantments are bound through
   // `late` and their modules have not loaded when this one is evaluated.
-  private static immunitySet: Set<Type> | null = null
 
   /** The Death enchantment cannot kill what is already dead. */
-  public override immunities(): Set<Type> {
-    if (Skeleton.immunitySet === null) {
-      Skeleton.immunitySet = new Set<Type>([late.Death])
-    }
-    return Skeleton.immunitySet
-  }
 }
 
 registerClass('com.watabou.pixeldungeon.actors.mobs.Skeleton', Skeleton)

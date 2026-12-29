@@ -21,11 +21,8 @@ import { idiv } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
-import { Gold } from '@/pixeldungeon/items/Gold'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
-import { BruteSprite } from '@/pixeldungeon/sprites/BruteSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
-import type { Char } from '../Char'
 import { Actor } from '../Actor'
 import { Mob } from './Mob'
 
@@ -35,18 +32,7 @@ const TXT_ENRAGED = '%s becomes enraged!'
 export class Brute extends Mob {
   constructor() {
     super()
-
-    this.name = 'gnoll brute'
-    this.spriteClass = BruteSprite
-
-    this.HP = this.HT = 40
-    this.defenseSkillBase = 15
-
-    this.EXP = 8
-    this.maxLvl = 15
-
-    this.loot = Gold
-    this.lootChance = 0.5
+    this.useDef('Brute')
   }
 
   private enraged = false
@@ -61,14 +47,6 @@ export class Brute extends Mob {
     return this.enraged ? Random.NormalIntRange(10, 40) : Random.NormalIntRange(8, 18)
   }
 
-  public override attackSkill(_target: Char): number {
-    return 20
-  }
-
-  public override dr(): number {
-    return 8
-  }
-
   public override damage(dmg: number, src: unknown): void {
     super.damage(dmg, src)
 
@@ -80,13 +58,6 @@ export class Brute extends Mob {
         this.sprite?.showStatus(CharSprite.NEGATIVE, 'enraged')
       }
     }
-  }
-
-  public override description(): string {
-    return (
-      'Brutes are the largest, strongest and toughest of all gnolls. When severely wounded, ' +
-      'they go berserk, inflicting even more damage to their enemies.'
-    )
   }
 }
 

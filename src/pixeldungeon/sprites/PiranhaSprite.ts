@@ -24,6 +24,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { skipped } from '@/java/notPorted'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 export class PiranhaSprite extends MobSprite {
   constructor() {
@@ -57,3 +58,6 @@ export class PiranhaSprite extends MobSprite {
     }
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.PiranhaSprite', PiranhaSprite)

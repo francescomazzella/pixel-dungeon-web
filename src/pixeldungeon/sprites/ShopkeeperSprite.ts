@@ -22,6 +22,7 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 /** The shopkeeper, flipping a coin each time his idle loop comes round. */
 export class ShopkeeperSprite extends MobSprite {
@@ -57,3 +58,6 @@ export class ShopkeeperSprite extends MobSprite {
     }
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.ShopkeeperSprite', ShopkeeperSprite)

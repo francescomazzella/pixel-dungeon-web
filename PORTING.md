@@ -43,6 +43,11 @@ proceed file-by-file instead of becoming a rewrite.
    since is recorded under "Divergences" below, and a file with no upstream
    counterpart says so in its header. Behaviour not listed there should match
    upstream; if it does not, it is a porting bug.
+6. **Content is data** (2026-12-29, chosen over rule 2's letter). Numbers and
+   words move out of the classes into `pixeldungeon/content/`; the classes
+   keep upstream's file layout and their behaviour, and read the rest from
+   their entry. Snapshot tests, recorded from the code as it was ported, hold
+   the default data to upstream exactly. Mods lay their own data over it.
 
 ### Directory mapping
 
@@ -1610,6 +1615,37 @@ pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
   WebGL 2, or if loading fails, the page says why instead of staying black;
   and a `<noscript>` line. `index.html` gains the theme colour, icons and
   app-capable tags.
+
+### Content as data (2026-12-29)
+
+The plan, built in slices: every number and string as data; a library of
+named behaviours (AI modes, on-hit effects) that data-only mods compose new
+enemies from; player-loaded mods (JSON) laid over the defaults; and, as a
+separate opt-in tier, code mods (an ES module registering behaviour
+classes), which run with the game's full access and so ask for explicit
+consent. Saves and rankings will record the mods a run used.
+
+- **Mobs** (`content/types.ts`, `content/Content.ts`, `content/mobs.ts`,
+  new). Each of the 46 mobs and NPCs has an entry: name, description,
+  sprite, HP, defence, attack, damage range, armour, attack delay, speed,
+  flight, starting state, XP and level cap, loot, resistances, immunities.
+  `Mob.useDef(id)` takes them, a subclass's entry over its parent's
+  (Acidic over Scorpio), and `Mob`'s base `damageRoll`, `attackSkill`, `dr`,
+  `attackDelay`, `description`, `resistances` and `immunities` read them.
+  What changes in play (Brute enraged, Piranha's HP by depth, Statue's
+  weapon, Bee's own wandering state) stays in the class; `params` and
+  `Mob.param` are there for such numbers to move as their behaviour does.
+  The entries were generated from the classes by a script that checked each
+  value against the snapshot.
+- **Classes are named by upstream path** below `com.watabou.pixeldungeon`
+  (`items.Gold`, `actors.buffs.Poison`, `sprites.GnollSprite`) and resolved
+  through the class registry; the 53 sprite classes now register there too,
+  and `registry.ts` loads them. `Mob.spriteClass` resolves a sprite named in
+  data on first use.
+- `content/mobs.snapshot.test.ts` records every mob as play sees it (fields,
+  each stat method, the random range its damage asks for, text, loot, sprite,
+  resistances), on fixed seeds, and must not change. The snapshot is kept out
+  of Prettier (`.prettierignore`).
 
 ## Porting hazards
 

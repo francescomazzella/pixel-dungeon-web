@@ -21,6 +21,7 @@ import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
+import { registerClass } from '@/java/registry'
 
 /** The crazy bandit: the thief sheet's second row. */
 export class BanditSprite extends MobSprite {
@@ -42,3 +43,6 @@ export class BanditSprite extends MobSprite {
     this.idle()
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.BanditSprite', BanditSprite)

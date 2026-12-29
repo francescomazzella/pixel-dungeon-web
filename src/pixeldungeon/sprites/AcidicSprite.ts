@@ -21,6 +21,7 @@ import { Animation } from '@/watabou/noosa/MovieClip'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Assets } from '@/pixeldungeon/Assets'
 import { ScorpioSprite } from './ScorpioSprite'
+import { registerClass } from '@/java/registry'
 
 /** The acidic scorpio: the scorpio sheet's second row, and green blood. */
 export class AcidicSprite extends ScorpioSprite {
@@ -64,3 +65,6 @@ export class AcidicSprite extends ScorpioSprite {
     return 0xff66ff22
   }
 }
+
+// Named in content data (content/).
+registerClass('com.watabou.pixeldungeon.sprites.AcidicSprite', AcidicSprite)

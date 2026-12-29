@@ -18,14 +18,10 @@
 
 import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
-import type { Type } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
-import { Amok } from '@/pixeldungeon/actors/buffs/Amok'
-import { Terror } from '@/pixeldungeon/actors/buffs/Terror'
 import { Food } from '@/pixeldungeon/items/food/Food'
 import { Knuckles } from '@/pixeldungeon/items/weapon/melee/Knuckles'
-import { MonkSprite } from '@/pixeldungeon/sprites/MonkSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
@@ -36,34 +32,9 @@ const TXT_DISARM = '%s has knocked the %s from your hands!'
 export class Monk extends Mob {
   constructor() {
     super()
-
-    this.name = 'dwarf monk'
-    this.spriteClass = MonkSprite
-
-    this.HP = this.HT = 70
-    this.defenseSkillBase = 30
-
-    this.EXP = 11
-    this.maxLvl = 21
-
+    this.useDef('Monk')
     this.loot = new Food()
     this.lootChance = 0.083
-  }
-
-  public override damageRoll(): number {
-    return Random.NormalIntRange(12, 16)
-  }
-
-  public override attackSkill(_target: Char): number {
-    return 30
-  }
-
-  protected override attackDelay(): number {
-    return 0.5
-  }
-
-  public override dr(): number {
-    return 2
   }
 
   public override defenseVerb(): string {
@@ -91,22 +62,7 @@ export class Monk extends Mob {
     return damage
   }
 
-  public override description(): string {
-    return (
-      "These monks are fanatics, who devoted themselves to protecting their city's secrets from all aliens. " +
-      "They don't use any armor or weapons, relying solely on the art of hand-to-hand combat."
-    )
-  }
-
-  private static immunitySet: Set<Type> | null = null
-
   /** Fanatics: neither rage nor fear touches them at all. */
-  public override immunities(): Set<Type> {
-    if (Monk.immunitySet === null) {
-      Monk.immunitySet = new Set<Type>([Amok, Terror])
-    }
-    return Monk.immunitySet
-  }
 }
 
 registerClass('com.watabou.pixeldungeon.actors.mobs.Monk', Monk)

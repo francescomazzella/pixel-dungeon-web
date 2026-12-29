@@ -18,16 +18,13 @@
  */
 
 import { Badges } from '@/pixeldungeon/Badges'
-import type { Type } from '@/java/lang'
 import { registerClass } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Statistics } from '@/pixeldungeon/Statistics'
-import { ToxicGas } from '@/pixeldungeon/actors/blobs/ToxicGas'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Ooze } from '@/pixeldungeon/actors/buffs/Ooze'
 import { Speck } from '@/pixeldungeon/effects/Speck'
-import { late } from '@/pixeldungeon/late'
 import { Level } from '@/pixeldungeon/levels/Level'
 import type { SewerBossLevel } from '@/pixeldungeon/levels/SewerBossLevel'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
@@ -49,13 +46,8 @@ export class Goo extends Mob {
 
   constructor() {
     super()
-
+    this.useDef('Goo')
     this.name = Dungeon.depth === Statistics.deepestFloor ? 'Goo' : 'spawn of Goo'
-
-    this.HP = this.HT = 80
-    this.EXP = 10
-    this.defenseSkillBase = 12
-    this.spriteClass = GooSprite
 
     this.loot = new LloydsBeacon()
     this.lootChance = 0.333
@@ -71,10 +63,6 @@ export class Goo extends Mob {
 
   public override attackSkill(_target: Char): number {
     return this.pumpedUp && !this.jumped ? 30 : 15
-  }
-
-  public override dr(): number {
-    return 2
   }
 
   protected override act(): boolean {
@@ -185,26 +173,11 @@ export class Goo extends Mob {
     this.yell('GLURP-GLURP!')
   }
 
-  public override description(): string {
-    return (
-      "Little known about The Goo. It's quite possible that it is not even a creature, but rather a " +
-      'conglomerate of substances from the sewers that gained rudiments of free will.'
-    )
-  }
-
-  private static resistanceSet: Set<Type> | null = null
-
   /**
    * Upstream builds this in a static block; built on first use here, since
    * the Death enchantment and ScrollOfPsionicBlast come through `late`
    * (Bestiary imports every mob).
    */
-  public override resistances(): Set<Type> {
-    if (Goo.resistanceSet === null) {
-      Goo.resistanceSet = new Set<Type>([late.Death, ToxicGas, late.ScrollOfPsionicBlast])
-    }
-    return Goo.resistanceSet
-  }
 }
 
 registerClass('com.watabou.pixeldungeon.actors.mobs.Goo', Goo)
