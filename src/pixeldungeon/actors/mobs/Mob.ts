@@ -102,7 +102,11 @@ export abstract class Mob extends Char {
     // A subclass's entry lays over its parent's (Acidic over Scorpio).
     this.def = this.def === null ? def : { ...this.def, ...def }
     if (def.name !== undefined) this.name = def.name
-    if (def.sprite !== undefined) {
+    if (def.look !== undefined) {
+      // A look in data: its own sprite class, made for this id.
+      this.spriteClassValue = Content.lookClass<NoArgType<CharSprite>>(id)
+      this.spriteId = null
+    } else if (def.sprite !== undefined) {
       this.spriteClassValue = null
       this.spriteId = def.sprite
     }

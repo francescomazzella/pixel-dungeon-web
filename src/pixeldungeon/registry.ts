@@ -346,3 +346,7 @@ import './sprites/WandmakerSprite'
 import './sprites/WarlockSprite'
 import './sprites/WraithSprite'
 import './sprites/YogSprite'
+
+// content: the mob and sprite a mod's data builds
+import './content/DataMob'
+import './content/DataMobSprite'

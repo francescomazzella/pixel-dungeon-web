@@ -1653,6 +1653,18 @@ consent. Saves and rankings will record the mods a run used.
   cycle, are listed in data like the rest, and those two modules only load
   the classes now. Abstract parents (Weapon, Potion and the rest) register
   as types (`registerType`) so data can name them.
+- **Mobs from data alone** (`content/DataMob.ts`, `DataMobSprite.ts`,
+  new). A mob whose id carries a namespace (`mymod:Slime`) needs no class:
+  `Content.mobClass` makes a `DataMob` subclass for it, registered under the
+  id so saves name it and build it back (made as soon as its entry is laid,
+  before any save loads). Its numbers are Mob's; what it does is a small
+  behaviour library named in its entry: `ai: 'ranged'` with a `bolt` (one of
+  MagicMissile's styles and a damage range; adjacent, it bites as usual),
+  `fleeBelow` (a share of its health), and `onHit` (buffs laid by its hits,
+  each with a chance and a duration). Its `look` is a texture cut into a
+  frame grid plus idle, run, attack, die (and zap) animations and a blood
+  colour; `DataMobSprite` builds the sprite from it. Behaviour beyond the
+  library is for code mods.
 - `Content.layerMobs`, `layerSpawns` and `layerLoot` lay data over the
   defaults (what mods will use); `Content.reset` goes back to upstream.
 - `content/tables.snapshot.test.ts` freezes what the tables do: for every

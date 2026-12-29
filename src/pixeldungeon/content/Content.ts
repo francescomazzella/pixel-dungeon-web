@@ -66,14 +66,46 @@ export class Content {
   public static layerMobs(defs: Readonly<Record<string, MobDef>>): void {
     for (const [id, def] of Object.entries(defs)) {
       Content.mobs.set(id, { ...Content.mobs.get(id), ...def })
+      if (id.includes(':')) {
+        // Made now, so a save naming it finds it before anything spawns one.
+        Content.mobClass(id)
+      }
     }
     Content.version++
   }
 
-  /** The class of the mob `id`: `Yog.Larva` is upstream's `Yog$Larva`. */
+  private static makeDataMob: ((id: string) => unknown) | null = null
+  private static makeDataSprite: ((id: string) => unknown) | null = null
+  private static readonly dataMobs = new Map<string, unknown>()
+  private static readonly dataSprites = new Map<string, unknown>()
+
+  /** DataMob hands over how to make a class for a mob from data alone. */
+  public static useDataMobs(make: (id: string) => unknown): void {
+    Content.makeDataMob = make
+  }
+
+  /** DataMobSprite does the same for a look. */
+  public static useDataSprites(make: (id: string) => unknown): void {
+    Content.makeDataSprite = make
+  }
+
+  /**
+   * The class of the mob `id`. Upstream's are their classes (`Yog.Larva` is
+   * `Yog$Larva`); a mod's (`mymod:Slime`) gets a DataMob of its own, made once
+   * and registered under the id, so saves name it.
+   */
   public static mobClass<T = unknown>(id: string): T {
     if (id.includes(':')) {
-      return Content.classOf<T>(id)
+      let cls = Content.dataMobs.get(id)
+      if (cls === undefined) {
+        Content.mob(id) // it has to exist
+        if (Content.makeDataMob === null) {
+          throw new Error('DataMob is not loaded')
+        }
+        cls = Content.makeDataMob(id)
+        Content.dataMobs.set(id, cls)
+      }
+      return cls as T
     }
     const direct = typeForName(PACKAGE + 'actors.mobs.' + id)
     if (direct !== undefined) {
@@ -81,6 +113,19 @@ export class Content {
     }
     const dot = id.lastIndexOf('.')
     return Content.classOf<T>('actors.mobs.' + id.slice(0, dot) + '$' + id.slice(dot + 1))
+  }
+
+  /** The sprite class for a mob whose entry has a `look`. */
+  public static lookClass<T = unknown>(id: string): T {
+    let cls = Content.dataSprites.get(id)
+    if (cls === undefined) {
+      if (Content.makeDataSprite === null) {
+        throw new Error('DataMobSprite is not loaded')
+      }
+      cls = Content.makeDataSprite(id)
+      Content.dataSprites.set(id, cls)
+    }
+    return cls as T
   }
 
   public static spawns(): SpawnsDef {

@@ -69,6 +69,73 @@ export interface MobDef {
   readonly params?: Readonly<Record<string, number | Range>>
   /** A boss: `Bestiary.isBoss`, which badges and the journal read. */
   readonly boss?: boolean
+
+  // ---- Behaviours, for a mob a mod adds (DataMob) ---------------------------
+
+  /** Its look as data, in place of `sprite`. */
+  readonly look?: LookDef
+  /** `melee` (the default) closes in; `ranged` fires bolts from afar. */
+  readonly ai?: 'melee' | 'ranged'
+  /** A ranged mob's bolt. */
+  readonly bolt?: BoltDef
+  /** Flees once its health falls below this share of its maximum. */
+  readonly fleeBelow?: number
+  /** What its hits do, on top of the damage: melee and bolts alike. */
+  readonly onHit?: readonly OnHitDef[]
+}
+
+/** The bolt styles a ranged mob can fire (`MagicMissile`). */
+export const BOLTS = [
+  'shadow',
+  'fire',
+  'earth',
+  'poison',
+  'force',
+  'slowness',
+  'foliage',
+  'wool',
+  'blueLight',
+  'purpleLight',
+  'whiteLight',
+  'coldLight',
+] as const
+
+export interface BoltDef {
+  readonly missile: (typeof BOLTS)[number]
+  readonly damage: Range
+}
+
+/** A buff a hit lays on its target. */
+export interface OnHitDef {
+  /** A buff class: `actors.buffs.Poison`. */
+  readonly buff: string
+  /** Out of 1; always, if left out. */
+  readonly chance?: number
+  /** How long, for a buff that lasts; left out, the buff's own. */
+  readonly duration?: number
+}
+
+/** One animation: frames from the texture's grid, at a rate. */
+export interface AnimDef {
+  readonly fps: number
+  readonly loop?: boolean
+  readonly frames: readonly number[]
+}
+
+/** A mob's look: a texture cut into a grid, and its four (or five) animations. */
+export interface LookDef {
+  /** A game asset (`rat.png`) or a mod's image (`mymod:slime.png`). */
+  readonly texture: string
+  /** Width and height of one frame. */
+  readonly frame: readonly [width: number, height: number]
+  readonly idle: AnimDef
+  readonly run: AnimDef
+  readonly attack: AnimDef
+  readonly die: AnimDef
+  /** A ranged mob's casting; its attack, if left out. */
+  readonly zap?: AnimDef
+  /** The colour it bleeds, as 0xRRGGBB. */
+  readonly blood?: number
 }
 
 /** One weighted entry: `[weight, id]`. */
