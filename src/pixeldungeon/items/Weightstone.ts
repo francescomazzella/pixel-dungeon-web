@@ -25,7 +25,6 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
 import { late } from '@/pixeldungeon/late'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { Window } from '@/pixeldungeon/ui/Window'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -46,11 +45,7 @@ const AC_APPLY = 'APPLY'
 export class Weightstone extends Item {
   constructor() {
     super()
-
-    this.name = 'weightstone'
-    this.image = ItemSpriteSheet.WEIGHT
-
-    this.stackable = true
+    this.useDef('items.Weightstone')
   }
 
   public override actions(hero: Hero): string[] {
@@ -100,10 +95,6 @@ export class Weightstone extends Item {
 
     user.spend(TIME_TO_APPLY)
     user.busy()
-  }
-
-  public override price(): number {
-    return 40 * this.quantity
   }
 
   public override info(): string {

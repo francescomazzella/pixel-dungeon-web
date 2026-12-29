@@ -25,7 +25,6 @@ import { Statistics } from '@/pixeldungeon/Statistics'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 const AC_END = 'END THE GAME'
 
@@ -33,11 +32,7 @@ const AC_END = 'END THE GAME'
 export class Amulet extends Item {
   constructor() {
     super()
-
-    this.name = 'Amulet of Yendor'
-    this.image = ItemSpriteSheet.AMULET
-
-    this.unique = true
+    this.useDef('items.Amulet')
   }
 
   public override actions(hero: Hero): string[] {

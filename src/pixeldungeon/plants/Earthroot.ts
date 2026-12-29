@@ -27,7 +27,6 @@ import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { EarthParticle } from '@/pixeldungeon/effects/MagicMissile'
 import { PotionOfParalyticGas } from '@/pixeldungeon/items/potions/PotionOfParalyticGas'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { bindLate } from '@/pixeldungeon/late'
 import { Plant, Seed as PlantSeed } from './Plant'
 
@@ -67,10 +66,10 @@ export class Earthroot extends Plant {
 export class Seed extends PlantSeed {
   constructor() {
     super()
+    this.useDef('plants.Earthroot.Seed')
     this.plantName = 'Earthroot'
 
     this.name = 'seed of ' + this.plantName
-    this.image = ItemSpriteSheet.SEED_EARTHROOT
 
     this.plantClass = Earthroot
     this.alchemyClass = PotionOfParalyticGas

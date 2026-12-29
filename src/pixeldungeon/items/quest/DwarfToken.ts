@@ -19,18 +19,12 @@
 
 import { registerClass } from '@/java/registry'
 import { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 /** Dropped by the monks or golems the imp wants dead: proof of each kill. */
 export class DwarfToken extends Item {
   constructor() {
     super()
-
-    this.name = 'dwarf token'
-    this.image = ItemSpriteSheet.TOKEN
-
-    this.stackable = true
-    this.unique = true
+    this.useDef('items.quest.DwarfToken')
   }
 
   public override isUpgradable(): boolean {
@@ -46,10 +40,6 @@ export class DwarfToken extends Item {
       'Many dwarves and some of their larger creations carry these small pieces of metal of unknown purpose. ' +
       'Maybe they are jewelry or maybe some kind of ID. Dwarves are strange folk.'
     )
-  }
-
-  public override price(): number {
-    return this.quantity * 100
   }
 }
 

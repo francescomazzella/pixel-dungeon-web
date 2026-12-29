@@ -18,19 +18,12 @@
  */
 
 import { registerClass } from '@/java/registry'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Armor } from './Armor'
 
 export class MailArmor extends Armor {
   constructor() {
-    super(3)
-
-    this.name = 'mail armor'
-    this.image = ItemSpriteSheet.ARMOR_MAIL
-  }
-
-  public override desc(): string {
-    return 'Interlocking metal links make for a tough but flexible suit of armor.'
+    super()
+    this.useDef('items.armor.MailArmor')
   }
 }
 

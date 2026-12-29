@@ -27,7 +27,7 @@ import { Potion } from './Potion'
 export class PotionOfLevitation extends Potion {
   constructor() {
     super()
-    this.name = 'Potion of Levitation'
+    this.useDef('items.potions.PotionOfLevitation')
   }
 
   protected override apply(hero: Hero): void {
@@ -38,13 +38,6 @@ export class PotionOfLevitation extends Potion {
 
   protected override isBeneficial(): boolean {
     return true
-  }
-
-  public override desc(): string {
-    return (
-      'Drinking this curious liquid will cause you to hover in the air, able to drift effortlessly over traps. ' +
-      'Flames and gases fill the air, however, and cannot be bypassed while airborne.'
-    )
   }
 
   public override price(): number {

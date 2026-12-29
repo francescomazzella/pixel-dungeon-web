@@ -19,24 +19,18 @@
 
 import { registerClass } from '@/java/registry'
 import { Hunger } from '@/pixeldungeon/actors/buffs/Hunger'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Food } from './Food'
 
 /** A whole meal: empties the stomach meter from starving. */
 export class Pasty extends Food {
   constructor() {
     super()
-    this.name = 'pasty'
-    this.image = ItemSpriteSheet.PASTY
+    this.useDef('items.food.Pasty')
     this.energy = Hunger.STARVING
   }
 
   public override info(): string {
     return 'This is authentic Cornish pasty with traditional filling of beef and potato.'
-  }
-
-  public override price(): number {
-    return 20 * this.quantity
   }
 }
 

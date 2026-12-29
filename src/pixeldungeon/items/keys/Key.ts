@@ -30,7 +30,7 @@ export class Key extends Item {
 
   constructor() {
     super()
-    this.stackable = false
+    this.useDef('items.keys.Key')
     this.depth = Dungeon.depth
   }
 

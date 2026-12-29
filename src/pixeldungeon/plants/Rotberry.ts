@@ -31,7 +31,6 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import type { Bag } from '@/pixeldungeon/items/bags/Bag'
 import { PotionOfStrength } from '@/pixeldungeon/items/potions/PotionOfStrength'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Plant, Seed as PlantSeed } from './Plant'
 
@@ -64,10 +63,10 @@ export class Rotberry extends Plant {
 export class Seed extends PlantSeed {
   constructor() {
     super()
+    this.useDef('plants.Rotberry.Seed')
     this.plantName = 'Rotberry'
 
     this.name = 'seed of ' + this.plantName
-    this.image = ItemSpriteSheet.SEED_ROTBERRY
 
     this.plantClass = Rotberry
     this.alchemyClass = PotionOfStrength

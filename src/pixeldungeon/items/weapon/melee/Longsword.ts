@@ -19,18 +19,11 @@
 
 import { registerClass } from '@/java/registry'
 import { MeleeWeapon } from './MeleeWeapon'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 export class Longsword extends MeleeWeapon {
   constructor() {
-    super(4, 1, 1)
-
-    this.name = 'longsword'
-    this.image = ItemSpriteSheet.LONG_SWORD
-  }
-
-  public override desc(): string {
-    return 'This towering blade inflicts heavy damage by investing its heft into every cut.'
+    super()
+    this.useDef('items.weapon.melee.Longsword')
   }
 }
 

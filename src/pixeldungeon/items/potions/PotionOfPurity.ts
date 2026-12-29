@@ -44,7 +44,7 @@ export class PotionOfPurity extends Potion {
 
   constructor() {
     super()
-    this.name = 'Potion of Purification'
+    this.useDef('items.potions.PotionOfPurity')
   }
 
   public override shatter(cell: number): void {
@@ -106,13 +106,6 @@ export class PotionOfPurity extends Potion {
 
   protected override isBeneficial(): boolean {
     return false
-  }
-
-  public override desc(): string {
-    return (
-      'This reagent will quickly neutralize all harmful gases in the area of effect. ' +
-      'Drinking it will give you a temporary immunity to such gases.'
-    )
   }
 
   public override price(): number {

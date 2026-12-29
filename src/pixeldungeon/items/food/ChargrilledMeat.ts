@@ -20,7 +20,6 @@
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { Hunger } from '@/pixeldungeon/actors/buffs/Hunger'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Food } from './Food'
 import type { MysteryMeat } from './MysteryMeat'
 
@@ -28,17 +27,12 @@ import type { MysteryMeat } from './MysteryMeat'
 export class ChargrilledMeat extends Food {
   constructor() {
     super()
-    this.name = 'chargrilled meat'
-    this.image = ItemSpriteSheet.STEAK
+    this.useDef('items.food.ChargrilledMeat')
     this.energy = Hunger.STARVING - Hunger.HUNGRY
   }
 
   public override info(): string {
     return 'It looks like a decent steak.'
-  }
-
-  public override price(): number {
-    return 5 * this.quantity
   }
 
   public static cook(ingredient: MysteryMeat): Food {

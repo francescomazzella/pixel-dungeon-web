@@ -32,7 +32,6 @@ import { Item } from '@/pixeldungeon/items/Item'
 import { late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 
 /**
@@ -49,10 +48,8 @@ export class ScrollOfWipeOut extends Item {
 
   constructor() {
     super()
-    this.name = 'Scroll of Wipe Out'
-    this.image = ItemSpriteSheet.SCROLL_WIPE_OUT
+    this.useDef('items.scrolls.ScrollOfWipeOut')
 
-    this.stackable = true
     this.defaultAction = ScrollOfWipeOut.AC_READ
   }
 
@@ -117,17 +114,6 @@ export class ScrollOfWipeOut extends Item {
 
   public override isIdentified(): boolean {
     return true
-  }
-
-  public override desc(): string {
-    return (
-      'Read this scroll to unleash the wrath of the dungeon spirits, killing everything on the current level. ' +
-      'Well, almost everything. Some of the more powerful creatures may be not affected.'
-    )
-  }
-
-  public override price(): number {
-    return 100 * this.quantity
   }
 }
 

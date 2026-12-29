@@ -33,7 +33,6 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { bindLate } from '@/pixeldungeon/late'
 import type { CellSelectorListener } from '@/pixeldungeon/scenes/CellSelector'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { ClassArmor } from './ClassArmor'
 
@@ -46,9 +45,7 @@ const AC_SPECIAL = 'SMOKE BOMB'
 export class RogueArmor extends ClassArmor {
   constructor() {
     super()
-
-    this.name = 'rogue garb'
-    this.image = ItemSpriteSheet.ARMOR_ROGUE
+    this.useDef('items.armor.RogueArmor')
   }
 
   public special(): string {
@@ -65,13 +62,6 @@ export class RogueArmor extends ClassArmor {
     }
     GLog.w(TXT_NOT_ROGUE)
     return false
-  }
-
-  public override desc(): string {
-    return (
-      'Wearing this dark garb, a rogue can perform a trick, that is called "smoke bomb" ' +
-      '(though no real explosives are used): he blinds enemies who could see him and jumps aside.'
-    )
   }
 
   /** Upstream's `curUser`, read by the module-level teleporter. */

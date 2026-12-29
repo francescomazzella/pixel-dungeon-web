@@ -29,7 +29,6 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import { SpellSprite } from '@/pixeldungeon/effects/SpellSprite'
 import { Item } from '@/pixeldungeon/items/Item'
 import { ScrollOfRecharging } from '@/pixeldungeon/items/scrolls/ScrollOfRecharging'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 
 /** A ration: the food every other food is a kind of. */
@@ -43,9 +42,7 @@ export class Food extends Item {
 
   constructor() {
     super()
-    this.stackable = true
-    this.name = 'ration of food'
-    this.image = ItemSpriteSheet.RATION
+    this.useDef('items.food.Food')
   }
 
   public override actions(hero: Hero): string[] {
@@ -101,10 +98,6 @@ export class Food extends Item {
 
   public override isIdentified(): boolean {
     return true
-  }
-
-  public override price(): number {
-    return 10 * this.quantity
   }
 }
 

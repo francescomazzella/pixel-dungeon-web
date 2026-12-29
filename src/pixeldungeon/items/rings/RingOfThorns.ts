@@ -29,8 +29,7 @@ import { Ring, RingBuff } from './Ring'
 export class RingOfThorns extends Ring {
   constructor() {
     super()
-
-    this.name = 'Ring of Thorns'
+    this.useDef('items.rings.RingOfThorns')
   }
 
   protected override buff(): RingBuff | null {

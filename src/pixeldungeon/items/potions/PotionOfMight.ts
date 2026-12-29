@@ -29,7 +29,7 @@ import { PotionOfStrength } from './PotionOfStrength'
 export class PotionOfMight extends PotionOfStrength {
   constructor() {
     super()
-    this.name = 'Potion of Might'
+    this.useDef('items.potions.PotionOfMight')
   }
 
   protected override apply(hero: Hero): void {
@@ -42,13 +42,6 @@ export class PotionOfMight extends PotionOfStrength {
     GLog.p('Newfound strength surges through your body.')
 
     Badges.validateStrengthAttained()
-  }
-
-  public override desc(): string {
-    return (
-      'This powerful liquid will course through your muscles, permanently increasing your strength by one point ' +
-      'and health by five points.'
-    )
   }
 
   public override price(): number {

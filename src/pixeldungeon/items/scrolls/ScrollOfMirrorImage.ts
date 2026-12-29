@@ -39,7 +39,7 @@ export class ScrollOfMirrorImage extends Scroll {
 
   constructor() {
     super()
-    this.name = 'Scroll of Mirror Image'
+    this.useDef('items.scrolls.ScrollOfMirrorImage')
   }
 
   protected override doRead(): void {
@@ -77,10 +77,6 @@ export class ScrollOfMirrorImage extends Scroll {
     Invisibility.dispel()
 
     this.readAnimation()
-  }
-
-  public override desc(): string {
-    return 'The incantation on this scroll will create illusionary twins of the reader, which will chase his enemies.'
   }
 }
 

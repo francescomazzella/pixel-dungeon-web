@@ -29,7 +29,7 @@ import { Potion } from './Potion'
 export class PotionOfStrength extends Potion {
   constructor() {
     super()
-    this.name = 'Potion of Strength'
+    this.useDef('items.potions.PotionOfStrength')
   }
 
   protected override apply(hero: Hero): void {
@@ -44,10 +44,6 @@ export class PotionOfStrength extends Potion {
 
   protected override isBeneficial(): boolean {
     return true
-  }
-
-  public override desc(): string {
-    return 'This powerful liquid will course through your muscles, permanently increasing your strength by one point.'
   }
 
   public override price(): number {

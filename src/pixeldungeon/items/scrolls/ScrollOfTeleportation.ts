@@ -36,7 +36,7 @@ export class ScrollOfTeleportation extends Scroll {
 
   constructor() {
     super()
-    this.name = 'Scroll of Teleportation'
+    this.useDef('items.scrolls.ScrollOfTeleportation')
   }
 
   protected override doRead(): void {
@@ -68,15 +68,6 @@ export class ScrollOfTeleportation extends Scroll {
 
       GLog.i(ScrollOfTeleportation.TXT_TELEPORTED)
     }
-  }
-
-  public override desc(): string {
-    return (
-      'The spell on this parchment instantly transports the reader ' +
-      'to a random location on the dungeon level. It can be used ' +
-      'to escape a dangerous situation, but the unlucky reader might ' +
-      'find himself in an even more dangerous place.'
-    )
   }
 
   public override price(): number {

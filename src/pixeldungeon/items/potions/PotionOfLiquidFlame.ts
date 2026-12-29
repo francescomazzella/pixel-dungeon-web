@@ -29,7 +29,7 @@ import { Potion } from './Potion'
 export class PotionOfLiquidFlame extends Potion {
   constructor() {
     super()
-    this.name = 'Potion of Liquid Flame'
+    this.useDef('items.potions.PotionOfLiquidFlame')
   }
 
   public override shatter(cell: number): void {
@@ -45,13 +45,6 @@ export class PotionOfLiquidFlame extends Potion {
 
   protected override isHarmful(): boolean {
     return true
-  }
-
-  public override desc(): string {
-    return (
-      'This flask contains an unstable compound which will burst ' +
-      'violently into flame upon exposure to open air.'
-    )
   }
 
   public override price(): number {

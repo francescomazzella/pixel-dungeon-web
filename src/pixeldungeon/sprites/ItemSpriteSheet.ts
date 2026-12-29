@@ -19,6 +19,15 @@
 
 /** Indices into `Assets.ITEMS`, the 16x16 item sprite sheet. */
 export class ItemSpriteSheet {
+  /** A picture by its name here (`SWORD`), for content data. Web addition. */
+  public static named(name: string): number {
+    const value = (ItemSpriteSheet as unknown as Record<string, unknown>)[name]
+    if (typeof value !== 'number') {
+      throw new Error(`No item picture named "${name}"`)
+    }
+    return value
+  }
+
   // Placeholders
   public static readonly WEAPON = 5
   public static readonly ARMOR = 6

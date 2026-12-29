@@ -30,28 +30,15 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { MissileWeapon } from './MissileWeapon'
 
 /** Sets its target alight -- or, landing on something that burns, the floor. */
 export class IncendiaryDart extends MissileWeapon {
   constructor(number = 1) {
     super()
-
-    this.name = 'incendiary dart'
-    this.image = ItemSpriteSheet.INCENDIARY_DART
-
-    this.STR = 12
+    this.useDef('items.weapon.missiles.IncendiaryDart')
 
     this.quantity = number
-  }
-
-  public override min(): number {
-    return 1
-  }
-
-  public override max(): number {
-    return 2
   }
 
   /**
@@ -77,21 +64,10 @@ export class IncendiaryDart extends MissileWeapon {
     super.proc(attacker, defender, damage)
   }
 
-  public override desc(): string {
-    return (
-      'The spike on each of these darts is designed to pin it to its target ' +
-      'while the unstable compounds strapped to its length burst into brilliant flames.'
-    )
-  }
-
   /** 3 to 5: upstream's two-argument Random.Int excludes its top. */
   public override random(): Item {
     this.quantity = Random.IntBetween(3, 6)
     return this
-  }
-
-  public override price(): number {
-    return 10 * this.quantity
   }
 }
 

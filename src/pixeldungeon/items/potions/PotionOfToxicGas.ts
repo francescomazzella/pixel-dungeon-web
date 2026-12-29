@@ -29,7 +29,7 @@ import { Potion } from './Potion'
 export class PotionOfToxicGas extends Potion {
   constructor() {
     super()
-    this.name = 'Potion of Toxic Gas'
+    this.useDef('items.potions.PotionOfToxicGas')
   }
 
   public override shatter(cell: number): void {
@@ -45,15 +45,6 @@ export class PotionOfToxicGas extends Potion {
 
   protected override isHarmful(): boolean {
     return true
-  }
-
-  public override desc(): string {
-    return (
-      'Uncorking or shattering this pressurized glass will cause ' +
-      'its contents to explode into a deadly cloud of toxic green gas. ' +
-      'You might choose to fling this potion at distant enemies ' +
-      'instead of uncorking it by hand.'
-    )
   }
 
   public override price(): number {

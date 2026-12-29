@@ -20,15 +20,13 @@ import { registerClass } from '@/java/registry'
 import type { Item } from '@/pixeldungeon/items/Item'
 import type { Wand } from '@/pixeldungeon/items/wands/Wand'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Bag } from './Bag'
 
 /** Holds the wands, which go on charging inside it. */
 export class WandHolster extends Bag {
   constructor() {
     super()
-    this.name = 'wand holster'
-    this.image = ItemSpriteSheet.HOLSTER
+    this.useDef('items.bags.WandHolster')
 
     this.size = 12
   }
@@ -57,10 +55,6 @@ export class WandHolster extends Bag {
     for (const item of this.items) {
       ;(item as Wand).stopCharging()
     }
-  }
-
-  public override price(): number {
-    return 50
   }
 
   public override info(): string {

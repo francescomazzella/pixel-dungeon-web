@@ -26,7 +26,6 @@ import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import { Shuriken } from '@/pixeldungeon/items/weapon/missiles/Shuriken'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { bindLate } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { MissileSprite } from '@/pixeldungeon/sprites/MissileSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { ClassArmor } from './ClassArmor'
@@ -45,9 +44,7 @@ export class HuntressArmor extends ClassArmor {
 
   constructor() {
     super()
-
-    this.name = 'huntress cloak'
-    this.image = ItemSpriteSheet.ARMOR_HUNTRESS
+    this.useDef('items.armor.HuntressArmor')
   }
 
   public special(): string {
@@ -108,14 +105,6 @@ export class HuntressArmor extends ClassArmor {
     }
     GLog.w(TXT_NOT_HUNTRESS)
     return false
-  }
-
-  public override desc(): string {
-    return (
-      'A huntress in such cloak can create a fan of spectral blades. Each of these blades ' +
-      "will target a single enemy in the huntress's field of view, inflicting damage depending " +
-      'on her currently equipped melee weapon.'
-    )
   }
 }
 

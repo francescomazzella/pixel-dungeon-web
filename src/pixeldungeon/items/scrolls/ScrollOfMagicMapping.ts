@@ -39,7 +39,7 @@ export class ScrollOfMagicMapping extends Scroll {
 
   constructor() {
     super()
-    this.name = 'Scroll of Magic Mapping'
+    this.useDef('items.scrolls.ScrollOfMagicMapping')
   }
 
   protected override doRead(): void {
@@ -82,14 +82,6 @@ export class ScrollOfMagicMapping extends Scroll {
     this.setKnown()
 
     this.readAnimation()
-  }
-
-  public override desc(): string {
-    return (
-      'When this scroll is read, an image of crystal clarity will be etched into your memory, ' +
-      'alerting you to the precise layout of the level and revealing all hidden secrets. ' +
-      'The locations of items and creatures will remain unknown.'
-    )
   }
 
   public override price(): number {

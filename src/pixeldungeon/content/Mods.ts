@@ -18,9 +18,10 @@
 
 import { readFile, writeFile } from '@/java/files'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
+import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Content } from './Content'
 import { BOLTS } from './types'
-import type { LootCategoryDef, LootDef, MobDef, SpawnsDef, Weighted } from './types'
+import type { ItemDef, LootCategoryDef, LootDef, MobDef, SpawnsDef, Weighted } from './types'
 
 /**
  * A mod: data laid over the game's content. What a player installs is one
@@ -39,6 +40,11 @@ export interface ModDef {
    */
   readonly mobs?: Readonly<Record<string, MobDef>>
   readonly spawns?: Partial<SpawnsDef>
+  /**
+   * Items by id (`items.weapon.melee.Sword`), naming only what changes. A mod
+   * cannot add an item: what an item does is code.
+   */
+  readonly items?: Readonly<Record<string, ItemDef>>
   /** Loot categories (`WEAPON`, `POTION`, ...), naming only what changes. */
   readonly loot?: Readonly<Record<string, Partial<LootCategoryDef>>>
   /** Images, by name (`mymod:slime.png`), as `data:image/png;base64,` URLs. */
@@ -159,6 +165,9 @@ export class Mods {
     if (mod.spawns !== undefined) {
       Content.layerSpawns(mod.spawns)
     }
+    if (mod.items !== undefined) {
+      Content.layerItems(mod.items)
+    }
     if (mod.loot !== undefined) {
       Content.layerLoot(mod.loot)
     }
@@ -256,6 +265,10 @@ export class Mods {
       }
     }
 
+    for (const [id, def] of Object.entries(mod.items ?? {})) {
+      Mods.checkItem(id, def, fail)
+    }
+
     for (const [category, def] of Object.entries(mod.loot ?? {})) {
       if (!Content.hasLootCategory(category)) {
         fail(`there is no loot category "${category}"`)
@@ -274,6 +287,50 @@ export class Mods {
           fail(`loot ${category}: there is no item "${e[1]}"`)
         }
       }
+    }
+  }
+
+  private static checkItem(id: string, def: ItemDef, fail: (what: string) => never): void {
+    const at = `item "${id}"`
+    if (!Content.hasItemClass(id)) {
+      fail(`there is no item "${id}"; items are named by class, as "items.weapon.melee.Sword"`)
+    }
+    if (typeof def !== 'object' || def === null) {
+      fail(`${at} is not an entry`)
+    }
+    for (const key of ['name', 'desc'] as const) {
+      if (def[key] !== undefined && typeof def[key] !== 'string') {
+        fail(`${at}: ${key} must be text`)
+      }
+    }
+    for (const key of ['price', 'tier', 'accuracy', 'delay', 'strength'] as const) {
+      const v = def[key]
+      if (v !== undefined && !(typeof v === 'number' && Number.isFinite(v) && v >= 0)) {
+        fail(`${at}: ${key} must be a number, 0 or more`)
+      }
+    }
+    if (def.tier !== undefined && !(Number.isInteger(def.tier) && def.tier >= 1)) {
+      fail(`${at}: tier must be a whole number, 1 or more`)
+    }
+    if (def.image !== undefined && typeof def.image !== 'number') {
+      try {
+        ItemSpriteSheet.named(def.image)
+      } catch {
+        fail(`${at}: there is no item picture "${def.image}"`)
+      }
+    }
+    const d = def.damage
+    if (
+      d !== undefined &&
+      !(
+        Array.isArray(d) &&
+        d.length === 2 &&
+        typeof d[0] === 'number' &&
+        typeof d[1] === 'number' &&
+        d[0] <= d[1]
+      )
+    ) {
+      fail(`${at}: damage must be [least, most]`)
     }
   }
 

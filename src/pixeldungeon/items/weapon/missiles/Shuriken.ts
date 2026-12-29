@@ -20,46 +20,23 @@
 import { registerClass } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
 import type { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { MissileWeapon } from './MissileWeapon'
 
 /** Thrown at twice the usual rate. */
 export class Shuriken extends MissileWeapon {
   constructor(number = 1) {
     super()
+    this.useDef('items.weapon.missiles.Shuriken')
 
-    this.name = 'shuriken'
-    this.image = ItemSpriteSheet.SHURIKEN
-
-    this.STR = 13
     this.DLY = 0.5
 
     this.quantity = number
-  }
-
-  public override min(): number {
-    return 2
-  }
-
-  public override max(): number {
-    return 6
-  }
-
-  public override desc(): string {
-    return (
-      'Star-shaped pieces of metal with razor-sharp blades do significant damage ' +
-      'when they hit a target. They can be thrown at very high rate.'
-    )
   }
 
   /** 5 to 14: upstream's two-argument Random.Int excludes its top. */
   public override random(): Item {
     this.quantity = Random.IntBetween(5, 15)
     return this
-  }
-
-  public override price(): number {
-    return 15 * this.quantity
   }
 }
 

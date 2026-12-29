@@ -30,7 +30,6 @@ import { type HeroSubClass, HeroSubClasses } from '@/pixeldungeon/actors/hero/He
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { SpellSprite } from '@/pixeldungeon/effects/SpellSprite'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Item } from './Item'
@@ -49,13 +48,10 @@ export class TomeOfMastery extends Item {
 
   constructor() {
     super()
+    this.useDef('items.TomeOfMastery')
 
-    this.stackable = false
     this.name =
       Dungeon.hero !== null && Dungeon.hero.subClass !== 'NONE' ? 'Tome of Remastery' : 'Tome of Mastery'
-    this.image = ItemSpriteSheet.MASTERY
-
-    this.unique = true
   }
 
   public override actions(hero: Hero): string[] {

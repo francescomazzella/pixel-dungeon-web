@@ -35,7 +35,7 @@ import { Scroll } from './Scroll'
 export class ScrollOfTerror extends Scroll {
   constructor() {
     super()
-    this.name = 'Scroll of Terror'
+    this.useDef('items.scrolls.ScrollOfTerror')
   }
 
   protected override doRead(): void {
@@ -73,13 +73,6 @@ export class ScrollOfTerror extends Scroll {
     this.setKnown()
 
     this.readAnimation()
-  }
-
-  public override desc(): string {
-    return (
-      'A flash of red light will overwhelm all creatures in your field of view with terror, ' +
-      'and they will turn and flee. Attacking a fleeing enemy will dispel the effect.'
-    )
   }
 
   public override price(): number {

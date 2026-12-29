@@ -19,18 +19,11 @@
 
 import { registerClass } from '@/java/registry'
 import { MeleeWeapon } from './MeleeWeapon'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 export class Dagger extends MeleeWeapon {
   constructor() {
-    super(1, 1.2, 1)
-
-    this.name = 'dagger'
-    this.image = ItemSpriteSheet.DAGGER
-  }
-
-  public override desc(): string {
-    return 'A simple iron dagger with a well worn wooden handle.'
+    super()
+    this.useDef('items.weapon.melee.Dagger')
   }
 }
 

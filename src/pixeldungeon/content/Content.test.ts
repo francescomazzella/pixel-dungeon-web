@@ -25,6 +25,8 @@ import { Rat } from '@/pixeldungeon/actors/mobs/Rat'
 import { Larva } from '@/pixeldungeon/actors/mobs/Yog'
 import { Generator } from '@/pixeldungeon/items/Generator'
 import { Honeypot } from '@/pixeldungeon/items/Honeypot'
+import { Sword } from '@/pixeldungeon/items/weapon/melee/Sword'
+import { Dart } from '@/pixeldungeon/items/weapon/missiles/Dart'
 import { Content } from './Content'
 
 afterEach(() => {
@@ -66,13 +68,36 @@ describe('Content', () => {
     }
   })
 
+  it('lays an item over upstream: stats it is built from, and its text', () => {
+    Content.layerItems({
+      'items.weapon.melee.Sword': { tier: 5, name: 'great sword', desc: 'Heavy.', price: 7 },
+    })
+    const sword = new Sword()
+    expect(sword.trueName()).toBe('great sword')
+    expect(sword.desc()).toBe('Heavy.')
+    expect(sword.price()).toBe(7)
+    // The tier sets the rest: tier 5's strength and damage.
+    expect(sword.STR).toBe(18)
+    expect(sword.min()).toBe(5)
+    Content.reset()
+    expect(new Sword().STR).toBe(14)
+  })
+
+  it('gives a missile its damage, and a stack its price each', () => {
+    Content.layerItems({ 'items.weapon.missiles.Dart': { damage: [3, 9], price: 5 } })
+    const darts = new Dart(4)
+    expect([darts.min(), darts.max()]).toEqual([3, 9])
+    expect(darts.price()).toBe(20)
+  })
+
   it('counts every change, so caches know to rebuild', () => {
     const before = Content.version
     Content.layerMobs({})
     Content.layerSpawns({})
     Content.layerLoot({})
+    Content.layerItems({})
     Content.reset()
-    expect(Content.version).toBe(before + 4)
+    expect(Content.version).toBe(before + 5)
   })
 
   it('resolves a class list once per list', () => {

@@ -23,7 +23,6 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
 import type { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { MissileWeapon } from './MissileWeapon'
 
 /** Barely hurts, but paralyses whatever it strikes. */
@@ -32,21 +31,9 @@ export class CurareDart extends MissileWeapon {
 
   constructor(number = 1) {
     super()
-
-    this.name = 'curare dart'
-    this.image = ItemSpriteSheet.CURARE_DART
-
-    this.STR = 14
+    this.useDef('items.weapon.missiles.CurareDart')
 
     this.quantity = number
-  }
-
-  public override min(): number {
-    return 1
-  }
-
-  public override max(): number {
-    return 3
   }
 
   public override proc(attacker: Char, defender: Char, damage: number): void {
@@ -54,21 +41,10 @@ export class CurareDart extends MissileWeapon {
     super.proc(attacker, defender, damage)
   }
 
-  public override desc(): string {
-    return (
-      "These little evil darts don't do much damage but they can paralyze " +
-      'the target leaving it helpless and motionless for some time.'
-    )
-  }
-
   /** 2 to 4: upstream's two-argument Random.Int excludes its top. */
   public override random(): Item {
     this.quantity = Random.IntBetween(2, 5)
     return this
-  }
-
-  public override price(): number {
-    return 12 * this.quantity
   }
 }
 

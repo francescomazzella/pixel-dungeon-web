@@ -19,15 +19,13 @@
 import { registerClass } from '@/java/registry'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Bag } from './Bag'
 
 /** Holds the seeds, and only the seeds. */
 export class SeedPouch extends Bag {
   constructor() {
     super()
-    this.name = 'seed pouch'
-    this.image = ItemSpriteSheet.POUCH
+    this.useDef('items.bags.SeedPouch')
 
     this.size = 8
   }
@@ -35,10 +33,6 @@ export class SeedPouch extends Bag {
   /** Plant.Seed comes through `late`: the plants reach the items. */
   public override grab(item: Item): boolean {
     return item instanceof late.PlantSeed
-  }
-
-  public override price(): number {
-    return 50
   }
 
   public override info(): string {

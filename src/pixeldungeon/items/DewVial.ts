@@ -28,7 +28,6 @@ import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate } from '@/pixeldungeon/late'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import type { Dewdrop } from './Dewdrop'
@@ -56,13 +55,9 @@ export class DewVial extends Item {
 
   constructor() {
     super()
-
-    this.name = 'dew vial'
-    this.image = ItemSpriteSheet.VIAL
+    this.useDef('items.DewVial')
 
     this.defaultAction = DewVial.AC_DRINK
-
-    this.unique = true
   }
 
   private static readonly VOLUME = 'volume'

@@ -44,8 +44,7 @@ import { Wand } from './Wand'
 export class WandOfLightning extends Wand {
   constructor() {
     super()
-
-    this.name = 'Wand of Lightning'
+    this.useDef('items.wands.WandOfLightning')
   }
 
   private affected: Char[] = []
@@ -107,13 +106,6 @@ export class WandOfLightning extends Wand {
     }
 
     Item.curUser?.sprite?.parent?.add(new Lightning(this.points, this.nPoints, callback))
-  }
-
-  public override desc(): string {
-    return (
-      'This wand conjures forth deadly arcs of electricity, which deal damage ' +
-      'to several creatures standing close to each other.'
-    )
   }
 }
 

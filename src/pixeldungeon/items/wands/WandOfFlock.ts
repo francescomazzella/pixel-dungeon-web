@@ -48,8 +48,7 @@ import { Wand } from './Wand'
 export class WandOfFlock extends Wand {
   constructor() {
     super()
-
-    this.name = 'Wand of Flock'
+    this.useDef('items.wands.WandOfFlock')
   }
 
   protected override onZap(target: number): void {
@@ -108,10 +107,6 @@ export class WandOfFlock extends Wand {
     const user = Item.curUser as Hero
     MagicMissile.wool(user.sprite!.parent!, user.pos, cell, callback)
     Sample.INSTANCE.play(Assets.SND_ZAP)
-  }
-
-  public override desc(): string {
-    return 'A flick of this wand summons a flock of magic sheep, creating temporary impenetrable obstacle.'
   }
 }
 

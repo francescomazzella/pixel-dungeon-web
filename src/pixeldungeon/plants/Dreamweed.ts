@@ -23,7 +23,6 @@ import { Blob } from '@/pixeldungeon/actors/blobs/Blob'
 import { ConfusionGas } from '@/pixeldungeon/actors/blobs/ConfusionGas'
 import { PotionOfInvisibility } from '@/pixeldungeon/items/potions/PotionOfInvisibility'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Plant, Seed as PlantSeed } from './Plant'
 
 const TXT_DESC = 'Upon touching a Dreamweed it secretes a glittering cloud of confusing gas.'
@@ -51,10 +50,10 @@ export class Dreamweed extends Plant {
 export class Seed extends PlantSeed {
   constructor() {
     super()
+    this.useDef('plants.Dreamweed.Seed')
     this.plantName = 'Dreamweed'
 
     this.name = 'seed of ' + this.plantName
-    this.image = ItemSpriteSheet.SEED_DREAMWEED
 
     this.plantClass = Dreamweed
     this.alchemyClass = PotionOfInvisibility

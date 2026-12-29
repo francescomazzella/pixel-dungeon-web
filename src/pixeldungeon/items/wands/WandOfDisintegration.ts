@@ -44,8 +44,8 @@ import { Wand } from './Wand'
 export class WandOfDisintegration extends Wand {
   constructor() {
     super()
+    this.useDef('items.wands.WandOfDisintegration')
 
-    this.name = 'Wand of Disintegration'
     this.hitChars = false
   }
 
@@ -105,13 +105,6 @@ export class WandOfDisintegration extends Wand {
     const sprite = Item.curUser?.sprite
     sprite?.parent?.add(new DeathRay(sprite.center(), DungeonTilemap.tileCenterToWorld(end)))
     callback.call()
-  }
-
-  public override desc(): string {
-    return (
-      'This wand emits a beam of destructive energy, which pierces all creatures in its way. ' +
-      'The more targets it hits, the more damage it inflicts to each of them.'
-    )
   }
 }
 

@@ -26,8 +26,7 @@ import { Ring, RingBuff } from './Ring'
 export class RingOfDetection extends Ring {
   constructor() {
     super()
-
-    this.name = 'Ring of Detection'
+    this.useDef('items.rings.RingOfDetection')
   }
 
   public override doEquip(hero: Hero): boolean {

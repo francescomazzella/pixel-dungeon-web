@@ -23,7 +23,6 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { Bleeding } from '@/pixeldungeon/actors/buffs/Bleeding'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import type { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { MissileWeapon } from './MissileWeapon'
 
 /**
@@ -33,21 +32,9 @@ import { MissileWeapon } from './MissileWeapon'
 export class Tamahawk extends MissileWeapon {
   constructor(number = 1) {
     super()
-
-    this.name = 'tomahawk'
-    this.image = ItemSpriteSheet.TOMAHAWK
-
-    this.STR = 17
+    this.useDef('items.weapon.missiles.Tamahawk')
 
     this.quantity = number
-  }
-
-  public override min(): number {
-    return 4
-  }
-
-  public override max(): number {
-    return 20
   }
 
   public override proc(attacker: Char, defender: Char, damage: number): void {
@@ -55,21 +42,10 @@ export class Tamahawk extends MissileWeapon {
     Buff.affect(defender, Bleeding)?.set(damage)
   }
 
-  public override desc(): string {
-    return (
-      'This throwing axe is not that heavy, but it still ' +
-      'requires significant strength to be used effectively.'
-    )
-  }
-
   /** 5 to 11: upstream's two-argument Random.Int excludes its top. */
   public override random(): Item {
     this.quantity = Random.IntBetween(5, 12)
     return this
-  }
-
-  public override price(): number {
-    return 20 * this.quantity
   }
 }
 

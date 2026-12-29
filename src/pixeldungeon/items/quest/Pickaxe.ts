@@ -33,7 +33,6 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { DarkGold } from './DarkGold'
@@ -57,15 +56,9 @@ export class Pickaxe extends Weapon {
 
   constructor() {
     super()
-
-    this.name = 'pickaxe'
-    this.image = ItemSpriteSheet.PICKAXE
-
-    this.unique = true
+    this.useDef('items.quest.Pickaxe')
 
     this.defaultAction = Pickaxe.AC_MINE
-
-    this.STR = 14
   }
 
   public override min(): number {

@@ -29,7 +29,7 @@ import { Potion } from './Potion'
 export class PotionOfParalyticGas extends Potion {
   constructor() {
     super()
-    this.name = 'Potion of Paralytic Gas'
+    this.useDef('items.potions.PotionOfParalyticGas')
   }
 
   public override shatter(cell: number): void {
@@ -45,15 +45,6 @@ export class PotionOfParalyticGas extends Potion {
 
   protected override isHarmful(): boolean {
     return true
-  }
-
-  public override desc(): string {
-    return (
-      'Upon exposure to open air, the liquid in this flask will vaporize ' +
-      'into a numbing yellow haze. Anyone who inhales the cloud will be paralyzed ' +
-      'instantly, unable to move for some time after the cloud dissipates. This ' +
-      'item can be thrown at distant enemies to catch them within the effect of the gas.'
-    )
   }
 
   public override price(): number {

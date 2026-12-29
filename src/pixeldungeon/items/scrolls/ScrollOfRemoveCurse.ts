@@ -39,7 +39,7 @@ export class ScrollOfRemoveCurse extends Scroll {
 
   constructor() {
     super()
-    this.name = 'Scroll of Remove Curse'
+    this.useDef('items.scrolls.ScrollOfRemoveCurse')
   }
 
   protected override doRead(): void {
@@ -72,14 +72,6 @@ export class ScrollOfRemoveCurse extends Scroll {
     this.setKnown()
 
     this.readAnimation()
-  }
-
-  public override desc(): string {
-    return (
-      'The incantation on this scroll will instantly strip from ' +
-      "the reader's weapon, armor, rings and carried items any evil " +
-      'enchantments that might prevent the wearer from removing them.'
-    )
   }
 
   public static uncurse(hero: Hero, ...items: (Item | null)[]): boolean {

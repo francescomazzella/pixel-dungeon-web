@@ -29,7 +29,6 @@ import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 
@@ -69,11 +68,9 @@ export class LloydsBeacon extends Item {
 
   constructor() {
     super()
+    this.useDef('items.LloydsBeacon')
 
     this.name = "lloyd's beacon"
-    this.image = ItemSpriteSheet.BEACON
-
-    this.unique = true
   }
 
   public override storeInBundle(bundle: Bundle): void {

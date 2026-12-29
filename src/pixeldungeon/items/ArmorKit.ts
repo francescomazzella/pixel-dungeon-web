@@ -28,7 +28,6 @@ import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import type { WndBagListener } from '@/pixeldungeon/windows/WndBag'
 import { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 const AC_APPLY = 'APPLY'
 
@@ -46,11 +45,7 @@ const TIME_TO_UPGRADE = 2
 export class ArmorKit extends Item {
   constructor() {
     super()
-
-    this.name = 'armor kit'
-    this.image = ItemSpriteSheet.KIT
-
-    this.unique = true
+    this.useDef('items.ArmorKit')
   }
 
   public override actions(hero: Hero): string[] {

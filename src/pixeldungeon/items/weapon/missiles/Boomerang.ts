@@ -23,7 +23,6 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { MissileSprite } from '@/pixeldungeon/sprites/MissileSprite'
 import { MissileWeapon } from './MissileWeapon'
 
@@ -37,13 +36,7 @@ export class Boomerang extends MissileWeapon {
 
   constructor() {
     super()
-
-    this.name = 'boomerang'
-    this.image = ItemSpriteSheet.BOOMERANG
-
-    this.STR = 10
-
-    this.stackable = false
+    this.useDef('items.weapon.missiles.Boomerang')
   }
 
   public override min(): number {
@@ -101,10 +94,6 @@ export class Boomerang extends MissileWeapon {
   public override cast(user: Hero, dst: number): void {
     this.throwEquiped = this.isEquipped(user)
     super.cast(user, dst)
-  }
-
-  public override desc(): string {
-    return 'Thrown to the enemy this flat curved wooden missile will return to the hands of its thrower.'
   }
 }
 

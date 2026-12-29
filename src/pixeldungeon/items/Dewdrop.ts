@@ -27,7 +27,6 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, optionalLate } from '@/pixeldungeon/late'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 /**
  * A drop of dew. Picked up it heals, unless there is room in the dew vial, in
@@ -38,11 +37,7 @@ export class Dewdrop extends Item {
 
   constructor() {
     super()
-
-    this.name = 'dewdrop'
-    this.image = ItemSpriteSheet.DEWDROP
-
-    this.stackable = true
+    this.useDef('items.Dewdrop')
   }
 
   public override doPickUp(hero: Hero): boolean {

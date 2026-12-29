@@ -34,8 +34,7 @@ import { Wand } from './Wand'
 export class WandOfTeleportation extends Wand {
   constructor() {
     super()
-
-    this.name = 'Wand of Teleportation'
+    this.useDef('items.wands.WandOfTeleportation')
   }
 
   protected override onZap(cell: number): void {
@@ -74,13 +73,6 @@ export class WandOfTeleportation extends Wand {
     const user = Item.curUser as Hero
     MagicMissile.coldLight(user.sprite!.parent!, user.pos, cell, callback)
     Sample.INSTANCE.play(Assets.SND_ZAP)
-  }
-
-  public override desc(): string {
-    return (
-      'A blast from this wand will teleport a creature against ' +
-      'its will to a random place on the current level.'
-    )
   }
 }
 

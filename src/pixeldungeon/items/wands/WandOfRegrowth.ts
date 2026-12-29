@@ -38,8 +38,7 @@ import { Wand } from './Wand'
 export class WandOfRegrowth extends Wand {
   constructor() {
     super()
-
-    this.name = 'Wand of Regrowth'
+    this.useDef('items.wands.WandOfRegrowth')
   }
 
   protected override onZap(cell: number): void {
@@ -73,10 +72,6 @@ export class WandOfRegrowth extends Wand {
     const user = Item.curUser as Hero
     MagicMissile.foliage(user.sprite!.parent!, user.pos, cell, callback)
     Sample.INSTANCE.play(Assets.SND_ZAP)
-  }
-
-  public override desc(): string {
-    return '"When life ceases new life always begins to grow... The eternal cycle always remains!"'
   }
 }
 

@@ -124,8 +124,8 @@ export class Potion extends Item {
 
   constructor() {
     super()
+    this.useDef('items.potions.Potion')
 
-    this.stackable = true
     this.defaultAction = Potion.AC_DRINK
 
     const handler = Potion.statusHandler()
@@ -286,10 +286,6 @@ export class Potion extends Item {
     // liquid it was.
     const color = ItemSprite.pick(this.image, 8, 10)
     Splash.atCell(cell, color, 5)
-  }
-
-  public override price(): number {
-    return 20 * this.quantity
   }
 }
 

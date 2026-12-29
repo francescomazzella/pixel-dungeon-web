@@ -28,7 +28,7 @@ import { Potion } from './Potion'
 export class PotionOfMindVision extends Potion {
   constructor() {
     super()
-    this.name = 'Potion of Mind Vision'
+    this.useDef('items.potions.PotionOfMindVision')
   }
 
   protected override apply(hero: Hero): void {
@@ -45,14 +45,6 @@ export class PotionOfMindVision extends Potion {
 
   protected override isBeneficial(): boolean {
     return true
-  }
-
-  public override desc(): string {
-    return (
-      'After drinking this, your mind will become attuned to the psychic signature of distant creatures, ' +
-      'enabling you to sense biological presences through walls. Also this potion will permit you to see ' +
-      'through nearby walls and doors.'
-    )
   }
 
   public override price(): number {

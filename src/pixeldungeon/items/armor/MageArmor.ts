@@ -30,7 +30,6 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { bindLate } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { ClassArmor } from './ClassArmor'
 
@@ -42,20 +41,11 @@ const TXT_NOT_MAGE = 'Only mages can use this armor!'
 export class MageArmor extends ClassArmor {
   constructor() {
     super()
-
-    this.name = 'mage robe'
-    this.image = ItemSpriteSheet.ARMOR_MAGE
+    this.useDef('items.armor.MageArmor')
   }
 
   public special(): string {
     return AC_SPECIAL
-  }
-
-  public override desc(): string {
-    return (
-      'Wearing this gorgeous robe, a mage can cast a spell of molten earth: all the enemies ' +
-      'in his field of view will be set on fire and unable to move at the same time.'
-    )
   }
 
   public doSpecial(): void {

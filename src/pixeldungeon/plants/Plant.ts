@@ -116,8 +116,8 @@ export class Seed extends Item {
 
   constructor() {
     super()
+    this.useDef('plants.Plant.Seed')
 
-    this.stackable = true
     this.defaultAction = Item.AC_THROW
   }
 

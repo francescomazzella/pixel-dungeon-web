@@ -26,7 +26,6 @@ import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { PotionOfLiquidFlame } from '@/pixeldungeon/items/potions/PotionOfLiquidFlame'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Plant, Seed as PlantSeed } from './Plant'
 
 const TXT_DESC = 'When something touches a Firebloom, it bursts into flames.'
@@ -56,10 +55,10 @@ export class Firebloom extends Plant {
 export class Seed extends PlantSeed {
   constructor() {
     super()
+    this.useDef('plants.Firebloom.Seed')
     this.plantName = 'Firebloom'
 
     this.name = 'seed of ' + this.plantName
-    this.image = ItemSpriteSheet.SEED_FIREBLOOM
 
     this.plantClass = Firebloom
     this.alchemyClass = PotionOfLiquidFlame

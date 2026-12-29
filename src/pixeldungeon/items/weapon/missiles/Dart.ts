@@ -20,40 +20,21 @@
 import { registerClass } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
 import type { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { MissileWeapon } from './MissileWeapon'
 
 /** The plainest missile: light, cheap, and found by the handful. */
 export class Dart extends MissileWeapon {
   constructor(number = 1) {
     super()
-
-    this.name = 'dart'
-    this.image = ItemSpriteSheet.DART
+    this.useDef('items.weapon.missiles.Dart')
 
     this.quantity = number
-  }
-
-  public override min(): number {
-    return 1
-  }
-
-  public override max(): number {
-    return 4
-  }
-
-  public override desc(): string {
-    return 'These simple metal spikes are weighted to fly true and sting their prey with a flick of the wrist.'
   }
 
   /** Upstream's two-argument Random.Int excludes its top: 5 to 14. */
   public override random(): Item {
     this.quantity = Random.IntBetween(5, 15)
     return this
-  }
-
-  public override price(): number {
-    return this.quantity * 2
   }
 }
 

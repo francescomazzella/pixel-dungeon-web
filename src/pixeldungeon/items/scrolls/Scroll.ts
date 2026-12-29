@@ -105,8 +105,8 @@ export abstract class Scroll extends Item {
 
   constructor() {
     super()
+    this.useDef('items.scrolls.Scroll')
 
-    this.stackable = true
     this.defaultAction = Scroll.AC_READ
 
     const handler = Scroll.statusHandler()
@@ -191,10 +191,6 @@ export abstract class Scroll extends Item {
 
   public static allKnown(): boolean {
     return Scroll.statusHandler().known().size === late.ScrollKinds.all().length
-  }
-
-  public override price(): number {
-    return 15 * this.quantity
   }
 }
 

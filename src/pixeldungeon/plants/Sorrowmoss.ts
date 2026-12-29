@@ -26,7 +26,6 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { PoisonParticle } from '@/pixeldungeon/effects/particles/PoisonParticle'
 import { PotionOfToxicGas } from '@/pixeldungeon/items/potions/PotionOfToxicGas'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Plant, Seed as PlantSeed } from './Plant'
 
 const TXT_DESC = 'A Sorrowmoss is a flower (not a moss) with razor-sharp petals, coated with a deadly venom.'
@@ -58,10 +57,10 @@ export class Sorrowmoss extends Plant {
 export class Seed extends PlantSeed {
   constructor() {
     super()
+    this.useDef('plants.Sorrowmoss.Seed')
     this.plantName = 'Sorrowmoss'
 
     this.name = 'seed of ' + this.plantName
-    this.image = ItemSpriteSheet.SEED_SORROWMOSS
 
     this.plantClass = Sorrowmoss
     this.alchemyClass = PotionOfToxicGas

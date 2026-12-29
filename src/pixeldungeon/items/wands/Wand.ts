@@ -376,6 +376,10 @@ export abstract class Wand extends KindOfWeapon {
   }
 
   public override price(): number {
+    const own = this.defPrice()
+    if (own !== null) {
+      return own
+    }
     return this.considerState(50)
   }
 

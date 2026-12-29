@@ -37,6 +37,12 @@ import type { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { registerType } from '@/java/registry'
+import { Content } from '@/pixeldungeon/content/Content'
+import type { ItemDef } from '@/pixeldungeon/content/types'
+import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
+
+/** Each item's content entry (Item.def), held aside. */
+const ITEM_DEFS = new WeakMap<object, ItemDef>()
 
 /**
  * Anything that can sit in a heap or a backpack.
@@ -397,7 +403,7 @@ export class Item implements Bundlable {
   }
 
   public desc(): string {
-    return ''
+    return this.def?.desc ?? ''
   }
 
   public getQuantity(): number {
@@ -409,7 +415,44 @@ export class Item implements Bundlable {
   }
 
   public price(): number {
-    return 0
+    return this.defPrice() ?? 0
+  }
+
+  // ---- Content (PORTING.md, "Content as data") ------------------------------
+
+  /**
+   * This item's entry in the content, its parents' laid under it. Held aside
+   * (not a field), so it stays out of copies and anything that walks fields.
+   */
+  protected get def(): ItemDef | null {
+    return ITEM_DEFS.get(this) ?? null
+  }
+
+  /** Called after `super()`: takes this class's entry from the content. */
+  protected useDef(id: string): void {
+    const def = Content.item(id)
+    const below = this.def
+    ITEM_DEFS.set(this, below === null ? def : { ...below, ...def })
+    this.applyDef(def)
+  }
+
+  /** What an entry sets on the item; subclasses add their own fields. */
+  protected applyDef(def: ItemDef): void {
+    if (def.name !== undefined) this.name = def.name
+    if (def.image !== undefined) {
+      this.image = typeof def.image === 'number' ? def.image : ItemSpriteSheet.named(def.image)
+    }
+    if (def.stackable !== undefined) this.stackable = def.stackable
+    if (def.unique !== undefined) this.unique = def.unique
+  }
+
+  /** The entry's price, for the stack; null if the entry gives none. */
+  protected defPrice(): number | null {
+    const def = this.def
+    if (def?.price === undefined) {
+      return null
+    }
+    return def.priceEach === true ? def.price * this.quantity : def.price
   }
 
   public considerState(price: number): number {

@@ -19,15 +19,13 @@
 import { registerClass } from '@/java/registry'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, late } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Bag } from './Bag'
 
 /** Holds the scrolls -- and keeps them from burning. */
 export class ScrollHolder extends Bag {
   constructor() {
     super()
-    this.name = 'scroll holder'
-    this.image = ItemSpriteSheet.HOLDER
+    this.useDef('items.bags.ScrollHolder')
 
     this.size = 12
   }
@@ -35,10 +33,6 @@ export class ScrollHolder extends Bag {
   /** Scroll comes through `late`: the scrolls reach the items. */
   public override grab(item: Item): boolean {
     return item instanceof late.Scroll
-  }
-
-  public override price(): number {
-    return 50
   }
 
   public override info(): string {

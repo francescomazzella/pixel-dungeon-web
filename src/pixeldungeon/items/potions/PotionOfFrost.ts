@@ -34,7 +34,7 @@ export class PotionOfFrost extends Potion {
 
   constructor() {
     super()
-    this.name = 'Potion of Frost'
+    this.useDef('items.potions.PotionOfFrost')
   }
 
   public override shatter(cell: number): void {
@@ -55,13 +55,6 @@ export class PotionOfFrost extends Potion {
 
       this.setKnown()
     }
-  }
-
-  public override desc(): string {
-    return (
-      'Upon exposure to open air, this chemical will evaporate into a freezing cloud, causing ' +
-      'any creature that contacts it to be frozen in place, unable to act and move.'
-    )
   }
 
   public override price(): number {

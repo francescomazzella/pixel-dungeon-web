@@ -19,18 +19,11 @@
 
 import { registerClass } from '@/java/registry'
 import { MeleeWeapon } from './MeleeWeapon'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 export class Quarterstaff extends MeleeWeapon {
   constructor() {
-    super(2, 1, 1)
-
-    this.name = 'quarterstaff'
-    this.image = ItemSpriteSheet.QUARTERSTAFF
-  }
-
-  public override desc(): string {
-    return 'A staff of hardwood, its ends are shod with iron.'
+    super()
+    this.useDef('items.weapon.melee.Quarterstaff')
   }
 }
 

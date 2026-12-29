@@ -29,6 +29,7 @@ import { Glowing as GlowingImpl, type Glowing } from '@/pixeldungeon/sprites/Ite
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { registerType } from '@/java/registry'
+import type { ItemDef } from '@/pixeldungeon/content/types'
 
 /** Upstream `Weapon.Imbue`. */
 export type Imbue = 'NONE' | 'SPEED' | 'ACCURACY'
@@ -83,6 +84,11 @@ export abstract class Weapon extends KindOfWeapon {
   public STR = 10
   public ACU = 1
   public DLY = 1
+
+  protected override applyDef(def: ItemDef): void {
+    super.applyDef(def)
+    if (def.strength !== undefined) this.STR = def.strength
+  }
 
   public imbue: Imbue = 'NONE'
 

@@ -37,8 +37,7 @@ import { Wand } from './Wand'
 export class WandOfBlink extends Wand {
   constructor() {
     super()
-
-    this.name = 'Wand of Blink'
+    this.useDef('items.wands.WandOfBlink')
   }
 
   protected override onZap(cell: number): void {
@@ -84,13 +83,6 @@ export class WandOfBlink extends Wand {
       sprite.emitter()?.start(Speck.factory(Speck.LIGHT), 0.2, 3)
     }
     Sample.INSTANCE.play(Assets.SND_TELEPORT)
-  }
-
-  public override desc(): string {
-    return (
-      'This wand will allow you to teleport in the chosen direction. ' +
-      'Creatures and inanimate obstructions will block the teleportation.'
-    )
   }
 }
 

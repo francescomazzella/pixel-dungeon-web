@@ -19,18 +19,11 @@
 
 import { registerClass } from '@/java/registry'
 import { MeleeWeapon } from './MeleeWeapon'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 export class Mace extends MeleeWeapon {
   constructor() {
-    super(3, 1, 0.8)
-
-    this.name = 'mace'
-    this.image = ItemSpriteSheet.MACE
-  }
-
-  public override desc(): string {
-    return 'The iron head of this weapon inflicts substantial damage.'
+    super()
+    this.useDef('items.weapon.melee.Mace')
   }
 }
 

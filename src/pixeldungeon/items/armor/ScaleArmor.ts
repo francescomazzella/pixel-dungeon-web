@@ -18,19 +18,12 @@
  */
 
 import { registerClass } from '@/java/registry'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Armor } from './Armor'
 
 export class ScaleArmor extends Armor {
   constructor() {
-    super(4)
-
-    this.name = 'scale armor'
-    this.image = ItemSpriteSheet.ARMOR_SCALE
-  }
-
-  public override desc(): string {
-    return 'The metal scales sewn onto a leather vest create a flexible, yet protective armor.'
+    super()
+    this.useDef('items.armor.ScaleArmor')
   }
 }
 

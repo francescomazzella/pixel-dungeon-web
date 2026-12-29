@@ -34,8 +34,7 @@ import { Wand } from './Wand'
 export class WandOfSlowness extends Wand {
   constructor() {
     super()
-
-    this.name = 'Wand of Slowness'
+    this.useDef('items.wands.WandOfSlowness')
   }
 
   protected override onZap(cell: number): void {
@@ -51,13 +50,6 @@ export class WandOfSlowness extends Wand {
     const user = Item.curUser as Hero
     MagicMissile.slowness(user.sprite!.parent!, user.pos, cell, callback)
     Sample.INSTANCE.play(Assets.SND_ZAP)
-  }
-
-  public override desc(): string {
-    return (
-      'This wand will cause a creature to move and attack ' +
-      'at half its ordinary speed until the effect ends'
-    )
   }
 }
 

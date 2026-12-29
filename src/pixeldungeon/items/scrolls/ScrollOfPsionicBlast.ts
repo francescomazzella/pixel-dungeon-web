@@ -36,7 +36,7 @@ import { Scroll } from './Scroll'
 export class ScrollOfPsionicBlast extends Scroll {
   constructor() {
     super()
-    this.name = 'Scroll of Psionic Blast'
+    this.useDef('items.scrolls.ScrollOfPsionicBlast')
   }
 
   protected override doRead(): void {
@@ -60,14 +60,6 @@ export class ScrollOfPsionicBlast extends Scroll {
     this.setKnown()
 
     this.readAnimation()
-  }
-
-  public override desc(): string {
-    return (
-      'This scroll contains destructive energy, that can be psionically channeled to inflict a ' +
-      'massive damage to all creatures within a field of view. An accompanying flash of light will ' +
-      'temporarily blind everybody in the area of effect including the reader of the scroll.'
-    )
   }
 
   public override price(): number {

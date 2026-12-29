@@ -46,8 +46,8 @@ const TXT_YOU_NOW_HAVE = 'You have magically transported %s into your backpack'
 export class WandOfReach extends Wand {
   constructor() {
     super()
+    this.useDef('items.wands.WandOfReach')
 
-    this.name = 'Wand of Reach'
     this.hitChars = false
   }
 
@@ -145,14 +145,6 @@ export class WandOfReach extends Wand {
       callback.call()
     }
     Sample.INSTANCE.play(Assets.SND_ZAP)
-  }
-
-  public override desc(): string {
-    return (
-      'This utility wand can be used to grab objects from a distance and to switch places with enemies. ' +
-      'Waves of magic force radiated from it will affect all cells on their way triggering traps, ' +
-      'trampling high vegetation, opening closed doors and closing open ones.'
-    )
   }
 }
 

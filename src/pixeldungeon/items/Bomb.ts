@@ -32,7 +32,6 @@ import { SmokeParticle } from '@/pixeldungeon/effects/particles/SmokeParticle'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 
@@ -40,11 +39,9 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
 export class Bomb extends Item {
   constructor() {
     super()
+    this.useDef('items.Bomb')
 
-    this.name = 'bomb'
-    this.image = ItemSpriteSheet.BOMB
     this.defaultAction = Item.AC_THROW
-    this.stackable = true
   }
 
   protected override onThrow(cell: number): void {
@@ -104,10 +101,6 @@ export class Bomb extends Item {
   public override random(): Item {
     this.quantity = Random.IntRange(1, 3)
     return this
-  }
-
-  public override price(): number {
-    return 10 * this.quantity
   }
 
   public override info(): string {

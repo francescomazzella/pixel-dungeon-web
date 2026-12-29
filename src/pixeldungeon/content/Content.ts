@@ -17,10 +17,11 @@
  */
 
 import { typeForName } from '@/java/registry'
+import { ITEMS } from './items'
 import { LOOT } from './loot'
 import { MOBS } from './mobs'
 import { SPAWNS } from './spawns'
-import type { LootCategoryDef, MobDef, SpawnsDef } from './types'
+import type { ItemDef, LootCategoryDef, MobDef, SpawnsDef } from './types'
 
 const PACKAGE = 'com.watabou.pixeldungeon.'
 
@@ -38,6 +39,7 @@ export class Content {
 
   private static mobs = new Map<string, MobDef>(Object.entries(MOBS))
   private static spawnTable: SpawnsDef = SPAWNS
+  private static items = new Map<string, ItemDef>(Object.entries(ITEMS))
   private static loot = new Map<string, LootCategoryDef>(Object.entries(LOOT))
 
   /** Bumped on every change, so what is built from content knows to rebuild. */
@@ -128,6 +130,33 @@ export class Content {
     return cls as T
   }
 
+  /** The item entry `id`: none, for an item with nothing in data. */
+  public static item(id: string): ItemDef {
+    return Content.items.get(id) ?? {}
+  }
+
+  /** Whether `id` names a loaded item class (`plants.Firebloom.Seed` is `Firebloom$Seed`). */
+  public static hasItemClass(id: string): boolean {
+    const dot = id.lastIndexOf('.')
+    return Content.hasClass(id) || (dot > 0 && Content.hasClass(id.slice(0, dot) + '$' + id.slice(dot + 1)))
+  }
+
+  public static hasItem(id: string): boolean {
+    return Content.items.has(id)
+  }
+
+  public static itemIds(): string[] {
+    return [...Content.items.keys()]
+  }
+
+  /** Lays entries over the items: the fields named replace. */
+  public static layerItems(defs: Readonly<Record<string, ItemDef>>): void {
+    for (const [id, def] of Object.entries(defs)) {
+      Content.items.set(id, { ...Content.items.get(id), ...def })
+    }
+    Content.version++
+  }
+
   public static spawns(): SpawnsDef {
     return Content.spawnTable
   }
@@ -168,6 +197,7 @@ export class Content {
   public static reset(): void {
     Content.mobs = new Map(Object.entries(MOBS))
     Content.spawnTable = SPAWNS
+    Content.items = new Map(Object.entries(ITEMS))
     Content.loot = new Map(Object.entries(LOOT))
     Content.version++
   }

@@ -19,18 +19,11 @@
 
 import { registerClass } from '@/java/registry'
 import { MeleeWeapon } from './MeleeWeapon'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 export class WarHammer extends MeleeWeapon {
   constructor() {
-    super(5, 1.2, 1)
-
-    this.name = 'war hammer'
-    this.image = ItemSpriteSheet.WAR_HAMMER
-  }
-
-  public override desc(): string {
-    return 'Few creatures can withstand the crushing blow of this towering mass of lead and steel.'
+    super()
+    this.useDef('items.weapon.melee.WarHammer')
   }
 }
 

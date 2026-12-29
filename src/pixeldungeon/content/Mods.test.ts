@@ -30,6 +30,9 @@ import { Bestiary } from '@/pixeldungeon/actors/mobs/Bestiary'
 import { Gnoll } from '@/pixeldungeon/actors/mobs/Gnoll'
 import { Generator } from '@/pixeldungeon/items/Generator'
 import { Level } from '@/pixeldungeon/levels/Level'
+import { Sword } from '@/pixeldungeon/items/weapon/melee/Sword'
+import { Seed as FirebloomSeed } from '@/pixeldungeon/plants/Firebloom'
+import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Content } from './Content'
 import { FORMAT, MissingModsError, ModError, Mods, type ModDef } from './Mods'
 
@@ -159,6 +162,17 @@ describe('installing', () => {
       }),
       /no image/,
     ],
+    ['a made-up item', json({ ...SLIMES, items: { 'items.Nope': { price: 1 } } }), /no item "items.Nope"/],
+    [
+      'a bad item tier',
+      json({ ...SLIMES, items: { 'items.weapon.melee.Sword': { tier: 0 } } }),
+      /tier must be/,
+    ],
+    [
+      'a missing item picture',
+      json({ ...SLIMES, items: { 'items.weapon.melee.Sword': { image: 'NOPE' } } }),
+      /no item picture/,
+    ],
     [
       'an image outside its namespace',
       json({ ...SLIMES, images: { 'x.png': 'data:image/png;base64,AA==' } }),
@@ -180,6 +194,23 @@ describe('applying', () => {
     const slime = Bestiary.mob(1)
     expect(slime.name).toBe('slime')
     expect(slime.HT).toBe(9)
+  })
+
+  it('changes items, inner classes too', async () => {
+    Mods.install(
+      json({
+        format: FORMAT,
+        id: 'shop',
+        name: 'Shop',
+        items: {
+          'items.weapon.melee.Sword': { price: 999 },
+          'plants.Firebloom.Seed': { image: 'SEED_ICECAP' },
+        },
+      }),
+    )
+    await Mods.applyInstalled()
+    expect(new Sword().price()).toBe(999)
+    expect(new FirebloomSeed().getImage()).toBe(ItemSpriteSheet.SEED_ICECAP)
   })
 
   it('skips a mod that is off, and one that no longer fits', async () => {

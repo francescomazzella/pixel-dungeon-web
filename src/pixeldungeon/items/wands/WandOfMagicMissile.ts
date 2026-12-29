@@ -22,7 +22,6 @@ import { registerClass } from '@/java/registry'
 import { skipped } from '@/java/notPorted'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Random } from '@/watabou/utils/Random'
-import type { Callback } from '@/watabou/utils/misc'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
@@ -31,7 +30,6 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Item } from '@/pixeldungeon/items/Item'
 import { ScrollOfUpgrade } from '@/pixeldungeon/items/scrolls/ScrollOfUpgrade'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import type { WndBagListener } from '@/pixeldungeon/windows/WndBag'
@@ -52,9 +50,7 @@ export class WandOfMagicMissile extends Wand {
 
   constructor() {
     super()
-
-    this.name = 'Wand of Magic Missile'
-    this.image = ItemSpriteSheet.WAND_MAGIC_MISSILE
+    this.useDef('items.wands.WandOfMagicMissile')
   }
 
   public override actions(hero: Hero): string[] {
@@ -106,10 +102,6 @@ export class WandOfMagicMissile extends Wand {
 
   protected override initialCharges(): number {
     return 3
-  }
-
-  public override desc(): string {
-    return 'This wand launches missiles of pure magical energy, dealing moderate damage to a target creature.'
   }
 
   private readonly itemSelector: WndBagListener = {

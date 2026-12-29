@@ -24,7 +24,7 @@ import { Potion } from './Potion'
 export class PotionOfExperience extends Potion {
   constructor() {
     super()
-    this.name = 'Potion of Experience'
+    this.useDef('items.potions.PotionOfExperience')
   }
 
   protected override apply(hero: Hero): void {
@@ -34,10 +34,6 @@ export class PotionOfExperience extends Potion {
 
   protected override isBeneficial(): boolean {
     return true
-  }
-
-  public override desc(): string {
-    return 'The storied experiences of multitudes of battles reduced to liquid form, this draught will instantly raise your experience level.'
   }
 
   public override price(): number {

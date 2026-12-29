@@ -35,7 +35,7 @@ import { Scroll } from './Scroll'
 export class ScrollOfChallenge extends Scroll {
   constructor() {
     super()
-    this.name = 'Scroll of Challenge'
+    this.useDef('items.scrolls.ScrollOfChallenge')
   }
 
   protected override doRead(): void {
@@ -67,13 +67,6 @@ export class ScrollOfChallenge extends Scroll {
     Invisibility.dispel()
 
     this.readAnimation()
-  }
-
-  public override desc(): string {
-    return (
-      'When read aloud, this scroll will unleash a challenging roar ' +
-      "that will awaken all monsters and alert them to the reader's location."
-    )
   }
 }
 

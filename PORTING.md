@@ -1642,6 +1642,20 @@ consent. Saves and rankings will record the mods a run used.
   through the class registry; the 53 sprite classes now register there too,
   and `registry.ts` loads them. `Mob.spriteClass` resolves a sprite named in
   data on first use.
+- **Items** (`content/items.ts`, new). What 121 item classes set in their
+  constructors and return from constant methods is data: name, picture (by
+  its ItemSpriteSheet name), description, flags, price (whole or each), and
+  the tier, accuracy, delay and strength melee weapons and armor are built
+  from, and missile damage. Each class calls `useDef('<id>')` after
+  `super()`, ids being class paths (`items.weapon.melee.Sword`,
+  `plants.Firebloom.Seed`); a subclass's entry is laid over its parent's,
+  held aside in a WeakMap rather than a field. Where a parent keeps a
+  formula (a weapon's tier price, a ring's description), it yields to an
+  entry that sets the value. Mods can change items (`items` in a mod), not
+  add them: what an item does is code. Text built in code (a seed's "seed
+  of ...", `TXT_` constants) is the strings slice. `items.snapshot.test.ts`
+  freezes all 118 items as ported -- fields, text, prices, stats, actions,
+  damage rolls -- and is unchanged.
 - **Spawns and loot** (`content/spawns.ts`, `content/loot.ts`, new).
   Bestiary's tables (weights and mob ids by depth, the fallback, the
   one-in-30 rare variants) and Generator's rows (each category's chance,

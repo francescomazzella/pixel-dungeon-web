@@ -19,18 +19,11 @@
 
 import { registerClass } from '@/java/registry'
 import { MeleeWeapon } from './MeleeWeapon'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 export class Knuckles extends MeleeWeapon {
   constructor() {
-    super(1, 1, 0.5)
-
-    this.name = 'knuckleduster'
-    this.image = ItemSpriteSheet.KNUCKLEDUSTER
-  }
-
-  public override desc(): string {
-    return 'A piece of iron shaped to fit around the knuckles.'
+    super()
+    this.useDef('items.weapon.melee.Knuckles')
   }
 }
 

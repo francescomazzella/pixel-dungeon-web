@@ -33,7 +33,7 @@ import { Potion } from './Potion'
 export class PotionOfHealing extends Potion {
   constructor() {
     super()
-    this.name = 'Potion of Healing'
+    this.useDef('items.potions.PotionOfHealing')
   }
 
   protected override apply(_hero: Hero): void {
@@ -54,10 +54,6 @@ export class PotionOfHealing extends Potion {
 
   protected override isBeneficial(): boolean {
     return true
-  }
-
-  public override desc(): string {
-    return 'An elixir that will instantly return you to full health and cure poison.'
   }
 
   public override price(): number {

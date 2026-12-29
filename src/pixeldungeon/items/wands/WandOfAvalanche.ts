@@ -49,8 +49,8 @@ import { Wand } from './Wand'
 export class WandOfAvalanche extends Wand {
   constructor() {
     super()
+    this.useDef('items.wands.WandOfAvalanche')
 
-    this.name = 'Wand of Avalanche'
     this.hitChars = false
   }
 
@@ -115,13 +115,6 @@ export class WandOfAvalanche extends Wand {
     const user = Item.curUser as Hero
     MagicMissile.earth(user.sprite!.parent!, user.pos, cell, callback)
     Sample.INSTANCE.play(Assets.SND_ZAP)
-  }
-
-  public override desc(): string {
-    return (
-      'When a discharge of this wand hits a wall (or any other solid obstacle) it causes ' +
-      'an avalanche of stones, damaging and stunning all creatures in the affected area.'
-    )
   }
 }
 

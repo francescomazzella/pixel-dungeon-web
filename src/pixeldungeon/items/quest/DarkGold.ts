@@ -19,18 +19,12 @@
 
 import { registerClass } from '@/java/registry'
 import { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 /** What the troll blacksmith asks for in his gold quest: fifteen pieces of it. */
 export class DarkGold extends Item {
   constructor() {
     super()
-
-    this.name = 'dark gold ore'
-    this.image = ItemSpriteSheet.ORE
-
-    this.stackable = true
-    this.unique = true
+    this.useDef('items.quest.DarkGold')
   }
 
   public override isUpgradable(): boolean {

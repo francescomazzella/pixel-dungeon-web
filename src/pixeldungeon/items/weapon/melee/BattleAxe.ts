@@ -19,18 +19,11 @@
 
 import { registerClass } from '@/java/registry'
 import { MeleeWeapon } from './MeleeWeapon'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 export class BattleAxe extends MeleeWeapon {
   constructor() {
-    super(4, 1.2, 1)
-
-    this.name = 'battle axe'
-    this.image = ItemSpriteSheet.BATTLE_AXE
-  }
-
-  public override desc(): string {
-    return 'The enormous steel head of this battle axe puts considerable heft behind each stroke.'
+    super()
+    this.useDef('items.weapon.melee.BattleAxe')
   }
 }
 

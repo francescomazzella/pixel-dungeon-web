@@ -20,25 +20,19 @@ import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Key } from '@/pixeldungeon/items/keys/Key'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Bag } from './Bag'
 
 /** Every hero starts with one; keys go into it instead of the backpack. */
 export class Keyring extends Bag {
   constructor() {
     super()
-    this.name = 'key ring'
-    this.image = ItemSpriteSheet.KEYRING
+    this.useDef('items.bags.Keyring')
 
     this.size = 12
   }
 
   public override grab(item: Item): boolean {
     return item instanceof Key
-  }
-
-  public override price(): number {
-    return 50
   }
 
   public override info(): string {

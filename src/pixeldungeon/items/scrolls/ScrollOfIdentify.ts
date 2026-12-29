@@ -29,7 +29,7 @@ import { InventoryScroll } from './InventoryScroll'
 export class ScrollOfIdentify extends InventoryScroll {
   constructor() {
     super()
-    this.name = 'Scroll of Identify'
+    this.useDef('items.scrolls.ScrollOfIdentify')
     this.inventoryTitle = 'Select an item to identify'
     this.mode = 'UNIDENTIFED'
   }
@@ -42,10 +42,6 @@ export class ScrollOfIdentify extends InventoryScroll {
     GLog.i('It is ' + item)
 
     Badges.validateItemLevelAquired(item)
-  }
-
-  public override desc(): string {
-    return 'Permanently reveals all of the secrets of a single item.'
   }
 
   public override price(): number {

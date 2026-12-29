@@ -29,7 +29,6 @@ import { Statistics } from '@/pixeldungeon/Statistics'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { bindLate } from '@/pixeldungeon/late'
 import { Item } from './Item'
@@ -43,10 +42,7 @@ export class Gold extends Item {
 
   constructor(value = 1) {
     super()
-
-    this.name = 'gold'
-    this.image = ItemSpriteSheet.GOLD
-    this.stackable = true
+    this.useDef('items.Gold')
 
     this.quantity = value
   }

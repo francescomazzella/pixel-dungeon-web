@@ -28,7 +28,6 @@ import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
 import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
 import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Food } from './Food'
 
@@ -36,8 +35,7 @@ import { Food } from './Food'
 export class MysteryMeat extends Food {
   constructor() {
     super()
-    this.name = 'mystery meat'
-    this.image = ItemSpriteSheet.MEAT
+    this.useDef('items.food.MysteryMeat')
     this.energy = Hunger.STARVING - Hunger.HUNGRY
     this.message = 'That food tasted... strange.'
   }
@@ -70,10 +68,6 @@ export class MysteryMeat extends Food {
 
   public override info(): string {
     return 'Eat at your own risk!'
-  }
-
-  public override price(): number {
-    return 5 * this.quantity
   }
 }
 

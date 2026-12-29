@@ -34,8 +34,7 @@ import { Wand } from './Wand'
 export class WandOfPoison extends Wand {
   constructor() {
     super()
-
-    this.name = 'Wand of Poison'
+    this.useDef('items.wands.WandOfPoison')
   }
 
   protected override onZap(cell: number): void {
@@ -51,15 +50,6 @@ export class WandOfPoison extends Wand {
     const user = Item.curUser as Hero
     MagicMissile.poison(user.sprite!.parent!, user.pos, cell, callback)
     Sample.INSTANCE.play(Assets.SND_ZAP)
-  }
-
-  public override desc(): string {
-    return (
-      'The vile blast of this twisted bit of wood will imbue its target ' +
-      'with a deadly venom. A creature that is poisoned will suffer periodic ' +
-      'damage until the effect ends. The duration of the effect increases ' +
-      'with the level of the staff.'
-    )
   }
 }
 

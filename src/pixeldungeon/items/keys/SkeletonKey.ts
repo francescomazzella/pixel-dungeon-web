@@ -18,14 +18,12 @@
 
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Key } from './Key'
 
 export class SkeletonKey extends Key {
   constructor() {
     super()
-    this.name = 'skeleton key'
-    this.image = ItemSpriteSheet.SKELETON_KEY
+    this.useDef('items.keys.SkeletonKey')
   }
 
   public override info(): string {

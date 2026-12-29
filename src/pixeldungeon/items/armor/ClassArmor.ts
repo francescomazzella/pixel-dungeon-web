@@ -131,6 +131,9 @@ export abstract class ClassArmor extends Armor {
   }
 
   public override desc(): string {
+    if (this.def?.desc !== undefined) {
+      return this.def.desc
+    }
     return 'The thing looks awesome!'
   }
 }

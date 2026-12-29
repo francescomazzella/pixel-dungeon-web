@@ -19,25 +19,19 @@
 
 import { registerClass } from '@/java/registry'
 import { Hunger } from '@/pixeldungeon/actors/buffs/Hunger'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Food } from './Food'
 
 /** What the shops sell: a smaller ration at a bigger price. */
 export class OverpricedRation extends Food {
   constructor() {
     super()
-    this.name = 'overpriced food ration'
-    this.image = ItemSpriteSheet.OVERPRICED
+    this.useDef('items.food.OverpricedRation')
     this.energy = Hunger.STARVING - Hunger.HUNGRY
     this.message = 'That food tasted ok.'
   }
 
   public override info(): string {
     return 'It looks exactly like a standard ration of food but smaller.'
-  }
-
-  public override price(): number {
-    return 20 * this.quantity
   }
 }
 

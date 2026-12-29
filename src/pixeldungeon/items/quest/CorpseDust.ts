@@ -19,20 +19,15 @@
 
 import { registerClass } from '@/java/registry'
 import { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 /** What the wandmaker asks for in his dust quest. Known to be cursed on sight. */
 export class CorpseDust extends Item {
   constructor() {
     super()
-
-    this.name = 'corpse dust'
-    this.image = ItemSpriteSheet.DUST
+    this.useDef('items.quest.CorpseDust')
 
     this.cursed = true
     this.cursedKnown = true
-
-    this.unique = true
   }
 
   public override isUpgradable(): boolean {

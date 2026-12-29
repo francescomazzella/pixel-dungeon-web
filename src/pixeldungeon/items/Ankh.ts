@@ -20,7 +20,6 @@
 import { registerClass } from '@/java/registry'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 /**
  * Carrying one of these turns death into an offer: spend the ankh and come
@@ -30,11 +29,7 @@ import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 export class Ankh extends Item {
   constructor() {
     super()
-
-    this.name = 'Ankh'
-    this.image = ItemSpriteSheet.ANKH
-
-    this.stackable = true
+    this.useDef('items.Ankh')
   }
 
   public override isUpgradable(): boolean {

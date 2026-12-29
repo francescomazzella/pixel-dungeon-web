@@ -33,7 +33,7 @@ export class PotionOfInvisibility extends Potion {
 
   constructor() {
     super()
-    this.name = 'Potion of Invisibility'
+    this.useDef('items.potions.PotionOfInvisibility')
   }
 
   protected override apply(hero: Hero): void {
@@ -45,13 +45,6 @@ export class PotionOfInvisibility extends Potion {
 
   protected override isBeneficial(): boolean {
     return true
-  }
-
-  public override desc(): string {
-    return (
-      'Drinking this potion will render you temporarily invisible. While invisible, enemies will be unable to ' +
-      "see you. Attacking an enemy, as well as using a wand or a scroll before enemy's eyes, will dispel the effect."
-    )
   }
 
   public override price(): number {

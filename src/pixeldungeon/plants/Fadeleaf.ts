@@ -26,7 +26,6 @@ import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { PotionOfMindVision } from '@/pixeldungeon/items/potions/PotionOfMindVision'
 import { ScrollOfTeleportation } from '@/pixeldungeon/items/scrolls/ScrollOfTeleportation'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Plant, Seed as PlantSeed } from './Plant'
 
 const TXT_DESC = 'Touching a Fadeleaf will teleport any creature to a random place on the current level.'
@@ -76,10 +75,10 @@ export class Fadeleaf extends Plant {
 export class Seed extends PlantSeed {
   constructor() {
     super()
+    this.useDef('plants.Fadeleaf.Seed')
     this.plantName = 'Fadeleaf'
 
     this.name = 'seed of ' + this.plantName
-    this.image = ItemSpriteSheet.SEED_FADELEAF
 
     this.plantClass = Fadeleaf
     this.alchemyClass = PotionOfMindVision

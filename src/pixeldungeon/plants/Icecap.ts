@@ -26,7 +26,6 @@ import { Freezing } from '@/pixeldungeon/actors/blobs/Freezing'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { PotionOfFrost } from '@/pixeldungeon/items/potions/PotionOfFrost'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { BArray } from '@/pixeldungeon/utils/BArray'
 import { Plant, Seed as PlantSeed } from './Plant'
 
@@ -61,10 +60,10 @@ export class Icecap extends Plant {
 export class Seed extends PlantSeed {
   constructor() {
     super()
+    this.useDef('plants.Icecap.Seed')
     this.plantName = 'Icecap'
 
     this.name = 'seed of ' + this.plantName
-    this.image = ItemSpriteSheet.SEED_ICECAP
 
     this.plantClass = Icecap
     this.alchemyClass = PotionOfFrost

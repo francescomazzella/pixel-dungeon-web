@@ -37,7 +37,7 @@ export class ScrollOfEnchantment extends InventoryScroll {
 
   constructor() {
     super()
-    this.name = 'Scroll of Enchantment'
+    this.useDef('items.scrolls.ScrollOfEnchantment')
     this.inventoryTitle = 'Select an enchantable item'
     this.mode = 'ENCHANTABLE'
   }
@@ -57,10 +57,6 @@ export class ScrollOfEnchantment extends InventoryScroll {
     ScrollOfEnchantment.reader().sprite?.emitter()?.start(Speck.factory(Speck.LIGHT), 0.1, 5)
     Enchanting.show(ScrollOfEnchantment.reader(), item)
     GLog.w(ScrollOfEnchantment.TXT_GLOWS, item.getName())
-  }
-
-  public override desc(): string {
-    return 'This scroll is able to imbue a weapon or an armor with a random enchantment, granting it a special power.'
   }
 }
 

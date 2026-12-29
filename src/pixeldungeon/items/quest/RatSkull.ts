@@ -20,17 +20,12 @@
 import { registerClass } from '@/java/registry'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 /** The fetid rat's skull: proof for the sad ghost that his killer is dead. */
 export class RatSkull extends Item {
   constructor() {
     super()
-
-    this.name = 'giant rat skull'
-    this.image = ItemSpriteSheet.SKULL
-
-    this.unique = true
+    this.useDef('items.quest.RatSkull')
   }
 
   public override isUpgradable(): boolean {
@@ -43,10 +38,6 @@ export class RatSkull extends Item {
 
   public override info(): string {
     return 'It could be a nice hunting trophy, but it smells too bad to place it on a wall.'
-  }
-
-  public override price(): number {
-    return 100
   }
 }
 

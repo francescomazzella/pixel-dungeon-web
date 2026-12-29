@@ -34,7 +34,7 @@ export class ScrollOfUpgrade extends InventoryScroll {
 
   constructor() {
     super()
-    this.name = 'Scroll of Upgrade'
+    this.useDef('items.scrolls.ScrollOfUpgrade')
     this.inventoryTitle = 'Select an item to upgrade'
     this.mode = 'UPGRADEABLE'
   }
@@ -56,16 +56,6 @@ export class ScrollOfUpgrade extends InventoryScroll {
 
   public static upgrade(hero: Hero): void {
     hero.sprite?.emitter()?.start(Speck.factory(Speck.UP), 0.2, 3)
-  }
-
-  public override desc(): string {
-    return (
-      'This scroll will upgrade a single item, improving its quality. A wand will ' +
-      'increase in power and in number of charges; a weapon will inflict more damage ' +
-      'or find its mark more frequently; a suit of armor will deflect additional blows; ' +
-      'the effect of a ring on its wearer will intensify. Weapons and armor will also ' +
-      'require less strength to use, and any curses on the item will be lifted.'
-    )
   }
 }
 

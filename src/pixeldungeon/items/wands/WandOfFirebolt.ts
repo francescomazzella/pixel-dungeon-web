@@ -45,8 +45,7 @@ import { Wand } from './Wand'
 export class WandOfFirebolt extends Wand {
   constructor() {
     super()
-
-    this.name = 'Wand of Firebolt'
+    this.useDef('items.wands.WandOfFirebolt')
   }
 
   protected override onZap(cell: number): void {
@@ -79,13 +78,6 @@ export class WandOfFirebolt extends Wand {
     const user = Item.curUser as Hero
     MagicMissile.fire(user.sprite!.parent!, user.pos, cell, callback)
     Sample.INSTANCE.play(Assets.SND_ZAP)
-  }
-
-  public override desc(): string {
-    return (
-      'This wand unleashes bursts of magical fire. It will ignite ' +
-      'flammable terrain, and will damage and burn a creature it hits.'
-    )
   }
 }
 

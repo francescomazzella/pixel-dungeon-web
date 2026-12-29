@@ -35,7 +35,7 @@ import { Scroll } from './Scroll'
 export class ScrollOfLullaby extends Scroll {
   constructor() {
     super()
-    this.name = 'Scroll of Lullaby'
+    this.useDef('items.scrolls.ScrollOfLullaby')
   }
 
   protected override doRead(): void {
@@ -70,13 +70,6 @@ export class ScrollOfLullaby extends Scroll {
     this.setKnown()
 
     this.readAnimation()
-  }
-
-  public override desc(): string {
-    return (
-      'A soothing melody will put all creatures in your field of view into a deep sleep, ' +
-      'giving you a chance to flee or make a surprise attack on them.'
-    )
   }
 
   public override price(): number {

@@ -33,6 +33,7 @@ import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { registerType } from '@/java/registry'
+import type { ItemDef } from '@/pixeldungeon/content/types'
 
 /**
  * Worn armour: its damage reduction, its strength requirement, and the glyph on
@@ -106,11 +107,17 @@ export class Armor extends EquipableItem {
 
   public glyph: Glyph | null = null
 
-  constructor(tier: number) {
+  constructor(tier = 1) {
     super()
 
     this.tier = tier
     this.STR = this.typicalSTR()
+  }
+
+  protected override applyDef(def: ItemDef): void {
+    super.applyDef(def)
+    if (def.tier !== undefined) this.tier = def.tier
+    this.STR = def.strength ?? this.typicalSTR()
   }
 
   private static readonly UNFAMILIRIARITY = 'unfamiliarity'
@@ -265,6 +272,10 @@ export class Armor extends EquipableItem {
   }
 
   public override price(): number {
+    const own = this.defPrice()
+    if (own !== null) {
+      return own
+    }
     return this.considerState(20 * (1 << (this.tier - 1)))
   }
 

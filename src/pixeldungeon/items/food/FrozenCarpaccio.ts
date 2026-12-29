@@ -31,7 +31,6 @@ import { Invisibility } from '@/pixeldungeon/actors/buffs/Invisibility'
 import { Poison } from '@/pixeldungeon/actors/buffs/Poison'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Speck } from '@/pixeldungeon/effects/Speck'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Food } from './Food'
 import type { MysteryMeat } from './MysteryMeat'
@@ -40,8 +39,7 @@ import type { MysteryMeat } from './MysteryMeat'
 export class FrozenCarpaccio extends Food {
   constructor() {
     super()
-    this.name = 'frozen carpaccio'
-    this.image = ItemSpriteSheet.CARPACCIO
+    this.useDef('items.food.FrozenCarpaccio')
     this.energy = Hunger.STARVING - Hunger.HUNGRY
   }
 
@@ -81,10 +79,6 @@ export class FrozenCarpaccio extends Food {
       "It's a piece of frozen raw meat. The only way to eat it is " +
       "by cutting thin slices of it. And this way it's suprisingly good."
     )
-  }
-
-  public override price(): number {
-    return 10 * this.quantity
   }
 
   public static cook(ingredient: MysteryMeat): Food {

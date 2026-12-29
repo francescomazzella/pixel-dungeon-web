@@ -30,7 +30,6 @@ import { Splash } from '@/pixeldungeon/effects/Splash'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 /**
  * A golden bee in a pot. Shattered -- thrown, or broken in hand -- it lets the
@@ -44,11 +43,9 @@ export class Honeypot extends Item {
 
   constructor() {
     super()
+    this.useDef('items.Honeypot')
 
-    this.name = 'honeypot'
-    this.image = ItemSpriteSheet.HONEYPOT
     this.defaultAction = Item.AC_THROW
-    this.stackable = true
   }
 
   public override actions(hero: Hero): string[] {
@@ -124,10 +121,6 @@ export class Honeypot extends Item {
 
   public override isIdentified(): boolean {
     return true
-  }
-
-  public override price(): number {
-    return 50 * this.quantity
   }
 
   public override info(): string {

@@ -25,12 +25,13 @@ import { Random } from '@/watabou/utils/Random'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
 import { bindLate } from '@/pixeldungeon/late'
+import type { ItemDef } from '@/pixeldungeon/content/types'
 
 /** A weapon swung in melee; its damage comes from its tier. */
 export class MeleeWeapon extends Weapon {
   private tier: number
 
-  constructor(tier: number, acu: number, dly: number) {
+  constructor(tier = 1, acu = 1, dly = 1) {
     super()
 
     this.tier = tier
@@ -39,6 +40,14 @@ export class MeleeWeapon extends Weapon {
     this.DLY = dly
 
     this.STR = this.typicalSTR()
+  }
+
+  protected override applyDef(def: ItemDef): void {
+    super.applyDef(def)
+    if (def.tier !== undefined) this.tier = def.tier
+    if (def.accuracy !== undefined) this.ACU = def.accuracy
+    if (def.delay !== undefined) this.DLY = def.delay
+    this.STR = def.strength ?? this.typicalSTR()
   }
 
   protected min0(): number {
@@ -168,6 +177,10 @@ export class MeleeWeapon extends Weapon {
   }
 
   public override price(): number {
+    const own = this.defPrice()
+    if (own !== null) {
+      return own
+    }
     let price = 20 * (1 << (this.tier - 1))
     if (this.isEnchanted()) {
       price = toInt(price * 1.5)

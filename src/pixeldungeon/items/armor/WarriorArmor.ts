@@ -34,7 +34,6 @@ import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
 import { bindLate } from '@/pixeldungeon/late'
 import type { CellSelectorListener } from '@/pixeldungeon/scenes/CellSelector'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { ClassArmor } from './ClassArmor'
 
@@ -49,9 +48,7 @@ const TXT_NOT_WARRIOR = 'Only warriors can use this armor!'
 export class WarriorArmor extends ClassArmor {
   constructor() {
     super()
-
-    this.name = 'warrior suit of armor'
-    this.image = ItemSpriteSheet.ARMOR_WARRIOR
+    this.useDef('items.armor.WarriorArmor')
   }
 
   public special(): string {
@@ -68,13 +65,6 @@ export class WarriorArmor extends ClassArmor {
     }
     GLog.w(TXT_NOT_WARRIOR)
     return false
-  }
-
-  public override desc(): string {
-    return (
-      'While this armor looks heavy, it allows a warrior to perform heroic leap towards ' +
-      'a targeted location, slamming down to stun all neighbouring enemies.'
-    )
   }
 
   /** Upstream's `curUser`, read by the module-level leaper. */

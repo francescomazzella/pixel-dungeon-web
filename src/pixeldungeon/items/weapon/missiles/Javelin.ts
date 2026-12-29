@@ -23,28 +23,15 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Cripple } from '@/pixeldungeon/actors/buffs/Cripple'
 import type { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { MissileWeapon } from './MissileWeapon'
 
 /** Heavy, and cripples what it hits. */
 export class Javelin extends MissileWeapon {
   constructor(number = 1) {
     super()
-
-    this.name = 'javelin'
-    this.image = ItemSpriteSheet.JAVELIN
-
-    this.STR = 15
+    this.useDef('items.weapon.missiles.Javelin')
 
     this.quantity = number
-  }
-
-  public override min(): number {
-    return 2
-  }
-
-  public override max(): number {
-    return 15
   }
 
   public override proc(attacker: Char, defender: Char, damage: number): void {
@@ -52,21 +39,10 @@ export class Javelin extends MissileWeapon {
     Buff.prolong(defender, Cripple, Cripple.DURATION)
   }
 
-  public override desc(): string {
-    return (
-      'This length of metal is weighted to keep the spike ' +
-      'at its tip foremost as it sails through the air.'
-    )
-  }
-
   /** 5 to 14: upstream's two-argument Random.Int excludes its top. */
   public override random(): Item {
     this.quantity = Random.IntBetween(5, 15)
     return this
-  }
-
-  public override price(): number {
-    return 15 * this.quantity
   }
 }
 

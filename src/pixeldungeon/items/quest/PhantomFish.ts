@@ -24,7 +24,6 @@ import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Invisibility } from '@/pixeldungeon/actors/buffs/Invisibility'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 
 const AC_EAT = 'EAT'
@@ -37,11 +36,7 @@ const TIME_TO_EAT = 2
 export class PhantomFish extends Item {
   constructor() {
     super()
-
-    this.name = 'phantom fish'
-    this.image = ItemSpriteSheet.PHANTOM
-
-    this.unique = true
+    this.useDef('items.quest.PhantomFish')
   }
 
   public override actions(hero: Hero): string[] {

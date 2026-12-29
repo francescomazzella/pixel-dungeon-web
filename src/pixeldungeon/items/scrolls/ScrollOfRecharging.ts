@@ -32,7 +32,7 @@ import { Scroll } from './Scroll'
 export class ScrollOfRecharging extends Scroll {
   constructor() {
     super()
-    this.name = 'Scroll of Recharging'
+    this.useDef('items.scrolls.ScrollOfRecharging')
   }
 
   protected override doRead(): void {
@@ -53,13 +53,6 @@ export class ScrollOfRecharging extends Scroll {
     this.setKnown()
 
     this.readAnimation()
-  }
-
-  public override desc(): string {
-    return (
-      'The raw magical power bound up in this parchment will, when released, ' +
-      "recharge all of the reader's wands to full power."
-    )
   }
 
   public static charge(hero: Hero): void {

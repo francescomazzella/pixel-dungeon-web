@@ -20,7 +20,6 @@ import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Bag } from '@/pixeldungeon/items/bags/Bag'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Key } from './Key'
 
@@ -32,8 +31,7 @@ export class IronKey extends Key {
 
   constructor() {
     super()
-    this.name = 'iron key'
-    this.image = ItemSpriteSheet.IRON_KEY
+    this.useDef('items.keys.IronKey')
   }
 
   public override collect(bag: Bag | null = null): boolean {

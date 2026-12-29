@@ -47,6 +47,14 @@ export abstract class MissileWeapon extends Weapon {
     this.levelKnown = true
     this.defaultAction = MissileWeapon.AC_THROW
   }
+  /** Damage from the entry (content/items.ts): least, then most. */
+  public min(): number {
+    return this.def?.damage?.[0] ?? 0
+  }
+
+  public max(): number {
+    return this.def?.damage?.[1] ?? 0
+  }
 
   public override actions(hero: Hero): string[] {
     const actions = super.actions(hero)

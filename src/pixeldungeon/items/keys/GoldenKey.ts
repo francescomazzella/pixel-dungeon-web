@@ -18,14 +18,12 @@
 
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Key } from './Key'
 
 export class GoldenKey extends Key {
   constructor() {
     super()
-    this.name = 'golden key'
-    this.image = ItemSpriteSheet.GOLDEN_KEY
+    this.useDef('items.keys.GoldenKey')
   }
 
   public override info(): string {

@@ -28,7 +28,6 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import { ShaftParticle } from '@/pixeldungeon/effects/particles/ShaftParticle'
 import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Plant, Seed as PlantSeed } from './Plant'
 
 const TXT_DESC = "Sungrass is renowned for its sap's healing properties."
@@ -60,10 +59,10 @@ export class Sungrass extends Plant {
 export class Seed extends PlantSeed {
   constructor() {
     super()
+    this.useDef('plants.Sungrass.Seed')
     this.plantName = 'Sungrass'
 
     this.name = 'seed of ' + this.plantName
-    this.image = ItemSpriteSheet.SEED_SUNGRASS
 
     this.plantClass = Sungrass
     this.alchemyClass = PotionOfHealing

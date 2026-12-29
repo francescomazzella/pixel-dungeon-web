@@ -23,7 +23,6 @@ import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Light } from '@/pixeldungeon/actors/buffs/Light'
 import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { Item } from '@/pixeldungeon/items/Item'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 const AC_LIGHT = 'LIGHT'
 const TIME_TO_LIGHT = 1
@@ -32,11 +31,8 @@ const TIME_TO_LIGHT = 1
 export class Torch extends Item {
   constructor() {
     super()
+    this.useDef('items.Torch')
 
-    this.name = 'torch'
-    this.image = ItemSpriteSheet.TORCH
-
-    this.stackable = true
     this.defaultAction = AC_LIGHT
   }
 

@@ -138,6 +138,33 @@ export interface LookDef {
   readonly blood?: number
 }
 
+/**
+ * An item's entry: what upstream's item classes set in their constructors
+ * and return from their constant methods. Ids are class paths below
+ * `com.watabou.pixeldungeon.` (`items.weapon.melee.Sword`); a subclass's
+ * entry is laid over its parent's.
+ */
+export interface ItemDef {
+  readonly name?: string
+  /** A picture on the item sheet, by its ItemSpriteSheet name (`SWORD`). */
+  readonly image?: string | number
+  readonly desc?: string
+  readonly stackable?: boolean
+  readonly unique?: boolean
+  /** What it sells for: each, if `priceEach`, else the whole stack. */
+  readonly price?: number
+  readonly priceEach?: boolean
+  /** Melee weapons and armor: their tier, which sets damage, armor and strength. */
+  readonly tier?: number
+  /** Melee weapons: accuracy and attack delay, as multipliers. */
+  readonly accuracy?: number
+  readonly delay?: number
+  /** The strength it needs, where not the tier's. */
+  readonly strength?: number
+  /** Missile weapons: damage, least to most. */
+  readonly damage?: Range
+}
+
 /** One weighted entry: `[weight, id]`. */
 export type Weighted = readonly [weight: number, id: string]
 

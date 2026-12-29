@@ -18,19 +18,12 @@
  */
 
 import { registerClass } from '@/java/registry'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Armor } from './Armor'
 
 export class LeatherArmor extends Armor {
   constructor() {
-    super(2)
-
-    this.name = 'leather armor'
-    this.image = ItemSpriteSheet.ARMOR_LEATHER
-  }
-
-  public override desc(): string {
-    return 'Armor made from tanned monster hide. Not as light as cloth armor but provides better protection.'
+    super()
+    this.useDef('items.armor.LeatherArmor')
   }
 }
 

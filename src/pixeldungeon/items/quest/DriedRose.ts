@@ -20,17 +20,12 @@
 import { registerClass } from '@/java/registry'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate } from '@/pixeldungeon/late'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 /** What the sad ghost asks for in his rose quest. */
 export class DriedRose extends Item {
   constructor() {
     super()
-
-    this.name = 'dried rose'
-    this.image = ItemSpriteSheet.ROSE
-
-    this.unique = true
+    this.useDef('items.quest.DriedRose')
   }
 
   public override isUpgradable(): boolean {

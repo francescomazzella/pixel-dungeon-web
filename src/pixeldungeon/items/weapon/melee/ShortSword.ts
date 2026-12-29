@@ -19,24 +19,15 @@
 
 import { registerClass } from '@/java/registry'
 import { MeleeWeapon } from './MeleeWeapon'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 
 export class ShortSword extends MeleeWeapon {
   constructor() {
-    super(1, 1, 1)
-
-    this.name = 'short sword'
-    this.image = ItemSpriteSheet.SHORT_SWORD
-
-    this.STR = 11
+    super()
+    this.useDef('items.weapon.melee.ShortSword')
   }
 
   protected override max0(): number {
     return 12
-  }
-
-  public override desc(): string {
-    return 'It is indeed quite short, just a few inches longer, than a dagger.'
   }
 }
 

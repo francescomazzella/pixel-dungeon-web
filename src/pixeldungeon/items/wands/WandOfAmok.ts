@@ -36,8 +36,7 @@ import { Wand } from './Wand'
 export class WandOfAmok extends Wand {
   constructor() {
     super()
-
-    this.name = 'Wand of Amok'
+    this.useDef('items.wands.WandOfAmok')
   }
 
   protected override onZap(cell: number): void {
@@ -57,13 +56,6 @@ export class WandOfAmok extends Wand {
     const user = Item.curUser as Hero
     MagicMissile.purpleLight(user.sprite!.parent!, user.pos, cell, callback)
     Sample.INSTANCE.play(Assets.SND_ZAP)
-  }
-
-  public override desc(): string {
-    return (
-      'The purple light from this wand will make the target run amok ' +
-      'attacking random creatures in its vicinity.'
-    )
   }
 }
 

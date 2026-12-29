@@ -18,19 +18,12 @@
  */
 
 import { registerClass } from '@/java/registry'
-import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Armor } from './Armor'
 
 export class PlateArmor extends Armor {
   constructor() {
-    super(5)
-
-    this.name = 'plate armor'
-    this.image = ItemSpriteSheet.ARMOR_PLATE
-  }
-
-  public override desc(): string {
-    return 'Enormous plates of metal are joined together into a suit that provides unmatched protection to any adventurer strong enough to bear its staggering weight.'
+    super()
+    this.useDef('items.armor.PlateArmor')
   }
 }
 
