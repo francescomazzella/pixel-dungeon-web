@@ -465,7 +465,9 @@ describe('the alchemy pot', () => {
     expect(act).toHaveBeenCalledTimes(1)
     expect(hero.curAction).toBeNull()
     expect(select).toHaveBeenCalledTimes(1)
-    const [listener, mode] = select.mock.calls[0]
+    const [maybeListener, mode] = select.mock.calls[0]
+    expect(maybeListener).not.toBeNull()
+    const listener = maybeListener as NonNullable<typeof maybeListener>
     expect(mode).toBe('SEED')
 
     const seed = new SungrassSeed()

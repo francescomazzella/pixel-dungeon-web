@@ -40,6 +40,9 @@ import { StatusPane } from '@/pixeldungeon/ui/StatusPane'
 import { AttackIndicator } from '@/pixeldungeon/ui/AttackIndicator'
 import { QuickSlot } from '@/pixeldungeon/ui/QuickSlot'
 import { Toolbar } from '@/pixeldungeon/ui/Toolbar'
+import { type Key, Keys } from '@/watabou/input/Keys'
+import type { Listener } from '@/watabou/utils/Signal'
+import { KeyBindings } from './KeyBindings'
 import type { Window } from '@/pixeldungeon/ui/Window'
 import { WndBag, type WndBagListener, type WndBagMode } from '@/pixeldungeon/windows/WndBag'
 import { Statistics } from '@/pixeldungeon/Statistics'
@@ -132,6 +135,7 @@ export class GameScene extends PixelScene {
     }
 
     super.create()
+    Keys.event.add(this.keyBindings)
     Camera.main.setZoom(PixelScene.defaultZoom + PixelDungeon.zoom())
 
     GameScene.scene = this
@@ -351,7 +355,71 @@ export class GameScene extends PixelScene {
     }
   }
 
+  /** Back (Escape): cancel what is pending -- an action, a cell to choose -- or else open the menu. */
+  protected override onBackPressed(): void {
+    if (!GameScene.cancel()) {
+      // WndGame comes through `late`: it reaches the title and interlevel scenes.
+      this.add(new late.WndGame())
+    }
+  }
+
+  /** The menu key opens the pack, when the hero can act. */
+  protected override onMenuPressed(): void {
+    if (Dungeon.hero?.ready === true) {
+      GameScene.selectItem(null, 'ALL', null)
+    }
+  }
+
+  /**
+   * Keyboard play (KeyBindings). Added after the scene's own key listener, so
+   * it hears keys first; it consumes only the ones it binds, so Escape still
+   * reaches the scene. An open window takes every key before either.
+   */
+  private readonly keyBindings: Listener<Key> = {
+    onSignal: (key: Key): void => {
+      if (!key.pressed) {
+        return
+      }
+      const action = KeyBindings.actionOf(key.code)
+      const hero = Dungeon.hero
+      if (action === null || hero === null) {
+        return
+      }
+      Keys.event.cancel()
+
+      // The same rule that enables the toolbar's buttons; a step goes through
+      // the cell selector, which applies it for itself.
+      const ready = hero.ready
+      switch (action.kind) {
+        case 'step':
+          GameScene.handleCell(hero.pos + action.offset)
+          break
+        case 'wait':
+          if (ready) hero.rest(false)
+          break
+        case 'rest':
+          if (ready) hero.rest(true)
+          break
+        case 'search':
+          if (ready) hero.search(true)
+          break
+        case 'inventory':
+          if (ready || !hero.isAlive()) {
+            GameScene.show(new WndBag(hero.belongings.backpack, null, 'ALL', null))
+          }
+          break
+        case 'examine':
+          if (ready) Toolbar.selectCellToExamine()
+          break
+        case 'quickslot':
+          if (ready) QuickSlot.use(action.primary)
+          break
+      }
+    },
+  }
+
   public override destroy(): void {
+    Keys.event.remove(this.keyBindings)
     GameScene.scene = null
     Badges.saveGlobal()
 
@@ -417,7 +485,7 @@ export class GameScene extends PixelScene {
     GameScene.scene?.add(wnd)
   }
 
-  public static selectItem(listener: WndBagListener, mode: WndBagMode, title: string): WndBag {
+  public static selectItem(listener: WndBagListener | null, mode: WndBagMode, title: string | null): WndBag {
     GameScene.cancelCellSelector()
 
     const wnd =

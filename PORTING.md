@@ -38,6 +38,11 @@ proceed file-by-file instead of becoming a rewrite.
    Java fully-qualified names, so a save written by the Android game loads here.
 4. **Input:** pointer/touch (faithful to upstream), plus keyboard and gamepad
    layered on top as a web addition.
+5. **Divergences are listed, and only listed ones exist.** The tag
+   `v1.9.1-port` is the faithful port, with none. Anything added or changed
+   since is recorded under "Divergences" below, and a file with no upstream
+   counterpart says so in its header. Behaviour not listed there should match
+   upstream; if it does not, it is a porting bug.
 
 ### Directory mapping
 
@@ -1473,6 +1478,35 @@ invariants (`SewerLevel.test.ts`, `levels/mobs.test.ts`). Rendering is verified 
 the demo scene in a browser, not by unit tests.
 
 ---
+
+## Divergences
+
+Everything here departs from upstream 1.9.1 on purpose, as a web addition or
+change. The faithful port is the tag `v1.9.1-port`.
+
+### Input (2026-12-29)
+
+- **Keyboard play** (`scenes/KeyBindings.ts`, new; GameScene's key
+  listener). Arrows and the keypad step, diagonals included, with Num Lock on
+  or off; Space, the full stop, keypad 5 and its dot wait; Z rests; S searches;
+  I opens the pack; X examines; 1 and 2 use the quickslots
+  (`QuickSlot.use`). A key steps through the cell selector, so while a wand or
+  a throw waits for a cell it aims at the cell next to the hero. Keys act only
+  when the hero is ready, as the toolbar's buttons do, and an open window takes
+  every key first. A key held with Ctrl, Cmd or Alt is left to the browser
+  (`Keys.fromEvent`).
+- **The key map** (`watabou/input/Keys.ts`). Upstream knows only BACK, MENU
+  and the volume keys; the rest of the keyboard now maps onto Android's own
+  key codes.
+- **The wheel** (`watabou/input/Wheel.ts`, new; CellSelector). A mouse wheel
+  steps the zoom a level a notch, a trackpad pinch zooms smoothly and settles
+  on a whole level, and a two-finger scroll pans; zoom is saved as a pinch's
+  is. This was demo scaffolding in `main.ts` and is now part of the engine.
+- **Demo shortcuts** in `main.ts` moved onto Alt and into dev builds only.
+
+Found on the way, and not a divergence: upstream's `GameScene.onBackPressed`
+(cancel what is pending, or else open the menu) and `onMenuPressed` (open the
+pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
 
 ## Porting hazards
 

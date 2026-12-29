@@ -21,6 +21,7 @@ import { initGL, gl } from '@/watabou/gl/context'
 import { Quad } from '@/watabou/gl/Quad'
 import { VertexBuffer } from '@/watabou/gl/Attribute'
 import { Keys } from '@/watabou/input/Keys'
+import { Wheel } from '@/watabou/input/Wheel'
 import { Touchscreen } from '@/watabou/input/Touchscreen'
 import { Music } from './audio/Music'
 import { Sample } from './audio/Sample'
@@ -143,20 +144,41 @@ export class Game {
     // Right-click would otherwise open the context menu mid-gesture.
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault())
 
+    // A key held with Ctrl, Cmd or Alt is the browser's (or the demo's), not
+    // the game's. A held key repeats, so holding an arrow walks.
     window.addEventListener('keydown', (e) => {
-      const code = Keys.codeOf(e.code)
+      const code = Keys.fromEvent(e)
       if (code !== null) {
         e.preventDefault()
         Keys.processKeyEvent(code, true)
       }
     })
     window.addEventListener('keyup', (e) => {
-      const code = Keys.codeOf(e.code)
+      const code = Keys.fromEvent(e)
       if (code !== null) {
         e.preventDefault()
         Keys.processKeyEvent(code, false)
       }
     })
+
+    // Web addition: the wheel, and a trackpad pinch, which browsers report as
+    // a ctrl + wheel event. Without preventDefault the page itself would zoom.
+    this.canvas.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault()
+        const rect = this.canvas.getBoundingClientRect()
+        Wheel.event.dispatch({
+          x: ((e.clientX - rect.left) / rect.width) * Game.width,
+          y: ((e.clientY - rect.top) / rect.height) * Game.height,
+          deltaX: e.deltaX * Game.density,
+          deltaY: e.deltaY * Game.density,
+          pinch: e.ctrlKey,
+          notched: Wheel.isNotched(e.deltaMode, e.deltaY),
+        })
+      },
+      { passive: false },
+    )
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {

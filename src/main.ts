@@ -19,11 +19,9 @@
 
 import '@/pixeldungeon/registry'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
-import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
 import { NoosaScript } from '@/watabou/noosa/NoosaScript'
 import { gl } from '@/watabou/gl/context'
-import { GameMath } from '@/watabou/utils/misc'
 import { PathFinder } from '@/watabou/utils/PathFinder'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -48,7 +46,6 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
-import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 
@@ -220,8 +217,8 @@ function updateHint(): void {
   const feeling = Dungeon.level.feeling === 'NONE' ? '' : ` · feeling: ${Dungeon.level.feeling.toLowerCase()}`
   hint.textContent =
     `${regionName(Dungeon.depth)}, depth ${Dungeon.depth}${feeling}\n` +
-    `tap to walk · drag or two-finger scroll to pan · pinch or wheel to zoom\n` +
-    `R new level · 1-4 depth · P potions · S scrolls · M ${revealMap ? 'hide' : 'reveal'} map`
+    `arrows/keypad step · space wait · Z rest · S search · I pack · X examine · 1/2 quickslots\n` +
+    `dev: Alt+R new level · Alt+1-4 depth · Alt+P potions · Alt+S scrolls · Alt+M ${revealMap ? 'hide' : 'reveal'} map`
 }
 
 function installHint(): void {
@@ -245,85 +242,30 @@ function installHint(): void {
   document.body.append(hint)
 }
 
-/** Demo-only zoom and shortcuts. Tap and drag are handled by the ported CellSelector. */
-function installControls(canvas: HTMLCanvasElement): void {
-  let snapTimer = 0
-
-  const zoomTo = (value: number): void => {
-    const cam = Camera.main
-    const next = GameMath.gate(PixelScene.minZoom, value, PixelScene.maxZoom)
-    if (next !== cam.zoom) {
-      cam.setZoom(next)
-    }
-  }
-
-  /**
-   * Pixel art only looks right at whole zoom levels, so a pinch settles onto one
-   * once it stops — the same rounding CellSelector does when a pinch ends, and
-   * it persists the choice the same way.
-   */
-  const snapZoomSoon = (): void => {
-    window.clearTimeout(snapTimer)
-    snapTimer = window.setTimeout(() => {
-      zoomTo(Math.round(Camera.main.zoom))
-      PixelDungeon.setZoom(Math.round(Camera.main.zoom - PixelScene.defaultZoom))
-    }, 150)
-  }
-
-  /**
-   * A mouse wheel reports coarse, discrete notches; a trackpad reports a stream
-   * of small pixel deltas, often with some sideways drift. There is no flag that
-   * says which device it is, so this is a heuristic — but only the zoom step
-   * size rides on it, and a trackpad pinch is identified exactly (ctrlKey).
-   */
-  const isMouseWheel = (e: WheelEvent): boolean =>
-    e.deltaMode !== WheelEvent.DOM_DELTA_PIXEL || (Math.abs(e.deltaY) >= 40 && Number.isInteger(e.deltaY))
-
-  canvas.addEventListener(
-    'wheel',
-    (e) => {
-      // Without this the browser zooms the whole page on a pinch.
-      e.preventDefault()
-      const cam = Camera.main
-
-      if (e.ctrlKey) {
-        // Trackpad pinch, which browsers report as ctrl + wheel. A gesture fires
-        // dozens of small deltas, so the per-event factor has to stay gentle:
-        // this doubles the zoom over roughly 140px of accumulated pinch.
-        zoomTo(cam.zoom * Math.exp(-e.deltaY * 0.005))
-        snapZoomSoon()
-        return
-      }
-
-      if (isMouseWheel(e)) {
-        zoomTo(cam.zoom + (e.deltaY < 0 ? 1 : -1))
-        PixelDungeon.setZoom(Math.round(Camera.main.zoom - PixelScene.defaultZoom))
-        return
-      }
-
-      // Two-finger scroll: pan, as dragging does.
-      cam.target = null
-      cam.scroll.offset((e.deltaX * Game.density) / cam.zoom, (e.deltaY * Game.density) / cam.zoom)
-    },
-    { passive: false },
-  )
-
+/**
+ * Dev-only shortcuts, all on Alt so they never shadow the game's own keys
+ * (KeyBindings): Alt+R a new level, Alt+1-4 a depth, Alt+P one of each potion,
+ * Alt+S one of each scroll, Alt+M the map revealed or not. Matched by
+ * `e.code`, since Alt changes `e.key` on a Mac.
+ */
+function installControls(): void {
   window.addEventListener('keydown', (e) => {
-    switch (e.key) {
-      case 'r':
-      case 'R':
+    if (!e.altKey) {
+      return
+    }
+    switch (e.code) {
+      case 'KeyR':
         newLevel(Dungeon.depth)
         Game.switchScene(GameScene)
         break
-      case '1':
-      case '2':
-      case '3':
-      case '4':
-        newLevel(Number(e.key))
+      case 'Digit1':
+      case 'Digit2':
+      case 'Digit3':
+      case 'Digit4':
+        newLevel(Number(e.code.slice(-1)))
         Game.switchScene(GameScene)
         break
-      case 'p':
-      case 'P': {
+      case 'KeyP': {
         // Demo only: one of each potion, unidentified, for testing.
         const hero = Dungeon.hero
         if (hero !== null) {
@@ -348,8 +290,7 @@ function installControls(canvas: HTMLCanvasElement): void {
         }
         break
       }
-      case 's':
-      case 'S': {
+      case 'KeyS': {
         // Demo only: one of each scroll, unidentified, for testing.
         const hero = Dungeon.hero
         if (hero !== null) {
@@ -361,8 +302,7 @@ function installControls(canvas: HTMLCanvasElement): void {
         }
         break
       }
-      case 'm':
-      case 'M':
+      case 'KeyM':
         revealMap = !revealMap
         Dungeon.level.mapped.fill(revealMap)
         Dungeon.observe()
@@ -385,12 +325,14 @@ async function main(): Promise<void> {
 
   PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
 
-  installHint()
-  // The depth changes under the hint as the hero takes the stairs.
-  window.setInterval(updateHint, 500)
-
   new PixelDungeon(TitleScene).start(canvas)
-  installControls(canvas)
+
+  if (import.meta.env.DEV) {
+    installHint()
+    // The depth changes under the hint as the hero takes the stairs.
+    window.setInterval(updateHint, 500)
+    installControls()
+  }
 
   installDevHandle()
 }

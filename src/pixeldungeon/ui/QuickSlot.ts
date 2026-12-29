@@ -91,12 +91,7 @@ export class QuickSlot extends Button {
     // Upstream's anonymous ItemSlot, as a class expression (see ItemSlot).
     this.slot = new (class extends ItemSlot {
       protected override onClick(): void {
-        if (quickSlot.targeting && QuickSlot.lastTarget !== null) {
-          GameScene.handleCell(QuickSlot.lastTarget.pos)
-        } else {
-          quickSlot.useTargeting()
-          quickSlot.select()?.execute(Dungeon.hero as Hero)
-        }
+        quickSlot.use()
       }
 
       protected override onLongClick(): boolean {
@@ -119,6 +114,27 @@ export class QuickSlot extends Button {
 
     this.crossM = new Image()
     this.crossM.copy(this.crossB)
+  }
+
+  /** A tap on the slot: use its item, or, aiming, fire at the last target. */
+  private use(): void {
+    if (this.targeting && QuickSlot.lastTarget !== null) {
+      GameScene.handleCell(QuickSlot.lastTarget.pos)
+    } else {
+      this.useTargeting()
+      this.select()?.execute(Dungeon.hero as Hero)
+    }
+  }
+
+  /**
+   * The keyboard's 1 and 2 (KeyBindings): a tap on the primary or secondary
+   * slot, if it is showing and enabled. Web addition (PORTING.md, "Divergences").
+   */
+  public static use(primary: boolean): void {
+    const slot = primary ? QuickSlot.primarySlot : QuickSlot.secondarySlot
+    if (slot !== null && slot.visible && slot.parent?.visible !== false && slot.slot.active) {
+      slot.use()
+    }
   }
 
   protected override layout(): void {

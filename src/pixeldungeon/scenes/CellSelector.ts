@@ -17,6 +17,9 @@
  */
 import { toInt } from '@/java/lang'
 import type { Touch } from '@/watabou/input/Touchscreen'
+import { Wheel, type WheelInput } from '@/watabou/input/Wheel'
+import { Game } from '@/watabou/noosa/Game'
+import type { Listener } from '@/watabou/utils/Signal'
 import type { Camera } from '@/watabou/noosa/Camera'
 import { TouchArea } from '@/watabou/noosa/TouchArea'
 import { GameMath } from '@/watabou/utils/misc'
@@ -56,10 +59,60 @@ export class CellSelector extends TouchArea {
     this.camera = map.getCamera()
 
     this.dragThreshold = (PixelScene.defaultZoom * DungeonTilemap.SIZE) / 2
+
+    Wheel.event.add(this.wheelListener)
+  }
+
+  public override destroy(): void {
+    Wheel.event.remove(this.wheelListener)
+    clearTimeout(this.snapTimer)
+    super.destroy()
   }
 
   private cam(): Camera {
     return this.camera as Camera
+  }
+
+  private snapTimer = 0
+
+  /**
+   * Web addition (PORTING.md, "Divergences"): a mouse wheel steps the zoom one
+   * level a notch; a trackpad pinch zooms smoothly and settles on a whole level
+   * when it stops, as a two-finger pinch does; a trackpad's two-finger scroll
+   * pans, as a drag does. Each zoom is saved as a pinch's is.
+   */
+  private readonly wheelListener: Listener<WheelInput> = {
+    onSignal: (e: WheelInput): void => {
+      const cam = this.cam()
+      if (e.pinch) {
+        // A gesture fires dozens of small deltas, so the per-event factor stays
+        // gentle: the zoom doubles over roughly 140 CSS pixels of pinch.
+        this.zoomTo(cam.zoom * Math.exp((-e.deltaY / Game.density) * 0.005))
+        clearTimeout(this.snapTimer)
+        this.snapTimer = window.setTimeout(() => this.settleZoom(), 150)
+      } else if (e.notched) {
+        this.zoomTo(cam.zoom + (e.deltaY < 0 ? 1 : -1))
+        this.settleZoom()
+      } else {
+        cam.target = null
+        cam.scroll.offset(e.deltaX / cam.zoom, e.deltaY / cam.zoom)
+      }
+    },
+  }
+
+  private zoomTo(value: number): void {
+    const cam = this.cam()
+    const next = GameMath.gate(PixelScene.minZoom, value, PixelScene.maxZoom)
+    if (next !== cam.zoom) {
+      cam.setZoom(next)
+    }
+  }
+
+  /** Pixel art only looks right at whole zoom levels; the end of a pinch rounds the same way. */
+  private settleZoom(): void {
+    const zoom = Math.round(this.cam().zoom)
+    this.cam().setZoom(zoom)
+    PixelDungeon.setZoom(toInt(zoom - PixelScene.defaultZoom))
   }
 
   protected override onClick(touch: Touch): void {
