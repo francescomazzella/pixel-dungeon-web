@@ -24,8 +24,9 @@ import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { late } from '@/pixeldungeon/late'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_AUTO_REPAIR = '%s of auto-repair'
+const TXT_AUTO_REPAIR = (): string => text('items.armor.glyphs.AutoRepair.TXT_AUTO_REPAIR')
 const GRAY = new Glowing(0xcc8888)
 
 /** Spends the hero's own gold to keep itself mended, a coin per tier a blow. */
@@ -39,7 +40,7 @@ export class AutoRepair extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_AUTO_REPAIR, armorName)
+    return Utils.format(TXT_AUTO_REPAIR(), armorName)
   }
 
   public override glowing(): Glowing {

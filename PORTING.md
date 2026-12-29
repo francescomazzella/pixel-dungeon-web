@@ -1656,6 +1656,16 @@ consent. Saves and rankings will record the mods a run used.
   of ...", `TXT_` constants) is the strings slice. `items.snapshot.test.ts`
   freezes all 118 items as ported -- fields, text, prices, stats, actions,
   damage rolls -- and is unchanged.
+- **Text** (`content/text.ts`, `content/Strings.ts`, new). The 329 named
+  text constants (`TXT_...`) across 119 files are data, keyed by where each
+  lived (`windows.WndSettings.TXT_MUSIC`; a class's name is added where it
+  differs from its file's). A static one is now a static getter reading
+  `text(key)`, so every use is unchanged; a module-level one is a function,
+  called where it was read. Mods replace text by key (`strings` in a mod),
+  which makes a translation a mod; a replacement must keep the original's
+  `%s`/`%d` placeholders in order, or it is refused. Still in code: text
+  written inline (log lines, one-off descriptions, a seed's "seed of ...")
+  and text built from other text.
 - **Spawns and loot** (`content/spawns.ts`, `content/loot.ts`, new).
   Bestiary's tables (weights and mob ids by depth, the fallback, the
   one-in-30 rare variants) and Generator's rows (each category's chance,

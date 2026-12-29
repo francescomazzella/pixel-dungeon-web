@@ -29,8 +29,9 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_AFFECTION = '%s of affection'
+const TXT_AFFECTION = (): string => text('items.armor.glyphs.Affection.TXT_AFFECTION')
 const PINK = new Glowing(0xff4488)
 
 /** Charms both of them -- the attacker for longer than the wearer. */
@@ -62,7 +63,7 @@ export class Affection extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_AFFECTION, armorName)
+    return Utils.format(TXT_AFFECTION(), armorName)
   }
 
   public override glowing(): Glowing {

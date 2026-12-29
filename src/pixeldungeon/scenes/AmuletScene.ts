@@ -32,9 +32,10 @@ import { InterlevelScene } from './InterlevelScene'
 import { PixelScene } from './PixelScene'
 import { RankingsScene } from './RankingsScene'
 import { TitleScene } from './TitleScene'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_EXIT = "Let's call it a day"
-const TXT_STAY = "I'm not done yet"
+const TXT_EXIT = (): string => text('scenes.AmuletScene.TXT_EXIT')
+const TXT_STAY = (): string => text('scenes.AmuletScene.TXT_STAY')
 
 const WIDTH = 120
 const BTN_HEIGHT = 18
@@ -75,7 +76,7 @@ export class AmuletScene extends PixelScene {
         // rankings when the amulet ended it for them.
         Game.switchScene(AmuletScene.noText ? TitleScene : RankingsScene)
       }
-    })(TXT_EXIT)
+    })(TXT_EXIT())
     btnExit.setSize(WIDTH, BTN_HEIGHT)
     this.add(btnExit)
 
@@ -84,7 +85,7 @@ export class AmuletScene extends PixelScene {
       protected override onClick(): void {
         scene.onBackPressed()
       }
-    })(TXT_STAY)
+    })(TXT_STAY())
     btnStay.setSize(WIDTH, BTN_HEIGHT)
     this.add(btnStay)
 

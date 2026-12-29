@@ -28,8 +28,9 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_MULTIPLICITY = '%s of multiplicity'
+const TXT_MULTIPLICITY = (): string => text('items.armor.glyphs.Multiplicity.TXT_MULTIPLICITY')
 const PINK = new Glowing(0xccaa88)
 
 /**
@@ -64,7 +65,7 @@ export class Multiplicity extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_MULTIPLICITY, armorName)
+    return Utils.format(TXT_MULTIPLICITY(), armorName)
   }
 
   public override glowing(): Glowing {

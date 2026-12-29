@@ -26,16 +26,24 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { WndBagListener, WndBagMode } from '@/pixeldungeon/windows/WndBag'
 import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
 import { Scroll } from './Scroll'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A scroll that is read at an item: pick one from the pack, and it acts on that. */
 export abstract class InventoryScroll extends Scroll {
   protected inventoryTitle = 'Select an item'
   protected mode: WndBagMode = 'ALL'
 
-  private static readonly TXT_WARNING =
-    'Do you really want to cancel this scroll usage? It will be consumed anyway.'
-  private static readonly TXT_YES = "Yes, I'm positive"
-  private static readonly TXT_NO = 'No, I changed my mind'
+  private static get TXT_WARNING(): string {
+    return text('items.scrolls.InventoryScroll.TXT_WARNING')
+  }
+
+  private static get TXT_YES(): string {
+    return text('items.scrolls.InventoryScroll.TXT_YES')
+  }
+
+  private static get TXT_NO(): string {
+    return text('items.scrolls.InventoryScroll.TXT_NO')
+  }
 
   protected override doRead(): void {
     if (!this.isKnown()) {

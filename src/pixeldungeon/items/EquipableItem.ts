@@ -25,10 +25,13 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Item } from './Item'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** An item that can be worn or wielded. */
 export abstract class EquipableItem extends Item {
-  private static readonly TXT_UNEQUIP_CURSED = "You can't remove cursed %s!"
+  private static get TXT_UNEQUIP_CURSED(): string {
+    return text('items.EquipableItem.TXT_UNEQUIP_CURSED')
+  }
 
   public static readonly AC_EQUIP = 'EQUIP'
   public static readonly AC_UNEQUIP = 'UNEQUIP'

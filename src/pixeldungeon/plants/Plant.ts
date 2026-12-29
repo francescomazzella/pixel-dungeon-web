@@ -37,6 +37,7 @@ import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
 import type { PlantSprite } from '@/pixeldungeon/sprites/PlantSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Something growing in the floor. Stepping on it sets it off and kills it;
@@ -105,7 +106,9 @@ export class Plant implements Bundlable {
 export class Seed extends Item {
   public static readonly AC_PLANT = 'PLANT'
 
-  private static readonly TXT_INFO = 'Throw this seed to the place where you want to grow %s.\n\n%s'
+  private static get TXT_INFO(): string {
+    return text('plants.Plant.Seed.TXT_INFO')
+  }
 
   private static readonly TIME_TO_PLANT = 1
 

@@ -22,10 +22,13 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Bag } from '@/pixeldungeon/items/bags/Bag'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Key } from './Key'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** The common key: special rooms lock behind one. The status pane counts this floor's. */
 export class IronKey extends Key {
-  private static readonly TXT_FROM_DEPTH = 'iron key from depth %d'
+  private static get TXT_FROM_DEPTH(): string {
+    return text('items.keys.IronKey.TXT_FROM_DEPTH')
+  }
 
   public static curDepthQuantity = 0
 

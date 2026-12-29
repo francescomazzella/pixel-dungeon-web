@@ -36,13 +36,14 @@ import type { CellSelectorListener } from '@/pixeldungeon/scenes/CellSelector'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { ClassArmor } from './ClassArmor'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const LEAP_TIME = 1
 const SHOCK_TIME = 3
 
 const AC_SPECIAL = 'HEROIC LEAP'
 
-const TXT_NOT_WARRIOR = 'Only warriors can use this armor!'
+const TXT_NOT_WARRIOR = (): string => text('items.armor.WarriorArmor.TXT_NOT_WARRIOR')
 
 /** The warrior's: a heroic leap that stuns everything round where he lands. */
 export class WarriorArmor extends ClassArmor {
@@ -63,7 +64,7 @@ export class WarriorArmor extends ClassArmor {
     if (hero.heroClass === 'WARRIOR') {
       return super.doEquip(hero)
     }
-    GLog.w(TXT_NOT_WARRIOR)
+    GLog.w(TXT_NOT_WARRIOR())
     return false
   }
 

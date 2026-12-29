@@ -31,19 +31,17 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_PREVENTING = "Strong magic aura of this place prevents you from using the lloyd's beacon!"
+const TXT_PREVENTING = (): string => text('items.LloydsBeacon.TXT_PREVENTING')
 
-const TXT_CREATURES =
-  "Psychic aura of neighbouring creatures doesn't allow you to use the lloyd's beacon at this moment."
+const TXT_CREATURES = (): string => text('items.LloydsBeacon.TXT_CREATURES')
 
-const TXT_RETURN =
-  "The lloyd's beacon is successfully set at your current location, now you can return here anytime."
+const TXT_RETURN = (): string => text('items.LloydsBeacon.TXT_RETURN')
 
-const TXT_INFO =
-  "Lloyd's beacon is an intricate magic device, that allows you to return to a place you have already been."
+const TXT_INFO = (): string => text('items.LloydsBeacon.TXT_INFO')
 
-const TXT_SET = '\n\nThis beacon was set somewhere on the level %d of Pixel Dungeon.'
+const TXT_SET = (): string => text('items.LloydsBeacon.TXT_SET')
 
 const DEPTH = 'depth'
 const POS = 'pos'
@@ -102,13 +100,13 @@ export class LloydsBeacon extends Item {
     if (action === LloydsBeacon.AC_SET || action === LloydsBeacon.AC_RETURN) {
       if (Dungeon.bossLevel()) {
         hero.spend(LloydsBeacon.TIME_TO_USE)
-        GLog.w(TXT_PREVENTING)
+        GLog.w(TXT_PREVENTING())
         return
       }
 
       for (const d of Level.NEIGHBOURS8) {
         if (Actor.findChar(hero.pos + d) !== null) {
-          GLog.w(TXT_CREATURES)
+          GLog.w(TXT_CREATURES())
           return
         }
       }
@@ -124,7 +122,7 @@ export class LloydsBeacon extends Item {
       hero.sprite?.operate(hero.pos)
       Sample.INSTANCE.play(Assets.SND_BEACON)
 
-      GLog.i(TXT_RETURN)
+      GLog.i(TXT_RETURN())
     } else if (action === LloydsBeacon.AC_RETURN) {
       if (this.returnDepth === Dungeon.depth) {
         this.reset()
@@ -161,7 +159,7 @@ export class LloydsBeacon extends Item {
   }
 
   public override info(): string {
-    return TXT_INFO + (this.returnDepth === -1 ? '' : Utils.format(TXT_SET, this.returnDepth))
+    return TXT_INFO() + (this.returnDepth === -1 ? '' : Utils.format(TXT_SET(), this.returnDepth))
   }
 }
 

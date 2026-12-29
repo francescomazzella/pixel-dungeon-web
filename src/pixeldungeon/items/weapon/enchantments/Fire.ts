@@ -27,8 +27,9 @@ import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_BLAZING = 'blazing %s'
+const TXT_BLAZING = (): string => text('items.weapon.enchantments.Fire.TXT_BLAZING')
 const ORANGE = new Glowing(0xff4400)
 
 /** Sets what it cuts alight. 33% at +0, rising with the weapon's level. */
@@ -54,7 +55,7 @@ export class Fire extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_BLAZING, weaponName)
+    return Utils.format(TXT_BLAZING(), weaponName)
   }
 }
 

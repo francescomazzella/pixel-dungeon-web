@@ -36,8 +36,9 @@ import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { DarkGold } from './DarkGold'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_NO_VEIN = 'There is no dark gold vein near you to mine'
+const TXT_NO_VEIN = (): string => text('items.quest.Pickaxe.TXT_NO_VEIN')
 
 const BLOODY = new Glowing(0x550000)
 
@@ -83,7 +84,7 @@ export class Pickaxe extends Weapon {
 
     // The veins are only in the caves.
     if (Dungeon.depth < 11 || Dungeon.depth > 15) {
-      GLog.w(TXT_NO_VEIN)
+      GLog.w(TXT_NO_VEIN())
       return
     }
 
@@ -125,7 +126,7 @@ export class Pickaxe extends Weapon {
       return
     }
 
-    GLog.w(TXT_NO_VEIN)
+    GLog.w(TXT_NO_VEIN())
   }
 
   public override isUpgradable(): boolean {

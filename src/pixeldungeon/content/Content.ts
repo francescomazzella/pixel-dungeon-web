@@ -21,6 +21,7 @@ import { ITEMS } from './items'
 import { LOOT } from './loot'
 import { MOBS } from './mobs'
 import { SPAWNS } from './spawns'
+import { Strings } from './Strings'
 import type { ItemDef, LootCategoryDef, MobDef, SpawnsDef } from './types'
 
 const PACKAGE = 'com.watabou.pixeldungeon.'
@@ -198,6 +199,7 @@ export class Content {
     Content.mobs = new Map(Object.entries(MOBS))
     Content.spawnTable = SPAWNS
     Content.items = new Map(Object.entries(ITEMS))
+    Strings.reset()
     Content.loot = new Map(Object.entries(LOOT))
     Content.version++
   }

@@ -34,11 +34,17 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { BArray } from '@/pixeldungeon/utils/BArray'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Potion } from './Potion'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Clears the gases round where it shatters, or grants the drinker immunity to them. */
 export class PotionOfPurity extends Potion {
-  private static readonly TXT_FRESHNESS = 'You feel uncommon freshness in the air.'
-  private static readonly TXT_NO_SMELL = "You've stopped sensing any smells!"
+  private static get TXT_FRESHNESS(): string {
+    return text('items.potions.PotionOfPurity.TXT_FRESHNESS')
+  }
+
+  private static get TXT_NO_SMELL(): string {
+    return text('items.potions.PotionOfPurity.TXT_NO_SMELL')
+  }
 
   private static readonly DISTANCE = 2
 

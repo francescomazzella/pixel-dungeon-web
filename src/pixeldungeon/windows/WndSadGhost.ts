@@ -24,9 +24,10 @@ import type { Item } from '@/pixeldungeon/items/Item'
 import { late } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { WndQuest } from './WndQuest'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_WEAPON = "Ghost's weapon"
-const TXT_ARMOR = "Ghost's armor"
+const TXT_WEAPON = (): string => text('windows.WndSadGhost.TXT_WEAPON')
+const TXT_ARMOR = (): string => text('windows.WndSadGhost.TXT_ARMOR')
 
 /** The ghost's thanks, and the choice of his weapon or his armour. */
 export class WndSadGhost extends WndQuest {
@@ -34,7 +35,7 @@ export class WndSadGhost extends WndQuest {
   private questItem: Item | null
 
   constructor(ghost: Ghost, item: Item | null, text: string) {
-    super(ghost, text, TXT_WEAPON, TXT_ARMOR)
+    super(ghost, text, TXT_WEAPON(), TXT_ARMOR())
 
     this.ghost = ghost
     this.questItem = item

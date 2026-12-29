@@ -24,8 +24,9 @@ import { ConfusionGas } from '@/pixeldungeon/actors/blobs/ConfusionGas'
 import { PotionOfInvisibility } from '@/pixeldungeon/items/potions/PotionOfInvisibility'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Plant, Seed as PlantSeed } from './Plant'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DESC = 'Upon touching a Dreamweed it secretes a glittering cloud of confusing gas.'
+const TXT_DESC = (): string => text('plants.Dreamweed.TXT_DESC')
 
 export class Dreamweed extends Plant {
   constructor() {
@@ -43,7 +44,7 @@ export class Dreamweed extends Plant {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -60,7 +61,7 @@ export class Seed extends PlantSeed {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 

@@ -28,11 +28,12 @@ import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import type { WndBagListener } from '@/pixeldungeon/windows/WndBag'
 import { Item } from '@/pixeldungeon/items/Item'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const AC_APPLY = 'APPLY'
 
-const TXT_SELECT_ARMOR = 'Select an armor to upgrade'
-const TXT_UPGRADED = 'you applied the armor kit to upgrade your %s'
+const TXT_SELECT_ARMOR = (): string => text('items.ArmorKit.TXT_SELECT_ARMOR')
+const TXT_UPGRADED = (): string => text('items.ArmorKit.TXT_UPGRADED')
 
 const TIME_TO_UPGRADE = 2
 
@@ -58,7 +59,7 @@ export class ArmorKit extends Item {
     if (action === AC_APPLY) {
       ArmorKit.curUser = hero
       // GameScene comes through `late`: it reaches the items.
-      late.GameScene.selectItem(this.itemSelector, 'ARMOR', TXT_SELECT_ARMOR)
+      late.GameScene.selectItem(this.itemSelector, 'ARMOR', TXT_SELECT_ARMOR())
     } else {
       super.execute(hero, action)
     }
@@ -77,7 +78,7 @@ export class ArmorKit extends Item {
     user.spend(TIME_TO_UPGRADE)
     user.busy()
 
-    GLog.w(TXT_UPGRADED, armor.getName())
+    GLog.w(TXT_UPGRADED(), armor.getName())
 
     // ClassArmor comes through `late`: armour reaches the items.
     const classArmor = late.ClassArmor.upgrade(user, armor)

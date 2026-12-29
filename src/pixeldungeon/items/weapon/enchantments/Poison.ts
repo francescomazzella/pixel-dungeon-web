@@ -25,8 +25,9 @@ import { Poison as PoisonBuff } from '@/pixeldungeon/actors/buffs/Poison'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_VENOMOUS = 'venomous %s'
+const TXT_VENOMOUS = (): string => text('items.weapon.enchantments.Poison.TXT_VENOMOUS')
 const PURPLE = new Glowing(0x4400aa)
 
 /** Poisons what it cuts. The buff shares this class's name upstream too. */
@@ -48,7 +49,7 @@ export class Poison extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_VENOMOUS, weaponName)
+    return Utils.format(TXT_VENOMOUS(), weaponName)
   }
 }
 

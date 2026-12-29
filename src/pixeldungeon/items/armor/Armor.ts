@@ -34,6 +34,7 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { registerType } from '@/java/registry'
 import type { ItemDef } from '@/pixeldungeon/content/types'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Worn armour: its damage reduction, its strength requirement, and the glyph on
@@ -41,13 +42,13 @@ import type { ItemDef } from '@/pixeldungeon/content/types'
  *
  */
 /*
- * `TXT_TO_STRING` and `TXT_BROKEN` are class constants upstream, but Item
+ * `TXT_TO_STRING()` and `TXT_BROKEN()` are class constants upstream, but Item
  * declares its own private statics of those names and TypeScript will not let a
  * subclass redeclare them. They live at module scope instead, which keeps
  * upstream's text and its visibility.
  */
-const TXT_TO_STRING = '%s :%d'
-const TXT_BROKEN = 'broken %s :%d'
+const TXT_TO_STRING = (): string => text('items.armor.Armor.TXT_TO_STRING')
+const TXT_BROKEN = (): string => text('items.armor.Armor.TXT_BROKEN')
 
 /**
  * Upstream `Armor.Glyph`, the base of the eleven glyphs.
@@ -97,8 +98,13 @@ export abstract class Glyph implements Bundlable {
 export class Armor extends EquipableItem {
   private static readonly HITS_TO_KNOW = 10
 
-  private static readonly TXT_EQUIP_CURSED = 'your %s constricts around you painfully'
-  private static readonly TXT_IDENTIFY = 'you are now familiar enough with your %s to identify it. It is %s.'
+  private static get TXT_EQUIP_CURSED(): string {
+    return text('items.armor.Armor.TXT_EQUIP_CURSED')
+  }
+
+  private static get TXT_IDENTIFY(): string {
+    return text('items.armor.Armor.TXT_IDENTIFY')
+  }
 
   public tier: number
   public STR: number
@@ -223,7 +229,7 @@ export class Armor extends EquipableItem {
 
   public override toString(): string {
     return this.levelKnown
-      ? Utils.format(this.isBroken() ? TXT_BROKEN : TXT_TO_STRING, super.toString(), this.STR)
+      ? Utils.format(this.isBroken() ? TXT_BROKEN() : TXT_TO_STRING(), super.toString(), this.STR)
       : super.toString()
   }
 

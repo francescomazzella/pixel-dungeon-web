@@ -27,6 +27,7 @@ import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { Icons } from '@/pixeldungeon/ui/Icons'
 import { ScrollPane } from '@/pixeldungeon/ui/ScrollPane'
 import { Window } from '@/pixeldungeon/ui/Window'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const WIDTH = 112
 const HEIGHT_P = 160
@@ -34,7 +35,7 @@ const HEIGHT_L = 144
 
 const ITEM_HEIGHT = 18
 
-const TXT_TITLE = 'Journal'
+const TXT_TITLE = (): string => text('windows.WndJournal.TXT_TITLE')
 
 /** The features the hero has found -- wells, the pot, the altar -- deepest first. */
 export class WndJournal extends Window {
@@ -45,7 +46,7 @@ export class WndJournal extends Window {
     super()
     this.resize(WIDTH, PixelDungeon.landscape() ? HEIGHT_L : HEIGHT_P)
 
-    this.txtTitle = PixelScene.createText(TXT_TITLE, 9)
+    this.txtTitle = PixelScene.createText(TXT_TITLE(), 9)
     this.txtTitle.hardlightColor(Window.TITLE_COLOR)
     this.txtTitle.measure()
     this.txtTitle.x = PixelScene.align(PixelScene.uiCamera, (WIDTH - this.txtTitle.getWidth()) / 2)

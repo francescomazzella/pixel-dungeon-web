@@ -38,14 +38,12 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DESC =
-  'Yog-Dzewa is an Old God, a powerful entity from the realms of chaos. A century ago, the ancient dwarves ' +
-  'barely won the war against its army of demons, but were unable to kill the god itself. Instead, they then ' +
-  'imprisoned it in the halls below their city, believing it to be too weak to rise ever again.'
+const TXT_DESC = (): string => text('actors.mobs.Yog.TXT_DESC')
 
 /** Upstream's `Char.TXT_KILL`, which is protected there. */
-const TXT_KILL = '%s killed you...'
+const TXT_KILL = (): string => text('actors.mobs.Yog.TXT_KILL')
 
 /**
  * The last boss. It never moves and never strikes: it sits passive while its
@@ -133,7 +131,7 @@ export class Yog extends Mob {
   }
 
   public override description(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -169,7 +167,7 @@ export class RottingFist extends Mob {
   }
 
   public override description(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -212,7 +210,7 @@ export class BurningFist extends Mob {
 
     if (!enemy.isAlive() && enemy === Dungeon.hero) {
       Dungeon.fail(Utils.format(ResultDescriptions.BOSS, this.name, Dungeon.depth))
-      GLog.n(TXT_KILL, this.name)
+      GLog.n(TXT_KILL(), this.name)
     }
 
     return true
@@ -227,7 +225,7 @@ export class BurningFist extends Mob {
   }
 
   public override description(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -240,7 +238,7 @@ export class Larva extends Mob {
   }
 
   public override description(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 

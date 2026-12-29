@@ -31,9 +31,10 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const TIME_TO_ZAP = 2
-const TXT_LIGHTNING_KILLED = "%s's lightning bolt killed you..."
+const TXT_LIGHTNING_KILLED = (): string => text('actors.mobs.Shaman.TXT_LIGHTNING_KILLED')
 
 /** Strikes from across the room with lightning, and hits harder in water. */
 export class Shaman extends Mob {
@@ -74,7 +75,7 @@ export class Shaman extends Mob {
         Camera.main?.shake(2, 0.3)
         if (!enemy.isAlive()) {
           Dungeon.fail(Utils.format(ResultDescriptions.MOB, Utils.indefinite(this.name), Dungeon.depth))
-          GLog.n(TXT_LIGHTNING_KILLED, this.name)
+          GLog.n(TXT_LIGHTNING_KILLED(), this.name)
         }
       }
     } else {

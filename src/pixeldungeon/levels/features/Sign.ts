@@ -25,8 +25,9 @@ import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
 import { late, optionalLate } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Terrain } from '../Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DEAD_END = 'What are you doing here?!'
+const TXT_DEAD_END = (): string => text('levels.features.Sign.TXT_DEAD_END')
 
 const TIPS = [
   "Don't overestimate your strength, use weapons and armor you can handle.",
@@ -63,7 +64,7 @@ const TIPS = [
   'Pixel-Mart. Special prices for demon hunters!',
 ]
 
-const TXT_BURN = 'As you try to read the sign it bursts into greenish flames.'
+const TXT_BURN = (): string => text('levels.features.Sign.TXT_BURN')
 
 /**
  * A signpost: a tip for this depth, or, past the last tip, a sign that burns.
@@ -77,7 +78,7 @@ export class Sign {
   public static read(pos: number): void {
     const deadEnd = optionalLate('DeadEndLevel')
     if (deadEnd !== null && Dungeon.level instanceof deadEnd) {
-      late.GameScene.show(new late.WndMessage(TXT_DEAD_END))
+      late.GameScene.show(new late.WndMessage(TXT_DEAD_END()))
     } else {
       const index = Dungeon.depth - 1
 
@@ -91,7 +92,7 @@ export class Sign {
         CellEmitter.get(pos)?.burst(ElmoParticle.FACTORY, 6)
         Sample.INSTANCE.play(Assets.SND_BURNING)
 
-        GLog.w(TXT_BURN)
+        GLog.w(TXT_BURN())
       }
     }
   }

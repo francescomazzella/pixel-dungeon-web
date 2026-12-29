@@ -28,9 +28,12 @@ import type { Item } from '@/pixeldungeon/items/Item'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { InventoryScroll } from './InventoryScroll'
 import { ScrollOfRemoveCurse } from './ScrollOfRemoveCurse'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class ScrollOfUpgrade extends InventoryScroll {
-  private static readonly TXT_LOOKS_BETTER = 'your %s certainly looks better now'
+  private static get TXT_LOOKS_BETTER(): string {
+    return text('items.scrolls.ScrollOfUpgrade.TXT_LOOKS_BETTER')
+  }
 
   constructor() {
     super()

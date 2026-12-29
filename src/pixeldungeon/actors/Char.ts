@@ -55,20 +55,36 @@ import { Roots } from './buffs/Roots'
 import { Sleep } from './buffs/Sleep'
 import { Terror } from './buffs/Terror'
 import { Vertigo } from './buffs/Vertigo'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Anything that lives on the map: position and movement, attacking and being
  * hit, buffs and the sprite reactions they bring, damage and death.
  */
 export abstract class Char extends Actor {
-  protected static readonly TXT_HIT = '%s hit %s'
-  protected static readonly TXT_KILL = '%s killed you...'
-  protected static readonly TXT_DEFEAT = '%s defeated %s'
+  protected static get TXT_HIT(): string {
+    return text('actors.Char.TXT_HIT')
+  }
 
-  private static readonly TXT_YOU_MISSED = '%s %s your attack'
-  private static readonly TXT_SMB_MISSED = "%s %s %s's attack"
+  protected static get TXT_KILL(): string {
+    return text('actors.Char.TXT_KILL')
+  }
 
-  private static readonly TXT_OUT_OF_PARALYSIS = 'The pain snapped %s out of paralysis'
+  protected static get TXT_DEFEAT(): string {
+    return text('actors.Char.TXT_DEFEAT')
+  }
+
+  private static get TXT_YOU_MISSED(): string {
+    return text('actors.Char.TXT_YOU_MISSED')
+  }
+
+  private static get TXT_SMB_MISSED(): string {
+    return text('actors.Char.TXT_SMB_MISSED')
+  }
+
+  private static get TXT_OUT_OF_PARALYSIS(): string {
+    return text('actors.Char.TXT_OUT_OF_PARALYSIS')
+  }
 
   public pos = 0
 

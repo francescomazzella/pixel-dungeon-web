@@ -39,27 +39,14 @@ import { Golem } from '../Golem'
 import type { Mob } from '../Mob'
 import { Monk } from '../Monk'
 import { NPC } from './NPC'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_GOLEMS1 =
-  'Are you an adventurer? I love adventurers! You can always rely on them ' +
-  'if something needs to be killed. Am I right? For a bounty, of course ;)\n' +
-  "In my case this is _golems_ who need to be killed. You see, I'm going to start a " +
-  'little business here, but these stupid golems are bad for business! ' +
-  "It's very hard to negotiate with wandering lumps of granite, damn them! " +
-  "So please, kill... let's say _6 of them_ and a reward is yours."
-const TXT_MONKS1 =
-  'Are you an adventurer? I love adventurers! You can always rely on them ' +
-  'if something needs to be killed. Am I right? For a bounty, of course ;)\n' +
-  "In my case this is _monks_ who need to be killed. You see, I'm going to start a " +
-  "little business here, but these lunatics don't buy anything themselves and " +
-  'will scare away other customers. ' +
-  "So please, kill... let's say _8 of them_ and a reward is yours."
-const TXT_GOLEMS2 = 'How is your golem safari going?'
-const TXT_MONKS2 =
-  'Oh, you are still alive! I knew that your kung-fu is stronger ;) ' +
-  "Just don't forget to grab these monks' tokens."
-const TXT_CYA = 'See you, %s!'
-const TXT_HEY = 'Psst, %s!'
+const TXT_GOLEMS1 = (): string => text('actors.mobs.npcs.Imp.TXT_GOLEMS1')
+const TXT_MONKS1 = (): string => text('actors.mobs.npcs.Imp.TXT_MONKS1')
+const TXT_GOLEMS2 = (): string => text('actors.mobs.npcs.Imp.TXT_GOLEMS2')
+const TXT_MONKS2 = (): string => text('actors.mobs.npcs.Imp.TXT_MONKS2')
+const TXT_CYA = (): string => text('actors.mobs.npcs.Imp.TXT_CYA')
+const TXT_HEY = (): string => text('actors.mobs.npcs.Imp.TXT_HEY')
 
 /**
  * The ambitious imp of the city, who wants either golems or monks cleared out
@@ -77,7 +64,7 @@ export class Imp extends NPC {
   public override act(): boolean {
     if (!Quest.given && Dungeon.visible[this.pos]) {
       if (!this.seenBefore) {
-        this.yell(Utils.format(TXT_HEY, Dungeon.hero?.className() ?? ''))
+        this.yell(Utils.format(TXT_HEY(), Dungeon.hero?.className() ?? ''))
       }
       this.seenBefore = true
     } else {
@@ -114,7 +101,7 @@ export class Imp extends NPC {
     this.sprite?.turnTo(this.pos, hero.pos)
 
     if (!Quest.given) {
-      this.tell(Quest.alternative ? TXT_MONKS1 : TXT_GOLEMS1)
+      this.tell(Quest.alternative ? TXT_MONKS1() : TXT_GOLEMS1())
       Quest.given = true
       Quest.completed = false
       Journal.add('IMP')
@@ -126,7 +113,7 @@ export class Imp extends NPC {
     if (tokens !== null && (tokens.getQuantity() >= 8 || (!Quest.alternative && tokens.getQuantity() >= 6))) {
       GameScene.show(new WndImp(this, tokens))
     } else {
-      this.tell(Quest.alternative ? TXT_MONKS2 : TXT_GOLEMS2, hero.className())
+      this.tell(Quest.alternative ? TXT_MONKS2() : TXT_GOLEMS2(), hero.className())
     }
   }
 
@@ -136,7 +123,7 @@ export class Imp extends NPC {
 
   /** Paid, he leaves -- to open his shop on the floor below. */
   public flee(): void {
-    this.yell(Utils.format(TXT_CYA, Dungeon.hero?.className() ?? ''))
+    this.yell(Utils.format(TXT_CYA(), Dungeon.hero?.className() ?? ''))
 
     this.destroy()
     this.sprite?.die()

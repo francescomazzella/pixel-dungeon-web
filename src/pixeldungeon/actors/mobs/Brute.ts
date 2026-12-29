@@ -25,8 +25,9 @@ import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Actor } from '../Actor'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_ENRAGED = '%s becomes enraged!'
+const TXT_ENRAGED = (): string => text('actors.mobs.Brute.TXT_ENRAGED')
 
 /** Hits harder once it is nearly dead, and the state survives a save. */
 export class Brute extends Mob {
@@ -54,7 +55,7 @@ export class Brute extends Mob {
       this.enraged = true
       this.spend(Actor.TICK)
       if (Dungeon.visible[this.pos]) {
-        GLog.w(TXT_ENRAGED, this.name)
+        GLog.w(TXT_ENRAGED(), this.name)
         this.sprite?.showStatus(CharSprite.NEGATIVE, 'enraged')
       }
     }

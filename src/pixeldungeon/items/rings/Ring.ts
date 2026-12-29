@@ -36,6 +36,7 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
 import { registerType } from '@/java/registry'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * A ring, known by its gem until it has been worn long enough.
@@ -56,11 +57,17 @@ export class Ring extends EquipableItem {
 
   private static readonly TIME_TO_EQUIP = 1
 
-  private static readonly TXT_IDENTIFY = 'you are now familiar enough with your %s to identify it. It is %s.'
+  private static get TXT_IDENTIFY(): string {
+    return text('items.rings.Ring.TXT_IDENTIFY')
+  }
 
-  private static readonly TXT_UNEQUIP_TITLE = 'Unequip one ring'
-  private static readonly TXT_UNEQUIP_MESSAGE =
-    'You can only wear two rings at a time. Unequip one of your equipped rings.'
+  private static get TXT_UNEQUIP_TITLE(): string {
+    return text('items.rings.Ring.TXT_UNEQUIP_TITLE')
+  }
+
+  private static get TXT_UNEQUIP_MESSAGE(): string {
+    return text('items.rings.Ring.TXT_UNEQUIP_MESSAGE')
+  }
 
   protected buffInstance: RingBuff | null = null
 

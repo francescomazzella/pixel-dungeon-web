@@ -43,12 +43,13 @@ import { WndChallenges } from './WndChallenges'
 import { WndError } from './WndError'
 import { WndItem } from './WndItem'
 import { LabeledTab, WndTabbed, type Tab } from './WndTabbed'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_ERROR = 'Unable to load additional information'
+const TXT_ERROR = (): string => text('windows.WndRanking.TXT_ERROR')
 
-const TXT_STATS = 'Stats'
-const TXT_ITEMS = 'Items'
-const TXT_BADGES = 'Badges'
+const TXT_STATS = (): string => text('windows.WndRanking.TXT_STATS')
+const TXT_ITEMS = (): string => text('windows.WndRanking.TXT_ITEMS')
+const TXT_BADGES = (): string => text('windows.WndRanking.TXT_BADGES')
 
 const WIDTH = 112
 const HEIGHT = 134
@@ -79,7 +80,7 @@ export class WndRanking extends WndTabbed {
 
     if (failed) {
       this.hide()
-      Game.getScene()?.add(new WndError(TXT_ERROR))
+      Game.getScene()?.add(new WndError(TXT_ERROR()))
       return
     }
 
@@ -87,7 +88,7 @@ export class WndRanking extends WndTabbed {
   }
 
   private createControls(): void {
-    const labels = [TXT_STATS, TXT_ITEMS, TXT_BADGES]
+    const labels = [TXT_STATS(), TXT_ITEMS(), TXT_BADGES()]
     const pages: Group[] = [new StatsTab(), new ItemsTab(), new BadgesTab(this)]
 
     for (let i = 0; i < pages.length; i++) {
@@ -126,17 +127,17 @@ class RankingTab extends LabeledTab {
 
 const GAP = 4
 
-const TXT_TITLE = 'Level %d %s'
-const TXT_CHALLENGES = 'Challenges'
-const TXT_HEALTH = 'Health'
-const TXT_STR = 'Strength'
-const TXT_DURATION = 'Game Duration'
-const TXT_DEPTH = 'Maximum Depth'
-const TXT_ENEMIES = 'Mobs Killed'
-const TXT_GOLD = 'Gold Collected'
-const TXT_FOOD = 'Food Eaten'
-const TXT_ALCHEMY = 'Potions Cooked'
-const TXT_ANKHS = 'Ankhs Used'
+const TXT_TITLE = (): string => text('windows.WndRanking.TXT_TITLE')
+const TXT_CHALLENGES = (): string => text('windows.WndRanking.TXT_CHALLENGES')
+const TXT_HEALTH = (): string => text('windows.WndRanking.TXT_HEALTH')
+const TXT_STR = (): string => text('windows.WndRanking.TXT_STR')
+const TXT_DURATION = (): string => text('windows.WndRanking.TXT_DURATION')
+const TXT_DEPTH = (): string => text('windows.WndRanking.TXT_DEPTH')
+const TXT_ENEMIES = (): string => text('windows.WndRanking.TXT_ENEMIES')
+const TXT_GOLD = (): string => text('windows.WndRanking.TXT_GOLD')
+const TXT_FOOD = (): string => text('windows.WndRanking.TXT_FOOD')
+const TXT_ALCHEMY = (): string => text('windows.WndRanking.TXT_ALCHEMY')
+const TXT_ANKHS = (): string => text('windows.WndRanking.TXT_ANKHS')
 
 class StatsTab extends Group {
   constructor() {
@@ -151,7 +152,7 @@ class StatsTab extends Group {
 
     const title = new IconTitle()
     title.icon(HeroSprite.avatar(hero.heroClass, hero.tier()))
-    title.label(Utils.format(TXT_TITLE, hero.lvl, heroClass).toUpperCase())
+    title.label(Utils.format(TXT_TITLE(), hero.lvl, heroClass).toUpperCase())
     title.setRect(0, 0, WIDTH, 0)
     this.add(title)
 
@@ -162,7 +163,7 @@ class StatsTab extends Group {
         protected override onClick(): void {
           Game.getScene()?.add(new WndChallenges(Dungeon.challenges, false))
         }
-      })(TXT_CHALLENGES)
+      })(TXT_CHALLENGES())
       btnCatalogus.setRect(0, pos + GAP, btnCatalogus.reqWidth() + 2, btnCatalogus.reqHeight() + 2)
       this.add(btnCatalogus)
 
@@ -171,24 +172,24 @@ class StatsTab extends Group {
 
     pos += GAP + GAP
 
-    pos = StatsTab.statSlot(this, TXT_STR, hero.STR.toString(), pos)
-    pos = StatsTab.statSlot(this, TXT_HEALTH, hero.HT.toString(), pos)
+    pos = StatsTab.statSlot(this, TXT_STR(), hero.STR.toString(), pos)
+    pos = StatsTab.statSlot(this, TXT_HEALTH(), hero.HT.toString(), pos)
 
     pos += GAP
 
-    pos = StatsTab.statSlot(this, TXT_DURATION, toInt(Statistics.duration).toString(), pos)
+    pos = StatsTab.statSlot(this, TXT_DURATION(), toInt(Statistics.duration).toString(), pos)
 
     pos += GAP
 
-    pos = StatsTab.statSlot(this, TXT_DEPTH, Statistics.deepestFloor.toString(), pos)
-    pos = StatsTab.statSlot(this, TXT_ENEMIES, Statistics.enemiesSlain.toString(), pos)
-    pos = StatsTab.statSlot(this, TXT_GOLD, Statistics.goldCollected.toString(), pos)
+    pos = StatsTab.statSlot(this, TXT_DEPTH(), Statistics.deepestFloor.toString(), pos)
+    pos = StatsTab.statSlot(this, TXT_ENEMIES(), Statistics.enemiesSlain.toString(), pos)
+    pos = StatsTab.statSlot(this, TXT_GOLD(), Statistics.goldCollected.toString(), pos)
 
     pos += GAP
 
-    pos = StatsTab.statSlot(this, TXT_FOOD, Statistics.foodEaten.toString(), pos)
-    pos = StatsTab.statSlot(this, TXT_ALCHEMY, Statistics.potionsCooked.toString(), pos)
-    pos = StatsTab.statSlot(this, TXT_ANKHS, Statistics.ankhsUsed.toString(), pos)
+    pos = StatsTab.statSlot(this, TXT_FOOD(), Statistics.foodEaten.toString(), pos)
+    pos = StatsTab.statSlot(this, TXT_ALCHEMY(), Statistics.potionsCooked.toString(), pos)
+    pos = StatsTab.statSlot(this, TXT_ANKHS(), Statistics.ankhsUsed.toString(), pos)
   }
 
   private static statSlot(parent: Group, label: string, value: string, pos: number): number {

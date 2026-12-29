@@ -31,11 +31,16 @@ import { ShadowParticle } from '@/pixeldungeon/effects/particles/ShadowParticle'
 import { Item } from '@/pixeldungeon/items/Item'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Scroll } from './Scroll'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class ScrollOfRemoveCurse extends Scroll {
-  private static readonly TXT_PROCCED =
-    'Your pack glows with a cleansing light, and a malevolent energy disperses.'
-  private static readonly TXT_NOT_PROCCED = 'Your pack glows with a cleansing light, but nothing happens.'
+  private static get TXT_PROCCED(): string {
+    return text('items.scrolls.ScrollOfRemoveCurse.TXT_PROCCED')
+  }
+
+  private static get TXT_NOT_PROCCED(): string {
+    return text('items.scrolls.ScrollOfRemoveCurse.TXT_NOT_PROCCED')
+  }
 
   constructor() {
     super()

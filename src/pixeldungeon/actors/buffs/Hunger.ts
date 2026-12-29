@@ -29,6 +29,7 @@ import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Buff } from './Buff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** The hero's stomach: fills a step every ten turns, and hurts once it is full. */
 export class Hunger extends Buff implements Doom {
@@ -37,9 +38,17 @@ export class Hunger extends Buff implements Doom {
   public static readonly HUNGRY = 260
   public static readonly STARVING = 360
 
-  private static readonly TXT_HUNGRY = 'You are hungry.'
-  private static readonly TXT_STARVING = 'You are starving!'
-  private static readonly TXT_DEATH = 'You starved to death...'
+  private static get TXT_HUNGRY(): string {
+    return text('actors.buffs.Hunger.TXT_HUNGRY')
+  }
+
+  private static get TXT_STARVING(): string {
+    return text('actors.buffs.Hunger.TXT_STARVING')
+  }
+
+  private static get TXT_DEATH(): string {
+    return text('actors.buffs.Hunger.TXT_DEATH')
+  }
 
   private level = 0
 

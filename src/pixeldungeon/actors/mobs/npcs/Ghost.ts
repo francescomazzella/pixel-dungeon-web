@@ -44,6 +44,7 @@ import { WndSadGhost } from '@/pixeldungeon/windows/WndSadGhost'
 import type { Char } from '../../Char'
 import type { Mob } from '../Mob'
 import { NPC } from './NPC'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The sad ghost of the sewers: a dead adventurer who cannot rest until one of
@@ -370,19 +371,14 @@ abstract class QuestHandler {
   }
 }
 
-const TXT_ROSE1 =
-  "Hello adventurer... Once I was like you - strong and confident... And now I'm dead... " +
-  "But I can't leave this place... Not until I have my _dried rose_... It's very important " +
-  'to me... Some monster stole it from my body...'
-const TXT_ROSE2 = 'Please... Help me... _Find the rose_...'
-const TXT_ROSE3 =
-  'Yes! Yes!!! This is it! Please give it to me! And you can take one of these items, ' +
-  'maybe they will be useful to you in your journey...'
+const TXT_ROSE1 = (): string => text('actors.mobs.npcs.Ghost.TXT_ROSE1')
+const TXT_ROSE2 = (): string => text('actors.mobs.npcs.Ghost.TXT_ROSE2')
+const TXT_ROSE3 = (): string => text('actors.mobs.npcs.Ghost.TXT_ROSE3')
 
 const roseQuest = new (class extends QuestHandler {
   public interact(ghost: Ghost): void {
     if (!Quest.isGiven()) {
-      GameScene.show(new WndQuest(ghost, TXT_ROSE1))
+      GameScene.show(new WndQuest(ghost, TXT_ROSE1()))
       Quest.setGiven()
       Journal.add('GHOST')
       return
@@ -390,27 +386,22 @@ const roseQuest = new (class extends QuestHandler {
 
     const item = Dungeon.hero?.belongings.getItem(late.DriedRose) ?? null
     if (item !== null) {
-      GameScene.show(new WndSadGhost(ghost, item, TXT_ROSE3))
+      GameScene.show(new WndSadGhost(ghost, item, TXT_ROSE3()))
     } else {
-      GameScene.show(new WndQuest(ghost, TXT_ROSE2))
+      GameScene.show(new WndQuest(ghost, TXT_ROSE2()))
       this.relocate(ghost)
     }
   }
 })()
 
-const TXT_RAT1 =
-  "Hello adventurer... Once I was like you - strong and confident... And now I'm dead... " +
-  "But I can't leave this place... Not until I have my revenge... Slay the _fetid rat_, " +
-  'that has taken my life...'
-const TXT_RAT2 = 'Please... Help me... _Slay the abomination_...'
-const TXT_RAT3 =
-  'Yes! The ugly creature is slain and I can finally rest... Please take one of these items, ' +
-  'maybe they will be useful to you in your journey...'
+const TXT_RAT1 = (): string => text('actors.mobs.npcs.Ghost.TXT_RAT1')
+const TXT_RAT2 = (): string => text('actors.mobs.npcs.Ghost.TXT_RAT2')
+const TXT_RAT3 = (): string => text('actors.mobs.npcs.Ghost.TXT_RAT3')
 
 const ratQuest = new (class extends QuestHandler {
   public interact(ghost: Ghost): void {
     if (!Quest.isGiven()) {
-      GameScene.show(new WndQuest(ghost, TXT_RAT1))
+      GameScene.show(new WndQuest(ghost, TXT_RAT1()))
       Quest.setGiven()
       Journal.add('GHOST')
       return
@@ -418,23 +409,18 @@ const ratQuest = new (class extends QuestHandler {
 
     const item = Dungeon.hero?.belongings.getItem(late.RatSkull) ?? null
     if (item !== null) {
-      GameScene.show(new WndSadGhost(ghost, item, TXT_RAT3))
+      GameScene.show(new WndSadGhost(ghost, item, TXT_RAT3()))
     } else {
-      GameScene.show(new WndQuest(ghost, TXT_RAT2))
+      GameScene.show(new WndQuest(ghost, TXT_RAT2()))
       this.relocate(ghost)
     }
   }
 })()
 
-const TXT_CURSE1 =
-  "Hello adventurer... Once I was like you - strong and confident... And now I'm dead... " +
-  "But I can't leave this place, as I am bound by a horrid curse... Please... Help me... " +
-  '_Destroy the curse_...'
-const TXT_CURSE2 =
-  'Thank you, %s! The curse is broken and I can finally rest... Please take one of these items, ' +
-  'maybe they will be useful to you in your journey...'
-const TXT_YES = 'Yes, I will do it for you'
-const TXT_NO = "No, I can't help you"
+const TXT_CURSE1 = (): string => text('actors.mobs.npcs.Ghost.TXT_CURSE1')
+const TXT_CURSE2 = (): string => text('actors.mobs.npcs.Ghost.TXT_CURSE2')
+const TXT_YES = (): string => text('actors.mobs.npcs.Ghost.TXT_YES')
+const TXT_NO = (): string => text('actors.mobs.npcs.Ghost.TXT_NO')
 
 const curseQuest = new (class extends QuestHandler {
   public interact(ghost: Ghost): void {
@@ -444,7 +430,7 @@ const curseQuest = new (class extends QuestHandler {
     }
 
     if (Quest.isGiven()) {
-      GameScene.show(new WndSadGhost(ghost, null, Utils.format(TXT_CURSE2, hero.className())))
+      GameScene.show(new WndSadGhost(ghost, null, Utils.format(TXT_CURSE2(), hero.className())))
       return
     }
 
@@ -467,7 +453,7 @@ const curseQuest = new (class extends QuestHandler {
 
           hero.next()
         }
-      })(ghost, TXT_CURSE1, TXT_YES, TXT_NO),
+      })(ghost, TXT_CURSE1(), TXT_YES(), TXT_NO()),
     )
 
     Journal.add('GHOST')

@@ -31,12 +31,10 @@ import { Window } from '@/pixeldungeon/ui/Window'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { IconTitle } from './IconTitle'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_MESSAGE =
-  'Oh yes! You are my hero!\n' +
-  "Regarding your reward, I don't have cash with me right now, but I have something better for you. " +
-  "This is my family heirloom ring: my granddad took it off a dead paladin's finger."
-const TXT_REWARD = 'Take the ring'
+const TXT_MESSAGE = (): string => text('windows.WndImp.TXT_MESSAGE')
+const TXT_REWARD = (): string => text('windows.WndImp.TXT_REWARD')
 
 const WIDTH = 120
 const BTN_HEIGHT = 20
@@ -53,7 +51,7 @@ export class WndImp extends Window {
     titlebar.setRect(0, 0, WIDTH, 0)
     this.add(titlebar)
 
-    const message = PixelScene.createMultiline(TXT_MESSAGE, 6)
+    const message = PixelScene.createMultiline(TXT_MESSAGE(), 6)
     message.maxWidth = WIDTH
     message.measure()
     message.y = titlebar.bottom() + GAP
@@ -68,7 +66,7 @@ export class WndImp extends Window {
           wnd.takeReward(imp, tokens, reward)
         }
       }
-    })(TXT_REWARD)
+    })(TXT_REWARD())
     btnReward.setRect(0, message.y + message.getHeight() + GAP, WIDTH, BTN_HEIGHT)
     this.add(btnReward)
 

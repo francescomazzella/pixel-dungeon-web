@@ -27,8 +27,9 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import { PotionOfMindVision } from '@/pixeldungeon/items/potions/PotionOfMindVision'
 import { ScrollOfTeleportation } from '@/pixeldungeon/items/scrolls/ScrollOfTeleportation'
 import { Plant, Seed as PlantSeed } from './Plant'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DESC = 'Touching a Fadeleaf will teleport any creature to a random place on the current level.'
+const TXT_DESC = (): string => text('plants.Fadeleaf.TXT_DESC')
 
 export class Fadeleaf extends Plant {
   constructor() {
@@ -68,7 +69,7 @@ export class Fadeleaf extends Plant {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -85,7 +86,7 @@ export class Seed extends PlantSeed {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 

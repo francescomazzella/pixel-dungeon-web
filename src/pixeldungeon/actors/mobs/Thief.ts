@@ -30,11 +30,17 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import type { Char } from '../Char'
 import { Fleeing, Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Grabs something from the hero's pack and runs, dropping gold as it is hit. */
 export class Thief extends Mob {
-  protected static readonly TXT_STOLE = '%s stole %s from you!'
-  protected static readonly TXT_CARRIES = '\n\n%s is carrying a _%s_. Stolen obviously.'
+  protected static get TXT_STOLE(): string {
+    return text('actors.mobs.Thief.TXT_STOLE')
+  }
+
+  protected static get TXT_CARRIES(): string {
+    return text('actors.mobs.Thief.TXT_CARRIES')
+  }
 
   public item: Item | null = null
 

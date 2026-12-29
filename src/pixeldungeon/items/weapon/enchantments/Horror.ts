@@ -27,8 +27,9 @@ import { Vertigo } from '@/pixeldungeon/actors/buffs/Vertigo'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_ELDRITCH = 'eldritch %s'
+const TXT_ELDRITCH = (): string => text('items.weapon.enchantments.Horror.TXT_ELDRITCH')
 const GREY = new Glowing(0x222222)
 
 /**
@@ -60,7 +61,7 @@ export class Horror extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_ELDRITCH, weaponName)
+    return Utils.format(TXT_ELDRITCH(), weaponName)
   }
 }
 

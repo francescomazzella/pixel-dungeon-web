@@ -31,9 +31,10 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const TIME_TO_ZAP = 1
-const TXT_SHADOWBOLT_KILLED = "%s's shadow bolt killed you..."
+const TXT_SHADOWBOLT_KILLED = (): string => text('actors.mobs.Warlock.TXT_SHADOWBOLT_KILLED')
 
 /**
  * Throws a shadow bolt from across the room, and weakens the hero as often as
@@ -83,7 +84,7 @@ export class Warlock extends Mob {
 
       if (!enemy.isAlive() && enemy === Dungeon.hero) {
         Dungeon.fail(Utils.format(ResultDescriptions.MOB, Utils.indefinite(this.name), Dungeon.depth))
-        GLog.n(TXT_SHADOWBOLT_KILLED, this.name)
+        GLog.n(TXT_SHADOWBOLT_KILLED(), this.name)
       }
     } else {
       enemy.sprite?.showStatus(CharSprite.NEUTRAL, enemy.defenseVerb())

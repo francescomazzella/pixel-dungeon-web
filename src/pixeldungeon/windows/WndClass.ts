@@ -26,8 +26,9 @@ import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { HighlightedText } from '@/pixeldungeon/ui/HighlightedText'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { LabeledTab, WndTabbed } from './WndTabbed'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_MASTERY = 'Mastery'
+const TXT_MASTERY = (): string => text('windows.WndClass.TXT_MASTERY')
 
 const WIDTH = 110
 
@@ -55,7 +56,7 @@ export class WndClass extends WndTabbed {
       this.tabMastery = new MasteryTab(cl)
       this.add(this.tabMastery)
 
-      tab = new RankingTab(this, TXT_MASTERY, this.tabMastery)
+      tab = new RankingTab(this, TXT_MASTERY(), this.tabMastery)
       tab.setSize(TAB_WIDTH, this.tabHeight())
       this.addTab(tab)
 

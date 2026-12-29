@@ -39,22 +39,45 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { LabeledTab, WndTabbed } from './WndTabbed'
 import { WndCatalogus } from './WndCatalogus'
 import { WndJournal } from './WndJournal'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The hero's stats and active buffs, in two tabs. Opened from the avatar, or by
  * examining the hero's own cell.
  */
 export class WndHero extends WndTabbed {
-  private static readonly TXT_STATS = 'Stats'
-  private static readonly TXT_BUFFS = 'Buffs'
+  private static get TXT_STATS(): string {
+    return text('windows.WndHero.TXT_STATS')
+  }
 
-  public static readonly TXT_EXP = 'Experience'
-  public static readonly TXT_STR = 'Strength'
-  public static readonly TXT_HEALTH = 'Health'
-  public static readonly TXT_GOLD = 'Gold Collected'
-  public static readonly TXT_DEPTH = 'Maximum Depth'
+  private static get TXT_BUFFS(): string {
+    return text('windows.WndHero.TXT_BUFFS')
+  }
+
+  public static get TXT_EXP(): string {
+    return text('windows.WndHero.TXT_EXP')
+  }
+
+  public static get TXT_STR(): string {
+    return text('windows.WndHero.TXT_STR')
+  }
+
+  public static get TXT_HEALTH(): string {
+    return text('windows.WndHero.TXT_HEALTH')
+  }
+
+  public static get TXT_GOLD(): string {
+    return text('windows.WndHero.TXT_GOLD')
+  }
+
+  public static get TXT_DEPTH(): string {
+    return text('windows.WndHero.TXT_DEPTH')
+  }
+
   /** Web addition (PORTING.md, "Divergences"): the run's seed. */
-  public static readonly TXT_SEED = 'Seed'
+  public static get TXT_SEED(): string {
+    return text('windows.WndHero.TXT_SEED')
+  }
 
   public static readonly WIDTH = 100
   private static readonly TAB_WIDTH = 40
@@ -105,9 +128,17 @@ export class WndHero extends WndTabbed {
 }
 
 class StatsTab extends Group {
-  private static readonly TXT_TITLE = 'Level %d %s'
-  private static readonly TXT_CATALOGUS = 'Catalogus'
-  private static readonly TXT_JOURNAL = 'Journal'
+  private static get TXT_TITLE(): string {
+    return text('windows.WndHero.StatsTab.TXT_TITLE')
+  }
+
+  private static get TXT_CATALOGUS(): string {
+    return text('windows.WndHero.StatsTab.TXT_CATALOGUS')
+  }
+
+  private static get TXT_JOURNAL(): string {
+    return text('windows.WndHero.StatsTab.TXT_JOURNAL')
+  }
 
   private static readonly GAP = 5
 

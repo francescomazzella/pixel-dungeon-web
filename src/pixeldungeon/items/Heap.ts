@@ -38,6 +38,7 @@ import type { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import type { Item } from './Item'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Upstream `Heap.Type`. */
 export type HeapType =
@@ -50,7 +51,9 @@ export type HeapType =
  * (meat, potions), and transmutes in the alchemy pot.
  */
 export class Heap implements Bundlable {
-  private static readonly TXT_MIMIC = 'This is a mimic!'
+  private static get TXT_MIMIC(): string {
+    return text('items.Heap.TXT_MIMIC')
+  }
 
   private static readonly FADE_TIME = 0.6
 

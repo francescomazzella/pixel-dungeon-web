@@ -35,9 +35,10 @@ import type { CellSelectorListener } from '@/pixeldungeon/scenes/CellSelector'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { ClassArmor } from './ClassArmor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_FOV = 'You can only jump to an empty location in your field of view'
-const TXT_NOT_ROGUE = 'Only rogues can use this armor!'
+const TXT_FOV = (): string => text('items.armor.RogueArmor.TXT_FOV')
+const TXT_NOT_ROGUE = (): string => text('items.armor.RogueArmor.TXT_NOT_ROGUE')
 
 const AC_SPECIAL = 'SMOKE BOMB'
 
@@ -60,7 +61,7 @@ export class RogueArmor extends ClassArmor {
     if (hero.heroClass === 'ROGUE') {
       return super.doEquip(hero)
     }
-    GLog.w(TXT_NOT_ROGUE)
+    GLog.w(TXT_NOT_ROGUE())
     return false
   }
 
@@ -81,7 +82,7 @@ const teleporter: CellSelectorListener = {
       !(Level.passable[target] || Level.avoid[target]) ||
       Actor.findChar(target) !== null
     ) {
-      GLog.w(TXT_FOV)
+      GLog.w(TXT_FOV())
       return
     }
 

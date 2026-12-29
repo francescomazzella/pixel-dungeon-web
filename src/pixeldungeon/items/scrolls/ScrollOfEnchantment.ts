@@ -30,10 +30,13 @@ import type { Item } from '@/pixeldungeon/items/Item'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { InventoryScroll } from './InventoryScroll'
 import { ScrollOfRemoveCurse } from './ScrollOfRemoveCurse'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Enchants a weapon or inscribes an armour, uncursing and repairing it. */
 export class ScrollOfEnchantment extends InventoryScroll {
-  private static readonly TXT_GLOWS = 'your %s glows in the dark'
+  private static get TXT_GLOWS(): string {
+    return text('items.scrolls.ScrollOfEnchantment.TXT_GLOWS')
+  }
 
   constructor() {
     super()

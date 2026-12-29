@@ -35,19 +35,20 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { IconTitle } from './IconTitle'
 import type { WndBag } from './WndBag'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const GAP = 2
 const WIDTH = 120
 const BTN_HEIGHT = 16
 
-const TXT_SALE = 'FOR SALE: %s - %dg'
-const TXT_BUY = 'Buy for %dg'
-const TXT_SELL = 'Sell for %dg'
-const TXT_SELL_1 = 'Sell 1 for %dg'
-const TXT_SELL_ALL = 'Sell all for %dg'
-const TXT_CANCEL = 'Never mind'
-const TXT_SOLD = "You've sold your %s for %dg"
-const TXT_BOUGHT = "You've bought %s for %dg"
+const TXT_SALE = (): string => text('windows.WndTradeItem.TXT_SALE')
+const TXT_BUY = (): string => text('windows.WndTradeItem.TXT_BUY')
+const TXT_SELL = (): string => text('windows.WndTradeItem.TXT_SELL')
+const TXT_SELL_1 = (): string => text('windows.WndTradeItem.TXT_SELL_1')
+const TXT_SELL_ALL = (): string => text('windows.WndTradeItem.TXT_SELL_ALL')
+const TXT_CANCEL = (): string => text('windows.WndTradeItem.TXT_CANCEL')
+const TXT_SOLD = (): string => text('windows.WndTradeItem.TXT_SOLD')
+const TXT_BOUGHT = (): string => text('windows.WndTradeItem.TXT_BOUGHT')
 
 /**
  * Buying from a shop's floor, or selling to its keeper.
@@ -84,7 +85,7 @@ export class WndTradeItem extends Window {
           WndTradeItem.sell(item)
           wnd.hide()
         }
-      })(Utils.format(TXT_SELL, item.price()))
+      })(Utils.format(TXT_SELL(), item.price()))
       btnSell.setRect(0, pos + GAP, WIDTH, BTN_HEIGHT)
       this.add(btnSell)
 
@@ -97,7 +98,7 @@ export class WndTradeItem extends Window {
           WndTradeItem.sellOne(item)
           wnd.hide()
         }
-      })(Utils.format(TXT_SELL_1, toInt(priceAll / item.getQuantity())))
+      })(Utils.format(TXT_SELL_1(), toInt(priceAll / item.getQuantity())))
       btnSell1.setRect(0, pos + GAP, WIDTH, BTN_HEIGHT)
       this.add(btnSell1)
 
@@ -106,7 +107,7 @@ export class WndTradeItem extends Window {
           WndTradeItem.sell(item)
           wnd.hide()
         }
-      })(Utils.format(TXT_SELL_ALL, priceAll))
+      })(Utils.format(TXT_SELL_ALL(), priceAll))
       btnSellAll.setRect(0, btnSell1.bottom() + GAP, WIDTH, BTN_HEIGHT)
       this.add(btnSellAll)
 
@@ -117,7 +118,7 @@ export class WndTradeItem extends Window {
       protected override onClick(): void {
         wnd.hide()
       }
-    })(TXT_CANCEL)
+    })(TXT_CANCEL())
     btnCancel.setRect(0, pos + GAP, WIDTH, BTN_HEIGHT)
     this.add(btnCancel)
 
@@ -147,7 +148,7 @@ export class WndTradeItem extends Window {
         wnd.hide()
         WndTradeItem.buy(heap)
       }
-    })(Utils.format(TXT_BUY, price))
+    })(Utils.format(TXT_BUY(), price))
     btnBuy.setRect(0, pos + GAP, WIDTH, BTN_HEIGHT)
     btnBuy.enable(price <= Dungeon.gold)
     this.add(btnBuy)
@@ -156,7 +157,7 @@ export class WndTradeItem extends Window {
       protected override onClick(): void {
         wnd.hide()
       }
-    })(TXT_CANCEL)
+    })(TXT_CANCEL())
     btnCancel.setRect(0, btnBuy.bottom() + GAP, WIDTH, BTN_HEIGHT)
     this.add(btnCancel)
 
@@ -179,7 +180,7 @@ export class WndTradeItem extends Window {
     titlebar.icon(new ItemSprite(item.getImage(), item.glowing()))
     titlebar.label(
       forSale
-        ? Utils.format(TXT_SALE, item.toString(), WndTradeItem.price(item))
+        ? Utils.format(TXT_SALE(), item.toString(), WndTradeItem.price(item))
         : Utils.capitalize(item.toString()),
     )
     titlebar.setRect(0, 0, WIDTH, 0)
@@ -219,7 +220,7 @@ export class WndTradeItem extends Window {
 
     const price = item.price()
     new Gold(price).doPickUp(hero)
-    GLog.i(TXT_SOLD, item.getName(), price)
+    GLog.i(TXT_SOLD(), item.getName(), price)
   }
 
   public static sellOne(item: Item): void {
@@ -236,7 +237,7 @@ export class WndTradeItem extends Window {
 
     const price = one.price()
     new Gold(price).doPickUp(hero)
-    GLog.i(TXT_SOLD, one.getName(), price)
+    GLog.i(TXT_SOLD(), one.getName(), price)
   }
 
   /**
@@ -258,7 +259,7 @@ export class WndTradeItem extends Window {
     const price = WndTradeItem.price(item)
     Dungeon.gold -= price
 
-    GLog.i(TXT_BOUGHT, item.getName(), price)
+    GLog.i(TXT_BOUGHT(), item.getName(), price)
 
     if (!item.doPickUp(hero)) {
       Dungeon.level.drop(item, heap.pos).sprite?.drop()

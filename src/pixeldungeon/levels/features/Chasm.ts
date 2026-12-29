@@ -32,11 +32,12 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_CHASM = 'Chasm'
-const TXT_YES = "Yes, I know what I'm doing"
-const TXT_NO = 'No, I changed my mind'
-const TXT_JUMP = 'Do you really want to jump into the chasm? You can probably die.'
+const TXT_CHASM = (): string => text('levels.features.Chasm.TXT_CHASM')
+const TXT_YES = (): string => text('levels.features.Chasm.TXT_YES')
+const TXT_NO = (): string => text('levels.features.Chasm.TXT_NO')
+const TXT_JUMP = (): string => text('levels.features.Chasm.TXT_JUMP')
 
 /** Jumping into a chasm, on purpose or not, and landing on the floor below. */
 export class Chasm {
@@ -57,7 +58,7 @@ export class Chasm {
             hero.resume()
           }
         }
-      })(TXT_CHASM, TXT_JUMP, TXT_YES, TXT_NO),
+      })(TXT_CHASM(), TXT_JUMP(), TXT_YES(), TXT_NO()),
     )
   }
 

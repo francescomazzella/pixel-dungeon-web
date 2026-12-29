@@ -28,8 +28,9 @@ import { LightningTrap } from '@/pixeldungeon/levels/traps/LightningTrap'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_POTENTIAL = '%s of potential'
+const TXT_POTENTIAL = (): string => text('items.armor.glyphs.Potential.TXT_POTENTIAL')
 const BLUE = new Glowing(0x66ccee)
 
 /** Discharges into the attacker, and into the wearer for rather less. */
@@ -58,7 +59,7 @@ export class Potential extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_POTENTIAL, armorName)
+    return Utils.format(TXT_POTENTIAL(), armorName)
   }
 
   public override glowing(): Glowing {

@@ -20,9 +20,12 @@
 import { Icons } from '@/pixeldungeon/ui/Icons'
 import { IconTitle } from './IconTitle'
 import { WndTitledMessage } from './WndTitledMessage'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class WndError extends WndTitledMessage {
-  private static readonly TXT_TITLE = 'ERROR'
+  private static get TXT_TITLE(): string {
+    return text('windows.WndError.TXT_TITLE')
+  }
 
   constructor(message: string) {
     super(new IconTitle(Icons.get('WARNING'), WndError.TXT_TITLE), message)

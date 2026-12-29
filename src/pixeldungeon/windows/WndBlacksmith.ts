@@ -36,17 +36,16 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
 import { IconTitle } from './IconTitle'
 import type { WndBagListener } from './WndBag'
 import { WndMessage } from './WndMessage'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const BTN_SIZE = 36
 const GAP = 2
 const BTN_GAP = 10
 const WIDTH = 116
 
-const TXT_PROMPT =
-  "Ok, a deal is a deal, dat's what I can do for you: I can reforge " +
-  '2 items and turn them into one of a better quality.'
-const TXT_SELECT = 'Select an item to reforge'
-const TXT_REFORGE = 'Reforge them'
+const TXT_PROMPT = (): string => text('windows.WndBlacksmith.TXT_PROMPT')
+const TXT_SELECT = (): string => text('windows.WndBlacksmith.TXT_SELECT')
+const TXT_REFORGE = (): string => text('windows.WndBlacksmith.TXT_REFORGE')
 
 /**
  * The troll's reward: pick two items of the same kind, and he melts the worse
@@ -67,7 +66,7 @@ export class WndBlacksmith extends Window {
     titlebar.setRect(0, 0, WIDTH, 0)
     this.add(titlebar)
 
-    const message = PixelScene.createMultiline(TXT_PROMPT, 6)
+    const message = PixelScene.createMultiline(TXT_PROMPT(), 6)
     message.maxWidth = WIDTH
     message.measure()
     message.y = titlebar.bottom() + GAP
@@ -78,7 +77,7 @@ export class WndBlacksmith extends Window {
     this.btnItem1 = new (class extends ItemButton {
       protected override onClick(): void {
         wnd.btnPressed = wnd.btnItem1
-        GameScene.selectItem(wnd.itemSelector, 'UPGRADEABLE', TXT_SELECT)
+        GameScene.selectItem(wnd.itemSelector, 'UPGRADEABLE', TXT_SELECT())
       }
     })()
     this.btnItem1.setRect(
@@ -92,7 +91,7 @@ export class WndBlacksmith extends Window {
     this.btnItem2 = new (class extends ItemButton {
       protected override onClick(): void {
         wnd.btnPressed = wnd.btnItem2
-        GameScene.selectItem(wnd.itemSelector, 'UPGRADEABLE', TXT_SELECT)
+        GameScene.selectItem(wnd.itemSelector, 'UPGRADEABLE', TXT_SELECT())
       }
     })()
     this.btnItem2.setRect(this.btnItem1.right() + BTN_GAP, this.btnItem1.top(), BTN_SIZE, BTN_SIZE)
@@ -107,7 +106,7 @@ export class WndBlacksmith extends Window {
         }
         wnd.hide()
       }
-    })(TXT_REFORGE)
+    })(TXT_REFORGE())
     this.btnReforge.enable(false)
     this.btnReforge.setRect(0, this.btnItem1.bottom() + BTN_GAP, WIDTH, 20)
     this.add(this.btnReforge)

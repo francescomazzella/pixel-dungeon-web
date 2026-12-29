@@ -22,8 +22,9 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_LUCKY = 'lucky %s'
+const TXT_LUCKY = (): string => text('items.weapon.enchantments.Luck.TXT_LUCKY')
 const GREEN = new Glowing(0x00ff00)
 
 /**
@@ -48,7 +49,7 @@ export class Luck extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_LUCKY, weaponName)
+    return Utils.format(TXT_LUCKY(), weaponName)
   }
 
   public override glowing(): Glowing {

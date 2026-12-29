@@ -25,8 +25,9 @@ import { Slow as SlowBuff } from '@/pixeldungeon/actors/buffs/Slow'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_CHILLING = 'chilling %s'
+const TXT_CHILLING = (): string => text('items.weapon.enchantments.Slow.TXT_CHILLING')
 const BLUE = new Glowing(0x0044ff)
 
 /** Slows what it hits. */
@@ -48,7 +49,7 @@ export class Slow extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_CHILLING, weaponName)
+    return Utils.format(TXT_CHILLING(), weaponName)
   }
 }
 

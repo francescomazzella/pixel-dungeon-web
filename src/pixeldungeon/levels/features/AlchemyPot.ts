@@ -21,8 +21,9 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { late } from '@/pixeldungeon/late'
 import type { WndBagListener } from '@/pixeldungeon/windows/WndBag'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_SELECT_SEED = 'Select a seed to throw'
+const TXT_SELECT_SEED = (): string => text('levels.features.AlchemyPot.TXT_SELECT_SEED')
 
 /** Walking up to the pot opens the seed pouch; the seed picked is thrown in. */
 export class AlchemyPot {
@@ -35,7 +36,7 @@ export class AlchemyPot {
     AlchemyPot.hero = hero
     AlchemyPot.pos = pos
 
-    late.GameScene.selectItem(AlchemyPot.itemSelector, 'SEED', TXT_SELECT_SEED)
+    late.GameScene.selectItem(AlchemyPot.itemSelector, 'SEED', TXT_SELECT_SEED())
   }
 
   private static readonly itemSelector: WndBagListener = {

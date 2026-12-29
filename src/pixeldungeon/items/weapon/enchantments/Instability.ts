@@ -21,8 +21,9 @@ import { registerClass } from '@/java/registry'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_UNSTABLE = 'unstable %s'
+const TXT_UNSTABLE = (): string => text('items.weapon.enchantments.Instability.TXT_UNSTABLE')
 
 /** A different enchantment every blow, rolled fresh each time it lands. */
 export class Instability extends Enchantment {
@@ -31,7 +32,7 @@ export class Instability extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_UNSTABLE, weaponName)
+    return Utils.format(TXT_UNSTABLE(), weaponName)
   }
 }
 

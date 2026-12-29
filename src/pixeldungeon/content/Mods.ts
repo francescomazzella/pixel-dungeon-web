@@ -20,6 +20,7 @@ import { readFile, writeFile } from '@/java/files'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Content } from './Content'
+import { Strings } from './Strings'
 import { BOLTS } from './types'
 import type { ItemDef, LootCategoryDef, LootDef, MobDef, SpawnsDef, Weighted } from './types'
 
@@ -47,6 +48,11 @@ export interface ModDef {
   readonly items?: Readonly<Record<string, ItemDef>>
   /** Loot categories (`WEAPON`, `POTION`, ...), naming only what changes. */
   readonly loot?: Readonly<Record<string, Partial<LootCategoryDef>>>
+  /**
+   * The game's text, by key (content/text.ts), in other words: a
+   * translation, or a joke. Placeholders must stay, in order.
+   */
+  readonly strings?: Readonly<Record<string, string>>
   /** Images, by name (`mymod:slime.png`), as `data:image/png;base64,` URLs. */
   readonly images?: Readonly<Record<string, string>>
 }
@@ -168,6 +174,9 @@ export class Mods {
     if (mod.items !== undefined) {
       Content.layerItems(mod.items)
     }
+    if (mod.strings !== undefined) {
+      Strings.layer(mod.strings)
+    }
     if (mod.loot !== undefined) {
       Content.layerLoot(mod.loot)
     }
@@ -262,6 +271,17 @@ export class Mods {
         if (!mobExists(from) || !mobExists(to)) {
           fail(`the rare variant "${from}" -> "${to}" names a mob that does not exist`)
         }
+      }
+    }
+
+    for (const [key, value] of Object.entries(mod.strings ?? {})) {
+      const original = Strings.original(key) ?? fail(`there is no text "${key}"`)
+      if (typeof value !== 'string') {
+        fail(`text "${key}" must be text`)
+      }
+      const holes = (s: string): string => (s.match(/%[sd]/g) ?? []).join('')
+      if (holes(value) !== holes(original)) {
+        fail(`text "${key}" must keep its placeholders, in order: ${holes(original) || 'none'}`)
       }
     }
 

@@ -33,8 +33,9 @@ import { bindLate, late } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Item } from './Item'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_BLINDED = "You can't read while blinded"
+const TXT_BLINDED = (): string => text('items.TomeOfMastery.TXT_BLINDED')
 
 /**
  * The Tome of Mastery, dropped by the second boss: reading it chooses one of
@@ -67,7 +68,7 @@ export class TomeOfMastery extends Item {
     }
 
     if (hero.buff(Blindness) !== null) {
-      GLog.w(TXT_BLINDED)
+      GLog.w(TXT_BLINDED())
       return
     }
 

@@ -33,9 +33,12 @@ import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Scroll } from './Scroll'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class ScrollOfMagicMapping extends Scroll {
-  private static readonly TXT_LAYOUT = 'You are now aware of the level layout.'
+  private static get TXT_LAYOUT(): string {
+    return text('items.scrolls.ScrollOfMagicMapping.TXT_LAYOUT')
+  }
 
   constructor() {
     super()

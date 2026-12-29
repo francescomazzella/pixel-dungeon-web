@@ -27,8 +27,9 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_STENCH = '%s of stench'
+const TXT_STENCH = (): string => text('items.armor.glyphs.Stench.TXT_STENCH')
 const GREEN = new Glowing(0x22cc44)
 
 /** Answers a blow with a cloud of toxic gas around whoever struck it. */
@@ -44,7 +45,7 @@ export class Stench extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_STENCH, armorName)
+    return Utils.format(TXT_STENCH(), armorName)
   }
 
   public override glowing(): Glowing {

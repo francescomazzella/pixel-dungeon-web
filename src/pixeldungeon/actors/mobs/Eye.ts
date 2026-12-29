@@ -32,8 +32,9 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DEATHGAZE_KILLED = "%s's deathgaze killed you..."
+const TXT_DEATHGAZE_KILLED = (): string => text('actors.mobs.Eye.TXT_DEATHGAZE_KILLED')
 
 /**
  * A beam that does not stop at its target: everything standing along the line
@@ -102,7 +103,7 @@ export class Eye extends Mob {
 
         if (!ch.isAlive() && ch === Dungeon.hero) {
           Dungeon.fail(Utils.format(ResultDescriptions.MOB, Utils.indefinite(this.name), Dungeon.depth))
-          GLog.n(TXT_DEATHGAZE_KILLED, this.name)
+          GLog.n(TXT_DEATHGAZE_KILLED(), this.name)
         }
       } else {
         ch.sprite?.showStatus(CharSprite.NEUTRAL, ch.defenseVerb())

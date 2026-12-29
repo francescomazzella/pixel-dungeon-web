@@ -32,10 +32,11 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
 import { IconTitle } from '@/pixeldungeon/windows/IconTitle'
 import type { WndBagListener } from '@/pixeldungeon/windows/WndBag'
 import { Item } from './Item'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_SELECT_WEAPON = 'Select a weapon to balance'
-const TXT_FAST = 'you balanced your %s to make it faster'
-const TXT_ACCURATE = 'you balanced your %s to make it more accurate'
+const TXT_SELECT_WEAPON = (): string => text('items.Weightstone.TXT_SELECT_WEAPON')
+const TXT_FAST = (): string => text('items.Weightstone.TXT_FAST')
+const TXT_ACCURATE = (): string => text('items.Weightstone.TXT_ACCURATE')
 
 const TIME_TO_APPLY = 2
 
@@ -62,7 +63,7 @@ export class Weightstone extends Item {
 
     Item.curUser = hero
     // GameScene comes through `late`: it reaches the items.
-    late.GameScene.selectItem(this.itemSelector, 'WEAPON', TXT_SELECT_WEAPON)
+    late.GameScene.selectItem(this.itemSelector, 'WEAPON', TXT_SELECT_WEAPON())
   }
 
   public override isUpgradable(): boolean {
@@ -84,10 +85,10 @@ export class Weightstone extends Item {
 
     if (forSpeed) {
       weapon.imbue = 'SPEED'
-      GLog.p(TXT_FAST, weapon.getName())
+      GLog.p(TXT_FAST(), weapon.getName())
     } else {
       weapon.imbue = 'ACCURACY'
-      GLog.p(TXT_ACCURATE, weapon.getName())
+      GLog.p(TXT_ACCURATE(), weapon.getName())
     }
 
     user.sprite?.operate(user.pos)
@@ -110,10 +111,10 @@ export class Weightstone extends Item {
   }
 }
 
-const TXT_CHOICE = 'How would you like to balance your %s?'
-const TXT_SPEED = 'For speed'
-const TXT_ACCURACY = 'For accuracy'
-const TXT_CANCEL = 'Never mind'
+const TXT_CHOICE = (): string => text('items.Weightstone.TXT_CHOICE')
+const TXT_SPEED = (): string => text('items.Weightstone.TXT_SPEED')
+const TXT_ACCURACY = (): string => text('items.Weightstone.TXT_ACCURACY')
+const TXT_CANCEL = (): string => text('items.Weightstone.TXT_CANCEL')
 
 const WIDTH = 120
 const MARGIN = 2
@@ -133,7 +134,7 @@ export class WndBalance extends Window {
     this.add(titlebar)
 
     // Upstream's field is spelled tfMesage.
-    const tfMesage = PixelScene.createMultiline(Utils.format(TXT_CHOICE, weapon.getName()), 8)
+    const tfMesage = PixelScene.createMultiline(Utils.format(TXT_CHOICE(), weapon.getName()), 8)
     tfMesage.maxWidth = WIDTH - MARGIN * 2
     tfMesage.measure()
     tfMesage.x = MARGIN
@@ -150,7 +151,7 @@ export class WndBalance extends Window {
           wnd.hide()
           stone.apply(weapon, true)
         }
-      })(TXT_SPEED)
+      })(TXT_SPEED())
       btnSpeed.setRect(MARGIN, pos + MARGIN, BUTTON_WIDTH, BUTTON_HEIGHT)
       this.add(btnSpeed)
       pos = btnSpeed.bottom()
@@ -162,7 +163,7 @@ export class WndBalance extends Window {
           wnd.hide()
           stone.apply(weapon, false)
         }
-      })(TXT_ACCURACY)
+      })(TXT_ACCURACY())
       btnAccuracy.setRect(MARGIN, pos + MARGIN, BUTTON_WIDTH, BUTTON_HEIGHT)
       this.add(btnAccuracy)
       pos = btnAccuracy.bottom()
@@ -172,7 +173,7 @@ export class WndBalance extends Window {
       protected override onClick(): void {
         wnd.hide()
       }
-    })(TXT_CANCEL)
+    })(TXT_CANCEL())
     btnCancel.setRect(MARGIN, pos + MARGIN, BUTTON_WIDTH, BUTTON_HEIGHT)
     this.add(btnCancel)
 

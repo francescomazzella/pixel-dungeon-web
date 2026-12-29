@@ -30,6 +30,7 @@ import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { registerType } from '@/java/registry'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * A scroll, known by its rune until it is identified.
@@ -39,7 +40,9 @@ import { registerType } from '@/java/registry'
  * Potion's does (PORTING.md, "A base class must not import its subclass").
  */
 export abstract class Scroll extends Item {
-  private static readonly TXT_BLINDED = "You can't read a scroll while blinded"
+  private static get TXT_BLINDED(): string {
+    return text('items.scrolls.Scroll.TXT_BLINDED')
+  }
 
   public static readonly AC_READ = 'READ'
 

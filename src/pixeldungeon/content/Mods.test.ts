@@ -34,6 +34,7 @@ import { Sword } from '@/pixeldungeon/items/weapon/melee/Sword'
 import { Seed as FirebloomSeed } from '@/pixeldungeon/plants/Firebloom'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Content } from './Content'
+import { text } from './Strings'
 import { FORMAT, MissingModsError, ModError, Mods, type ModDef } from './Mods'
 
 function newGame(): Hero {
@@ -162,6 +163,12 @@ describe('installing', () => {
       }),
       /no image/,
     ],
+    ['made-up text', json({ ...SLIMES, strings: { 'nowhere.TXT_X': 'x' } }), /no text "nowhere.TXT_X"/],
+    [
+      'text that drops a placeholder',
+      json({ ...SLIMES, strings: { 'actors.Char.TXT_DEFEAT': '%s won' } }),
+      /keep its placeholders, in order: %s%s/,
+    ],
     ['a made-up item', json({ ...SLIMES, items: { 'items.Nope': { price: 1 } } }), /no item "items.Nope"/],
     [
       'a bad item tier',
@@ -211,6 +218,22 @@ describe('applying', () => {
     await Mods.applyInstalled()
     expect(new Sword().price()).toBe(999)
     expect(new FirebloomSeed().getImage()).toBe(ItemSpriteSheet.SEED_ICECAP)
+  })
+
+  it('changes the game’s text, placeholders and all', async () => {
+    Mods.install(
+      json({
+        format: FORMAT,
+        id: 'fr',
+        name: 'Français',
+        strings: { 'windows.WndSettings.TXT_MUSIC': 'Musique', 'actors.Char.TXT_DEFEAT': '%s a vaincu %s' },
+      }),
+    )
+    await Mods.applyInstalled()
+    expect(text('windows.WndSettings.TXT_MUSIC')).toBe('Musique')
+    expect(text('actors.Char.TXT_DEFEAT')).toBe('%s a vaincu %s')
+    Content.reset()
+    expect(text('windows.WndSettings.TXT_MUSIC')).toBe('Music')
   })
 
   it('skips a mod that is off, and one that no longer fits', async () => {

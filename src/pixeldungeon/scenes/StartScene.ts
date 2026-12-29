@@ -47,24 +47,25 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
 import { InterlevelScene } from './InterlevelScene'
 import { PixelScene } from './PixelScene'
 import { IntroScene } from './IntroScene'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const BUTTON_HEIGHT = 24
 const GAP = 2
 
-const TXT_LOAD = 'Load Game'
-const TXT_NEW = 'New Game'
+const TXT_LOAD = (): string => text('scenes.StartScene.TXT_LOAD')
+const TXT_NEW = (): string => text('scenes.StartScene.TXT_NEW')
 
-const TXT_ERASE = 'Erase current game'
-const TXT_DPTH_LVL = 'Depth: %d, level: %d'
+const TXT_ERASE = (): string => text('scenes.StartScene.TXT_ERASE')
+const TXT_DPTH_LVL = (): string => text('scenes.StartScene.TXT_DPTH_LVL')
 
-const TXT_REALLY = 'Do you really want to start new game?'
-const TXT_WARNING = 'Your current game progress will be erased.'
-const TXT_YES = 'Yes, start new game'
-const TXT_NO = 'No, return to main menu'
+const TXT_REALLY = (): string => text('scenes.StartScene.TXT_REALLY')
+const TXT_WARNING = (): string => text('scenes.StartScene.TXT_WARNING')
+const TXT_YES = (): string => text('scenes.StartScene.TXT_YES')
+const TXT_NO = (): string => text('scenes.StartScene.TXT_NO')
 
-const TXT_UNLOCK = 'To unlock this character class, slay the 3rd boss with any other class'
+const TXT_UNLOCK = (): string => text('scenes.StartScene.TXT_UNLOCK')
 
-const TXT_WIN_THE_GAME = 'To unlock "Challenges", win the game with any character class.'
+const TXT_WIN_THE_GAME = (): string => text('scenes.StartScene.TXT_WIN_THE_GAME')
 
 const WIDTH_P = 116
 const HEIGHT_P = 220
@@ -128,7 +129,7 @@ export class StartScene extends PixelScene {
     this.buttonX = left
     this.buttonY = bottom - BUTTON_HEIGHT
 
-    this.btnNewGame = new GameButton(TXT_NEW, () => {
+    this.btnNewGame = new GameButton(TXT_NEW(), () => {
       if (StartScene.curClass !== null && GamesInProgress.check(StartScene.curClass) !== null) {
         this.add(
           new ConfirmNewGame(() => {
@@ -141,7 +142,7 @@ export class StartScene extends PixelScene {
     })
     this.add(this.btnNewGame)
 
-    this.btnLoad = new GameButton(TXT_LOAD, () => {
+    this.btnLoad = new GameButton(TXT_LOAD(), () => {
       InterlevelScene.mode = 'CONTINUE'
       Game.switchScene(InterlevelScene)
     })
@@ -191,7 +192,7 @@ export class StartScene extends PixelScene {
 
     this.huntressUnlocked = Badges.isUnlocked('BOSS_SLAIN_3')
     if (!this.huntressUnlocked) {
-      const text = PixelScene.createMultiline(TXT_UNLOCK, 9)
+      const text = PixelScene.createMultiline(TXT_UNLOCK(), 9)
       text.maxWidth = Math.trunc(width)
       text.measure()
 
@@ -248,10 +249,10 @@ export class StartScene extends PixelScene {
       const info = GamesInProgress.check(StartScene.curClass)
       if (info !== null) {
         this.btnLoad.visible = true
-        this.btnLoad.secondary(Utils.format(TXT_DPTH_LVL, info.depth, info.level), info.challenges)
+        this.btnLoad.secondary(Utils.format(TXT_DPTH_LVL(), info.depth, info.level), info.challenges)
 
         this.btnNewGame.visible = true
-        this.btnNewGame.secondary(TXT_ERASE, false)
+        this.btnNewGame.secondary(TXT_ERASE(), false)
 
         const w = (Camera.main.width - GAP) / 2 - this.buttonX
 
@@ -514,7 +515,7 @@ class ChallengeButton extends Button {
         })(PixelDungeon.challenges(), true),
       )
     } else {
-      this.scene.add(new WndMessage(TXT_WIN_THE_GAME))
+      this.scene.add(new WndMessage(TXT_WIN_THE_GAME()))
     }
   }
 
@@ -533,7 +534,7 @@ class ConfirmNewGame extends WndOptions {
   private readonly onYes: () => void
 
   constructor(onYes: () => void) {
-    super(TXT_REALLY, TXT_WARNING, TXT_YES, TXT_NO)
+    super(TXT_REALLY(), TXT_WARNING(), TXT_YES(), TXT_NO())
     this.onYes = onYes
   }
 

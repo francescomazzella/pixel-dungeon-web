@@ -27,8 +27,9 @@ import { late } from '@/pixeldungeon/late'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DISPLACEMENT = '%s of displacement'
+const TXT_DISPLACEMENT = (): string => text('items.armor.glyphs.Displacement.TXT_DISPLACEMENT')
 const BLUE = new Glowing(0x66aaff)
 
 /** Throws the wearer somewhere else in sight -- never on a boss floor. */
@@ -56,7 +57,7 @@ export class Displacement extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_DISPLACEMENT, armorName)
+    return Utils.format(TXT_DISPLACEMENT(), armorName)
   }
 
   public override glowing(): Glowing {

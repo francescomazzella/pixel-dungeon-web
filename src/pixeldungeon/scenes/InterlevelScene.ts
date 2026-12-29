@@ -39,6 +39,7 @@ import { WndError } from '@/pixeldungeon/windows/WndError'
 import { ID_SEWERS } from '@/pixeldungeon/windows/WndStory'
 import { GameScene } from './GameScene'
 import { PixelScene } from './PixelScene'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Upstream `InterlevelScene.Mode`. */
 export type InterlevelMode = 'DESCEND' | 'ASCEND' | 'CONTINUE' | 'RESURRECT' | 'RETURN' | 'FALL' | 'NONE'
@@ -56,12 +57,29 @@ type Phase = 'FADE_IN' | 'STATIC' | 'FADE_OUT'
 export class InterlevelScene extends PixelScene {
   private static readonly TIME_TO_FADE = 0.3
 
-  private static readonly TXT_DESCENDING = 'Descending...'
-  private static readonly TXT_ASCENDING = 'Ascending...'
-  private static readonly TXT_LOADING = 'Loading...'
-  private static readonly TXT_RESURRECTING = 'Resurrecting...'
-  private static readonly TXT_RETURNING = 'Returning...'
-  private static readonly TXT_FALLING = 'Falling...'
+  private static get TXT_DESCENDING(): string {
+    return text('scenes.InterlevelScene.TXT_DESCENDING')
+  }
+
+  private static get TXT_ASCENDING(): string {
+    return text('scenes.InterlevelScene.TXT_ASCENDING')
+  }
+
+  private static get TXT_LOADING(): string {
+    return text('scenes.InterlevelScene.TXT_LOADING')
+  }
+
+  private static get TXT_RESURRECTING(): string {
+    return text('scenes.InterlevelScene.TXT_RESURRECTING')
+  }
+
+  private static get TXT_RETURNING(): string {
+    return text('scenes.InterlevelScene.TXT_RETURNING')
+  }
+
+  private static get TXT_FALLING(): string {
+    return text('scenes.InterlevelScene.TXT_FALLING')
+  }
 
   private static readonly ERR_FILE_NOT_FOUND = 'File not found. For some reason.'
   private static readonly ERR_GENERIC = 'Something went wrong...'

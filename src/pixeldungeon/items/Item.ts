@@ -40,6 +40,7 @@ import { registerType } from '@/java/registry'
 import { Content } from '@/pixeldungeon/content/Content'
 import type { ItemDef } from '@/pixeldungeon/content/types'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Each item's content entry (Item.def), held aside. */
 const ITEM_DEFS = new WeakMap<object, ItemDef>()
@@ -53,15 +54,33 @@ const ITEM_DEFS = new WeakMap<object, ItemDef>()
  * and methods sharing a name").
  */
 export class Item implements Bundlable {
-  private static readonly TXT_PACK_FULL = 'Your pack is too full for the %s'
+  private static get TXT_PACK_FULL(): string {
+    return text('items.Item.TXT_PACK_FULL')
+  }
 
-  private static readonly TXT_BROKEN = 'Because of frequent use, your %s has broken.'
-  private static readonly TXT_GONNA_BREAK = 'Because of frequent use, your %s is going to break soon.'
+  private static get TXT_BROKEN(): string {
+    return text('items.Item.TXT_BROKEN')
+  }
 
-  private static readonly TXT_TO_STRING = '%s'
-  private static readonly TXT_TO_STRING_X = '%s x%d'
-  private static readonly TXT_TO_STRING_LVL = '%s%+d'
-  private static readonly TXT_TO_STRING_LVL_X = '%s%+d x%d'
+  private static get TXT_GONNA_BREAK(): string {
+    return text('items.Item.TXT_GONNA_BREAK')
+  }
+
+  private static get TXT_TO_STRING(): string {
+    return text('items.Item.TXT_TO_STRING')
+  }
+
+  private static get TXT_TO_STRING_X(): string {
+    return text('items.Item.TXT_TO_STRING_X')
+  }
+
+  private static get TXT_TO_STRING_LVL(): string {
+    return text('items.Item.TXT_TO_STRING_LVL')
+  }
+
+  private static get TXT_TO_STRING_LVL_X(): string {
+    return text('items.Item.TXT_TO_STRING_LVL_X')
+  }
 
   private static readonly DURABILITY_WARNING_LEVEL = 1 / 6
 

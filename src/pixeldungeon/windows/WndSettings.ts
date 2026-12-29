@@ -29,30 +29,68 @@ import { CheckBox } from '@/pixeldungeon/ui/CheckBox'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { Toolbar } from '@/pixeldungeon/ui/Toolbar'
 import { Window } from '@/pixeldungeon/ui/Window'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Settings, in two shapes. In a run it offers zoom, brightness and the second
  * quickslot; from the title it offers the UI scale and the orientation.
  */
 export class WndSettings extends Window {
-  private static readonly TXT_ZOOM_IN = '+'
-  private static readonly TXT_ZOOM_OUT = '-'
-  private static readonly TXT_ZOOM_DEFAULT = 'Default Zoom'
+  private static get TXT_ZOOM_IN(): string {
+    return text('windows.WndSettings.TXT_ZOOM_IN')
+  }
 
-  private static readonly TXT_SCALE_UP = 'Scale up UI'
-  private static readonly TXT_IMMERSIVE = 'Fullscreen'
+  private static get TXT_ZOOM_OUT(): string {
+    return text('windows.WndSettings.TXT_ZOOM_OUT')
+  }
 
-  private static readonly TXT_MUSIC = 'Music'
-  private static readonly TXT_SOUND = 'Sound FX'
-  private static readonly TXT_BRIGHTNESS = 'Brightness'
-  private static readonly TXT_QUICKSLOT = 'Second quickslot'
+  private static get TXT_ZOOM_DEFAULT(): string {
+    return text('windows.WndSettings.TXT_ZOOM_DEFAULT')
+  }
 
-  private static readonly TXT_SWITCH_PORT = 'Switch to portrait'
-  private static readonly TXT_SWITCH_LAND = 'Switch to landscape'
+  private static get TXT_SCALE_UP(): string {
+    return text('windows.WndSettings.TXT_SCALE_UP')
+  }
 
-  private static readonly TXT_EXPORT = 'Export saves'
-  private static readonly TXT_IMPORT = 'Import saves'
-  private static readonly TXT_MODS = 'Mods'
+  private static get TXT_IMMERSIVE(): string {
+    return text('windows.WndSettings.TXT_IMMERSIVE')
+  }
+
+  private static get TXT_MUSIC(): string {
+    return text('windows.WndSettings.TXT_MUSIC')
+  }
+
+  private static get TXT_SOUND(): string {
+    return text('windows.WndSettings.TXT_SOUND')
+  }
+
+  private static get TXT_BRIGHTNESS(): string {
+    return text('windows.WndSettings.TXT_BRIGHTNESS')
+  }
+
+  private static get TXT_QUICKSLOT(): string {
+    return text('windows.WndSettings.TXT_QUICKSLOT')
+  }
+
+  private static get TXT_SWITCH_PORT(): string {
+    return text('windows.WndSettings.TXT_SWITCH_PORT')
+  }
+
+  private static get TXT_SWITCH_LAND(): string {
+    return text('windows.WndSettings.TXT_SWITCH_LAND')
+  }
+
+  private static get TXT_EXPORT(): string {
+    return text('windows.WndSettings.TXT_EXPORT')
+  }
+
+  private static get TXT_IMPORT(): string {
+    return text('windows.WndSettings.TXT_IMPORT')
+  }
+
+  private static get TXT_MODS(): string {
+    return text('windows.WndSettings.TXT_MODS')
+  }
 
   private static readonly WIDTH = 112
   private static readonly BTN_HEIGHT = 20

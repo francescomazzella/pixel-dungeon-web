@@ -28,6 +28,7 @@ import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { Window } from '@/pixeldungeon/ui/Window'
 import { IconTitle } from './IconTitle'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The offer an ankh makes: spend it and wake on the same floor, or decline and
@@ -37,10 +38,17 @@ import { IconTitle } from './IconTitle'
  * nothing -- because there is no third answer.
  */
 export class WndResurrect extends Window {
-  private static readonly TXT_MESSAGE =
-    'You died, but you were given another chance to win this dungeon. Will you take it?'
-  private static readonly TXT_YES = 'Yes, I will fight!'
-  private static readonly TXT_NO = 'No, I give up'
+  private static get TXT_MESSAGE(): string {
+    return text('windows.WndResurrect.TXT_MESSAGE')
+  }
+
+  private static get TXT_YES(): string {
+    return text('windows.WndResurrect.TXT_YES')
+  }
+
+  private static get TXT_NO(): string {
+    return text('windows.WndResurrect.TXT_NO')
+  }
 
   private static readonly WIDTH = 120
   private static readonly BTN_HEIGHT = 20

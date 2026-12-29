@@ -26,6 +26,7 @@ import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { Window } from '@/pixeldungeon/ui/Window'
 import { WndMessage } from './WndMessage'
 import { WndOptions } from './WndOptions'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The installed mods, from the title's settings: each turned on or off,
@@ -38,17 +39,41 @@ export class WndMods extends Window {
   private static readonly BTN_HEIGHT = 20
   private static readonly GAP = 2
 
-  private static readonly TXT_TITLE = 'Mods'
-  private static readonly TXT_NONE =
-    'No mods installed. A mod is a .json file that changes or adds monsters, spawns and loot.'
-  private static readonly TXT_INSTALL = 'Install mod'
-  private static readonly TXT_REMOVE = 'Remove mod'
-  private static readonly TXT_RESTART = 'Restart to apply'
-  private static readonly TXT_REMOVE_TITLE = 'Remove which mod?'
-  private static readonly TXT_CANCEL = 'Cancel'
-  private static readonly TXT_REMOVE_INFO =
-    'It is deleted, images and all; a game played with it will not load until it is back.'
-  private static readonly TXT_INSTALLED = 'Installed "%s". Restart to play with it.'
+  private static get TXT_TITLE(): string {
+    return text('windows.WndMods.TXT_TITLE')
+  }
+
+  private static get TXT_NONE(): string {
+    return text('windows.WndMods.TXT_NONE')
+  }
+
+  private static get TXT_INSTALL(): string {
+    return text('windows.WndMods.TXT_INSTALL')
+  }
+
+  private static get TXT_REMOVE(): string {
+    return text('windows.WndMods.TXT_REMOVE')
+  }
+
+  private static get TXT_RESTART(): string {
+    return text('windows.WndMods.TXT_RESTART')
+  }
+
+  private static get TXT_REMOVE_TITLE(): string {
+    return text('windows.WndMods.TXT_REMOVE_TITLE')
+  }
+
+  private static get TXT_CANCEL(): string {
+    return text('windows.WndMods.TXT_CANCEL')
+  }
+
+  private static get TXT_REMOVE_INFO(): string {
+    return text('windows.WndMods.TXT_REMOVE_INFO')
+  }
+
+  private static get TXT_INSTALLED(): string {
+    return text('windows.WndMods.TXT_INSTALLED')
+  }
 
   /** Whether anything changed since the page started. */
   private static changed = false

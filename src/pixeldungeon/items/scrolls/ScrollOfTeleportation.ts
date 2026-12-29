@@ -27,12 +27,16 @@ import { Item } from '@/pixeldungeon/items/Item'
 import { WandOfBlink } from '@/pixeldungeon/items/wands/WandOfBlink'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Scroll } from './Scroll'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class ScrollOfTeleportation extends Scroll {
-  public static readonly TXT_TELEPORTED =
-    'In a blink of an eye you were teleported to another location of the level.'
+  public static get TXT_TELEPORTED(): string {
+    return text('items.scrolls.ScrollOfTeleportation.TXT_TELEPORTED')
+  }
 
-  public static readonly TXT_NO_TELEPORT = 'Strong magic aura of this place prevents you from teleporting!'
+  public static get TXT_NO_TELEPORT(): string {
+    return text('items.scrolls.ScrollOfTeleportation.TXT_NO_TELEPORT')
+  }
 
   constructor() {
     super()

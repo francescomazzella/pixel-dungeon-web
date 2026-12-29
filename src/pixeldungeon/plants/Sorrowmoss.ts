@@ -27,8 +27,9 @@ import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { PoisonParticle } from '@/pixeldungeon/effects/particles/PoisonParticle'
 import { PotionOfToxicGas } from '@/pixeldungeon/items/potions/PotionOfToxicGas'
 import { Plant, Seed as PlantSeed } from './Plant'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DESC = 'A Sorrowmoss is a flower (not a moss) with razor-sharp petals, coated with a deadly venom.'
+const TXT_DESC = (): string => text('plants.Sorrowmoss.TXT_DESC')
 
 export class Sorrowmoss extends Plant {
   constructor() {
@@ -50,7 +51,7 @@ export class Sorrowmoss extends Plant {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -67,7 +68,7 @@ export class Seed extends PlantSeed {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 

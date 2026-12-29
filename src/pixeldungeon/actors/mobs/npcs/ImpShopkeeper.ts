@@ -23,8 +23,9 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import { bindLate } from '@/pixeldungeon/late'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Shopkeeper } from './Shopkeeper'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_GREETINGS = 'Hello, friend!'
+const TXT_GREETINGS = (): string => text('actors.mobs.npcs.ImpShopkeeper.TXT_GREETINGS')
 
 /** The imp, paid and in business on the last shop floor. */
 export class ImpShopkeeper extends Shopkeeper {
@@ -38,7 +39,7 @@ export class ImpShopkeeper extends Shopkeeper {
   /** Greets the hero once, the first time he sees him. */
   public override act(): boolean {
     if (!this.seenBefore && Dungeon.visible[this.pos]) {
-      this.yell(Utils.format(TXT_GREETINGS))
+      this.yell(Utils.format(TXT_GREETINGS()))
       this.seenBefore = true
     }
     return super.act()

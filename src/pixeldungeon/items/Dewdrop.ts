@@ -27,13 +27,16 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, optionalLate } from '@/pixeldungeon/late'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * A drop of dew. Picked up it heals, unless there is room in the dew vial, in
  * which case it is stored instead.
  */
 export class Dewdrop extends Item {
-  private static readonly TXT_VALUE = '%+dHP'
+  private static get TXT_VALUE(): string {
+    return text('items.Dewdrop.TXT_VALUE')
+  }
 
   constructor() {
     super()

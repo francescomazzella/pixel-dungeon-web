@@ -41,11 +41,17 @@ import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Buff } from './Buff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** On fire: damage every turn, and it sets the floor alight under you. */
 export class Burning extends Buff implements Doom {
-  private static readonly TXT_BURNS_UP = '%s burns up!'
-  private static readonly TXT_BURNED_TO_DEATH = 'You burned to death...'
+  private static get TXT_BURNS_UP(): string {
+    return text('actors.buffs.Burning.TXT_BURNS_UP')
+  }
+
+  private static get TXT_BURNED_TO_DEATH(): string {
+    return text('actors.buffs.Burning.TXT_BURNED_TO_DEATH')
+  }
 
   private static readonly DURATION = 8
 

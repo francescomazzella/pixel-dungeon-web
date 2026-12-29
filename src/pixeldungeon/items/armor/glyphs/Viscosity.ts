@@ -32,8 +32,9 @@ import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_VISCOSITY = '%s of viscosity'
+const TXT_VISCOSITY = (): string => text('items.armor.glyphs.Viscosity.TXT_VISCOSITY')
 const PURPLE = new Glowing(0x8844cc)
 
 /**
@@ -67,7 +68,7 @@ export class Viscosity extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_VISCOSITY, armorName)
+    return Utils.format(TXT_VISCOSITY(), armorName)
   }
 
   public override glowing(): Glowing {

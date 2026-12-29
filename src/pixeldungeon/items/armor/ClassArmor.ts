@@ -22,9 +22,10 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Armor } from './Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_LOW_HEALTH = 'Your health is too low!'
-const TXT_NOT_EQUIPPED = 'You need to be wearing this armor to use its special power!'
+const TXT_LOW_HEALTH = (): string => text('items.armor.ClassArmor.TXT_LOW_HEALTH')
+const TXT_NOT_EQUIPPED = (): string => text('items.armor.ClassArmor.TXT_NOT_EQUIPPED')
 
 const ARMOR_STR = 'STR'
 const ARMOR_DR = 'DR'
@@ -101,9 +102,9 @@ export abstract class ClassArmor extends Armor {
     }
 
     if (hero.HP < 3) {
-      GLog.w(TXT_LOW_HEALTH)
+      GLog.w(TXT_LOW_HEALTH())
     } else if (!this.isEquipped(hero)) {
-      GLog.w(TXT_NOT_EQUIPPED)
+      GLog.w(TXT_NOT_EQUIPPED())
     } else {
       ClassArmor.curUser = hero
       this.doSpecial()

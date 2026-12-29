@@ -35,8 +35,9 @@ import { optionalLate } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Item } from '../Item'
 import { Wand } from './Wand'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_YOU_NOW_HAVE = 'You have magically transported %s into your backpack'
+const TXT_YOU_NOW_HAVE = (): string => text('items.wands.WandOfReach.TXT_YOU_NOW_HAVE')
 
 /**
  * A wave of force along the shot: it swaps places with the first creature it
@@ -131,9 +132,9 @@ export class WandOfReach extends Wand {
     })
 
     if (notable) {
-      GLog.p(TXT_YOU_NOW_HAVE, item.toString())
+      GLog.p(TXT_YOU_NOW_HAVE(), item.toString())
     } else {
-      GLog.i(TXT_YOU_NOW_HAVE, item.toString())
+      GLog.i(TXT_YOU_NOW_HAVE(), item.toString())
     }
   }
 

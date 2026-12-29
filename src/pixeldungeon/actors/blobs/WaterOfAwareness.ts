@@ -36,11 +36,9 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { WellWater } from './WellWater'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_PROCCED =
-  'As you take a sip, you feel the knowledge pours into your mind. ' +
-  'Now you know everything about your equipped items. Also you sense ' +
-  'all items on the level and know all its secrets.'
+const TXT_PROCCED = (): string => text('actors.blobs.WaterOfAwareness.TXT_PROCCED')
 
 /** Identifies what is worn, reveals the floor's secrets; or identifies an item thrown in. */
 export class WaterOfAwareness extends WellWater {
@@ -66,7 +64,7 @@ export class WaterOfAwareness extends WellWater {
     Dungeon.observe()
     hero.interrupt()
 
-    GLog.p(TXT_PROCCED)
+    GLog.p(TXT_PROCCED())
 
     Journal.remove('WELL_OF_AWARENESS')
 

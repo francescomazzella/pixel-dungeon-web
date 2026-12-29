@@ -35,6 +35,7 @@ import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { HealthIndicator } from './HealthIndicator'
 import { Icons } from './Icons'
 import { ItemSlot } from './ItemSlot'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** What a quickslot holds: one particular item, or — for stackables — a kind of item. */
 export type QuickSlotValue = Item | NoArgType<Item> | null
@@ -45,7 +46,9 @@ export type QuickSlotValue = Item | NoArgType<Item> | null
  *
  */
 export class QuickSlot extends Button {
-  private static readonly TXT_SELECT_ITEM = 'Select an item for the quickslot'
+  private static get TXT_SELECT_ITEM(): string {
+    return text('ui.QuickSlot.TXT_SELECT_ITEM')
+  }
 
   private static primarySlot: QuickSlot | null = null
   private static secondarySlot: QuickSlot | null = null

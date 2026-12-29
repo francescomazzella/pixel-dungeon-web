@@ -40,23 +40,16 @@ import { WndBlacksmith } from '@/pixeldungeon/windows/WndBlacksmith'
 import { WndQuest } from '@/pixeldungeon/windows/WndQuest'
 import type { Char } from '../../Char'
 import { NPC } from './NPC'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_GOLD_1 =
-  'Hey human! Wanna be useful, eh? Take dis pickaxe and mine me some _dark gold ore_, _15 pieces_ should be enough. ' +
-  'What do you mean, how am I gonna pay? You greedy...\n' +
-  "Ok, ok, I don't have money to pay, but I can do some smithin' for you. Consider yourself lucky, " +
-  "I'm the only blacksmith around."
-const TXT_BLOOD_1 =
-  "Hey human! Wanna be useful, eh? Take dis pickaxe and _kill a bat_ wit' it, I need its blood on the head. " +
-  'What do you mean, how am I gonna pay? You greedy...\n' +
-  "Ok, ok, I don't have money to pay, but I can do some smithin' for you. Consider yourself lucky, " +
-  "I'm the only blacksmith around."
+const TXT_GOLD_1 = (): string => text('actors.mobs.npcs.Blacksmith.TXT_GOLD_1')
+const TXT_BLOOD_1 = (): string => text('actors.mobs.npcs.Blacksmith.TXT_BLOOD_1')
 const TXT2 = "Are you kiddin' me? Where is my pickaxe?!"
 const TXT3 = 'Dark gold ore. 15 pieces. Seriously, is it dat hard?'
 const TXT4 = 'I said I need bat blood on the pickaxe. Chop chop!'
-const TXT_COMPLETED = 'Oh, you have returned... Better late dan never.'
-const TXT_GET_LOST = "I'm busy. Get lost!"
-const TXT_LOOKS_BETTER = 'your %s certainly looks better now'
+const TXT_COMPLETED = (): string => text('actors.mobs.npcs.Blacksmith.TXT_COMPLETED')
+const TXT_GET_LOST = (): string => text('actors.mobs.npcs.Blacksmith.TXT_GET_LOST')
+const TXT_LOOKS_BETTER = (): string => text('actors.mobs.npcs.Blacksmith.TXT_LOOKS_BETTER')
 
 /**
  * The troll blacksmith of the caves. He hands over a pickaxe and wants either
@@ -89,7 +82,7 @@ export class Blacksmith extends NPC {
     } else if (!Quest.reforged) {
       GameScene.show(new WndBlacksmith(this, hero))
     } else {
-      this.tell(TXT_GET_LOST)
+      this.tell(TXT_GET_LOST())
     }
   }
 
@@ -113,7 +106,7 @@ export class Blacksmith extends NPC {
             Dungeon.level.drop(pick, hero.pos).sprite?.drop()
           }
         }
-      })(this, Quest.alternative ? TXT_BLOOD_1 : TXT_GOLD_1),
+      })(this, Quest.alternative ? TXT_BLOOD_1() : TXT_GOLD_1()),
     )
 
     Journal.add('TROLL')
@@ -147,7 +140,7 @@ export class Blacksmith extends NPC {
     pick.detach(hero.belongings.backpack)
     gold?.detachAll(hero.belongings.backpack)
 
-    this.tell(TXT_COMPLETED)
+    this.tell(TXT_COMPLETED())
 
     Quest.completed = true
     Quest.reforged = false
@@ -211,7 +204,7 @@ export class Blacksmith extends NPC {
       ;(first as EquipableItem).doUnequip(hero, true)
     }
     first.upgrade()
-    GLog.p(TXT_LOOKS_BETTER, first.getName())
+    GLog.p(TXT_LOOKS_BETTER(), first.getName())
     hero.spendAndNext(2)
     Badges.validateItemLevelAquired(first)
 

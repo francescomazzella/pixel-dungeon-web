@@ -27,8 +27,9 @@ import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { PotionOfLiquidFlame } from '@/pixeldungeon/items/potions/PotionOfLiquidFlame'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Plant, Seed as PlantSeed } from './Plant'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DESC = 'When something touches a Firebloom, it bursts into flames.'
+const TXT_DESC = (): string => text('plants.Firebloom.TXT_DESC')
 
 export class Firebloom extends Plant {
   constructor() {
@@ -48,7 +49,7 @@ export class Firebloom extends Plant {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -65,7 +66,7 @@ export class Seed extends PlantSeed {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 

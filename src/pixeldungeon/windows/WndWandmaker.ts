@@ -25,14 +25,13 @@ import { late } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { WndQuest } from './WndQuest'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_MESSAGE =
-  "Oh, I see you have succeeded! I do hope it hasn't troubled you too much. " +
-  'As I promised, you can choose one of my high quality wands.'
-const TXT_BATTLE = 'Battle wand'
-const TXT_NON_BATTLE = 'Non-battle wand'
-// Upstream spells the constant TXT_FARAWELL.
-const TXT_FARAWELL = 'Good luck in your quest, %s!'
+const TXT_MESSAGE = (): string => text('windows.WndWandmaker.TXT_MESSAGE')
+const TXT_BATTLE = (): string => text('windows.WndWandmaker.TXT_BATTLE')
+const TXT_NON_BATTLE = (): string => text('windows.WndWandmaker.TXT_NON_BATTLE')
+// Upstream spells the constant TXT_FARAWELL().
+const TXT_FARAWELL = (): string => text('windows.WndWandmaker.TXT_FARAWELL')
 
 /** The wandmaker's thanks, and the choice of his battle or non-battle wand. */
 export class WndWandmaker extends WndQuest {
@@ -40,7 +39,7 @@ export class WndWandmaker extends WndQuest {
   private questItem: Item
 
   constructor(wandmaker: Wandmaker, item: Item) {
-    super(wandmaker, TXT_MESSAGE, TXT_BATTLE, TXT_NON_BATTLE)
+    super(wandmaker, TXT_MESSAGE(), TXT_BATTLE(), TXT_NON_BATTLE())
 
     this.wandmaker = wandmaker
     this.questItem = item
@@ -66,7 +65,7 @@ export class WndWandmaker extends WndQuest {
       }
     }
 
-    this.wandmaker.yell(Utils.format(TXT_FARAWELL, hero.className()))
+    this.wandmaker.yell(Utils.format(TXT_FARAWELL(), hero.className()))
     this.wandmaker.destroy()
     this.wandmaker.sprite?.die()
 

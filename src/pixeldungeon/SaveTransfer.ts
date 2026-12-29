@@ -20,6 +20,7 @@ import { exportFiles, flushFiles, importFiles } from '@/java/files'
 import { Game } from '@/watabou/noosa/Game'
 import { WndMessage } from '@/pixeldungeon/windows/WndMessage'
 import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Saves in and out of the browser, from the title's settings: every file --
@@ -28,11 +29,21 @@ import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
  * Web addition (PORTING.md, "Divergences"); no upstream counterpart.
  */
 export class SaveTransfer {
-  private static readonly TXT_TITLE = 'Import saves'
-  private static readonly TXT_CONFIRM =
-    'This replaces every game in progress, your rankings and your badges with the %d files in the save file.'
-  private static readonly TXT_YES = 'Import'
-  private static readonly TXT_NO = 'Cancel'
+  private static get TXT_TITLE(): string {
+    return text('SaveTransfer.TXT_TITLE')
+  }
+
+  private static get TXT_CONFIRM(): string {
+    return text('SaveTransfer.TXT_CONFIRM')
+  }
+
+  private static get TXT_YES(): string {
+    return text('SaveTransfer.TXT_YES')
+  }
+
+  private static get TXT_NO(): string {
+    return text('SaveTransfer.TXT_NO')
+  }
 
   /** The download's name: `pixel-dungeon-saves-2026-12-29.json`. */
   public static fileName(date: Date): string {

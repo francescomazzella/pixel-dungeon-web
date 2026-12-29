@@ -29,6 +29,7 @@ import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { Icons } from '@/pixeldungeon/ui/Icons'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { Window } from '@/pixeldungeon/ui/Window'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The in-game menu, behind the toolbar's menu button.
@@ -38,13 +39,33 @@ import { Window } from '@/pixeldungeon/ui/Window'
  * which is how a finished run is left behind without reloading the page.
  */
 export class WndGame extends Window {
-  private static readonly TXT_SETTINGS = 'Settings'
-  private static readonly TXT_CHALLEGES = 'Challenges'
-  private static readonly TXT_RANKINGS = 'Rankings'
-  private static readonly TXT_START = 'Start New Game'
-  private static readonly TXT_MENU = 'Main Menu'
-  private static readonly TXT_EXIT = 'Exit Game'
-  private static readonly TXT_RETURN = 'Return to Game'
+  private static get TXT_SETTINGS(): string {
+    return text('windows.WndGame.TXT_SETTINGS')
+  }
+
+  private static get TXT_CHALLEGES(): string {
+    return text('windows.WndGame.TXT_CHALLEGES')
+  }
+
+  private static get TXT_RANKINGS(): string {
+    return text('windows.WndGame.TXT_RANKINGS')
+  }
+
+  private static get TXT_START(): string {
+    return text('windows.WndGame.TXT_START')
+  }
+
+  private static get TXT_MENU(): string {
+    return text('windows.WndGame.TXT_MENU')
+  }
+
+  private static get TXT_EXIT(): string {
+    return text('windows.WndGame.TXT_EXIT')
+  }
+
+  private static get TXT_RETURN(): string {
+    return text('windows.WndGame.TXT_RETURN')
+  }
 
   private static readonly WIDTH = 120
   private static readonly BTN_HEIGHT = 20

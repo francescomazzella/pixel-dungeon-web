@@ -32,10 +32,11 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { bindLate } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { ClassArmor } from './ClassArmor'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const AC_SPECIAL = 'MOLTEN EARTH'
 
-const TXT_NOT_MAGE = 'Only mages can use this armor!'
+const TXT_NOT_MAGE = (): string => text('items.armor.MageArmor.TXT_NOT_MAGE')
 
 /** The mage's: molten earth, setting everything in sight alight and rooting it. */
 export class MageArmor extends ClassArmor {
@@ -71,7 +72,7 @@ export class MageArmor extends ClassArmor {
     if (hero.heroClass === 'MAGE') {
       return super.doEquip(hero)
     }
-    GLog.w(TXT_NOT_MAGE)
+    GLog.w(TXT_NOT_MAGE())
     return false
   }
 }

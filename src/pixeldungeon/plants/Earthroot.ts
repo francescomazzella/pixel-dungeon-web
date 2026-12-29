@@ -29,8 +29,9 @@ import { PotionOfParalyticGas } from '@/pixeldungeon/items/potions/PotionOfParal
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { bindLate } from '@/pixeldungeon/late'
 import { Plant, Seed as PlantSeed } from './Plant'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DESC = 'When a creature touches an Earthroot, its roots create a kind of natural armor around it.'
+const TXT_DESC = (): string => text('plants.Earthroot.TXT_DESC')
 
 export class Earthroot extends Plant {
   constructor() {
@@ -59,7 +60,7 @@ export class Earthroot extends Plant {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -76,7 +77,7 @@ export class Seed extends PlantSeed {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 

@@ -33,8 +33,9 @@ import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
 import { bindLate } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { WellWater } from './WellWater'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_PROCCED = 'As you take a sip, you feel your wounds heal completely.'
+const TXT_PROCCED = (): string => text('actors.blobs.WaterOfHealth.TXT_PROCCED')
 
 /** Heals, uncurses what is worn and sates hunger; or fills a dew vial thrown in. */
 export class WaterOfHealth extends WellWater {
@@ -48,7 +49,7 @@ export class WaterOfHealth extends WellWater {
     CellEmitter.get(this.pos)?.start(ShaftParticle.FACTORY, 0.2, 3)
     hero.interrupt()
 
-    GLog.p(TXT_PROCCED)
+    GLog.p(TXT_PROCCED())
 
     Journal.remove('WELL_OF_HEALTH')
 

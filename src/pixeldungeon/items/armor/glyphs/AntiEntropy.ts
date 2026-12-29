@@ -30,8 +30,9 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_ANTI_ENTROPY = '%s of anti-entropy'
+const TXT_ANTI_ENTROPY = (): string => text('items.armor.glyphs.AntiEntropy.TXT_ANTI_ENTROPY')
 const BLUE = new Glowing(0x0000ff)
 
 /** Moves the heat the wrong way: freezes the attacker and sets the wearer alight. */
@@ -51,7 +52,7 @@ export class AntiEntropy extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_ANTI_ENTROPY, armorName)
+    return Utils.format(TXT_ANTI_ENTROPY(), armorName)
   }
 
   public override glowing(): Glowing {

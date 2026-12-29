@@ -40,14 +40,15 @@ import { WndError } from '@/pixeldungeon/windows/WndError'
 import { WndRanking } from '@/pixeldungeon/windows/WndRanking'
 import { PixelScene } from './PixelScene'
 import { TitleScene } from './TitleScene'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const DEFAULT_COLOR = 0xcccccc
 
-const TXT_TITLE = 'Top Rankings'
-const TXT_TOTAL = 'Games played: '
-const TXT_NO_GAMES = 'No games have been played yet.'
+const TXT_TITLE = (): string => text('scenes.RankingsScene.TXT_TITLE')
+const TXT_TOTAL = (): string => text('scenes.RankingsScene.TXT_TOTAL')
+const TXT_NO_GAMES = (): string => text('scenes.RankingsScene.TXT_NO_GAMES')
 
-const TXT_NO_INFO = 'No additional information'
+const TXT_NO_INFO = (): string => text('scenes.RankingsScene.TXT_NO_INFO')
 
 const ROW_HEIGHT_L = 22
 const ROW_HEIGHT_P = 28
@@ -159,7 +160,7 @@ class RecordButton extends Button {
       this.parent?.add(new WndRanking(this.rec.gameFile))
     } else {
       // Upstream says the same for a run whose detail file has been dropped.
-      this.parent?.add(new WndError(TXT_NO_INFO))
+      this.parent?.add(new WndError(TXT_NO_INFO()))
     }
   }
 }
@@ -192,7 +193,7 @@ export class RankingsScene extends PixelScene {
       const left = (w - Math.min(MAX_ROW_WIDTH, w)) / 2 + GAP
       const top = PixelScene.align(Camera.main, (h - rowHeight * records.length) / 2)
 
-      const title = PixelScene.createText(TXT_TITLE, 9)
+      const title = PixelScene.createText(TXT_TITLE(), 9)
       title.hardlightColor(Window.TITLE_COLOR)
       title.measure()
       title.x = PixelScene.align(Camera.main, (w - title.getWidth()) / 2)
@@ -210,7 +211,7 @@ export class RankingsScene extends PixelScene {
       }
 
       if (Rankings.INSTANCE.totalNumber >= Rankings.TABLE_SIZE) {
-        const label = PixelScene.createText(TXT_TOTAL, 8)
+        const label = PixelScene.createText(TXT_TOTAL(), 8)
         label.hardlightColor(DEFAULT_COLOR)
         label.measure()
         this.add(label)
@@ -234,7 +235,7 @@ export class RankingsScene extends PixelScene {
         total.y = label.y
       }
     } else {
-      const title = PixelScene.createText(TXT_NO_GAMES, 8)
+      const title = PixelScene.createText(TXT_NO_GAMES(), 8)
       title.hardlightColor(DEFAULT_COLOR)
       title.measure()
       title.x = PixelScene.align(Camera.main, (w - title.getWidth()) / 2)

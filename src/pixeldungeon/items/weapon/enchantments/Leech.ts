@@ -27,8 +27,9 @@ import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_VAMPIRIC = 'vampiric %s'
+const TXT_VAMPIRIC = (): string => text('items.weapon.enchantments.Leech.TXT_VAMPIRIC')
 const RED = new Glowing(0x660022)
 
 /** Heals the attacker by a share of the blow, capped by the wound it has left. */
@@ -55,7 +56,7 @@ export class Leech extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_VAMPIRIC, weaponName)
+    return Utils.format(TXT_VAMPIRIC(), weaponName)
   }
 }
 

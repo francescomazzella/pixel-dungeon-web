@@ -25,8 +25,9 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Buff } from './Buff'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_COMBO = '%d hit combo!'
+const TXT_COMBO = (): string => text('actors.buffs.Combo.TXT_COMBO')
 
 /**
  * The gladiator's combo: each hit in quick succession counts, and from the
@@ -51,7 +52,7 @@ export class Combo extends Buff {
     if (this.count >= 3) {
       Badges.validateMasteryCombo(this.count)
 
-      GLog.p(TXT_COMBO, this.count)
+      GLog.p(TXT_COMBO(), this.count)
       this.postpone(1.41 - this.count / 10)
       // A float product truncated, as Java's (int) cast does.
       return toInt((damage * (this.count - 2)) / 5)

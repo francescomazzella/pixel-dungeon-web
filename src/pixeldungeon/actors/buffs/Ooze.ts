@@ -27,10 +27,13 @@ import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Buff } from './Buff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Goo's caustic slime: a point of damage a turn until washed off in water. */
 export class Ooze extends Buff {
-  private static readonly TXT_HERO_KILLED = '%s killed you...'
+  private static get TXT_HERO_KILLED(): string {
+    return text('actors.buffs.Ooze.TXT_HERO_KILLED')
+  }
 
   public damage = 1
 

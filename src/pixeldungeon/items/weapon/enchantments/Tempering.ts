@@ -22,8 +22,9 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_TEMPERED = 'tempered %s'
+const TXT_TEMPERED = (): string => text('items.weapon.enchantments.Tempering.TXT_TEMPERED')
 const GRAY = new Glowing(0xcc8888)
 
 /** Never misses and never hurts: every blow polishes the blade a little. */
@@ -38,7 +39,7 @@ export class Tempering extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_TEMPERED, weaponName)
+    return Utils.format(TXT_TEMPERED(), weaponName)
   }
 }
 

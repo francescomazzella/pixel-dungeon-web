@@ -25,6 +25,7 @@ import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A stand-in item that only has an image: what a chest or a tomb shows in a slot. */
 function virtualItem(image: number): Item {
@@ -60,11 +61,21 @@ export class ItemSlot extends Button {
   protected topRight!: BitmapText
   protected bottomRight!: BitmapText
 
-  private static readonly TXT_STRENGTH = ':%d'
-  private static readonly TXT_TYPICAL_STR = '%d?'
+  private static get TXT_STRENGTH(): string {
+    return text('ui.ItemSlot.TXT_STRENGTH')
+  }
 
-  private static readonly TXT_LEVEL = '%+d'
-  private static readonly TXT_CURSED = ''
+  private static get TXT_TYPICAL_STR(): string {
+    return text('ui.ItemSlot.TXT_TYPICAL_STR')
+  }
+
+  private static get TXT_LEVEL(): string {
+    return text('ui.ItemSlot.TXT_LEVEL')
+  }
+
+  private static get TXT_CURSED(): string {
+    return text('ui.ItemSlot.TXT_CURSED')
+  }
 
   // Upstream's special "virtual items", built on first use (see virtualItem).
   private static virtuals = new Map<string, Item>()

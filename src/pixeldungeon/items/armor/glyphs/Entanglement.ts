@@ -30,8 +30,9 @@ import { late } from '@/pixeldungeon/late'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_ENTANGLEMENT = '%s of entanglement'
+const TXT_ENTANGLEMENT = (): string => text('items.armor.glyphs.Entanglement.TXT_ENTANGLEMENT')
 const GREEN = new Glowing(0x448822)
 
 /** Roots the wearer where he stands, and wraps him in earthen armour for it. */
@@ -53,7 +54,7 @@ export class Entanglement extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_ENTANGLEMENT, armorName)
+    return Utils.format(TXT_ENTANGLEMENT(), armorName)
   }
 
   public override glowing(): Glowing {

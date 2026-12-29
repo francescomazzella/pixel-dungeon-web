@@ -28,8 +28,9 @@ import { PotionOfFrost } from '@/pixeldungeon/items/potions/PotionOfFrost'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { BArray } from '@/pixeldungeon/utils/BArray'
 import { Plant, Seed as PlantSeed } from './Plant'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DESC = 'Upon touching an Icecap excretes a pollen, which freezes everything in its vicinity.'
+const TXT_DESC = (): string => text('plants.Icecap.TXT_DESC')
 
 export class Icecap extends Plant {
   constructor() {
@@ -53,7 +54,7 @@ export class Icecap extends Plant {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -70,7 +71,7 @@ export class Seed extends PlantSeed {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 

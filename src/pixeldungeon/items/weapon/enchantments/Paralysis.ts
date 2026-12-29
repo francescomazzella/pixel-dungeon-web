@@ -25,8 +25,9 @@ import { Paralysis as ParalysisBuff } from '@/pixeldungeon/actors/buffs/Paralysi
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_STUNNING = 'stunning %s'
+const TXT_STUNNING = (): string => text('items.weapon.enchantments.Paralysis.TXT_STUNNING')
 const YELLOW = new Glowing(0xccaa44)
 
 /** Stuns what it hits for a second or so. */
@@ -48,7 +49,7 @@ export class Paralysis extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_STUNNING, weaponName)
+    return Utils.format(TXT_STUNNING(), weaponName)
   }
 }
 

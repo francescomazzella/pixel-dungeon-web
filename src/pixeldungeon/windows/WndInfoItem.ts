@@ -26,21 +26,46 @@ import { ItemSlot } from '@/pixeldungeon/ui/ItemSlot'
 import { Window } from '@/pixeldungeon/ui/Window'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { IconTitle } from './IconTitle'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** What the examine tool says about an item on the floor, or a chest, tomb or remains. */
 export class WndInfoItem extends Window {
-  private static readonly TXT_CHEST = 'Chest'
-  private static readonly TXT_LOCKED_CHEST = 'Locked chest'
-  private static readonly TXT_CRYSTAL_CHEST = 'Crystal chest'
-  private static readonly TXT_TOMB = 'Tomb'
-  private static readonly TXT_SKELETON = 'Skeletal remains'
-  private static readonly TXT_WONT_KNOW = "You won't know what's inside until you open it!"
+  private static get TXT_CHEST(): string {
+    return text('windows.WndInfoItem.TXT_CHEST')
+  }
+
+  private static get TXT_LOCKED_CHEST(): string {
+    return text('windows.WndInfoItem.TXT_LOCKED_CHEST')
+  }
+
+  private static get TXT_CRYSTAL_CHEST(): string {
+    return text('windows.WndInfoItem.TXT_CRYSTAL_CHEST')
+  }
+
+  private static get TXT_TOMB(): string {
+    return text('windows.WndInfoItem.TXT_TOMB')
+  }
+
+  private static get TXT_SKELETON(): string {
+    return text('windows.WndInfoItem.TXT_SKELETON')
+  }
+
+  private static get TXT_WONT_KNOW(): string {
+    return text('windows.WndInfoItem.TXT_WONT_KNOW')
+  }
+
   private static readonly TXT_NEED_KEY = WndInfoItem.TXT_WONT_KNOW + ' But to open it you need a golden key.'
-  private static readonly TXT_INSIDE = 'You can see %s inside, but to open the chest you need a golden key.'
-  private static readonly TXT_OWNER =
-    'This ancient tomb may contain something useful, but its owner will most certainly object to checking.'
-  private static readonly TXT_REMAINS =
-    "This is all that's left from one of your predecessors. Maybe it's worth checking for any valuables."
+  private static get TXT_INSIDE(): string {
+    return text('windows.WndInfoItem.TXT_INSIDE')
+  }
+
+  private static get TXT_OWNER(): string {
+    return text('windows.WndInfoItem.TXT_OWNER')
+  }
+
+  private static get TXT_REMAINS(): string {
+    return text('windows.WndInfoItem.TXT_REMAINS')
+  }
 
   private static readonly GAP = 2
 

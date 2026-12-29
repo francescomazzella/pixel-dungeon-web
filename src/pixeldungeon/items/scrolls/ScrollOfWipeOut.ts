@@ -33,6 +33,7 @@ import { late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Not a Scroll upstream either: a one-off item that reads like one and is
@@ -40,7 +41,9 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
  * does, since Bestiary imports every mob.
  */
 export class ScrollOfWipeOut extends Item {
-  private static readonly TXT_BLINDED = "You can't read a scroll while blinded"
+  private static get TXT_BLINDED(): string {
+    return text('items.scrolls.ScrollOfWipeOut.TXT_BLINDED')
+  }
 
   public static readonly AC_READ = 'READ'
 

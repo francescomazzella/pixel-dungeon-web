@@ -37,10 +37,11 @@ import { bindLate, late } from '@/pixeldungeon/late'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Blob } from './Blob'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_WORTHY = '"Your sacrifice is worthy..." '
-const TXT_UNWORTHY = '"Your sacrifice is unworthy..." '
-const TXT_REWARD = '"Your sacrifice is worthy and so you are!" '
+const TXT_WORTHY = (): string => text('actors.blobs.SacrificialFire.TXT_WORTHY')
+const TXT_UNWORTHY = (): string => text('actors.blobs.SacrificialFire.TXT_UNWORTHY')
+const TXT_REWARD = (): string => text('actors.blobs.SacrificialFire.TXT_REWARD')
 
 /**
  * The altar's fire. Whatever stands in it is marked; a marked creature that
@@ -107,12 +108,12 @@ export class SacrificialFire extends Blob {
         const volume = fire.volume - exp
         if (volume > 0) {
           fire.seed(fire.pos, volume)
-          GLog.w(TXT_WORTHY)
+          GLog.w(TXT_WORTHY())
         } else {
           fire.seed(fire.pos, 0)
           Journal.remove('SACRIFICIAL_FIRE')
 
-          GLog.w(TXT_REWARD)
+          GLog.w(TXT_REWARD())
           const parent = ch.sprite?.parent
           if (parent !== null && parent !== undefined) {
             late.GameScene.effect(
@@ -124,7 +125,7 @@ export class SacrificialFire extends Blob {
           Dungeon.level.drop(new late.ScrollOfWipeOut(), fire.pos).sprite?.drop()
         }
       } else {
-        GLog.w(TXT_UNWORTHY)
+        GLog.w(TXT_UNWORTHY())
       }
     }
   }

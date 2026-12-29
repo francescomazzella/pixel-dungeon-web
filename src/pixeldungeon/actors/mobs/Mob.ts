@@ -40,6 +40,7 @@ import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Statistics } from '@/pixeldungeon/Statistics'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Upstream `Mob.AiState`. */
 export interface AiState {
@@ -58,13 +59,25 @@ export interface AiState {
  * mob explicitly and the members they use are public here.
  */
 export abstract class Mob extends Char {
-  private static readonly TXT_DIED = 'You hear something died in the distance'
+  private static get TXT_DIED(): string {
+    return text('actors.mobs.Mob.TXT_DIED')
+  }
 
-  protected static readonly TXT_ECHO = 'echo of '
+  protected static get TXT_ECHO(): string {
+    return text('actors.mobs.Mob.TXT_ECHO')
+  }
 
-  protected static readonly TXT_NOTICE1 = '?!'
-  protected static readonly TXT_RAGE = '#$%^'
-  protected static readonly TXT_EXP = '%+dEXP'
+  protected static get TXT_NOTICE1(): string {
+    return text('actors.mobs.Mob.TXT_NOTICE1')
+  }
+
+  protected static get TXT_RAGE(): string {
+    return text('actors.mobs.Mob.TXT_RAGE')
+  }
+
+  protected static get TXT_EXP(): string {
+    return text('actors.mobs.Mob.TXT_EXP')
+  }
 
   // Upstream spells this field SLEEPEING; kept so the port stays diffable.
   public SLEEPEING: AiState = new Sleeping(this)

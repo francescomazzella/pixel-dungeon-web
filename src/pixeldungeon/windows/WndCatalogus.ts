@@ -31,6 +31,7 @@ import { Window } from '@/pixeldungeon/ui/Window'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { WndInfoItem } from './WndInfoItem'
 import { LabeledTab, WndTabbed } from './WndTabbed'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const WIDTH_P = 112
 const HEIGHT_P = 160
@@ -42,9 +43,9 @@ const ITEM_HEIGHT = 18
 
 const TAB_WIDTH = 50
 
-const TXT_POTIONS = 'Potions'
-const TXT_SCROLLS = 'Scrolls'
-const TXT_TITLE = 'Catalogus'
+const TXT_POTIONS = (): string => text('windows.WndCatalogus.TXT_POTIONS')
+const TXT_SCROLLS = (): string => text('windows.WndCatalogus.TXT_SCROLLS')
+const TXT_TITLE = (): string => text('windows.WndCatalogus.TXT_TITLE')
 
 /**
  * Every potion and scroll, the identified ones first: a tap on a known one
@@ -71,7 +72,7 @@ export class WndCatalogus extends WndTabbed {
       this.resize(WIDTH_P, HEIGHT_P)
     }
 
-    this.txtTitle = PixelScene.createText(TXT_TITLE, 9)
+    this.txtTitle = PixelScene.createText(TXT_TITLE(), 9)
     this.txtTitle.hardlightColor(Window.TITLE_COLOR)
     this.txtTitle.measure()
     this.add(this.txtTitle)
@@ -97,14 +98,14 @@ export class WndCatalogus extends WndTabbed {
           WndCatalogus.showPotions = value
           wnd.updateList()
         }
-      })(this, TXT_POTIONS),
+      })(this, TXT_POTIONS()),
       new (class extends LabeledTab {
         public override select(value: boolean): void {
           super.select(value)
           WndCatalogus.showPotions = !value
           wnd.updateList()
         }
-      })(this, TXT_SCROLLS),
+      })(this, TXT_SCROLLS()),
     ]
     // Sized before they are added, as upstream: adding places each tab
     // after the one before it.
@@ -118,7 +119,7 @@ export class WndCatalogus extends WndTabbed {
 
   private updateList(): void {
     // Upstream formats a title with no placeholder, so it stays "Catalogus".
-    this.txtTitle.setText(Utils.format(TXT_TITLE, WndCatalogus.showPotions ? TXT_POTIONS : TXT_SCROLLS))
+    this.txtTitle.setText(Utils.format(TXT_TITLE(), WndCatalogus.showPotions ? TXT_POTIONS() : TXT_SCROLLS()))
     this.txtTitle.measure()
     this.txtTitle.x = PixelScene.align(PixelScene.uiCamera, (this.width - this.txtTitle.getWidth()) / 2)
 

@@ -26,6 +26,7 @@ import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { Window } from '@/pixeldungeon/ui/Window'
 import { IconTitle } from './IconTitle'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** What the examine tool says about a cell with nothing more interesting on it. */
 export class WndInfoCell extends Window {
@@ -33,7 +34,9 @@ export class WndInfoCell extends Window {
 
   private static readonly WIDTH = 120
 
-  private static readonly TXT_NOTHING = 'There is nothing here.'
+  private static get TXT_NOTHING(): string {
+    return text('windows.WndInfoCell.TXT_NOTHING')
+  }
 
   constructor(cell: number) {
     super()

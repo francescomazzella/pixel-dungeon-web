@@ -39,11 +39,12 @@ import { StartScene } from './StartScene'
 import { RankingsScene } from './RankingsScene'
 import { BadgesScene } from './BadgesScene'
 import { AboutScene } from './AboutScene'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_PLAY = 'Play'
-const TXT_HIGHSCORES = 'Rankings'
-const TXT_BADGES = 'Badges'
-const TXT_ABOUT = 'About'
+const TXT_PLAY = (): string => text('scenes.TitleScene.TXT_PLAY')
+const TXT_HIGHSCORES = (): string => text('scenes.TitleScene.TXT_HIGHSCORES')
+const TXT_BADGES = (): string => text('scenes.TitleScene.TXT_BADGES')
+const TXT_ABOUT = (): string => text('scenes.TitleScene.TXT_ABOUT')
 
 /**
  * The front door: the banner and its torches, the four dashboard buttons, and
@@ -97,18 +98,20 @@ export class TitleScene extends PixelScene {
     signs.y = title.y
     this.add(signs)
 
-    const btnBadges = new DashboardItem(TXT_BADGES, 3, () => PixelDungeon.switchNoFade(BadgesScene))
+    const btnBadges = new DashboardItem(TXT_BADGES(), 3, () => PixelDungeon.switchNoFade(BadgesScene))
     this.add(btnBadges)
 
-    const btnAbout = new DashboardItem(TXT_ABOUT, 1, () => PixelDungeon.switchNoFade(AboutScene))
+    const btnAbout = new DashboardItem(TXT_ABOUT(), 1, () => PixelDungeon.switchNoFade(AboutScene))
     this.add(btnAbout)
 
-    const btnPlay = new DashboardItem(TXT_PLAY, 0, () => {
+    const btnPlay = new DashboardItem(TXT_PLAY(), 0, () => {
       PixelDungeon.switchNoFade(StartScene)
     })
     this.add(btnPlay)
 
-    const btnHighscores = new DashboardItem(TXT_HIGHSCORES, 2, () => PixelDungeon.switchNoFade(RankingsScene))
+    const btnHighscores = new DashboardItem(TXT_HIGHSCORES(), 2, () =>
+      PixelDungeon.switchNoFade(RankingsScene),
+    )
     this.add(btnHighscores)
 
     if (PixelDungeon.landscape()) {

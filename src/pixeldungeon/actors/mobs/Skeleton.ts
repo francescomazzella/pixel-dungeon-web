@@ -31,10 +31,13 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Animated bones that burst when destroyed, hitting everything around. */
 export class Skeleton extends Mob {
-  private static readonly TXT_HERO_KILLED = 'You were killed by the explosion of bones...'
+  private static get TXT_HERO_KILLED(): string {
+    return text('actors.mobs.Skeleton.TXT_HERO_KILLED')
+  }
 
   constructor() {
     super()

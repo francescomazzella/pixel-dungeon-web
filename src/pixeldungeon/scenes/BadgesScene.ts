@@ -36,8 +36,9 @@ import { Window } from '@/pixeldungeon/ui/Window'
 import { WndBadge } from '@/pixeldungeon/windows/WndBadge'
 import { PixelScene } from './PixelScene'
 import { TitleScene } from './TitleScene'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_TITLE = 'Your Badges'
+const TXT_TITLE = (): string => text('scenes.BadgesScene.TXT_TITLE')
 
 /**
  * Every badge earned across every run, on a grid sized to fit 27-odd slots.
@@ -75,7 +76,7 @@ export class BadgesScene extends PixelScene {
     const left = (w - size * nCols) / 2
     const top = (h - size * nRows) / 2
 
-    const title = PixelScene.createText(TXT_TITLE, 9)
+    const title = PixelScene.createText(TXT_TITLE(), 9)
     title.hardlightColor(Window.TITLE_COLOR)
     title.measure()
     title.x = PixelScene.align(Camera.main, (w - title.getWidth()) / 2)

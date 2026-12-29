@@ -27,8 +27,9 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { late } from '@/pixeldungeon/late'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_BOUNCE = '%s of bounce'
+const TXT_BOUNCE = (): string => text('items.armor.glyphs.Bounce.TXT_BOUNCE')
 
 /** Throws the attacker a cell further back, along the line he came in on. */
 export class Bounce extends Glyph {
@@ -62,7 +63,7 @@ export class Bounce extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_BOUNCE, armorName)
+    return Utils.format(TXT_BOUNCE(), armorName)
   }
 }
 

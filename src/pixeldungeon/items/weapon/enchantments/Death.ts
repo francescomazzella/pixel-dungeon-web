@@ -26,8 +26,9 @@ import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_GRIM = 'grim %s'
+const TXT_GRIM = (): string => text('items.weapon.enchantments.Death.TXT_GRIM')
 const BLACK = new Glowing(0x000000)
 
 /**
@@ -58,7 +59,7 @@ export class Death extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_GRIM, weaponName)
+    return Utils.format(TXT_GRIM(), weaponName)
   }
 }
 

@@ -31,6 +31,7 @@ import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import type { Dewdrop } from './Dewdrop'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Holds up to ten dewdrops. Drinking them back heals, and a full vial empties
@@ -43,13 +44,29 @@ export class DewVial extends Item {
 
   private static readonly TIME_TO_DRINK = 1
 
-  private static readonly TXT_VALUE = '%+dHP'
-  private static readonly TXT_STATUS = '%d/%d'
+  private static get TXT_VALUE(): string {
+    return text('items.DewVial.TXT_VALUE')
+  }
 
-  private static readonly TXT_AUTO_DRINK = 'The dew vial was emptied to heal your wounds.'
-  private static readonly TXT_COLLECTED = 'You collected a dewdrop into your dew vial.'
-  private static readonly TXT_FULL = 'Your dew vial is full!'
-  private static readonly TXT_EMPTY = 'Your dew vial is empty!'
+  private static get TXT_STATUS(): string {
+    return text('items.DewVial.TXT_STATUS')
+  }
+
+  private static get TXT_AUTO_DRINK(): string {
+    return text('items.DewVial.TXT_AUTO_DRINK')
+  }
+
+  private static get TXT_COLLECTED(): string {
+    return text('items.DewVial.TXT_COLLECTED')
+  }
+
+  private static get TXT_FULL(): string {
+    return text('items.DewVial.TXT_FULL')
+  }
+
+  private static get TXT_EMPTY(): string {
+    return text('items.DewVial.TXT_EMPTY')
+  }
 
   private volume = 0
 

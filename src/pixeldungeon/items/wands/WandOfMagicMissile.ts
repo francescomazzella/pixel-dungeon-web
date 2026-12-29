@@ -34,15 +34,19 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import type { WndBagListener } from '@/pixeldungeon/windows/WndBag'
 import { Wand } from './Wand'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** The mage's starting wand: always known, and it can be spent to upgrade another. */
 export class WandOfMagicMissile extends Wand {
   public static readonly AC_DISENCHANT = 'DISENCHANT'
 
-  private static readonly TXT_SELECT_WAND = 'Select a wand to upgrade'
+  private static get TXT_SELECT_WAND(): string {
+    return text('items.wands.WandOfMagicMissile.TXT_SELECT_WAND')
+  }
 
-  private static readonly TXT_DISENCHANTED =
-    'you disenchanted the Wand of Magic Missile and used its essence to upgrade your %s'
+  private static get TXT_DISENCHANTED(): string {
+    return text('items.wands.WandOfMagicMissile.TXT_DISENCHANTED')
+  }
 
   private static readonly TIME_TO_DISENCHANT = 2
 

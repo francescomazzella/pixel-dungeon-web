@@ -92,6 +92,7 @@ import { type HeroSubClass, HeroSubClasses } from './HeroSubClass'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import type { Info } from '@/pixeldungeon/GamesInProgress'
 import { registerClass } from '@/java/registry'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The player.
@@ -108,20 +109,45 @@ import { registerClass } from '@/java/registry'
 export class Hero extends Char {
   public static readonly STARTING_STR = 10
 
-  private static readonly TXT_LEVEL_UP = 'level up!'
-  private static readonly TXT_LOCKED_DOOR = "You don't have a matching key"
-  private static readonly TXT_LEAVE = 'One does not simply leave Pixel Dungeon.'
-  private static readonly TXT_LOCKED_CHEST = "This chest is locked and you don't have matching key"
+  private static get TXT_LEVEL_UP(): string {
+    return text('actors.hero.Hero.TXT_LEVEL_UP')
+  }
 
-  private static readonly TXT_NEW_LEVEL =
-    'Welcome to level %d! Now you are healthier and more focused. ' +
-    "It's easier for you to hit enemies and dodge their attacks."
+  private static get TXT_LOCKED_DOOR(): string {
+    return text('actors.hero.Hero.TXT_LOCKED_DOOR')
+  }
 
-  public static readonly TXT_YOU_NOW_HAVE = 'You now have %s'
-  private static readonly TXT_NOTICED_SMTH = 'You noticed something'
-  private static readonly TXT_WAIT = '...'
-  private static readonly TXT_SEARCH = 'search'
-  private static readonly TXT_SOMETHING_ELSE = 'There is something else here'
+  private static get TXT_LEAVE(): string {
+    return text('actors.hero.Hero.TXT_LEAVE')
+  }
+
+  private static get TXT_LOCKED_CHEST(): string {
+    return text('actors.hero.Hero.TXT_LOCKED_CHEST')
+  }
+
+  private static get TXT_NEW_LEVEL(): string {
+    return text('actors.hero.Hero.TXT_NEW_LEVEL')
+  }
+
+  public static get TXT_YOU_NOW_HAVE(): string {
+    return text('actors.hero.Hero.TXT_YOU_NOW_HAVE')
+  }
+
+  private static get TXT_NOTICED_SMTH(): string {
+    return text('actors.hero.Hero.TXT_NOTICED_SMTH')
+  }
+
+  private static get TXT_WAIT(): string {
+    return text('actors.hero.Hero.TXT_WAIT')
+  }
+
+  private static get TXT_SEARCH(): string {
+    return text('actors.hero.Hero.TXT_SEARCH')
+  }
+
+  private static get TXT_SOMETHING_ELSE(): string {
+    return text('actors.hero.Hero.TXT_SOMETHING_ELSE')
+  }
 
   private static readonly TIME_TO_REST = 1
   private static readonly TIME_TO_SEARCH = 2

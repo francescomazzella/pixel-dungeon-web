@@ -28,11 +28,12 @@ import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
 import { bindLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_MISSILES = 'Missile weapon'
-const TXT_YES = "Yes, I know what I'm doing"
-const TXT_NO = 'No, I changed my mind'
-const TXT_R_U_SURE = 'Do you really want to equip it as a melee weapon?'
+const TXT_MISSILES = (): string => text('items.weapon.missiles.MissileWeapon.TXT_MISSILES')
+const TXT_YES = (): string => text('items.weapon.missiles.MissileWeapon.TXT_YES')
+const TXT_NO = (): string => text('items.weapon.missiles.MissileWeapon.TXT_NO')
+const TXT_R_U_SURE = (): string => text('items.weapon.missiles.MissileWeapon.TXT_R_U_SURE')
 
 /**
  * A weapon meant for throwing: thrown by default, stacked, and spent one at a
@@ -108,7 +109,7 @@ export abstract class MissileWeapon extends Weapon {
             weapon.equipAnyway(hero)
           }
         }
-      })(TXT_MISSILES, TXT_R_U_SURE, TXT_YES, TXT_NO),
+      })(TXT_MISSILES(), TXT_R_U_SURE(), TXT_YES(), TXT_NO()),
     )
     return false
   }

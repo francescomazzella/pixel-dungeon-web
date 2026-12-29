@@ -28,8 +28,9 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { LightningTrap } from '@/pixeldungeon/levels/traps/LightningTrap'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Enchantment, type Weapon } from '../Weapon'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_SHOCKING = 'shocking %s'
+const TXT_SHOCKING = (): string => text('items.weapon.enchantments.Shock.TXT_SHOCKING')
 
 /**
  * Arcs from what it hits to whatever is standing next to that, weakening each
@@ -86,7 +87,7 @@ export class Shock extends Enchantment {
   }
 
   public override name(weaponName: string): string {
-    return Utils.format(TXT_SHOCKING, weaponName)
+    return Utils.format(TXT_SHOCKING(), weaponName)
   }
 }
 

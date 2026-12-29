@@ -28,8 +28,9 @@ import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { Glowing } from '@/pixeldungeon/sprites/ItemSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Glyph, type Armor } from '../Armor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_METABOLISM = '%s of metabolism'
+const TXT_METABOLISM = (): string => text('items.armor.glyphs.Metabolism.TXT_METABOLISM')
 const RED = new Glowing(0xcc0000)
 
 /** Eats the wearer's own reserves to close his wounds -- never while starving. */
@@ -57,7 +58,7 @@ export class Metabolism extends Glyph {
   }
 
   public override name(armorName: string): string {
-    return Utils.format(TXT_METABOLISM, armorName)
+    return Utils.format(TXT_METABOLISM(), armorName)
   }
 
   public override glowing(): Glowing {

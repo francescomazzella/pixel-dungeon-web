@@ -24,10 +24,13 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { late } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { EquipableItem } from './EquipableItem'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Anything the hero can wield: melee weapons, missiles and the mage's knuckles. */
 export abstract class KindOfWeapon extends EquipableItem {
-  private static readonly TXT_EQUIP_CURSED = 'you wince as your grip involuntarily tightens around your %s'
+  private static get TXT_EQUIP_CURSED(): string {
+    return text('items.KindOfWeapon.TXT_EQUIP_CURSED')
+  }
 
   protected static readonly TIME_TO_EQUIP = 1
 

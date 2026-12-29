@@ -29,8 +29,9 @@ import { ShaftParticle } from '@/pixeldungeon/effects/particles/ShaftParticle'
 import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { Plant, Seed as PlantSeed } from './Plant'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DESC = "Sungrass is renowned for its sap's healing properties."
+const TXT_DESC = (): string => text('plants.Sungrass.TXT_DESC')
 
 export class Sungrass extends Plant {
   constructor() {
@@ -52,7 +53,7 @@ export class Sungrass extends Plant {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -69,7 +70,7 @@ export class Seed extends PlantSeed {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 

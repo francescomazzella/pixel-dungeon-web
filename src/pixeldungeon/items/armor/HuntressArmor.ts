@@ -29,9 +29,10 @@ import { bindLate } from '@/pixeldungeon/late'
 import { MissileSprite } from '@/pixeldungeon/sprites/MissileSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { ClassArmor } from './ClassArmor'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_NO_ENEMIES = 'No enemies in sight'
-const TXT_NOT_HUNTRESS = 'Only huntresses can use this armor!'
+const TXT_NO_ENEMIES = (): string => text('items.armor.HuntressArmor.TXT_NO_ENEMIES')
+const TXT_NOT_HUNTRESS = (): string => text('items.armor.HuntressArmor.TXT_NOT_HUNTRESS')
 
 const AC_SPECIAL = 'SPECTRAL BLADES'
 
@@ -86,7 +87,7 @@ export class HuntressArmor extends ClassArmor {
     }
 
     if (this.targets.size === 0) {
-      GLog.w(TXT_NO_ENEMIES)
+      GLog.w(TXT_NO_ENEMIES())
       return
     }
 
@@ -103,7 +104,7 @@ export class HuntressArmor extends ClassArmor {
     if (hero.heroClass === 'HUNTRESS') {
       return super.doEquip(hero)
     }
-    GLog.w(TXT_NOT_HUNTRESS)
+    GLog.w(TXT_NOT_HUNTRESS())
     return false
   }
 }

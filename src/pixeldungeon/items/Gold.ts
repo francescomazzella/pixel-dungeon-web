@@ -32,13 +32,19 @@ import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { bindLate } from '@/pixeldungeon/late'
 import { Item } from './Item'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A pile of coins; picked up straight into the purse rather than the pack. */
 export class Gold extends Item {
-  private static readonly TXT_COLLECT = 'Collect gold coins to spend them later in a shop.'
+  private static get TXT_COLLECT(): string {
+    return text('items.Gold.TXT_COLLECT')
+  }
+
   private static readonly TXT_INFO = 'A pile of %d gold coins. ' + Gold.TXT_COLLECT
   private static readonly TXT_INFO_1 = 'One gold coin. ' + Gold.TXT_COLLECT
-  private static readonly TXT_VALUE = '%+d'
+  private static get TXT_VALUE(): string {
+    return text('items.Gold.TXT_VALUE')
+  }
 
   constructor(value = 1) {
     super()

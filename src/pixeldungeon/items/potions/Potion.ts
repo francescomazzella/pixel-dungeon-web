@@ -38,6 +38,7 @@ import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
 import { registerType } from '@/java/registry'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * A potion, worn as a colour until it is identified.
@@ -52,14 +53,29 @@ import { registerType } from '@/java/registry'
 export class Potion extends Item {
   public static readonly AC_DRINK = 'DRINK'
 
-  private static readonly TXT_HARMFUL = 'Harmful potion!'
-  private static readonly TXT_BENEFICIAL = 'Beneficial potion'
-  private static readonly TXT_YES = "Yes, I know what I'm doing"
-  private static readonly TXT_NO = 'No, I changed my mind'
-  private static readonly TXT_R_U_SURE_DRINK =
-    'Are you sure you want to drink it? In most cases you should throw such potions at your enemies.'
-  private static readonly TXT_R_U_SURE_THROW =
-    'Are you sure you want to throw it? In most cases it makes sense to drink it.'
+  private static get TXT_HARMFUL(): string {
+    return text('items.potions.Potion.TXT_HARMFUL')
+  }
+
+  private static get TXT_BENEFICIAL(): string {
+    return text('items.potions.Potion.TXT_BENEFICIAL')
+  }
+
+  private static get TXT_YES(): string {
+    return text('items.potions.Potion.TXT_YES')
+  }
+
+  private static get TXT_NO(): string {
+    return text('items.potions.Potion.TXT_NO')
+  }
+
+  private static get TXT_R_U_SURE_DRINK(): string {
+    return text('items.potions.Potion.TXT_R_U_SURE_DRINK')
+  }
+
+  private static get TXT_R_U_SURE_THROW(): string {
+    return text('items.potions.Potion.TXT_R_U_SURE_THROW')
+  }
 
   private static readonly TIME_TO_DRINK = 1
 

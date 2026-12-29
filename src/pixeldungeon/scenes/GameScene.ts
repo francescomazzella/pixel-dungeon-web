@@ -77,6 +77,7 @@ import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { CellSelector, type CellSelectorListener } from './CellSelector'
 import { PixelScene } from './PixelScene'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The dungeon itself.
@@ -86,14 +87,33 @@ import { PixelScene } from './PixelScene'
  * floor by each of the ways in.
  */
 export class GameScene extends PixelScene {
-  private static readonly TXT_WELCOME = 'Welcome to the level %d of Pixel Dungeon!'
-  private static readonly TXT_WELCOME_BACK = 'Welcome back to the level %d of Pixel Dungeon!'
-  private static readonly TXT_NIGHT_MODE = 'Be cautious, since the dungeon is even more dangerous at night!'
+  private static get TXT_WELCOME(): string {
+    return text('scenes.GameScene.TXT_WELCOME')
+  }
 
-  private static readonly TXT_CHASM = 'Your steps echo across the dungeon.'
-  private static readonly TXT_WATER = 'You hear the water splashing around you.'
-  private static readonly TXT_GRASS = 'The smell of vegetation is thick in the air.'
-  private static readonly TXT_SECRETS = 'The atmosphere hints that this floor hides many secrets.'
+  private static get TXT_WELCOME_BACK(): string {
+    return text('scenes.GameScene.TXT_WELCOME_BACK')
+  }
+
+  private static get TXT_NIGHT_MODE(): string {
+    return text('scenes.GameScene.TXT_NIGHT_MODE')
+  }
+
+  private static get TXT_CHASM(): string {
+    return text('scenes.GameScene.TXT_CHASM')
+  }
+
+  private static get TXT_WATER(): string {
+    return text('scenes.GameScene.TXT_WATER')
+  }
+
+  private static get TXT_GRASS(): string {
+    return text('scenes.GameScene.TXT_GRASS')
+  }
+
+  private static get TXT_SECRETS(): string {
+    return text('scenes.GameScene.TXT_SECRETS')
+  }
 
   public static scene: GameScene | null = null
 

@@ -30,6 +30,7 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { registerType } from '@/java/registry'
 import type { ItemDef } from '@/pixeldungeon/content/types'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Upstream `Weapon.Imbue`. */
 export type Imbue = 'NONE' | 'SPEED' | 'ACCURACY'
@@ -66,20 +67,24 @@ export abstract class Enchantment implements Bundlable {
  * familiarity identifies it, and its enchantment.
  */
 /*
- * `TXT_TO_STRING` and `TXT_BROKEN` are class constants upstream, but Item
+ * `TXT_TO_STRING()` and `TXT_BROKEN()` are class constants upstream, but Item
  * declares its own private statics of those names and TypeScript will not let a
  * subclass redeclare them. They live at module scope instead, which keeps
  * upstream's text and its visibility.
  */
-const TXT_TO_STRING = '%s :%d'
-const TXT_BROKEN = 'broken %s :%d'
+const TXT_TO_STRING = (): string => text('items.weapon.Weapon.TXT_TO_STRING')
+const TXT_BROKEN = (): string => text('items.weapon.Weapon.TXT_BROKEN')
 
 export abstract class Weapon extends KindOfWeapon {
   private static readonly HITS_TO_KNOW = 20
 
-  private static readonly TXT_IDENTIFY = 'You are now familiar enough with your %s to identify it. It is %s.'
-  private static readonly TXT_INCOMPATIBLE =
-    'Interaction of different types of magic has negated the enchantment on this weapon!'
+  private static get TXT_IDENTIFY(): string {
+    return text('items.weapon.Weapon.TXT_IDENTIFY')
+  }
+
+  private static get TXT_INCOMPATIBLE(): string {
+    return text('items.weapon.Weapon.TXT_INCOMPATIBLE')
+  }
 
   public STR = 10
   public ACU = 1
@@ -201,7 +206,7 @@ export abstract class Weapon extends KindOfWeapon {
 
   public override toString(): string {
     return this.levelKnown
-      ? Utils.format(this.isBroken() ? TXT_BROKEN : TXT_TO_STRING, super.toString(), this.STR)
+      ? Utils.format(this.isBroken() ? TXT_BROKEN() : TXT_TO_STRING(), super.toString(), this.STR)
       : super.toString()
   }
 

@@ -44,6 +44,7 @@ import { HighGrass } from './features/HighGrass'
 import { Painter } from './painters/Painter'
 import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export type Feeling = 'NONE' | 'CHASM' | 'WATER' | 'GRASS'
 
@@ -127,7 +128,9 @@ export abstract class Level implements Bundlable {
   protected static pitRoomNeeded = false
   protected static weakFloorCreated = false
 
-  private static readonly TXT_HIDDEN_PLATE_CLICKS = 'A hidden pressure plate clicks!'
+  private static get TXT_HIDDEN_PLATE_CLICKS(): string {
+    return text('levels.Level.TXT_HIDDEN_PLATE_CLICKS')
+  }
 
   private static readonly MAP = 'map'
   private static readonly VISITED = 'visited'

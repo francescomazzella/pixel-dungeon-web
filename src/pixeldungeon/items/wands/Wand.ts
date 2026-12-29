@@ -45,6 +45,7 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { QuickSlot } from '@/pixeldungeon/ui/QuickSlot'
 import { GLog } from '@/pixeldungeon/utils/GLog'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * A wand, known by the wood it is cut from until it is used often enough.
@@ -63,16 +64,29 @@ export abstract class Wand extends KindOfWeapon {
 
   public static readonly AC_ZAP = 'ZAP'
 
-  private static readonly TXT_WOOD =
-    'This thin %s wand is warm to the touch. Who knows what it will do when used?'
-  private static readonly TXT_DAMAGE =
-    'When this wand is used as a melee weapon, its average damage is %d points per hit.'
-  private static readonly TXT_WEAPON = 'You can use this wand as a melee weapon.'
+  private static get TXT_WOOD(): string {
+    return text('items.wands.Wand.TXT_WOOD')
+  }
 
-  private static readonly TXT_FIZZLES = 'your wand fizzles; it must be out of charges for now'
-  private static readonly TXT_SELF_TARGET = "You can't target yourself"
+  private static get TXT_DAMAGE(): string {
+    return text('items.wands.Wand.TXT_DAMAGE')
+  }
 
-  private static readonly TXT_IDENTIFY = 'You are now familiar enough with your %s.'
+  private static get TXT_WEAPON(): string {
+    return text('items.wands.Wand.TXT_WEAPON')
+  }
+
+  private static get TXT_FIZZLES(): string {
+    return text('items.wands.Wand.TXT_FIZZLES')
+  }
+
+  private static get TXT_SELF_TARGET(): string {
+    return text('items.wands.Wand.TXT_SELF_TARGET')
+  }
+
+  private static get TXT_IDENTIFY(): string {
+    return text('items.wands.Wand.TXT_IDENTIFY')
+  }
 
   private static readonly TIME_TO_ZAP = 1
 

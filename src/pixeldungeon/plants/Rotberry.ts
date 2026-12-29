@@ -33,8 +33,9 @@ import { PotionOfStrength } from '@/pixeldungeon/items/potions/PotionOfStrength'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Plant, Seed as PlantSeed } from './Plant'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DESC = 'Berries of this shrub taste like sweet, sweet death.'
+const TXT_DESC = (): string => text('plants.Rotberry.TXT_DESC')
 
 export class Rotberry extends Plant {
   constructor() {
@@ -56,7 +57,7 @@ export class Rotberry extends Plant {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 
@@ -92,7 +93,7 @@ export class Seed extends PlantSeed {
   }
 
   public override desc(): string {
-    return TXT_DESC
+    return TXT_DESC()
   }
 }
 

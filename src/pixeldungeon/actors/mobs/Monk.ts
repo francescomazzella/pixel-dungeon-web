@@ -25,8 +25,9 @@ import { Knuckles } from '@/pixeldungeon/items/weapon/melee/Knuckles'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
-const TXT_DISARM = '%s has knocked the %s from your hands!'
+const TXT_DISARM = (): string => text('actors.mobs.Monk.TXT_DISARM')
 
 /** Fights bare-handed, twice as fast as most, and knocks weapons loose. */
 export class Monk extends Mob {
@@ -56,7 +57,7 @@ export class Monk extends Mob {
       if (weapon !== null && !(weapon instanceof Knuckles) && !weapon.cursed) {
         hero.belongings.weapon = null
         Dungeon.level.drop(weapon, hero.pos).sprite?.drop()
-        GLog.w(TXT_DISARM, this.name, weapon.getName())
+        GLog.w(TXT_DISARM(), this.name, weapon.getName())
       }
     }
     return damage
