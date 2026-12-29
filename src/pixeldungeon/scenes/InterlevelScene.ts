@@ -18,6 +18,7 @@
  */
 
 import { FileNotFoundError } from '@/java/files'
+import { MissingModsError } from '@/pixeldungeon/content/Mods'
 import type { BitmapText } from '@/watabou/noosa/BitmapText'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
@@ -152,7 +153,11 @@ export class InterlevelScene extends PixelScene {
     } catch (e) {
       console.error(e)
       this.error =
-        e instanceof FileNotFoundError ? InterlevelScene.ERR_FILE_NOT_FOUND : InterlevelScene.ERR_GENERIC
+        e instanceof FileNotFoundError
+          ? InterlevelScene.ERR_FILE_NOT_FOUND
+          : e instanceof MissingModsError
+            ? e.message
+            : InterlevelScene.ERR_GENERIC
     }
 
     this.done = true

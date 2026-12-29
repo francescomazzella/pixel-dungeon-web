@@ -51,16 +51,28 @@ export class TextureCache {
           throw new Error(`Failed to load asset "${name}": ${response.status} ${response.statusText}`)
         }
 
-        const blob = await response.blob()
-        const bitmap = await createImageBitmap(blob, {
-          // Pixel art: keep the source bytes exactly as authored.
-          premultiplyAlpha: 'none',
-          colorSpaceConversion: 'none',
-        })
-
-        TextureCache.bitmaps.set(name, bitmap)
+        await TextureCache.decode(name, await response.blob())
       }),
     )
+  }
+
+  /**
+   * Decodes an image (a mod's) under `name`, as preload does a game asset.
+   * Web addition (PORTING.md, "Divergences").
+   */
+  public static async decode(name: string, blob: Blob): Promise<void> {
+    const bitmap = await createImageBitmap(blob, {
+      // Pixel art: keep the source bytes exactly as authored.
+      premultiplyAlpha: 'none',
+      colorSpaceConversion: 'none',
+    })
+    TextureCache.bitmaps.set(name, bitmap)
+    TextureCache.all.delete(name)
+  }
+
+  /** Whether `name` was preloaded or decoded. */
+  public static hasBitmap(name: string): boolean {
+    return TextureCache.bitmaps.has(name)
   }
 
   public static createSolid(color: number): SmartTexture {

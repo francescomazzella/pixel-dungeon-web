@@ -1,0 +1,395 @@
+/*
+ * Pixel Dungeon Web
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { readFile, writeFile } from '@/java/files'
+import { TextureCache } from '@/watabou/gltextures/TextureCache'
+import { Content } from './Content'
+import { BOLTS } from './types'
+import type { LootCategoryDef, LootDef, MobDef, SpawnsDef, Weighted } from './types'
+
+/**
+ * A mod: data laid over the game's content. What a player installs is one
+ * JSON file of this shape.
+ */
+export interface ModDef {
+  readonly format: typeof FORMAT
+  /** Lower case, digits and dashes: the namespace of what it adds. */
+  readonly id: string
+  readonly name: string
+  readonly version?: string
+  readonly description?: string
+  /**
+   * Mobs by id. A new one is named in the mod's namespace (`mymod:Slime`);
+   * an upstream id (`Gnoll`) changes that mob, naming only what changes.
+   */
+  readonly mobs?: Readonly<Record<string, MobDef>>
+  readonly spawns?: Partial<SpawnsDef>
+  /** Loot categories (`WEAPON`, `POTION`, ...), naming only what changes. */
+  readonly loot?: Readonly<Record<string, Partial<LootCategoryDef>>>
+  /** Images, by name (`mymod:slime.png`), as `data:image/png;base64,` URLs. */
+  readonly images?: Readonly<Record<string, string>>
+}
+
+export interface InstalledMod {
+  readonly mod: ModDef
+  readonly enabled: boolean
+}
+
+export const FORMAT = 'pixel-dungeon-web-mod'
+const FILE = 'mods.json'
+const ID = /^[a-z0-9][a-z0-9-]{0,31}$/
+const STATES = ['SLEEPING', 'HUNTING', 'WANDERING', 'FLEEING', 'PASSIVE']
+
+/** A mod that cannot be installed or applied, and why, in words for players. */
+export class ModError extends Error {}
+
+/** A save made with mods that are not on. */
+export class MissingModsError extends Error {
+  constructor(public readonly missing: readonly string[]) {
+    super(
+      `This game was played with ${missing.length === 1 ? 'a mod' : 'mods'} not turned on: ${missing.join(', ')}.`,
+    )
+  }
+}
+
+/**
+ * Player-installed mods: checked whole on the way in, kept with the saves
+ * (so an export carries them), and laid over the content at startup, in the
+ * order installed. Turning one on or off takes a restart: what is built from
+ * content is built once.
+ *
+ * Data only. A mob a mod adds is a DataMob, its behaviour composed from the
+ * library its entry names; nothing in a mod runs.
+ *
+ * Web addition (PORTING.md, "Divergences"); no upstream counterpart.
+ */
+export class Mods {
+  private constructor() {}
+
+  private static activeIds: string[] = []
+
+  /** The ids of the mods applied this session, in order: saves record them. */
+  public static active(): readonly string[] {
+    return Mods.activeIds
+  }
+
+  public static installed(): InstalledMod[] {
+    let text: string
+    try {
+      text = readFile(FILE)
+    } catch {
+      return []
+    }
+    try {
+      const list = JSON.parse(text) as InstalledMod[]
+      return Array.isArray(list) ? list : []
+    } catch {
+      return []
+    }
+  }
+
+  private static store(list: readonly InstalledMod[]): void {
+    writeFile(FILE, JSON.stringify(list))
+  }
+
+  /** Reads and checks a mod file; installs it on, replacing one with its id. */
+  public static install(json: string): ModDef {
+    const mod = Mods.parse(json)
+    Mods.check(mod)
+    const list = Mods.installed().filter((m) => m.mod.id !== mod.id)
+    list.push({ mod, enabled: true })
+    Mods.store(list)
+    return mod
+  }
+
+  public static setEnabled(id: string, enabled: boolean): void {
+    Mods.store(Mods.installed().map((m) => (m.mod.id === id ? { mod: m.mod, enabled } : m)))
+  }
+
+  public static remove(id: string): void {
+    Mods.store(Mods.installed().filter((m) => m.mod.id !== id))
+  }
+
+  /**
+   * Lays every mod that is on over the content, at startup. One that no
+   * longer fits (a mod before it changed) is skipped and reported, not fatal.
+   */
+  public static async applyInstalled(): Promise<{ applied: string[]; failed: string[] }> {
+    const applied: string[] = []
+    const failed: string[] = []
+    for (const { mod, enabled } of Mods.installed()) {
+      if (!enabled) {
+        continue
+      }
+      try {
+        await Mods.apply(mod)
+        applied.push(mod.id)
+      } catch (e) {
+        console.warn(`Mod "${mod.id}" not applied:`, e)
+        failed.push(mod.id)
+      }
+    }
+    return { applied, failed }
+  }
+
+  /** Decodes a mod's images and lays its data over the content. */
+  public static async apply(mod: ModDef): Promise<void> {
+    Mods.check(mod)
+    for (const [name, url] of Object.entries(mod.images ?? {})) {
+      await TextureCache.decode(name, await (await fetch(url)).blob())
+    }
+    if (mod.mobs !== undefined) {
+      Content.layerMobs(mod.mobs)
+    }
+    if (mod.spawns !== undefined) {
+      Content.layerSpawns(mod.spawns)
+    }
+    if (mod.loot !== undefined) {
+      Content.layerLoot(mod.loot)
+    }
+    Mods.activeIds = [...Mods.activeIds.filter((id) => id !== mod.id), mod.id]
+  }
+
+  /** Back to no mods applied (tests; the game restarts instead). */
+  public static resetForTests(): void {
+    Mods.activeIds = []
+  }
+
+  /** The mod in `json`, or a ModError saying what is wrong with its shape. */
+  public static parse(json: string): ModDef {
+    let doc: unknown
+    try {
+      doc = JSON.parse(json)
+    } catch {
+      throw new ModError('This is not a Pixel Dungeon mod.')
+    }
+    const d = doc as Partial<ModDef>
+    if (typeof doc !== 'object' || doc === null || d.format !== FORMAT) {
+      throw new ModError('This is not a Pixel Dungeon mod.')
+    }
+    if (typeof d.id !== 'string' || !ID.test(d.id)) {
+      throw new ModError('The mod needs an id: lower case letters, digits and dashes.')
+    }
+    if (typeof d.name !== 'string' || d.name.trim() === '') {
+      throw new ModError(`Mod "${d.id}" needs a name.`)
+    }
+    return doc as ModDef
+  }
+
+  /**
+   * Checks that everything `mod` names exists -- in the game, in a mod
+   * already applied, or in `mod` itself -- and that its numbers are numbers.
+   * Throws a ModError naming the first problem.
+   */
+  public static check(mod: ModDef): void {
+    const fail = (what: string): never => {
+      throw new ModError(`Mod "${mod.id}": ${what}`)
+    }
+    const own = new Set(Object.keys(mod.mobs ?? {}))
+    const mobExists = (id: string): boolean => own.has(id) || Content.hasMob(id)
+    const image = (name: string): boolean =>
+      (mod.images ?? {})[name] !== undefined || TextureCache.hasBitmap(name)
+
+    for (const [name, url] of Object.entries(mod.images ?? {})) {
+      if (!name.startsWith(mod.id + ':')) {
+        fail(`image "${name}" must be named "${mod.id}:..."`)
+      }
+      if (typeof url !== 'string' || !/^data:image\/(png|webp|gif);base64,/.test(url)) {
+        fail(`image "${name}" must be a PNG, WebP or GIF data URL`)
+      }
+    }
+
+    for (const [id, def] of Object.entries(mod.mobs ?? {})) {
+      const isNew = !Content.hasMob(id)
+      if (isNew && !id.startsWith(mod.id + ':')) {
+        fail(`there is no mob "${id}"; a new one is named "${mod.id}:${id}"`)
+      }
+      Mods.checkMob(id, def, isNew, image, fail)
+    }
+
+    const spawns = mod.spawns
+    if (spawns !== undefined) {
+      const list = (what: string, entries: unknown): void => {
+        if (!Array.isArray(entries) || entries.length === 0) {
+          fail(`${what} must list mobs`)
+        }
+        for (const e of entries as Weighted[]) {
+          if (!Array.isArray(e) || typeof e[0] !== 'number' || e[0] < 0 || typeof e[1] !== 'string') {
+            fail(`${what} has an entry that is not [weight, mob]`)
+          }
+          if (!mobExists(e[1])) {
+            fail(`${what} names a mob that does not exist: "${e[1]}"`)
+          }
+        }
+      }
+      for (const [depth, entries] of Object.entries(spawns.depths ?? {})) {
+        if (!/^[1-9][0-9]*$/.test(depth)) {
+          fail(`spawn depth "${depth}" is not a depth`)
+        }
+        list(`spawns at depth ${depth}`, entries)
+      }
+      if (spawns.otherwise !== undefined) {
+        list('spawns.otherwise', spawns.otherwise)
+      }
+      if (spawns.rareOneIn !== undefined && !(Number.isInteger(spawns.rareOneIn) && spawns.rareOneIn > 0)) {
+        fail('spawns.rareOneIn must be a whole number above 0')
+      }
+      for (const [from, to] of Object.entries(spawns.rare ?? {})) {
+        if (!mobExists(from) || !mobExists(to)) {
+          fail(`the rare variant "${from}" -> "${to}" names a mob that does not exist`)
+        }
+      }
+    }
+
+    for (const [category, def] of Object.entries(mod.loot ?? {})) {
+      if (!Content.hasLootCategory(category)) {
+        fail(`there is no loot category "${category}"`)
+      }
+      if (def.prob !== undefined && !(typeof def.prob === 'number' && def.prob >= 0)) {
+        fail(`loot ${category}: prob must be a number, 0 or more`)
+      }
+      if (def.superClass !== undefined && def.superClass !== null && !Content.hasClass(def.superClass)) {
+        fail(`loot ${category}: there is no class "${def.superClass}"`)
+      }
+      for (const e of def.items ?? []) {
+        if (!Array.isArray(e) || typeof e[0] !== 'number' || typeof e[1] !== 'string') {
+          fail(`loot ${category} has an entry that is not [weight, item]`)
+        }
+        if (!Content.hasClass(e[1])) {
+          fail(`loot ${category}: there is no item "${e[1]}"`)
+        }
+      }
+    }
+  }
+
+  private static checkMob(
+    id: string,
+    def: MobDef,
+    isNew: boolean,
+    image: (name: string) => boolean,
+    fail: (what: string) => never,
+  ): void {
+    const at = `mob "${id}"`
+    if (typeof def !== 'object' || def === null) {
+      fail(`${at} is not an entry`)
+    }
+    if (isNew) {
+      if (typeof def.name !== 'string') {
+        fail(`${at} needs a name`)
+      }
+      if (def.look === undefined && def.sprite === undefined) {
+        fail(`${at} needs a look (or an upstream sprite)`)
+      }
+      if (typeof def.hp !== 'number') {
+        fail(`${at} needs hp`)
+      }
+    }
+    for (const key of [
+      'hp',
+      'defense',
+      'attack',
+      'armor',
+      'exp',
+      'maxLvl',
+      'speed',
+      'attackDelay',
+      'fleeBelow',
+    ] as const) {
+      const v = def[key]
+      if (v !== undefined && !(typeof v === 'number' && Number.isFinite(v) && v >= 0)) {
+        fail(`${at}: ${key} must be a number, 0 or more`)
+      }
+    }
+    const range = (what: string, r: unknown): void => {
+      if (
+        !Array.isArray(r) ||
+        r.length !== 2 ||
+        typeof r[0] !== 'number' ||
+        typeof r[1] !== 'number' ||
+        r[0] > r[1]
+      ) {
+        fail(`${at}: ${what} must be [least, most]`)
+      }
+    }
+    if (def.damage !== undefined) {
+      range('damage', def.damage)
+    }
+    if (def.sprite !== undefined && !Content.hasClass(def.sprite)) {
+      fail(`${at}: there is no sprite "${def.sprite}"`)
+    }
+    if (def.state !== undefined && !STATES.includes(def.state)) {
+      fail(`${at}: state must be one of ${STATES.join(', ')}`)
+    }
+    if (def.ai !== undefined && def.ai !== 'melee' && def.ai !== 'ranged') {
+      fail(`${at}: ai must be "melee" or "ranged"`)
+    }
+    if (def.ai === 'ranged' && def.bolt === undefined) {
+      fail(`${at}: a ranged mob needs a bolt`)
+    }
+    if (def.bolt !== undefined) {
+      if (!(BOLTS as readonly string[]).includes(def.bolt.missile)) {
+        fail(`${at}: the bolt must be one of ${BOLTS.join(', ')}`)
+      }
+      range('bolt.damage', def.bolt.damage)
+    }
+    for (const effect of def.onHit ?? []) {
+      if (!Content.hasClass(effect.buff)) {
+        fail(`${at}: there is no buff "${effect.buff}"`)
+      }
+    }
+    for (const list of [def.resistances, def.immunities]) {
+      for (const cls of list ?? []) {
+        if (!Content.hasClass(cls)) {
+          fail(`${at}: there is no class "${cls}"`)
+        }
+      }
+    }
+    for (const loot of (def.loot === undefined || def.loot === null ? [] : [def.loot]) as LootDef[]) {
+      if ('item' in loot && !Content.hasClass(loot.item)) {
+        fail(`${at}: there is no item "${loot.item}"`)
+      }
+      if ('category' in loot && !Content.hasLootCategory(loot.category)) {
+        fail(`${at}: there is no loot category "${loot.category}"`)
+      }
+    }
+    const look = def.look
+    if (look !== undefined) {
+      if (!image(look.texture)) {
+        fail(`${at}: there is no image "${look.texture}"`)
+      }
+      if (
+        !Array.isArray(look.frame) ||
+        look.frame.length !== 2 ||
+        !look.frame.every((n) => Number.isInteger(n) && n > 0)
+      ) {
+        fail(`${at}: look.frame must be [width, height]`)
+      }
+      for (const anim of ['idle', 'run', 'attack', 'die'] as const) {
+        const a = look[anim]
+        if (
+          a === undefined ||
+          typeof a.fps !== 'number' ||
+          !Array.isArray(a.frames) ||
+          a.frames.length === 0
+        ) {
+          fail(`${at}: look.${anim} needs fps and frames`)
+        }
+      }
+    }
+  }
+}

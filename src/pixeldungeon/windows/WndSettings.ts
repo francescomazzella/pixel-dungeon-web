@@ -23,6 +23,7 @@ import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { SaveTransfer } from '@/pixeldungeon/SaveTransfer'
+import { WndMods } from './WndMods'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { CheckBox } from '@/pixeldungeon/ui/CheckBox'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
@@ -51,6 +52,7 @@ export class WndSettings extends Window {
 
   private static readonly TXT_EXPORT = 'Export saves'
   private static readonly TXT_IMPORT = 'Import saves'
+  private static readonly TXT_MODS = 'Mods'
 
   private static readonly WIDTH = 112
   private static readonly BTN_HEIGHT = 20
@@ -216,7 +218,17 @@ export class WndSettings extends Window {
       btnImport.setRect(btnExport.right() + WndSettings.GAP, btnExport.top(), half, WndSettings.BTN_HEIGHT)
       this.add(btnImport)
 
-      this.resize(WndSettings.WIDTH, toInt(btnExport.bottom()))
+      // Web addition: player-installed mods (content/Mods).
+      const btnMods = new (class extends RedButton {
+        protected override onClick(): void {
+          wnd.hide()
+          wnd.parent?.add(new WndMods())
+        }
+      })(WndSettings.TXT_MODS)
+      btnMods.setRect(0, btnExport.bottom() + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
+      this.add(btnMods)
+
+      this.resize(WndSettings.WIDTH, toInt(btnMods.bottom()))
     }
   }
 

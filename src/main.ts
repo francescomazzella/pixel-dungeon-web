@@ -49,6 +49,7 @@ import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
 import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 import { initFiles } from '@/java/files'
+import { Mods } from '@/pixeldungeon/content/Mods'
 import { Seed } from '@/pixeldungeon/Seed'
 import { registerServiceWorker, showStartupFailure } from '@/web/platform'
 
@@ -326,6 +327,10 @@ async function main(): Promise<void> {
 
   // Saves load from IndexedDB into memory while the textures load.
   await Promise.all([TextureCache.preload(PRELOAD), initFiles()])
+
+  // Installed mods that are on, over the content, before anything is built
+  // from it. One that no longer applies is skipped (and logged).
+  await Mods.applyInstalled()
 
   PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
 

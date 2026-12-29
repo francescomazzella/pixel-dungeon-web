@@ -144,6 +144,10 @@ export class Content {
     Content.version++
   }
 
+  public static hasLootCategory(category: string): boolean {
+    return Content.loot.has(category)
+  }
+
   public static lootCategory(category: string): LootCategoryDef {
     const def = Content.loot.get(category)
     if (def === undefined) {

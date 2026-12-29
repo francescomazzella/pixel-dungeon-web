@@ -26,6 +26,7 @@ import { Statistics } from '@/pixeldungeon/Statistics'
 import type { HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { Mods } from '@/pixeldungeon/content/Mods'
 
 /**
  * One finished run, as the rankings table remembers it.
@@ -39,6 +40,8 @@ export class Record implements Bundlable {
   private static readonly SCORE = 'score'
   private static readonly TIER = 'tier'
   private static readonly GAME = 'gameFile'
+  /** Web addition: the mods the run was played with (content/Mods). */
+  private static readonly MODS = 'mods'
 
   public info = ''
   public win = false
@@ -50,6 +53,8 @@ export class Record implements Bundlable {
 
   public gameFile = ''
 
+  public mods: string[] = []
+
   public restoreFromBundle(bundle: Bundle): void {
     this.info = bundle.getString(Record.REASON)
     this.win = bundle.getBoolean(Record.WIN)
@@ -59,6 +64,7 @@ export class Record implements Bundlable {
     this.armorTier = bundle.getInt(Record.TIER)
 
     this.gameFile = bundle.getString(Record.GAME)
+    this.mods = bundle.contains(Record.MODS) ? (bundle.getStringArray(Record.MODS) ?? []) : []
   }
 
   public storeInBundle(bundle: Bundle): void {
@@ -70,6 +76,9 @@ export class Record implements Bundlable {
     bundle.put(Record.TIER, this.armorTier)
 
     bundle.put(Record.GAME, this.gameFile)
+    if (this.mods.length > 0) {
+      bundle.put(Record.MODS, this.mods)
+    }
   }
 }
 
@@ -115,6 +124,7 @@ export class Rankings {
     rec.heroClass = hero.heroClass
     rec.armorTier = hero.tier()
     rec.score = Rankings.score(win)
+    rec.mods = [...Mods.active()]
 
     // Upstream stamps the file with SystemTime.now, the millisecond clock read
     // once a frame. There is no such clock here, and the value is only ever a

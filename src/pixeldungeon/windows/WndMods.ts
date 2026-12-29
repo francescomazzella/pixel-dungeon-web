@@ -1,0 +1,184 @@
+/*
+ * Pixel Dungeon Web
+ * Copyright (C) 2026 Pixel Dungeon Web contributors
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+import { toInt } from '@/java/lang'
+import { flushFiles } from '@/java/files'
+import { Game } from '@/watabou/noosa/Game'
+import { Mods } from '@/pixeldungeon/content/Mods'
+import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
+import { CheckBox } from '@/pixeldungeon/ui/CheckBox'
+import { RedButton } from '@/pixeldungeon/ui/RedButton'
+import { Window } from '@/pixeldungeon/ui/Window'
+import { WndMessage } from './WndMessage'
+import { WndOptions } from './WndOptions'
+
+/**
+ * The installed mods, from the title's settings: each turned on or off,
+ * another installed from a file, one removed. Changes take a restart.
+ *
+ * Web addition (PORTING.md, "Divergences"); no upstream counterpart.
+ */
+export class WndMods extends Window {
+  private static readonly WIDTH = 112
+  private static readonly BTN_HEIGHT = 20
+  private static readonly GAP = 2
+
+  private static readonly TXT_TITLE = 'Mods'
+  private static readonly TXT_NONE =
+    'No mods installed. A mod is a .json file that changes or adds monsters, spawns and loot.'
+  private static readonly TXT_INSTALL = 'Install mod'
+  private static readonly TXT_REMOVE = 'Remove mod'
+  private static readonly TXT_RESTART = 'Restart to apply'
+  private static readonly TXT_REMOVE_TITLE = 'Remove which mod?'
+  private static readonly TXT_CANCEL = 'Cancel'
+  private static readonly TXT_REMOVE_INFO =
+    'It is deleted, images and all; a game played with it will not load until it is back.'
+  private static readonly TXT_INSTALLED = 'Installed "%s". Restart to play with it.'
+
+  /** Whether anything changed since the page started. */
+  private static changed = false
+
+  constructor() {
+    super()
+    const W = WndMods.WIDTH
+    const GAP = WndMods.GAP
+
+    const title = PixelScene.createText(WndMods.TXT_TITLE, 9)
+    title.hardlightColor(Window.TITLE_COLOR)
+    title.measure()
+    title.x = toInt((W - title.getWidth()) / 2)
+    this.add(title)
+    let bottom = title.y + title.getHeight() + GAP * 2
+
+    const installed = Mods.installed()
+    if (installed.length === 0) {
+      const none = PixelScene.createMultiline(WndMods.TXT_NONE, 6)
+      none.maxWidth = W
+      none.measure()
+      none.y = bottom
+      this.add(none)
+      bottom = none.y + none.getHeight() + GAP
+    }
+    for (const { mod, enabled } of installed) {
+      const box = new (class extends CheckBox {
+        protected override onClick(): void {
+          super.onClick()
+          Mods.setEnabled(mod.id, this.checked())
+          WndMods.markChanged()
+        }
+      })(mod.name)
+      box.setRect(0, bottom, W, WndMods.BTN_HEIGHT)
+      box.setChecked(enabled)
+      this.add(box)
+      bottom = box.bottom() + GAP
+    }
+
+    const wnd = this
+    const half = (W - GAP) / 2
+    const btnInstall = new (class extends RedButton {
+      protected override onClick(): void {
+        wnd.hide()
+        WndMods.pickFile()
+      }
+    })(WndMods.TXT_INSTALL)
+    btnInstall.setRect(0, bottom + GAP, installed.length > 0 ? half : W, WndMods.BTN_HEIGHT)
+    this.add(btnInstall)
+
+    if (installed.length > 0) {
+      const btnRemove = new (class extends RedButton {
+        protected override onClick(): void {
+          wnd.hide()
+          WndMods.askRemove()
+        }
+      })(WndMods.TXT_REMOVE)
+      btnRemove.setRect(btnInstall.right() + GAP, btnInstall.top(), half, WndMods.BTN_HEIGHT)
+      this.add(btnRemove)
+    }
+
+    const btnRestart = new (class extends RedButton {
+      protected override onClick(): void {
+        WndMods.restart()
+      }
+    })(WndMods.TXT_RESTART)
+    btnRestart.setRect(0, btnInstall.bottom() + GAP, W, WndMods.BTN_HEIGHT)
+    btnRestart.enable(WndMods.changed)
+    this.add(btnRestart)
+    WndMods.restartButton = btnRestart
+
+    this.resize(W, toInt(btnRestart.bottom()))
+  }
+
+  private static restartButton: RedButton | null = null
+
+  private static markChanged(): void {
+    WndMods.changed = true
+    WndMods.restartButton?.enable(true)
+  }
+
+  /** Everything built from content was built from the old mods: start over. */
+  public static restart(): void {
+    void flushFiles().then(() => location.reload())
+  }
+
+  private static pickFile(): void {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.json,application/json'
+    input.addEventListener('change', () => {
+      const file = input.files?.[0]
+      if (file !== undefined) {
+        void file.text().then(WndMods.install)
+      }
+    })
+    input.click()
+  }
+
+  /** Installs the mod in `json` and says how that went. */
+  public static install(json: string): void {
+    const scene = Game.getScene()
+    try {
+      const mod = Mods.install(json)
+      WndMods.changed = true
+      scene?.add(new WndMods())
+      scene?.add(new WndMessage(WndMods.TXT_INSTALLED.replace('%s', mod.name)))
+    } catch (e) {
+      scene?.add(new WndMessage(e instanceof Error ? e.message : String(e)))
+    }
+  }
+
+  private static askRemove(): void {
+    const installed = Mods.installed()
+    Game.getScene()?.add(
+      new (class extends WndOptions {
+        protected override onSelect(index: number): void {
+          const chosen = installed[index]
+          if (chosen !== undefined) {
+            Mods.remove(chosen.mod.id)
+            WndMods.changed = true
+          }
+          Game.getScene()?.add(new WndMods())
+        }
+      })(
+        WndMods.TXT_REMOVE_TITLE,
+        WndMods.TXT_REMOVE_INFO,
+        ...installed.map((m) => m.mod.name),
+        WndMods.TXT_CANCEL,
+      ),
+    )
+  }
+}

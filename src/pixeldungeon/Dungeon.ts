@@ -35,6 +35,7 @@ import { Utils } from './utils/Utils'
 import { Game } from '@/watabou/noosa/Game'
 import type { Bundlable } from '@/watabou/utils/Bundle'
 import { Badges } from './Badges'
+import { MissingModsError, Mods } from './content/Mods'
 import { GamesInProgress, type Info } from './GamesInProgress'
 import { Journal } from './Journal'
 import { PixelDungeon } from './PixelDungeon'
@@ -358,6 +359,8 @@ export class Dungeon {
   private static readonly VERSION = 'version'
   private static readonly CHALLENGES = 'challenges'
   private static readonly SEED = 'seed'
+  /** Web addition: the mods the game is played with (content/Mods). */
+  private static readonly MODS = 'mods'
   private static readonly HERO = 'hero'
   private static readonly GOLD = 'gold'
   private static readonly DEPTH = 'depth'
@@ -499,6 +502,7 @@ export class Dungeon {
       bundle.put(Dungeon.VERSION, Game.version)
       bundle.put(Dungeon.CHALLENGES, Dungeon.challenges)
       bundle.put(Dungeon.SEED, Dungeon.seed)
+      bundle.put(Dungeon.MODS, [...Mods.active()])
       bundle.put(Dungeon.HERO, hero)
       bundle.put(Dungeon.GOLD, Dungeon.gold)
       bundle.put(Dungeon.DEPTH, Dungeon.depth)
@@ -575,8 +579,20 @@ export class Dungeon {
    * reads a finished game back for the rankings, so it skips what only a run
    * in progress needs.
    */
+  /** The mods a saved game was played with; none, for one from before mods. */
+  public static modsOf(bundle: Bundle): string[] {
+    return bundle.contains(Dungeon.MODS) ? (bundle.getStringArray(Dungeon.MODS) ?? []) : []
+  }
+
   public static loadGameFile(fileName: string, fullLoad = false): void {
     const bundle = Dungeon.gameBundle(fileName)
+
+    // A game played with mods needs them on: what they add is in the save.
+    const active = Mods.active()
+    const missing = Dungeon.modsOf(bundle).filter((id) => !active.includes(id))
+    if (missing.length > 0) {
+      throw new MissingModsError(missing)
+    }
 
     Dungeon.challenges = bundle.getInt(Dungeon.CHALLENGES)
     // A save from upstream, or from before seeds, carries none: its floors

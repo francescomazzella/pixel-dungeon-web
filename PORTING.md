@@ -1665,6 +1665,22 @@ consent. Saves and rankings will record the mods a run used.
   frame grid plus idle, run, attack, die (and zap) animations and a blood
   colour; `DataMobSprite` builds the sprite from it. Behaviour beyond the
   library is for code mods.
+- **Player-installed mods** (`content/Mods.ts`, `windows/WndMods.ts`, new).
+  A mod is one JSON file: `{format: 'pixel-dungeon-web-mod', id, name,
+mobs, spawns, loot, images}`. New mobs are named in the mod's namespace
+  (`slimes:Slime`); a bare upstream id (`Gnoll`) changes that mob, naming only
+  what changes. Images are data URLs named `id:file.png`, decoded into the
+  texture cache (`TextureCache.decode`). Installing checks the whole mod --
+  every class, buff, mob, item, category and image it names must exist, its
+  numbers must be numbers -- and refuses it with a sentence saying why.
+  Installed mods are stored with the saves (`mods.json`, so an export carries
+  them), and those turned on are laid over the content at startup, in the
+  order installed; one that no longer fits is skipped and logged. Turning
+  mods on or off takes a restart, from the Mods window in the title's
+  settings. Saves record the mods a game is played with (key `mods`), and a
+  game whose mods are not on is refused with a message naming them rather
+  than failing halfway; ranking records keep the list too. Mods are data
+  only: nothing in one runs.
 - `Content.layerMobs`, `layerSpawns` and `layerLoot` lay data over the
   defaults (what mods will use); `Content.reset` goes back to upstream.
 - `content/tables.snapshot.test.ts` freezes what the tables do: for every
