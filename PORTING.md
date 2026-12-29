@@ -1587,6 +1587,30 @@ pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
   still counts, through `navigator.userActivation`.
 - `Sample.load` does nothing headless, so tests no longer log failed fetches.
 
+### Web platform (2026-12-29)
+
+- **Saves survive closing the page** (`java/files.ts`). An IndexedDB write
+  finishes after the call returns, and a reload during it lost the run (found
+  in the browser check: a reload after the save-on-hide left the store
+  empty). Each write is now first journalled to `localStorage`,
+  synchronously, and the entry is cleared once the store has it; `initFiles`
+  applies leftover entries as the newest data. `Game` also pauses (so saves)
+  on `pagehide`, guarded against pausing twice, and resumes on a `pageshow`
+  from the back-forward cache.
+- **Installable, and offline** (`public/manifest.webmanifest`, `public/sw.js`,
+  `web/platform.ts`, new). A manifest with upstream's launcher icon (192, and
+  512 padded with nearest-neighbour scaling), and a service worker,
+  registered in production builds only: pages network-first, everything else
+  from the cache, refreshed behind. Checked: after one load it controls the
+  page and caches the game's 132 files.
+- **Persistent storage** is asked for once, on the first save into IndexedDB
+  (`navigator.storage.persist`), so the browser keeps the saves when short of
+  space. Firefox asks the player; a moment they know why.
+- **A message when the game can't start** (`showStartupFailure`): without
+  WebGL 2, or if loading fails, the page says why instead of staying black;
+  and a `<noscript>` line. `index.html` gains the theme colour, icons and
+  app-capable tags.
+
 ## Porting hazards
 
 Notes accumulated while translating. Read this before porting a new file.

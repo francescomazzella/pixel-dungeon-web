@@ -4,6 +4,14 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <title>Pixel Dungeon</title>
+    <meta name="description" content="Watabou's roguelike, ported to the web." />
+    <meta name="theme-color" content="#000000" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <style>
       html, body {
         margin: 0;
@@ -25,10 +33,17 @@
         image-rendering: pixelated;
         image-rendering: crisp-edges;
       }
+      noscript p {
+        color: #fff;
+        font: 16px system-ui, sans-serif;
+        text-align: center;
+        padding: 2em;
+      }
     </style>
   </head>
   <body>
     <canvas id="game"></canvas>
+    <noscript><p>Pixel Dungeon needs JavaScript.</p></noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

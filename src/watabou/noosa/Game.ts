@@ -180,12 +180,28 @@ export class Game {
       { passive: false },
     )
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
+    // Hidden, or leaving: pagehide also covers a navigation that skips the
+    // visibility change, and a page put into the back-forward cache. Pausing
+    // twice would save twice, so each is guarded.
+    let paused = false
+    const pause = (): void => {
+      if (!paused) {
+        paused = true
         Touchscreen.reset()
         this.onPause()
-      } else {
+      }
+    }
+    const resume = (): void => {
+      if (paused) {
+        paused = false
         this.onResume()
+      }
+    }
+    document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()))
+    window.addEventListener('pagehide', pause)
+    window.addEventListener('pageshow', (e) => {
+      if (e.persisted) {
+        resume()
       }
     })
 

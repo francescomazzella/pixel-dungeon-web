@@ -225,3 +225,54 @@ describe('flushFiles', () => {
     expect(store.map.get('game.dat')).toBe('g')
   })
 })
+
+describe('the journal: a write a closing page never finished', () => {
+  /** A store whose writes never finish, as when the page closes mid-write. */
+  function stuckStore(initial: Record<string, string> = {}) {
+    const store = fakeStore(initial)
+    store.put = vi.fn(() => new Promise<void>(() => {}))
+    store.remove = vi.fn(() => new Promise<void>(() => {}))
+    return store
+  }
+
+  it('is applied on the next start, newer than what the store holds', async () => {
+    const first = stuckStore({ 'game.dat': 'old', 'level.dat': 'gone soon' })
+    await initFiles(first)
+    writeFile('game.dat', 'new')
+    deleteFile('level.dat')
+    expect(local.map.get('pd.journal.game.dat')).toBe('Wnew')
+
+    // The page closes; the next one opens the same store, unchanged.
+    resetFilesForTests()
+    const next = fakeStore({ 'game.dat': 'old', 'level.dat': 'gone soon' })
+    await initFiles(next)
+    expect(readFile('game.dat')).toBe('new')
+    expect(() => readFile('level.dat')).toThrow(FileNotFoundError)
+    expect(next.map.get('game.dat')).toBe('new')
+    expect(next.map.has('level.dat')).toBe(false)
+    expect([...local.map.keys()].filter((k) => k.startsWith('pd.journal.'))).toEqual([])
+  })
+
+  it('is cleared once the store has the write, but not by an older write finishing', async () => {
+    const store = fakeStore()
+    await initFiles(store)
+    const finishers: (() => void)[] = []
+    store.put = vi.fn(
+      (name: string, data: string) =>
+        new Promise<void>((resolve) => {
+          finishers.push(() => {
+            store.map.set(name, data)
+            resolve()
+          })
+        }),
+    )
+    writeFile('game.dat', 'one')
+    writeFile('game.dat', 'two')
+    finishers[0]()
+    await flush()
+    expect(local.map.get('pd.journal.game.dat')).toBe('Wtwo')
+    finishers[1]()
+    await flushFiles()
+    expect(local.map.has('pd.journal.game.dat')).toBe(false)
+  })
+})

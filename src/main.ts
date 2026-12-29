@@ -50,6 +50,7 @@ import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 import { initFiles } from '@/java/files'
 import { Seed } from '@/pixeldungeon/Seed'
+import { registerServiceWorker, showStartupFailure } from '@/web/platform'
 
 /**
  * The entry point: preloads the assets and starts the game on TitleScene, as
@@ -393,4 +394,5 @@ function installDevHandle(): void {
   })
 }
 
-void main()
+registerServiceWorker()
+main().catch(showStartupFailure)

@@ -29,6 +29,11 @@
  * opened, files stay in `localStorage` as before, each one string under a
  * namespaced key.
  *
+ * A write to the store finishes after the call returns, and a page closing
+ * meanwhile would lose it, so each one is first journalled to `localStorage`,
+ * synchronously, and the entry cleared once the store has it; `initFiles`
+ * applies whatever entries a closed page left behind.
+ *
  * Either way, every write also lands in memory: storage throws in private
  * browsing and when it is full, and a level the hero just left must still be
  * there when he climbs back, even if it could not be persisted.
@@ -38,6 +43,8 @@
  *
  * No upstream counterpart.
  */
+
+import { requestPersistentStorage } from '@/web/platform'
 
 /** Upstream `FileNotFoundException`; InterlevelScene tells it apart. */
 export class FileNotFoundError extends Error {
@@ -55,6 +62,9 @@ export interface FileStore {
 }
 
 const PREFIX = 'pd.file.'
+
+/** Writes on their way to the store: 'W' and the data, or 'D' for a delete. */
+const JOURNAL = 'pd.journal.'
 
 const memory = new Map<string, string>()
 
@@ -86,8 +96,28 @@ function reportFailure(e: unknown): void {
   console.error('Saving a file failed', e)
 }
 
-/** The files `localStorage` holds, by name. */
-function storedFiles(): Map<string, string> {
+function journal(name: string, entry: string): void {
+  try {
+    storage()?.setItem(JOURNAL + name, entry)
+  } catch {
+    // Full or blocked: the write still goes to the store, unguarded.
+  }
+}
+
+/** Clears the entry once the store has it -- unless a later write replaced it. */
+function settle(name: string, entry: string): void {
+  try {
+    const s = storage()
+    if (s?.getItem(JOURNAL + name) === entry) {
+      s.removeItem(JOURNAL + name)
+    }
+  } catch {
+    // Nothing more to do.
+  }
+}
+
+/** The files `localStorage` holds under `prefix`, by name. */
+function storedFiles(prefix = PREFIX): Map<string, string> {
   const found = new Map<string, string>()
   try {
     const s = storage()
@@ -96,10 +126,10 @@ function storedFiles(): Map<string, string> {
     }
     for (let i = 0; i < s.length; i++) {
       const key = s.key(i)
-      if (key !== null && key.startsWith(PREFIX)) {
+      if (key !== null && key.startsWith(prefix)) {
         const data = s.getItem(key)
         if (data !== null) {
-          found.set(key.substring(PREFIX.length), data)
+          found.set(key.substring(prefix.length), data)
         }
       }
     }
@@ -135,6 +165,18 @@ export async function initFiles(backend?: FileStore | null): Promise<void> {
       s?.removeItem(PREFIX + name)
     }
 
+    // Writes a closed page never finished: newer than anything stored.
+    for (const [name, entry] of storedFiles(JOURNAL)) {
+      if (entry.startsWith('W')) {
+        files.set(name, entry.substring(1))
+        await opened.put(name, entry.substring(1))
+      } else {
+        files.delete(name)
+        await opened.remove(name)
+      }
+      s?.removeItem(JOURNAL + name)
+    }
+
     // Anything written while the store was loading is newer still.
     for (const [name, data] of memory) {
       if (files.get(name) !== data) {
@@ -155,7 +197,11 @@ export async function initFiles(backend?: FileStore | null): Promise<void> {
 export function writeFile(name: string, data: string): void {
   memory.set(name, data)
   if (store !== null) {
-    persist(store.put(name, data))
+    // The first save is when keeping them starts to matter.
+    requestPersistentStorage()
+    const entry = 'W' + data
+    journal(name, entry)
+    persist(store.put(name, data).then(() => settle(name, entry)))
     return
   }
   try {
@@ -193,7 +239,8 @@ export function deleteFile(name: string): boolean {
   let existed = memory.delete(name)
   if (store !== null) {
     if (existed) {
-      persist(store.remove(name))
+      journal(name, 'D')
+      persist(store.remove(name).then(() => settle(name, 'D')))
     }
     return existed
   }
