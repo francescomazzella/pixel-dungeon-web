@@ -117,7 +117,8 @@ takes both: [`early-goo.json`](examples/mods/early-goo.json) puts Goo on
 depth 3. Some code still counts depths as upstream does (a laboratory on
 every chapter's second floor; more monsters deeper in a chapter); moving
 floors leaves that as it is. How a level is laid out -- its rooms, a boss's
-arena -- is code: a new layout is a code mod's level class.
+arena -- is code: a new layout is a code mod's level class (see "A floor
+of its own", below).
 
 ### Hero classes
 
@@ -230,7 +231,64 @@ registers; a mob entry whose id is a registered class spawns as that class.
   named in `levels.floors`; a subclass's behaviour is a `Buff` named in its
   `buff`; a class armour of its own extends `ClassArmor`;
 - `game`: `Dungeon`, `Level`, `Painter`, `HeroClasses` (its `has` tells a
-  hero's traits), `Terrain`, `GLog`, `Random`, `Content`, `Strings`, `text`.
+  hero's traits), `Terrain`, `GLog`, `Random`, `Content`, `Strings`, `text`,
+  `Ballistica` (where a bolt stops), `Patch` (cave-like patches),
+  `Bestiary` (a monster for a depth), `Generator` (a random item) and
+  `BuffIndicator` (buff icons);
+- `effects`: `appear(ch, cell)` (a blink), `CellEmitter` and `Speck`.
+
+Draw from `Random`, never `Math.random`: a seeded run, and its replay, then
+plays the same with your mod as without.
+
+A mod's own text can be keyed under its id (`"shades:Shade.blink"`) in its
+`strings`, for its code to read with `text()`; a translation may give those
+keys too, so it reaches the mod's words as well as the game's.
+
+### A monster with its own AI
+
+[`shades.js`](examples/mods/shades.js) is a monster that data alone could
+not make: a shade that casts from afar and blinks away when the hero
+closes in, then backs off to gather itself once it is out of blinks. Read
+it top to bottom; it shows each part:
+
+- **Data first.** Its numbers, its cold bolt (`ai: "ranged"`, `bolt`), and
+  what its hits do (`onHit`) are its entry, as a JSON mod's would be.
+  Numbers its code reads go in `params` (`this.param('blinks')`). Its class
+  extends `DataMob`, so the entry still applies.
+- **AI states.** A state is an object with `act(enemyInFOV, justAlerted)`,
+  which spends the mob's time and returns `true` (or `false` while an
+  animation plays), and `status()`. Replacing `this.HUNTING` changes every
+  way into hunting at once. A state of the mob's own is added with
+  `this.addState(tag, state)`, so a save names it and a load gives it
+  back; without that, a reload would wake the mob asleep.
+- **Saved fields.** `storeInBundle` and `restoreFromBundle` keep what the
+  class adds (its blinks), calling `super` first.
+- **A buff of its own.** `Frostbite` extends `Buff`: `act()` each turn,
+  `icon()`, `toString()`, its own saved fields, and `onDeath()`, which says
+  how the hero died when it kills him. Registered, the data's `onHit` can
+  lay it, with its duration through `set()`.
+- **Its own text**, under `shades:`.
+
+### A floor of its own
+
+[`hollows.js`](examples/mods/hollows.js) is a mod pack: a new kind of floor
+(flooded caverns on depths 3 and 4), the crab that lives there (data only),
+and the spawns. Its level class extends `Level` and gives:
+
+- `build()`: the layout. It grows a cave with `Patch`, keeps its largest
+  part, and puts the stairs far apart. Returning `false` asks for another
+  try, so it can be picky.
+- `decorate()`, `createMobs()` (from `Bestiary`, so `spawns` still rules)
+  and `createItems()`. Drop everything in `this.itemsToSpawn`: the food,
+  strength potions and upgrade scrolls each floor owes the run.
+- `randomRespawnCell()`: where monsters come later (not by the stairs).
+- Its region, in data: tiles, water, grass and trap weights, read by its
+  code through `this.region()`.
+
+Listed in `levels.floors`, it is built for those depths; seeded like
+the rest, the same seed gives the same caves. What upstream's own floors
+do on those depths is gone with them: a sewer floor's quest giver who had
+not come by depth 2 does not come.
 
 **A code mod is not sandboxed.** Its code runs on the page with the same
 access as the game: it could read or change saves, or anything else the page

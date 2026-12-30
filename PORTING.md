@@ -1789,6 +1789,17 @@ built; players' guide: MODDING.md.
   cannot carry code. `?nomods` starts without any mod. The example mods in
   `examples/mods/` are held to the API by `exampleMods.test.ts`; the format
   is documented in MODDING.md.
+  - _What code mods are given_ grew with two worked examples
+    (`shades.js`, a monster with an AI of its own; `hollows.js`, a floor of
+    its own): `Ballistica`, `Patch`, `Bestiary`, `Generator`,
+    `BuffIndicator`, and `effects` (a blink's `appear`, `CellEmitter`,
+    `Speck`).
+  - _A mob's own AI states_ (`Mob.addState(tag, state)`): upstream saves a
+    mob's state by matching it against its five, so any other came back
+    asleep; one added under a tag is saved and restored by it.
+  - _A mod's own text_: `strings` keys under the mod's id
+    (`shades:Shade.blink`) are its own, needing no game text to replace; a
+    translation may give any mod's.
 - **Spawns and loot** (`content/spawns.ts`, `content/loot.ts`, new).
   Bestiary's tables (weights and mob ids by depth, the fallback, the
   one-in-30 rare variants) and Generator's rows (each category's chance,
@@ -1811,7 +1822,9 @@ built; players' guide: MODDING.md.
   each with a chance and a duration). Its `look` is a texture cut into a
   frame grid plus idle, run, attack, die (and zap) animations and a blood
   colour; `DataMobSprite` builds the sprite from it. Behaviour beyond the
-  library is for code mods.
+  library is for code mods. A ranged mob drawn with a game sprite (`sprite`,
+  not a `look`) has its bolt drawn by `DataMob`: such a sprite only plays
+  its casting, and the bolt, never fired, used to leave the game waiting.
 - **Player-installed mods** (`content/Mods.ts`, `windows/WndMods.ts`, new).
   A mod is one JSON file: `{format: 'pixel-dungeon-web-mod', id, name,
 mobs, spawns, loot, images}`. New mobs are named in the mod's namespace

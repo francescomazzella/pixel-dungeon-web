@@ -34,7 +34,7 @@ import { Sword } from '@/pixeldungeon/items/weapon/melee/Sword'
 import { Seed as FirebloomSeed } from '@/pixeldungeon/plants/Firebloom'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Content } from './Content'
-import { text } from './Strings'
+import { Strings, text } from './Strings'
 import { FORMAT, MissingModsError, ModError, Mods, type ModDef } from './Mods'
 
 function newGame(): Hero {
@@ -166,6 +166,11 @@ describe('installing', () => {
     ],
     ['made-up text', json({ ...SLIMES, strings: { 'nowhere.TXT_X': 'x' } }), /no text "nowhere.TXT_X"/],
     [
+      "another mod's text, from a mod that is not a translation",
+      json({ ...SLIMES, strings: { 'shades:Shade.blink': 'x' } }),
+      /no text "shades:Shade.blink"/,
+    ],
+    [
       'text that drops a placeholder',
       json({ ...SLIMES, strings: { 'actors.Char.TXT_DEFEAT': '%s won' } }),
       /keep its placeholders, in order: %s%s/,
@@ -245,6 +250,24 @@ describe('applying', () => {
     expect(text('actors.Char.TXT_DEFEAT')).toBe('%s a vaincu %s')
     Content.reset()
     expect(text('windows.WndSettings.TXT_MUSIC')).toBe('Music')
+  })
+
+  it("keeps a mod's own text under its id, for its code and for translations", async () => {
+    Mods.install(json({ ...SLIMES, strings: { 'slimes:Slime.squelch': 'The slime squelches.' } }))
+    Mods.install(
+      json({
+        format: FORMAT,
+        id: 'fr',
+        name: 'Français',
+        language: 'Francais',
+        strings: { 'slimes:Slime.squelch': 'Le slime gargouille.' },
+      }),
+    )
+    await Mods.applyInstalled()
+    expect(text('slimes:Slime.squelch')).toBe('The slime squelches.')
+    Strings.setLanguage('fr')
+    expect(text('slimes:Slime.squelch')).toBe('Le slime gargouille.')
+    Strings.setLanguage('')
   })
 
   it('re-cuts an upstream sprite', async () => {

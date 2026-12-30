@@ -87,6 +87,21 @@ export abstract class Mob extends Char {
   public PASSIVE: AiState = new Passive(this)
   public state: AiState = this.SLEEPEING
 
+  /**
+   * Web addition (PORTING.md, "Content as data"): AI states of a subclass's
+   * own -- a code mod's -- by the tag a save keeps them under.
+   */
+  private ownStates: Map<string, AiState> | null = null
+
+  /**
+   * Adds an AI state of this mob's own, kept in saves as `tag`. Returns it,
+   * to keep in a field.
+   */
+  protected addState<S extends AiState>(tag: string, state: S): S {
+    ;(this.ownStates ??= new Map()).set(tag, state)
+    return state
+  }
+
   private spriteClassValue: NoArgType<CharSprite> | null = null
   /** A sprite named by data, resolved when first asked for. */
   private spriteId: string | null = null
@@ -229,6 +244,12 @@ export abstract class Mob extends Char {
       bundle.put(Mob.STATE, Fleeing.TAG)
     } else if (this.state === this.PASSIVE) {
       bundle.put(Mob.STATE, Passive.TAG)
+    } else {
+      for (const [tag, state] of this.ownStates ?? []) {
+        if (state === this.state) {
+          bundle.put(Mob.STATE, tag)
+        }
+      }
     }
     bundle.put(Mob.TARGET, this.target)
   }
@@ -247,6 +268,8 @@ export abstract class Mob extends Char {
       this.state = this.FLEEING
     } else if (state === Passive.TAG) {
       this.state = this.PASSIVE
+    } else {
+      this.state = this.ownStates?.get(state) ?? this.state
     }
 
     this.target = bundle.getInt(Mob.TARGET)

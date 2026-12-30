@@ -39,3 +39,22 @@ here when committed. Agreed 2026-12-30.
 
    - [x] Recording, watching, saving and loading replay files.
    - [x] The daily seeded challenge with a local best.
+
+## Second round
+
+Suggested 2026-12-30, once the first nine were done; items 4 and 5 were
+chosen first. The rest are candidates, not yet agreed.
+
+1. [ ] **Play-test on a real phone** once deployed: touch, window sizes and
+       the replay bar have been checked in desktop Chrome only.
+2. [ ] **Cleanups:** the occasional `Ghost.test` stall (its rat-killing loop
+       on an unlucky floor), and splitting the bundle to clear Vite's
+       chunk-size warning.
+3. [ ] **Replays as bug reports:** a "Report a bug" that saves the run's
+       replay with the console's errors.
+4. [x] **A complete code-mod example:** a monster with an AI of its own
+       (`examples/mods/shades.js`), proving out and documenting the code-mod
+       API end to end (MODDING.md, "A monster with its own AI").
+5. [x] **More content:** a mod pack with a new kind of floor
+       (`examples/mods/hollows.js`, MODDING.md "A floor of its own"). A
+       complete translation is still to do: `italiano.json` is a sample.

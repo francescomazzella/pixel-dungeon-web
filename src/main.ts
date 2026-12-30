@@ -53,6 +53,7 @@ import { Preferences } from './pixeldungeon/Preferences'
 import { SaveSync } from './pixeldungeon/SaveSync'
 import { Player, Replay, type ReplayDoc } from './pixeldungeon/Replay'
 import { Daily } from './pixeldungeon/Daily'
+import { Content } from './pixeldungeon/content/Content'
 import { Lockstep } from '@/watabou/input/Lockstep'
 import { beginReplay, installReplays, showReplayControls, watchReplay } from './pixeldungeon/ReplayHost'
 import { Strings } from './pixeldungeon/content/Strings'
@@ -487,6 +488,7 @@ function installDevHandle(): void {
       SaveSync,
       Replay,
       Player,
+      Content,
       Daily,
       watchReplay,
       Lockstep,

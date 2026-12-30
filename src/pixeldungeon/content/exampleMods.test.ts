@@ -20,7 +20,7 @@
 // own: a code mod's classes stay registered for the page's life, so they
 // must not meet the stand-ins in codeMods.test.ts.
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/pixeldungeon/registry'
 import { resetFilesForTests } from '@/java/files'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
@@ -34,6 +34,10 @@ import { StartScene } from '@/pixeldungeon/scenes/StartScene'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
+import { Bundle } from '@/watabou/utils/Bundle'
+import { Actor } from '@/pixeldungeon/actors/Actor'
+import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
+import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
 import { Content } from './Content'
 import { type CodeModule, Mods } from './Mods'
 
@@ -79,6 +83,234 @@ describe('the example mods (examples/mods)', () => {
     const ht = wisp.HT
     wisp.damage(1, wisp)
     expect(wisp.HT).toBe(ht + 2)
+  })
+
+  describe('shades.js', () => {
+    type Shade = Mob & { blinks: number; gathered: number; GATHERING: Mob['state'] }
+    async function install(): Promise<void> {
+      const path = '../../../examples/mods/shades.js'
+      Mods.loadModule = async () => (await import(/* @vite-ignore */ path)) as CodeModule
+      await Mods.installCode('/* examples/mods/shades.js */')
+      await Mods.applyInstalled()
+    }
+    /** A seeded first floor, cleared to an open hall 15 across; the hero in its middle. */
+    function hall(): { hero: Hero; shade: Shade; middle: number } {
+      run(21, 1)
+      const level = Dungeon.level!
+      for (const mob of [...level.mobs]) {
+        level.mobs.delete(mob)
+        Actor.remove(mob)
+      }
+      level.map.fill(Terrain.WALL)
+      for (let y = 8; y < 23; y++) {
+        for (let x = 8; x < 23; x++) {
+          level.map[x + y * Level.WIDTH] = Terrain.EMPTY
+        }
+      }
+      ;(level as unknown as { buildFlagMaps(): void }).buildFlagMaps()
+      const hero = Dungeon.hero!
+      const middle = 15 + 15 * Level.WIDTH
+      hero.pos = middle
+      const shade = new (Content.mobClass<new () => Shade>('shades:Shade'))()
+      shade.pos = middle + 1
+      level.mobs.add(shade)
+      Actor.add(shade)
+      shade.enemy = hero
+      shade.state = shade.HUNTING
+      return { hero, shade, middle }
+    }
+
+    it('installs, and its shade spawns on depths 2 to 4', async () => {
+      await install()
+      const shade = new (Content.mobClass<new () => Shade>('shades:Shade'))()
+      expect(shade.name).toBe('shade')
+      expect(shade.blinks).toBe(2)
+      expect(Content.spawns().depths[3]!.some(([, id]) => id === 'shades:Shade')).toBe(true)
+    })
+
+    it('blinks away from a hero who closes in, to where it can still cast', async () => {
+      await install()
+      const { hero, shade, middle } = hall()
+      // Pillars, so some cells nearby have no line to the hero.
+      for (const offset of [2, -2, 2 * Level.WIDTH, -2 * Level.WIDTH, 3 + Level.WIDTH, -3 - Level.WIDTH]) {
+        Dungeon.level!.map[middle + offset] = Terrain.WALL
+      }
+      ;(Dungeon.level as unknown as { buildFlagMaps(): void }).buildFlagMaps()
+      for (let trial = 0; trial < 40; trial++) {
+        shade.pos = middle + 1
+        shade.blinks = 2
+        shade.state = shade.HUNTING
+        expect(shade.state.act(true, false)).toBe(true)
+        expect(shade.blinks).toBe(1)
+        expect(Level.distance(shade.pos, hero.pos)).toBeGreaterThanOrEqual(3)
+        expect(Ballistica.cast(shade.pos, hero.pos, false, true)).toBe(hero.pos)
+        expect(Level.passable[shade.pos]).toBe(true)
+      }
+    })
+
+    it('cornered, with blinks but nowhere to blink to, fights', async () => {
+      await install()
+      const { hero, shade, middle } = hall()
+      // A cell walled in but for the hero's side.
+      const level = Dungeon.level!
+      level.map.fill(Terrain.WALL)
+      level.map[middle] = level.map[middle + 1] = Terrain.EMPTY
+      ;(level as unknown as { buildFlagMaps(): void }).buildFlagMaps()
+      const hp = hero.HP
+      const attack = vi.spyOn(shade, 'doAttack').mockReturnValue(true)
+      shade.state.act(true, false)
+      expect(attack).toHaveBeenCalledWith(hero)
+      expect(shade.state).toBe(shade.HUNTING)
+      expect(shade.blinks).toBe(2)
+      expect(hero.HP).toBe(hp)
+    })
+
+    it('out of blinks, backs off and gathers itself to blink again', async () => {
+      await install()
+      const { hero, shade } = hall()
+      shade.blinks = 0
+      const before = Level.distance(shade.pos, hero.pos)
+      shade.state.act(true, false)
+      expect(shade.state).toBe(shade.GATHERING)
+      expect(Level.distance(shade.pos, hero.pos)).toBeGreaterThan(before)
+      for (let turn = 1; turn < 6; turn++) {
+        shade.state.act(true, false)
+      }
+      expect(shade.blinks).toBe(1)
+      expect(shade.state).toBe(shade.HUNTING)
+    })
+
+    it('keeps its state of its own, and its blinks, in a save', async () => {
+      await install()
+      const { shade } = hall()
+      shade.state = shade.GATHERING
+      shade.blinks = 0
+      shade.gathered = 3
+      const bundle = new Bundle()
+      bundle.put('shade', shade)
+      const back = Bundle.read(Bundle.write(bundle))!.get('shade') as Shade
+      expect(back.constructor).toBe(shade.constructor)
+      expect(back.state).toBe(back.GATHERING)
+      expect(back.blinks).toBe(0)
+      expect(back.gathered).toBe(3)
+    })
+
+    it('frostbites with its hits: a point a turn, then gone, and it kills as itself', async () => {
+      await install()
+      const { hero } = hall()
+      const Frostbite = Content.classOf<new () => Buff & { set(n: number): void }>('shades:Frostbite')
+      Buff.affect(hero, Frostbite)!.set(3)
+      const bite = hero.buff(Frostbite)!
+      expect(bite.toString()).toBe('Frostbitten')
+      const hp = hero.HP
+      for (let turn = 0; turn < 3; turn++) {
+        ;(bite as unknown as { act(): boolean }).act()
+      }
+      expect(hero.HP).toBe(hp - 3)
+      expect(hero.buff(Frostbite)).toBeNull()
+      const again = Buff.affect(hero, Frostbite)!
+      again.set(1)
+      hero.HP = 1
+      ;(again as unknown as { act(): boolean }).act()
+      expect(Dungeon.resultDescription).toBe('Frozen by a shade on level 1')
+    })
+  })
+
+  describe('hollows.js', () => {
+    async function install(): Promise<void> {
+      const path = '../../../examples/mods/hollows.js'
+      Mods.loadModule = async () => (await import(/* @vite-ignore */ path)) as CodeModule
+      Mods.gameImage = (name) => name === 'tiles2.png' || name === 'water2.png'
+      await Mods.installCode('/* examples/mods/hollows.js */')
+      await Mods.applyInstalled()
+      Mods.gameImage = realImage
+    }
+    /** Whether `to` can be walked to from `from` on `level`'s passable cells. */
+    function walkable(level: Level, from: number, to: number): boolean {
+      const seen = new Set([from])
+      const queue = [from]
+      for (let i = 0; i < queue.length; i++) {
+        for (const n of Level.NEIGHBOURS8) {
+          const next = queue[i]! + n
+          if (
+            !seen.has(next) &&
+            next >= 0 &&
+            next < Level.LENGTH &&
+            (Level.passable[next] || level.map[next] === Terrain.EXIT)
+          ) {
+            seen.add(next)
+            queue.push(next)
+          }
+        }
+      }
+      return seen.has(to)
+    }
+
+    it('makes depths 3 and 4 caverns, stair to stair, peopled and stocked', async () => {
+      await install()
+      let crabs = 0
+      for (const seed of [3, 7, 12, 40]) {
+        const floors = run(seed, 4)
+        expect(floors.map((l) => Content.idOf(l))).toEqual([
+          'levels.SewerLevel',
+          'levels.SewerLevel',
+          'hollows:Hollows',
+          'hollows:Hollows',
+        ])
+        for (const level of floors.slice(2)) {
+          // Its flag maps (passable), shared by all levels, made again for it.
+          ;(level as unknown as { buildFlagMaps(): void }).buildFlagMaps()
+          expect(level.tilesTex()).toBe('tiles2.png')
+          expect(level.map[level.entrance]).toBe(Terrain.ENTRANCE)
+          expect(level.map[level.exit]).toBe(Terrain.EXIT)
+          expect(Level.distance(level.entrance, level.exit)).toBeGreaterThan(5)
+          expect(walkable(level, level.entrance, level.exit)).toBe(true)
+          expect(level.mobs.size).toBeGreaterThanOrEqual(3)
+          for (const mob of level.mobs) {
+            expect(Level.passable[mob.pos]).toBe(true)
+            expect(walkable(level, level.entrance, mob.pos)).toBe(true)
+            // None waiting at the stairs (the turn loop has not run: they are where they were put).
+            expect(Level.distance(mob.pos, level.entrance)).toBeGreaterThanOrEqual(6)
+            if (Content.idOf(mob) === 'hollows:PaleCrab') crabs++
+          }
+          const items = level.heaps.values().map((h) => Content.idOf(h.peek()!))
+          // Its loot, and the food every floor places.
+          expect(items.length).toBeGreaterThanOrEqual(4)
+          expect(items.some((id) => id.startsWith('items.food.'))).toBe(true)
+        }
+      }
+      expect(crabs).toBeGreaterThan(0)
+    })
+
+    it('places the strength potions and upgrade scrolls the run is owed', async () => {
+      await install()
+      let owed = 0
+      for (const seed of [3, 7, 12, 40, 55, 81]) {
+        const floors = run(seed, 4)
+        const on = (level: Level): string[] => level.heaps.values().map((h) => Content.idOf(h.peek()!))
+        const isOwed = (id: string): boolean =>
+          id === 'items.potions.PotionOfStrength' || id === 'items.scrolls.ScrollOfUpgrade'
+        expect(floors.flatMap(on).filter(isOwed).length).toBe(
+          Dungeon.potionOfStrength + Dungeon.scrollsOfUpgrade,
+        )
+        owed += floors.slice(2).flatMap(on).filter(isOwed).length
+      }
+      // On the caverns too, not only the sewers.
+      expect(owed).toBeGreaterThan(0)
+    })
+
+    it('grows the same caves from the same seed, and keeps them in a save', async () => {
+      await install()
+      const first = run(9, 3)[2]!
+      const again = run(9, 3)[2]!
+      expect(again.map).toEqual(first.map)
+      const bundle = new Bundle()
+      bundle.put('level', first)
+      const back = Bundle.read(Bundle.write(bundle))!.get('level') as Level
+      expect(Content.idOf(back)).toBe('hollows:Hollows')
+      expect(back.map).toEqual(first.map)
+      expect(back.exit).toBe(first.exit)
+    })
   })
 
   it('ponds.js installs, and levels roll its pond', async () => {

@@ -25,6 +25,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
+import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
@@ -73,13 +74,25 @@ export class DataMob extends Mob {
       return super.doAttack(enemy)
     }
     const visible = Level.fieldOfView[this.pos] || Level.fieldOfView[enemy.pos]
-    if (visible && this.sprite !== null) {
-      // The sprite calls onZapComplete when the bolt lands.
-      this.sprite.zap(enemy.pos)
-    } else {
-      this.zap()
+    const sprite = this.sprite
+    if (visible && sprite !== null) {
+      if ((sprite as { drawsBolts?: boolean }).drawsBolts === true) {
+        // A look's sprite calls onZapComplete when the bolt lands.
+        sprite.zap(enemy.pos)
+        return false
+      }
+      // Any other sprite (a game one, named by \`sprite\`) only plays its
+      // casting: the bolt is drawn here, or it would never land.
+      const parent = sprite.parent
+      const missile = this.def?.bolt?.missile
+      if (parent !== null && missile !== undefined) {
+        sprite.zap(enemy.pos)
+        MagicMissile[missile](parent, this.pos, enemy.pos, { call: () => this.onZapComplete() })
+        return false
+      }
     }
-    return !(visible && this.sprite !== null)
+    this.zap()
+    return true
   }
 
   private zap(): void {

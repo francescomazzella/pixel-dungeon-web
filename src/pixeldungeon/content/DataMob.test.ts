@@ -33,6 +33,7 @@ import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Bestiary } from '@/pixeldungeon/actors/mobs/Bestiary'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
+import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
 import { Generator } from '@/pixeldungeon/items/Generator'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { RatSprite } from '@/pixeldungeon/sprites/RatSprite'
@@ -141,6 +142,32 @@ describe('a mob from data', () => {
     expect(slime.doAttack(hero)).toBe(true)
     expect(hero.HP).toBe(hp - 3)
     expect(hero.buff(Poison)).not.toBeNull()
+  })
+
+  it("lands its bolt with a game sprite's, which only plays the casting", () => {
+    const hero = newGame()
+    const slime = new (Content.mobClass<new () => Mob>('test:Slime'))()
+    vi.spyOn(Level, 'adjacent').mockReturnValue(false)
+    vi.spyOn(Random, 'Float').mockReturnValue(1)
+    vi.spyOn(Char, 'hit').mockReturnValue(true)
+    const next = vi.spyOn(Actor.prototype as unknown as { next(): void }, 'next').mockImplementation(() => {})
+    ;(slime as unknown as { enemy: unknown }).enemy = hero
+    Level.fieldOfView[slime.pos] = true
+    const zap = vi.fn()
+    // Off the stage: the bolt lands at once.
+    slime.sprite = { zap, parent: null } as unknown as Mob['sprite']
+    const hp = hero.HP
+    expect(slime.doAttack(hero)).toBe(true)
+    expect(hero.HP).toBe(hp - 3)
+    // On it: the casting plays and the bolt is drawn here, landing after.
+    const missile = vi.spyOn(MagicMissile, 'poison').mockImplementation((_g, _f, _t, cb) => cb?.call())
+    slime.sprite = { zap, parent: {} } as unknown as Mob['sprite']
+    expect(slime.doAttack(hero)).toBe(false)
+    expect(zap).toHaveBeenCalledWith(hero.pos)
+    expect(missile).toHaveBeenCalled()
+    expect(hero.HP).toBe(hp - 6)
+    expect(next).toHaveBeenCalled()
+    Level.fieldOfView[slime.pos] = false
   })
 
   it('runs once badly hurt', () => {

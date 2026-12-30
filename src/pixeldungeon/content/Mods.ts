@@ -480,7 +480,10 @@ export class Mods {
     }
 
     for (const [key, value] of Object.entries(mod.strings ?? {})) {
-      const original = Strings.original(key) ?? fail(`there is no text "${key}"`)
+      // A mod's own text is keyed under its id (`shades:Frostbite.name`), for
+      // its code to look up; a translation may give any mod's.
+      const modText = key.startsWith(mod.id + ':') || (mod.language !== undefined && /^[^.:]+:/.test(key))
+      const original = Strings.original(key) ?? (modText ? undefined : fail(`there is no text "${key}"`))
       if (typeof value !== 'string') {
         fail(`text "${key}" must be text`)
       }
@@ -489,7 +492,7 @@ export class Mods {
         fail(`text "${key}" has a character the game's font cannot draw: "${glyph}"`)
       }
       const holes = (s: string): string => (s.match(/%[sd]/g) ?? []).join('')
-      if (holes(value) !== holes(original)) {
+      if (original !== undefined && holes(value) !== holes(original)) {
         fail(`text "${key}" must keep its placeholders, in order: ${holes(original) || 'none'}`)
       }
     }

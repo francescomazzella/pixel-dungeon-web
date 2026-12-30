@@ -35,6 +35,14 @@ import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { MobSprite } from '@/pixeldungeon/sprites/MobSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
+import { Bestiary } from '@/pixeldungeon/actors/mobs/Bestiary'
+import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
+import { Speck } from '@/pixeldungeon/effects/Speck'
+import { Generator } from '@/pixeldungeon/items/Generator'
+import { WandOfBlink } from '@/pixeldungeon/items/wands/WandOfBlink'
+import { Patch } from '@/pixeldungeon/levels/Patch'
+import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
+import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { Content } from './Content'
 import { DataMob } from './DataMob'
 import { DataMobSprite } from './DataMobSprite'
@@ -93,6 +101,23 @@ export interface ModApi {
     readonly Content: typeof Content
     readonly Strings: typeof Strings
     readonly text: typeof text
+    /** \`cast(from, to, magic, hitChars)\`: where a bolt stops; its \`trace\` and \`distance\`. */
+    readonly Ballistica: typeof Ballistica
+    /** \`generate(fill, passes)\`: a cave-like patch over the whole map, for a level's layout. */
+    readonly Patch: typeof Patch
+    /** \`mob(depth)\`: a monster for a depth, as \`spawns\` has it. */
+    readonly Bestiary: typeof Bestiary
+    /** \`random()\`: an item, as the floor's loot is rolled. */
+    readonly Generator: typeof Generator
+    /** Buff icons: a buff's \`icon()\` returns one. */
+    readonly BuffIndicator: typeof BuffIndicator
+  }
+  readonly effects: {
+    /** Moves a character to a cell at once, fading it in (the blink wand's). */
+    appear(ch: Char, pos: number): void
+    /** \`get(cell)\`: an emitter on a cell; \`burst(Speck.factory(Speck.LIGHT), n)\`. */
+    readonly CellEmitter: typeof CellEmitter
+    readonly Speck: typeof Speck
   }
 }
 
@@ -133,6 +158,23 @@ export function makeApi(id: string, replace = false): ModApi {
       ClassArmor,
       Hero,
     },
-    game: { Dungeon, Level, Painter, HeroClasses, Terrain, GLog, Random, Content, Strings, text },
+    game: {
+      Dungeon,
+      Level,
+      Painter,
+      HeroClasses,
+      Terrain,
+      GLog,
+      Random,
+      Content,
+      Strings,
+      text,
+      Ballistica,
+      Patch,
+      Bestiary,
+      Generator,
+      BuffIndicator,
+    },
+    effects: { appear: (ch, pos) => WandOfBlink.appear(ch, pos), CellEmitter, Speck },
   }
 }

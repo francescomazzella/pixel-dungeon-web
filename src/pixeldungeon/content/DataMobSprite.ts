@@ -72,6 +72,9 @@ export class DataMobSprite extends MobSprite {
     this.play(this.idleAnim)
   }
 
+  /** It draws its mob's bolt (DataMob asks, for sprites that do not). */
+  public readonly drawsBolts = true
+
   public override zap(cell: number): void {
     const ch = this.ch
     if (ch === null) {
