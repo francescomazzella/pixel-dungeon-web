@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Accessibility } from '@/pixeldungeon/ui/Accessibility'
 import { toInt } from '@/java/lang'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -87,6 +88,14 @@ export class WndSettings extends Window {
 
   private static get TXT_IMPORT(): string {
     return text('windows.WndSettings.TXT_IMPORT')
+  }
+
+  private static get TXT_LARGE_TEXT(): string {
+    return text('windows.WndSettings.TXT_LARGE_TEXT')
+  }
+
+  private static get TXT_COLOR_BLIND(): string {
+    return text('windows.WndSettings.TXT_COLOR_BLIND')
   }
 
   private static get TXT_CONTROLS(): string {
@@ -226,7 +235,10 @@ export class WndSettings extends Window {
       btnQuickslot.setChecked(Toolbar.secondQuickslot())
       this.add(btnQuickslot)
 
-      this.resize(WndSettings.WIDTH, toInt(this.addControls(btnQuickslot.bottom()).bottom()))
+      this.resize(
+        WndSettings.WIDTH,
+        toInt(this.addControls(this.addAccessibility(btnQuickslot.bottom())).bottom()),
+      )
     } else {
       const btnOrientation = new (class extends RedButton {
         protected override onClick(): void {
@@ -273,8 +285,35 @@ export class WndSettings extends Window {
       btnMods.setRect(0, btnExport.bottom() + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
       this.add(btnMods)
 
-      this.resize(WndSettings.WIDTH, toInt(this.addControls(btnMods.bottom()).bottom()))
+      this.resize(
+        WndSettings.WIDTH,
+        toInt(this.addControls(this.addAccessibility(btnMods.bottom())).bottom()),
+      )
     }
+  }
+
+  /** Web addition (PORTING.md, "Quality of life"): seeing the game better. Returns the bottom. */
+  private addAccessibility(below: number): number {
+    const large = new (class extends CheckBox {
+      protected override onClick(): void {
+        super.onClick()
+        Accessibility.setLargeText(this.checked())
+      }
+    })(WndSettings.TXT_LARGE_TEXT)
+    large.setRect(0, below + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
+    large.setChecked(Accessibility.largeText())
+    this.add(large)
+
+    const colors = new (class extends CheckBox {
+      protected override onClick(): void {
+        super.onClick()
+        Accessibility.setColorBlind(this.checked())
+      }
+    })(WndSettings.TXT_COLOR_BLIND)
+    colors.setRect(0, large.bottom() + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
+    colors.setChecked(Accessibility.colorBlind())
+    this.add(colors)
+    return colors.bottom()
   }
 
   /** Web addition (PORTING.md, "Quality of life"): keys and pad buttons. */

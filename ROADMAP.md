@@ -9,13 +9,13 @@ here when committed. Agreed 2026-12-30.
        `pnpm mod check <file>` command running the install checks; a dev
        mode that reloads a mod file when it changes; an in-game dev console
        (spawn a mob or item, jump to a depth).
-2. [ ] **Quality of life and accessibility.**
+2. [x] **Quality of life and accessibility.**
    - [x] a message history window (L, or the game menu)
    - [x] auto-explore (E); travel to the stairs (D, U)
    - [x] gamepad support (and arrows/Enter in windows)
    - [x] remappable keys (Settings, Controls)
-   - [ ] a text-size option
-   - [ ] a colour-blind-safe palette for health bars and status colours
+   - [x] a text-size option (large log and message text)
+   - [x] a colour-blind-safe palette for health bars and status colours
 3. [ ] **Levels as data.** Room types, each depth's traps and plants, and
        boss floor layouts, so a mod can add a room type or move a boss.
 4. [ ] **Hero classes and subclasses as data**, with code mods able to add

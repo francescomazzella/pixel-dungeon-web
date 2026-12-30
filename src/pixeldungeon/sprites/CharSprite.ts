@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { Accessibility } from '@/pixeldungeon/ui/Accessibility'
 import { Splash } from '@/pixeldungeon/effects/Splash'
 import { Alert, EmoIcon, Sleep } from '@/pixeldungeon/effects/EmoIcon'
 import { IceBlock } from '@/pixeldungeon/effects/IceBlock'
@@ -55,10 +56,19 @@ export type CharSpriteState = 'BURNING' | 'LEVITATING' | 'INVISIBLE' | 'PARALYSE
  */
 export class CharSprite extends MovieClip implements TweenerListener, AnimationListener {
   public static readonly DEFAULT = 0xffffff
-  public static readonly POSITIVE = 0x00ff00
-  public static readonly NEGATIVE = 0xff0000
-  public static readonly WARNING = 0xff8800
-  public static readonly NEUTRAL = 0xffff00
+  // Getters, not constants: the palette can change (Accessibility). Web addition.
+  public static get POSITIVE(): number {
+    return Accessibility.palette().positive
+  }
+  public static get NEGATIVE(): number {
+    return Accessibility.palette().negative
+  }
+  public static get WARNING(): number {
+    return Accessibility.palette().warning
+  }
+  public static get NEUTRAL(): number {
+    return Accessibility.palette().neutral
+  }
 
   private static readonly MOVE_INTERVAL = 0.1
   private static readonly FLASH_INTERVAL = 0.05

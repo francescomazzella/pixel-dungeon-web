@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Accessibility } from './Accessibility'
 import { toInt } from '@/java/lang'
 import type { BitmapTextMultiline } from '@/watabou/noosa/BitmapTextMultiline'
 import { Component } from '@/watabou/noosa/ui/Component'
@@ -58,19 +59,37 @@ export class GameLog extends Component implements Listener<string> {
     return GameLog.past
   }
 
+  private readonly unlisten: () => void
+
   constructor() {
     super()
     GLog.update.add(this)
 
     this.recreateLines()
+    // Web addition: a new text size or palette shows at once (Accessibility).
+    this.unlisten = Accessibility.onChange(() => this.restyle())
   }
 
   private recreateLines(): void {
     for (const entry of GameLog.entries) {
-      this.lastEntry = PixelScene.createMultiline(entry.text, 6)
+      entry.color = Accessibility.recolor(entry.color)
+      this.lastEntry = PixelScene.createMultiline(entry.text, Accessibility.logTextSize())
       this.lastEntry.hardlightColor((this.lastColor = entry.color))
       this.add(this.lastEntry)
     }
+  }
+
+  /** The lines again, in the text size and palette now set. */
+  private restyle(): void {
+    for (const g of this.children()) {
+      if (g !== null) {
+        this.remove(g)
+        g.destroy()
+      }
+    }
+    this.lastEntry = null
+    this.recreateLines()
+    this.layout()
   }
 
   /** A message as shown: its prefix turned to a colour, capitalised, ended. */
@@ -116,7 +135,7 @@ export class GameLog extends Component implements Listener<string> {
 
       GameLog.entries[GameLog.entries.length - 1].text = this.lastEntry.getText()
     } else {
-      this.lastEntry = PixelScene.createMultiline(text, 6)
+      this.lastEntry = PixelScene.createMultiline(text, Accessibility.logTextSize())
       this.lastEntry.hardlightColor(color)
       this.lastColor = color
       this.add(this.lastEntry)
@@ -160,6 +179,7 @@ export class GameLog extends Component implements Listener<string> {
 
   public override destroy(): void {
     GLog.update.remove(this)
+    this.unlisten()
     super.destroy()
   }
 

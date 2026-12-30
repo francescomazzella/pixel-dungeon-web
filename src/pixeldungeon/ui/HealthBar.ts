@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Accessibility } from './Accessibility'
 import { ColorBlock } from '@/watabou/noosa/ColorBlock'
 import { Component } from '@/watabou/noosa/ui/Component'
 
@@ -25,8 +26,7 @@ import { Component } from '@/watabou/noosa/ui/Component'
  * `level` field, so it is `setLevel` here.
  */
 export class HealthBar extends Component {
-  private static readonly COLOR_BG = 0xffcc0000
-  private static readonly COLOR_LVL = 0xff00ee00
+  // The colours are the palette's (Accessibility): upstream's red under green.
 
   private static readonly HEIGHT = 2
 
@@ -36,10 +36,10 @@ export class HealthBar extends Component {
   private level = 0
 
   protected override createChildren(): void {
-    this.hpBg = new ColorBlock(1, 1, HealthBar.COLOR_BG)
+    this.hpBg = new ColorBlock(1, 1, Accessibility.palette().hpBg)
     this.add(this.hpBg)
 
-    this.hpLvl = new ColorBlock(1, 1, HealthBar.COLOR_LVL)
+    this.hpLvl = new ColorBlock(1, 1, Accessibility.palette().hpLvl)
     this.add(this.hpLvl)
 
     this.height = HealthBar.HEIGHT

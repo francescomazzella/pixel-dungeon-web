@@ -1657,6 +1657,21 @@ ROADMAP.md item 2, in parts.
   Space or pad A press it (`Button.press`); Esc or B closes, as before.
   Buttons inside scroll panes (the catalogue, the journal) are not reached
   yet: they sit under a camera of their own.
+- **Large log text and a colour-blind palette** (`ui/Accessibility.ts`,
+  new; two checkboxes in Settings, in a run and on the title). Large text
+  draws the game log and the message window at size 9 rather than 6: sizes
+  pick a font and a whole-number scale for the zoom, so 7 and 8 can look
+  the same as 6 (at zoom 7 they do), while 9 is larger at every zoom text is
+  drawn at. The palette swaps the meaningful colours -- `CharSprite`'s
+  POSITIVE, NEGATIVE, WARNING and NEUTRAL, now getters, and the monster
+  health bar's -- for colours after Okabe and Ito's: sky blue, a deep
+  vermilion (theirs, 0xd55e00, sat too near the orange), orange and yellow.
+  `Accessibility.test.ts` simulates protanopia and deuteranopia (Viénot,
+  Brettel and Mollon) and holds every pair apart; upstream's green and
+  yellow all but merge for protanopes. Either change shows at once: the log
+  rebuilds itself, recolouring what it already shows. Only the log and the
+  message window grow; window text keeps upstream's sizes, which its
+  layouts are built around.
 - **Fixed:** the title settings' Mods button hid its window before adding
   the new one to the window's parent, which `hide()` had just cleared, so
   it opened nothing.

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Accessibility } from '@/pixeldungeon/ui/Accessibility'
 import { toInt } from '@/java/lang'
 import type { BitmapText } from '@/watabou/noosa/BitmapText'
 import { Component } from '@/watabou/noosa/ui/Component'
@@ -63,8 +64,8 @@ export class WndMessages extends Window {
       pos = none.getHeight()
     }
     for (const entry of history) {
-      const line = PixelScene.createMultiline(entry.text, 6)
-      line.hardlightColor(entry.color)
+      const line = PixelScene.createMultiline(entry.text, Accessibility.logTextSize())
+      line.hardlightColor(Accessibility.recolor(entry.color))
       line.maxWidth = toInt(width)
       line.measure()
       line.y = pos
