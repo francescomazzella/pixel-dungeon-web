@@ -31,7 +31,11 @@ import { CheckBox } from '@/pixeldungeon/ui/CheckBox'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { Toolbar } from '@/pixeldungeon/ui/Toolbar'
 import { Window } from '@/pixeldungeon/ui/Window'
-import { text } from '@/pixeldungeon/content/Strings'
+import { Strings, text } from '@/pixeldungeon/content/Strings'
+import { Preferences } from '@/pixeldungeon/Preferences'
+import { late } from '@/pixeldungeon/late'
+import { Utils } from '@/pixeldungeon/utils/Utils'
+import { WndOptions } from './WndOptions'
 
 /**
  * Settings, in two shapes. In a run it offers zoom, brightness and the second
@@ -88,6 +92,18 @@ export class WndSettings extends Window {
 
   private static get TXT_IMPORT(): string {
     return text('windows.WndSettings.TXT_IMPORT')
+  }
+
+  private static get TXT_LANGUAGE(): string {
+    return text('windows.WndSettings.TXT_LANGUAGE')
+  }
+
+  private static get TXT_LANGUAGE_IS(): string {
+    return text('windows.WndSettings.TXT_LANGUAGE_IS')
+  }
+
+  private static get TXT_ENGLISH(): string {
+    return text('windows.WndSettings.TXT_ENGLISH')
   }
 
   private static get TXT_LARGE_TEXT(): string {
@@ -287,7 +303,7 @@ export class WndSettings extends Window {
 
       this.resize(
         WndSettings.WIDTH,
-        toInt(this.addControls(this.addAccessibility(btnMods.bottom())).bottom()),
+        toInt(this.addControls(this.addLanguage(this.addAccessibility(btnMods.bottom()))).bottom()),
       )
     }
   }
@@ -314,6 +330,36 @@ export class WndSettings extends Window {
     colors.setChecked(Accessibility.colorBlind())
     this.add(colors)
     return colors.bottom()
+  }
+
+  /**
+   * Web addition (PORTING.md, "Languages"): English, or a translation mod
+   * that is on. Choosing one redraws the title in it. Returns the bottom.
+   */
+  private addLanguage(below: number): number {
+    const wnd = this
+    const languages = [{ id: '', name: WndSettings.TXT_ENGLISH }, ...Strings.languages()]
+    const current = languages.find((l) => l.id === Strings.language()) ?? languages[0]!
+    const btn = new (class extends RedButton {
+      protected override onClick(): void {
+        const parent = wnd.parent
+        wnd.hide()
+        parent?.add(
+          new (class extends WndOptions {
+            protected override onSelect(index: number): void {
+              const chosen = languages[index]!
+              Strings.setLanguage(chosen.id)
+              Preferences.INSTANCE.putString(Preferences.KEY_LANGUAGE, chosen.id)
+              PixelDungeon.switchNoFade(late.TitleScene)
+            }
+          })(WndSettings.TXT_LANGUAGE, '', ...languages.map((l) => (l === current ? '> ' + l.name : l.name))),
+        )
+      }
+    })(Utils.format(WndSettings.TXT_LANGUAGE_IS, current.name))
+    btn.setRect(0, below + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
+    btn.enable(languages.length > 1)
+    this.add(btn)
+    return btn.bottom()
   }
 
   /** Web addition (PORTING.md, "Quality of life"): keys and pad buttons. */

@@ -76,14 +76,20 @@ export class Window extends Group implements Listener<Key> {
     chrome.size(width - chrome.x + chrome.getMarginRight(), height - chrome.y + chrome.getMarginBottom())
     this.add(chrome)
 
-    const camera = new Camera(0, 0, toInt(chrome.width), toInt(chrome.height), PixelScene.defaultZoom)
+    const camera = new Camera(
+      0,
+      0,
+      toInt(chrome.width),
+      toInt(chrome.height),
+      Window.fittingZoom(chrome.width, chrome.height),
+    )
     camera.x = toInt((Game.width - camera.width * camera.zoom) / 2)
     camera.y = toInt((Game.height - camera.height * camera.zoom) / 2)
     camera.scroll.set(chrome.x, chrome.y)
     Camera.add(camera)
     this.camera = camera
 
-    this.shadow.boxRect(camera.x / camera.zoom, camera.y / camera.zoom, chrome.width, chrome.height)
+    this.boxShadow(camera)
 
     Keys.event.add(this)
   }
@@ -100,11 +106,37 @@ export class Window extends Group implements Listener<Key> {
     chrome.size(this.width + chrome.marginHor(), this.height + chrome.marginVer())
 
     const camera = this.windowCamera()
+    camera.zoom = Window.fittingZoom(chrome.width, chrome.height)
     camera.resize(toInt(chrome.width), toInt(chrome.height))
     camera.x = toInt((Game.width - camera.screenWidth) / 2)
     camera.y = toInt((Game.height - camera.screenHeight) / 2)
 
-    this.shadow.boxRect(camera.x / camera.zoom, camera.y / camera.zoom, chrome.width, chrome.height)
+    this.boxShadow(camera)
+  }
+
+  /**
+   * The zoom a window is drawn at: the game's, as upstream, unless that
+   * would run it off the screen (a tall settings window on a short one),
+   * then the largest whole zoom that fits it. Web addition (PORTING.md,
+   * "Windows that fit").
+   */
+  public static fittingZoom(width: number, height: number): number {
+    const zoom = PixelScene.defaultZoom
+    if (width * zoom <= Game.width && height * zoom <= Game.height) {
+      return zoom
+    }
+    return Math.max(1, Math.min(zoom, Math.floor(Game.width / width), Math.floor(Game.height / height)))
+  }
+
+  /** The shadow round the window, in its own camera's units (upstream assumes both zooms are the same). */
+  private boxShadow(camera: Camera): void {
+    const z = this.shadow.camera?.zoom ?? camera.zoom
+    this.shadow.boxRect(
+      camera.x / z,
+      camera.y / z,
+      (this.chrome.width * camera.zoom) / z,
+      (this.chrome.height * camera.zoom) / z,
+    )
   }
 
   private focusRing: WindowFocus | null = null

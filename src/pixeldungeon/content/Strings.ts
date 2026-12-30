@@ -61,6 +61,52 @@ export class Strings {
 
   public static reset(): void {
     Strings.layered = new Map()
+    Strings.sources = []
+  }
+
+  /** Mods' text, in the order applied; a translation's has its language. */
+  private static sources: { id: string; strings: Readonly<Record<string, string>>; language?: string }[] = []
+
+  /** The translation chosen (a mod's id), or '' for the game's own English. */
+  private static chosen = ''
+
+  /**
+   * A mod's text. Web addition (PORTING.md, "Languages"): a translation
+   * (`language`) is laid over the rest only while it is the language
+   * chosen; any other mod's text always is.
+   */
+  public static addSource(id: string, strings: Readonly<Record<string, string>>, language?: string): void {
+    Strings.sources = [...Strings.sources.filter((s) => s.id !== id), { id, strings, language }]
+    Strings.rebuild()
+  }
+
+  /** The translations applied, by mod id, with the name of their language. */
+  public static languages(): { id: string; name: string }[] {
+    return Strings.sources.flatMap((s) => (s.language === undefined ? [] : [{ id: s.id, name: s.language }]))
+  }
+
+  public static language(): string {
+    return Strings.chosen
+  }
+
+  /** Chooses a translation by mod id ('' for English); one not applied (yet) waits for it. */
+  public static setLanguage(id: string): void {
+    Strings.chosen = id
+    Strings.rebuild()
+  }
+
+  private static rebuild(): void {
+    Strings.layered = new Map()
+    for (const s of Strings.sources) {
+      if (s.language === undefined) {
+        Strings.layer(s.strings)
+      }
+    }
+    for (const s of Strings.sources) {
+      if (s.language !== undefined && s.id === Strings.chosen) {
+        Strings.layer(s.strings)
+      }
+    }
   }
 
   public static get(key: string): string {

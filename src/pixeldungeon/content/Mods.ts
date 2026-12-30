@@ -19,6 +19,7 @@
 import MOD_SCHEMA from './mod.schema.json'
 import { type Schema, schemaProblem } from './schemaCheck'
 import { readFile, writeFile } from '@/java/files'
+import { Font } from '@/watabou/noosa/BitmapText'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { late } from '@/pixeldungeon/late'
@@ -70,6 +71,12 @@ export interface ModDef {
    * translation, or a joke. Placeholders must stay, in order.
    */
   readonly strings?: Readonly<Record<string, string>>
+  /**
+   * A translation's language, in its own words (`Italiano`): its strings
+   * then show only while the player has chosen it (Settings, Language).
+   * A translation holds nothing but strings.
+   */
+  readonly language?: string
   /**
    * Upstream sprites by id (`sprites.RatSprite`): a texture (a mod's image
    * will do), the grid, and animations by field, naming only what changes.
@@ -307,8 +314,8 @@ export class Mods {
     if (mod.items !== undefined) {
       Content.layerItems(mod.items)
     }
-    if (mod.strings !== undefined) {
-      Strings.layer(mod.strings)
+    if (mod.strings !== undefined || mod.language !== undefined) {
+      Strings.addSource(mod.id, mod.strings ?? {}, mod.language)
     }
     if (mod.sprites !== undefined) {
       Content.layerSprites(mod.sprites)
@@ -469,6 +476,10 @@ export class Mods {
       if (typeof value !== 'string') {
         fail(`text "${key}" must be text`)
       }
+      const glyph = Font.undrawable(value)
+      if (glyph !== null) {
+        fail(`text "${key}" has a character the game's font cannot draw: "${glyph}"`)
+      }
       const holes = (s: string): string => (s.match(/%[sd]/g) ?? []).join('')
       if (holes(value) !== holes(original)) {
         fail(`text "${key}" must keep its placeholders, in order: ${holes(original) || 'none'}`)
@@ -479,6 +490,18 @@ export class Mods {
       Mods.checkItem(id, def, fail)
     }
 
+    if (mod.language !== undefined) {
+      if (mod.language.trim() === '' || Font.undrawable(mod.language) !== null) {
+        fail("language must name the language, in letters the game's font can draw")
+      }
+      const other = Object.keys(mod).filter(
+        (k) =>
+          !['format', 'id', 'name', 'version', 'description', 'language', 'strings', '$schema'].includes(k),
+      )
+      if (other.length > 0) {
+        fail(`a translation holds only strings, not ${other.join(', ')}`)
+      }
+    }
     if (mod.levels !== undefined) {
       Mods.checkLevels(mod.levels, image, fail)
     }

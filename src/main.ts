@@ -49,6 +49,8 @@ import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
 import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 import { initFiles } from '@/java/files'
+import { Preferences } from './pixeldungeon/Preferences'
+import { Strings } from './pixeldungeon/content/Strings'
 import { Mods } from '@/pixeldungeon/content/Mods'
 import { Seed } from '@/pixeldungeon/Seed'
 import { registerServiceWorker, showStartupFailure } from '@/web/platform'
@@ -332,6 +334,8 @@ async function main(): Promise<void> {
   // from it. One that no longer applies is skipped (and logged). ?nomods
   // starts without them, for when one keeps the game from starting.
   const withMods = !new URLSearchParams(location.search).has('nomods')
+  // The translation chosen (Settings, Language) shows once its mod applies.
+  Strings.setLanguage(Preferences.INSTANCE.getString(Preferences.KEY_LANGUAGE, ''))
   if (withMods) {
     await Mods.applyInstalled()
   }

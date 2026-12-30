@@ -86,6 +86,10 @@
           "additionalProperties": { "type": "string" },
           "description": "The game's text, by key (content/text.ts), in other words: a translation, or a joke. Placeholders must stay, in order."
         },
+        "language": {
+          "type": "string",
+          "description": "A translation's language, in its own words (`Italiano`): its strings then show only while the player has chosen it (Settings, Language). A translation holds nothing but strings."
+        },
         "sprites": {
           "type": "object",
           "additionalProperties": {

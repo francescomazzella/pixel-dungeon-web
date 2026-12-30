@@ -1880,6 +1880,22 @@ mobs, spawns, loot, images}`. New mobs are named in the mod's namespace
 - `actors/hero/heroes.snapshot.test.ts` freezes what each class starts
   with and how it reads (stats, kit, quickslot, known items, darts and
   wands in its hands, files, text), recorded before the classes moved.
+- **Languages.** A mod may name its `language`, and then holds only
+  strings: a translation. `Strings` keeps each mod's text apart and lays a
+  translation on top only while it is the one chosen (Settings, Language,
+  on the title screen: kept as `language`), so choosing one needs no
+  restart, only a redraw of the title. The fonts hold ASCII, so
+  `Font.fold` draws accented letters without their accents (NFKD, marks
+  dropped; ß, æ, œ, ø, ł and the like spelt out; typographic punctuation
+  made plain); a mod whose text has a character the fonts cannot draw even
+  so is refused. Folding is a no-op for ASCII, so the game's own text is
+  untouched.
+- **Windows that fit.** A window taller or wider than the screen at the
+  game's zoom (the title's settings, after the web's added rows, on a phone
+  held upright) is drawn at the largest whole zoom that fits it
+  (`Window.fittingZoom`); upstream's windows all fit, so they keep the
+  game's zoom. The shadow is boxed in its own camera's units, which upstream
+  takes to be the window's.
 - `levels/levels.snapshot.test.ts` freezes every floor of three seeded runs
   (depths 1 to 27): the level class, boss and shop flags, and a hash of the
   terrain, items, mobs and plants. It was recorded before levels moved to

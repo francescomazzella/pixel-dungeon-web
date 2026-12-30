@@ -24,7 +24,7 @@ here when committed. Agreed 2026-12-30.
        code.)
 4. [x] **Hero classes and subclasses as data**, with code mods able to add
        a class.
-5. [ ] **A language picker**, using text mods: a translation installs like
+5. [x] **A language picker**, using text mods: a translation installs like
        any other mod.
 6. [ ] **A deploy pipeline**, e.g. GitHub Pages from a tag, for a playable
        link. (The push stays the owner's.)

@@ -41,6 +41,8 @@ export class Preferences {
   public static readonly KEY_CHALLENGES = 'challenges'
   public static readonly KEY_DONATED = 'donated'
   public static readonly KEY_INTRO = 'intro'
+  /** Web addition (PORTING.md, "Languages"): the translation chosen, by mod id; '' for English. */
+  public static readonly KEY_LANGUAGE = 'language'
   public static readonly KEY_BRIGHTNESS = 'brightness'
 
   /** Namespaced so the game cannot collide with anything else on the origin. */

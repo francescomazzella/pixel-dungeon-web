@@ -154,9 +154,33 @@ buff class a code mod registers, which the hero gets on choosing it.
 
 ### Text and translations
 
-`strings` replaces the game's text by key, so a translation is a mod of
-nothing but strings. A replacement must keep the original's `%s` and `%d`
-placeholders, in the same order.
+`strings` replaces the game's text by key. A replacement must keep the
+original's `%s` and `%d` placeholders, in the same order.
+
+A translation is a mod of nothing but strings that names its `language`, in
+its own words:
+
+```json
+{
+  "format": "pixel-dungeon-web-mod",
+  "id": "italiano",
+  "name": "Italiano",
+  "language": "Italiano",
+  "strings": { "scenes.TitleScene.TXT_PLAY": "Gioca" }
+}
+```
+
+Installed and on, it is offered under **Language** in the title screen's
+settings, and its text shows only while it is the language chosen (the
+choice is kept); other mods' text shows either way, beneath it. A key it
+leaves out stays in English, so a translation can be partial
+([`italiano.json`](examples/mods/italiano.json) is).
+
+The game's fonts are pixel fonts of ASCII. Text with accents and the like
+is drawn without them (_città_ as _citta_, _ß_ as _ss_, curly quotes as
+straight ones); a mod whose text has a character that cannot be drawn even
+so (Cyrillic, Greek, CJK) is refused, naming it. Buttons do not grow, so keep
+labels about as long as the English ones.
 
 ## Code mods (`.js`)
 
@@ -205,8 +229,8 @@ registers; a mob entry whose id is a registered class spawns as that class.
   `RegularLevel` (or `Level`), is registered with `registerClass`, and is
   named in `levels.floors`; a subclass's behaviour is a `Buff` named in its
   `buff`; a class armour of its own extends `ClassArmor`;
-- `game`: `Dungeon`, `Level`, `Painter`, `HeroClasses` (`has(hero,
-trait)`), `Terrain`, `GLog`, `Random`, `Content`, `Strings`, `text`.
+- `game`: `Dungeon`, `Level`, `Painter`, `HeroClasses` (its `has` tells a
+  hero's traits), `Terrain`, `GLog`, `Random`, `Content`, `Strings`, `text`.
 
 **A code mod is not sandboxed.** Its code runs on the page with the same
 access as the game: it could read or change saves, or anything else the page

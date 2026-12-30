@@ -145,12 +145,78 @@ export class Font extends TextureFilm {
     return font
   }
 
+  /**
+   * Web addition (PORTING.md, "Languages"): text with letters the fonts lack
+   * (they hold ASCII), folded to ones they have -- accents dropped (é to e, º to o),
+   * ligatures spelt out (ß to ss), typographic quotes and dashes made plain
+   * -- so a translation stays readable. ASCII passes through untouched.
+   */
+  public static fold(text: string): string {
+    if (/^[\x00-\x7f]*$/.test(text)) {
+      return text
+    }
+    let out = ''
+    for (const ch of text.normalize('NFKD')) {
+      if (/\p{M}/u.test(ch)) {
+        continue
+      }
+      out += FOLDS[ch] ?? ch
+    }
+    return out
+  }
+
+  /** The first character of `text` no font can draw, even folded; null if none. */
+  public static undrawable(text: string): string | null {
+    for (const ch of Font.fold(text)) {
+      if (ch !== '\n' && !Font.LATIN_FULL.includes(ch)) {
+        return ch
+      }
+    }
+    return null
+  }
+
   public override get(id: FrameKey): RectF | undefined {
     if (this.autoUppercase && typeof id === 'string') {
       return super.get(id.toUpperCase())
     }
     return super.get(id)
   }
+}
+
+/** Letters with no ASCII base to fall back on, and what stands for them. */
+const FOLDS: Readonly<Record<string, string>> = {
+  ß: 'ss',
+  æ: 'ae',
+  Æ: 'AE',
+  œ: 'oe',
+  Œ: 'OE',
+  ø: 'o',
+  Ø: 'O',
+  đ: 'd',
+  Đ: 'D',
+  ł: 'l',
+  Ł: 'L',
+  þ: 'th',
+  Þ: 'Th',
+  ð: 'd',
+  Ð: 'D',
+  ı: 'i',
+  '\u2018': "'",
+  '\u2019': "'",
+  '\u201a': ',',
+  '\u201c': '"',
+  '\u201d': '"',
+  '\u201e': '"',
+  '«': '"',
+  '»': '"',
+  '\u2013': '-',
+  '\u2014': '-',
+  '\u2026': '...',
+  '¡': '!',
+  '¿': '?',
+  '\u00a0': ' ',
+  '°': 'o',
+  '€': 'E',
 }
 
 /** A run of glyphs drawn as one quad set. */
@@ -168,7 +234,7 @@ export class BitmapText extends Visual {
   constructor(text = '', font: Font | null = null) {
     super(0, 0, 0, 0)
 
-    this.text = text
+    this.text = Font.fold(text)
     this.font = font
   }
 
@@ -321,7 +387,7 @@ export class BitmapText extends Visual {
   }
 
   public setText(str: string): void {
-    this.text = str
+    this.text = Font.fold(str)
     this.dirty = true
   }
 }
