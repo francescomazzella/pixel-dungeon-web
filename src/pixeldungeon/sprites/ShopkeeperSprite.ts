@@ -18,9 +18,7 @@
 
 import type { Tweener } from '@/watabou/noosa/tweeners/Tweener'
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
@@ -30,16 +28,10 @@ export class ShopkeeperSprite extends MobSprite {
 
   constructor() {
     super()
+    this.useLook('sprites.ShopkeeperSprite')
 
-    this.setTexture(Assets.KEEPER)
-
-    const film = TextureFilm.grid(this.texture, 14, 14)
-
-    this.idleAnim = new Animation(10, true).framesFrom(film, 1, 1, 1, 1, 1, 0, 0, 0, 0)
-    this.dieAnim = new Animation(20, false).framesFrom(film, 0)
-
-    this.runAnim = this.idleAnim.clone()
-    this.attackAnim = this.idleAnim.clone()
+    this.runAnim = this.anim('idleAnim').clone()
+    this.attackAnim = this.anim('idleAnim').clone()
 
     this.idle()
   }

@@ -17,8 +17,6 @@
  */
 
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
@@ -26,18 +24,7 @@ import { registerClass } from '@/java/registry'
 export class GolemSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.GOLEM)
-
-    const frames = TextureFilm.grid(this.texture, 16, 16)
-
-    this.idleAnim = new Animation(4, true).framesFrom(frames, 0, 1)
-
-    this.runAnim = new Animation(12, true).framesFrom(frames, 2, 3, 4, 5)
-
-    this.attackAnim = new Animation(10, false).framesFrom(frames, 6, 7, 8)
-
-    this.dieAnim = new Animation(15, false).framesFrom(frames, 9, 10, 11, 12, 13)
+    this.useLook('sprites.GolemSprite')
 
     this.play(this.idleAnim)
   }

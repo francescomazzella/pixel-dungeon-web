@@ -17,8 +17,6 @@
  */
 
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
@@ -26,19 +24,7 @@ import { registerClass } from '@/java/registry'
 export class DM300Sprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.DM300)
-
-    const frames = TextureFilm.grid(this.texture, 22, 20)
-
-    this.idleAnim = new Animation(10, true).framesFrom(frames, 0, 1)
-
-    this.runAnim = new Animation(10, true).framesFrom(frames, 2, 3)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 4, 5, 6)
-
-    // It dies by flickering half a dozen times before it finally goes.
-    this.dieAnim = new Animation(20, false).framesFrom(frames, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7, 0, 7, 8)
+    this.useLook('sprites.DM300Sprite')
 
     this.play(this.idleAnim)
   }

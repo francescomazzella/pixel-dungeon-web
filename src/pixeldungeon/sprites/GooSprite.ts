@@ -18,39 +18,22 @@
  */
 
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { Shrinking } from '@/watabou/noosa/particles/PixelParticle'
 import { PointF } from '@/watabou/utils/PointF'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 export class GooSprite extends MobSprite {
-  private pumpAnim: Animation
-  private jumpAnim: Animation
+  private pumpAnim!: Animation
+  private jumpAnim!: Animation
 
   private spray: Emitter | null = null
 
   constructor() {
     super()
-
-    this.setTexture(Assets.GOO)
-
-    const frames = TextureFilm.grid(this.texture, 20, 14)
-
-    this.idleAnim = new Animation(10, true).framesFrom(frames, 0, 1)
-
-    this.runAnim = new Animation(10, true).framesFrom(frames, 0, 1)
-
-    this.pumpAnim = new Animation(20, true).framesFrom(frames, 0, 1)
-
-    this.jumpAnim = new Animation(1, true).framesFrom(frames, 6)
-
-    this.attackAnim = new Animation(10, false).framesFrom(frames, 5, 0, 6)
-
-    this.dieAnim = new Animation(10, false).framesFrom(frames, 2, 3, 4)
+    this.useLook('sprites.GooSprite')
 
     this.play(this.idleAnim)
   }

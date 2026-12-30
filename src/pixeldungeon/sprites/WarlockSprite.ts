@@ -18,7 +18,6 @@
 
 import type { Callback } from '@/watabou/utils/misc'
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
@@ -28,21 +27,10 @@ import { registerClass } from '@/java/registry'
 export class WarlockSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.WARLOCK)
-
-    const frames = TextureFilm.grid(this.texture, 12, 15)
-
-    this.idleAnim = new Animation(2, true).framesFrom(frames, 0, 0, 0, 1, 0, 0, 1, 1)
-
-    this.runAnim = new Animation(15, true).framesFrom(frames, 0, 2, 3, 4)
-
-    this.attackAnim = new Animation(12, false).framesFrom(frames, 0, 5, 6)
+    this.useLook('sprites.WarlockSprite')
 
     // Upstream clones the attack animation for the zap; the gesture is the same.
-    this.zapAnim = this.attackAnim.clone()
-
-    this.dieAnim = new Animation(15, false).framesFrom(frames, 0, 7, 8, 8, 9, 10)
+    this.zapAnim = this.anim('attackAnim').clone()
 
     this.play(this.idleAnim)
   }

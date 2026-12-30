@@ -16,9 +16,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
@@ -26,18 +23,7 @@ import { registerClass } from '@/java/registry'
 export class ElementalSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.ELEMENTAL)
-
-    const frames = TextureFilm.grid(this.texture, 12, 14)
-
-    this.idleAnim = new Animation(10, true).framesFrom(frames, 0, 1, 2)
-
-    this.runAnim = new Animation(12, true).framesFrom(frames, 0, 1, 3)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 4, 5, 6)
-
-    this.dieAnim = new Animation(15, false).framesFrom(frames, 7, 8, 9, 10, 11, 12, 13, 12)
+    this.useLook('sprites.ElementalSprite')
 
     this.play(this.idleAnim)
   }

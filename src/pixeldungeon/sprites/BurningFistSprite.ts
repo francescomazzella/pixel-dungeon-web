@@ -18,7 +18,6 @@
 
 import type { Callback } from '@/watabou/utils/misc'
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
@@ -30,18 +29,7 @@ export class BurningFistSprite extends MobSprite {
 
   constructor() {
     super()
-
-    this.setTexture(Assets.BURNING)
-
-    const frames = TextureFilm.grid(this.texture, 24, 17)
-
-    this.idleAnim = new Animation(2, true).framesFrom(frames, 0, 0, 1)
-
-    this.runAnim = new Animation(3, true).framesFrom(frames, 0, 1)
-
-    this.attackAnim = new Animation(8, false).framesFrom(frames, 0, 5, 6)
-
-    this.dieAnim = new Animation(10, false).framesFrom(frames, 0, 2, 3, 4)
+    this.useLook('sprites.BurningFistSprite')
 
     this.play(this.idleAnim)
   }

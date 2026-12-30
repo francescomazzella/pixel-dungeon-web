@@ -19,8 +19,6 @@
 import { MissileSprite } from './MissileSprite'
 import { Dart } from '@/pixeldungeon/items/weapon/missiles/Dart'
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
@@ -30,20 +28,9 @@ export class ScorpioSprite extends MobSprite {
 
   constructor() {
     super()
+    this.useLook('sprites.ScorpioSprite')
 
-    this.setTexture(Assets.SCORPIO)
-
-    const frames = TextureFilm.grid(this.texture, 18, 17)
-
-    this.idleAnim = new Animation(12, true).framesFrom(frames, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 2, 1, 2)
-
-    this.runAnim = new Animation(8, true).framesFrom(frames, 5, 5, 6, 6)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 0, 3, 4)
-
-    this.zapAnim = this.attackAnim.clone()
-
-    this.dieAnim = new Animation(12, false).framesFrom(frames, 0, 7, 8, 9, 10)
+    this.zapAnim = this.anim('attackAnim').clone()
 
     this.play(this.idleAnim)
   }

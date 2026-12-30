@@ -169,6 +169,16 @@ describe('installing', () => {
       json({ ...SLIMES, strings: { 'actors.Char.TXT_DEFEAT': '%s won' } }),
       /keep its placeholders, in order: %s%s/,
     ],
+    [
+      'a made-up sprite',
+      json({ ...SLIMES, sprites: { 'sprites.NoSprite': {} } }),
+      /no sprite "sprites.NoSprite"/,
+    ],
+    [
+      'a sprite with a bad animation',
+      json({ ...SLIMES, sprites: { 'sprites.RatSprite': { anims: { runAnim: { fps: 0, frames: [] } } } } }),
+      /runAnim needs fps and frames/,
+    ],
     ['a made-up item', json({ ...SLIMES, items: { 'items.Nope': { price: 1 } } }), /no item "items.Nope"/],
     [
       'a bad item tier',
@@ -234,6 +244,22 @@ describe('applying', () => {
     expect(text('actors.Char.TXT_DEFEAT')).toBe('%s a vaincu %s')
     Content.reset()
     expect(text('windows.WndSettings.TXT_MUSIC')).toBe('Music')
+  })
+
+  it('re-cuts an upstream sprite', async () => {
+    Mods.install(
+      json({
+        format: FORMAT,
+        id: 'fast-rats',
+        name: 'Fast rats',
+        sprites: { 'sprites.RatSprite': { anims: { runAnim: { fps: 30, loop: true, frames: [6, 7] } } } },
+      }),
+    )
+    await Mods.applyInstalled()
+    const rat = Content.sprite('sprites.RatSprite')
+    expect(rat.anims.runAnim).toEqual({ fps: 30, loop: true, frames: [6, 7] })
+    expect(rat.anims.idleAnim.frames).toEqual([0, 0, 0, 1])
+    expect(rat.texture).toBe('rat.png')
   })
 
   it('skips a mod that is off, and one that no longer fits', async () => {

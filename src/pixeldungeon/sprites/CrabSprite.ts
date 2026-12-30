@@ -15,28 +15,15 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 export class CrabSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.CRAB)
+    this.useLook('sprites.CrabSprite')
 
     // Square frames: the sheet's own height.
-    const frames = TextureFilm.grid(this.texture, 16)
-
-    this.idleAnim = new Animation(5, true).framesFrom(frames, 0, 1, 0, 2)
-
-    this.runAnim = new Animation(15, true).framesFrom(frames, 3, 4, 5, 6)
-
-    this.attackAnim = new Animation(12, false).framesFrom(frames, 7, 8, 9)
-
-    this.dieAnim = new Animation(12, false).framesFrom(frames, 10, 11, 12, 13)
 
     this.play(this.idleAnim)
   }

@@ -16,27 +16,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 export class SpinnerSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.SPINNER)
-
-    const frames = TextureFilm.grid(this.texture, 16, 16)
-
-    this.idleAnim = new Animation(10, true).framesFrom(frames, 0, 0, 0, 0, 0, 1, 0, 1)
-
-    this.runAnim = new Animation(15, true).framesFrom(frames, 0, 2, 0, 3)
-
-    this.attackAnim = new Animation(12, false).framesFrom(frames, 0, 4, 5, 0)
-
-    this.dieAnim = new Animation(12, false).framesFrom(frames, 6, 7, 8, 9)
+    this.useLook('sprites.SpinnerSprite')
 
     this.play(this.idleAnim)
   }

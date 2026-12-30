@@ -17,27 +17,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 export class SwarmSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.SWARM)
-
-    const frames = TextureFilm.grid(this.texture, 16, 16)
-
-    this.idleAnim = new Animation(15, true).framesFrom(frames, 0, 1, 2, 3, 4, 5)
-
-    this.runAnim = new Animation(15, true).framesFrom(frames, 0, 1, 2, 3, 4, 5)
-
-    this.attackAnim = new Animation(20, false).framesFrom(frames, 6, 7, 8, 9)
-
-    this.dieAnim = new Animation(15, false).framesFrom(frames, 10, 11, 12, 13, 14)
+    this.useLook('sprites.SwarmSprite')
 
     this.play(this.idleAnim)
   }

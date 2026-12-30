@@ -1672,6 +1672,17 @@ consent. Saves and rankings will record the mods a run used.
   `Strings.test.ts` checks every key the code reads exists and every key is
   read. Still in code: text built from other values (a seed's "seed of
   ..." name, sentences assembled around numbers).
+- **Sprite frames** (`content/sprites.ts`, new). 43 mob sprite classes
+  take their texture, frame grid and animations (by field: `idleAnim`,
+  `kickAnim`, ...) from data through `CharSprite.useLook(id)`; what a sprite
+  does besides -- clones of an animation, zaps, particles, a random start
+  frame -- stays in its class, which reads a set animation through
+  `anim(field)`. The hero's and its mirror image's sprites pick their sheet
+  by class and stay in code. Mods re-cut an upstream sprite (`sprites` in a
+  mod), naming only what changes, and can point it at a mod image.
+  `sprites.snapshot.test.ts` records every mob sprite's texture and frames
+  headless (stand-in textures the size of the real pictures) and is
+  unchanged.
 - **Spawns and loot** (`content/spawns.ts`, `content/loot.ts`, new).
   Bestiary's tables (weights and mob ids by depth, the fallback, the
   one-in-30 rare variants) and Generator's rows (each category's chance,

@@ -17,27 +17,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 export class RatKingSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.RATKING)
-
-    const frames = TextureFilm.grid(this.texture, 16, 16)
-
-    this.idleAnim = new Animation(2, true).framesFrom(frames, 0, 0, 0, 1)
-
-    this.runAnim = new Animation(10, true).framesFrom(frames, 2, 3, 4, 5, 6)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 0)
-
-    this.dieAnim = new Animation(10, false).framesFrom(frames, 0)
+    this.useLook('sprites.RatKingSprite')
 
     this.play(this.idleAnim)
   }

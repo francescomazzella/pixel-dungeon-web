@@ -35,6 +35,8 @@ import { PointF } from '@/watabou/utils/PointF'
 import { Random } from '@/watabou/utils/Random'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { Assets } from '@/pixeldungeon/Assets'
+import { Content } from '@/pixeldungeon/content/Content'
+import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { late } from '@/pixeldungeon/late'
@@ -89,6 +91,29 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
   constructor() {
     super()
     this.listener = this
+  }
+
+  /**
+   * Takes the texture and animations from the content (content/sprites.ts):
+   * the frames are data, what the sprite does with them code. Web addition.
+   */
+  /** An animation useLook set, by field: for code that builds on one (a clone). */
+  protected anim(field: string): Animation {
+    const a = (this as unknown as Record<string, unknown>)[field]
+    if (!(a instanceof Animation)) {
+      throw new Error(`${this.constructor.name} has no animation "${field}" in its content`)
+    }
+    return a
+  }
+
+  protected useLook(id: string): void {
+    const def = Content.sprite(id)
+    this.setTexture(def.texture)
+    const film = TextureFilm.grid(this.texture, def.frame[0], def.frame[1])
+    const self = this as unknown as Record<string, Animation>
+    for (const [field, a] of Object.entries(def.anims)) {
+      self[field] = new Animation(a.fps, a.loop === true).framesFrom(film, ...a.frames)
+    }
   }
 
   public link(ch: Char): void {

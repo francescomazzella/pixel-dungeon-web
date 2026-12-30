@@ -15,27 +15,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 export class GnollSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.GNOLL)
-
-    const frames = TextureFilm.grid(this.texture, 12, 15)
-
-    this.idleAnim = new Animation(2, true).framesFrom(frames, 0, 0, 0, 1, 0, 0, 1, 1)
-
-    this.runAnim = new Animation(12, true).framesFrom(frames, 4, 5, 6, 7)
-
-    this.attackAnim = new Animation(12, false).framesFrom(frames, 2, 3, 0)
-
-    this.dieAnim = new Animation(12, false).framesFrom(frames, 8, 9, 10)
+    this.useLook('sprites.GnollSprite')
 
     this.play(this.idleAnim)
   }

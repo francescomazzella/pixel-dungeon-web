@@ -15,27 +15,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 export class RatSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.RAT)
-
-    const frames = TextureFilm.grid(this.texture, 16, 15)
-
-    this.idleAnim = new Animation(2, true).framesFrom(frames, 0, 0, 0, 1)
-
-    this.runAnim = new Animation(10, true).framesFrom(frames, 6, 7, 8, 9, 10)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 2, 3, 4, 5, 0)
-
-    this.dieAnim = new Animation(10, false).framesFrom(frames, 11, 12, 13, 14)
+    this.useLook('sprites.RatSprite')
 
     this.play(this.idleAnim)
   }

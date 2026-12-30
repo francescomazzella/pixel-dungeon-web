@@ -17,9 +17,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { ScorpioSprite } from './ScorpioSprite'
 import { registerClass } from '@/java/registry'
 
@@ -27,36 +24,9 @@ import { registerClass } from '@/java/registry'
 export class AcidicSprite extends ScorpioSprite {
   constructor() {
     super()
+    this.useLook('sprites.AcidicSprite')
 
-    this.setTexture(Assets.SCORPIO)
-
-    const frames = TextureFilm.grid(this.texture, 18, 17)
-
-    this.idleAnim = new Animation(12, true).framesFrom(
-      frames,
-      14,
-      14,
-      14,
-      14,
-      14,
-      14,
-      14,
-      14,
-      15,
-      16,
-      15,
-      16,
-      15,
-      16,
-    )
-
-    this.runAnim = new Animation(4, true).framesFrom(frames, 19, 20)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 14, 17, 18)
-
-    this.zapAnim = this.attackAnim.clone()
-
-    this.dieAnim = new Animation(12, false).framesFrom(frames, 14, 21, 22, 23, 24)
+    this.zapAnim = this.anim('attackAnim').clone()
 
     this.play(this.idleAnim)
   }

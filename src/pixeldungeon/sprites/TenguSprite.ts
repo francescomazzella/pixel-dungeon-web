@@ -19,8 +19,6 @@ import { MissileSprite } from './MissileSprite'
 import { Shuriken } from '@/pixeldungeon/items/weapon/missiles/Shuriken'
 import { late } from '@/pixeldungeon/late'
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
@@ -30,23 +28,12 @@ export class TenguSprite extends MobSprite {
 
   constructor() {
     super()
+    this.useLook('sprites.TenguSprite')
 
-    this.setTexture(Assets.TENGU)
-
-    const frames = TextureFilm.grid(this.texture, 14, 16)
-
-    this.idleAnim = new Animation(2, true).framesFrom(frames, 0, 0, 0, 1)
-
-    this.runAnim = new Animation(15, false).framesFrom(frames, 2, 3, 4, 5, 0)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 6, 7, 7, 0)
-
-    this.castAnim = this.attackAnim.clone()
-
-    this.dieAnim = new Animation(8, false).framesFrom(frames, 8, 9, 10, 10, 10, 10, 10, 10)
+    this.castAnim = this.anim('attackAnim').clone()
 
     // Tengu arrives in a puff rather than walking on, so it starts mid-blink.
-    this.play(this.runAnim.clone())
+    this.play(this.anim('runAnim').clone())
   }
 
   /** Tengu does not walk: he blinks, so the sprite is placed, not tweened. */

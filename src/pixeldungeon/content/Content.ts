@@ -18,11 +18,12 @@
 
 import { typeForName } from '@/java/registry'
 import { ITEMS } from './items'
+import { SPRITES } from './sprites'
 import { LOOT } from './loot'
 import { MOBS } from './mobs'
 import { SPAWNS } from './spawns'
 import { Strings } from './Strings'
-import type { ItemDef, LootCategoryDef, MobDef, SpawnsDef } from './types'
+import type { ItemDef, LootCategoryDef, MobDef, SpawnsDef, SpriteDef } from './types'
 
 const PACKAGE = 'com.watabou.pixeldungeon.'
 
@@ -41,6 +42,7 @@ export class Content {
   private static mobs = new Map<string, MobDef>(Object.entries(MOBS))
   private static spawnTable: SpawnsDef = SPAWNS
   private static items = new Map<string, ItemDef>(Object.entries(ITEMS))
+  private static sprites = new Map<string, SpriteDef>(Object.entries(SPRITES))
   private static loot = new Map<string, LootCategoryDef>(Object.entries(LOOT))
 
   /** Bumped on every change, so what is built from content knows to rebuild. */
@@ -158,6 +160,28 @@ export class Content {
     Content.version++
   }
 
+  /** The sprite entry `id` (`sprites.RatSprite`). */
+  public static sprite(id: string): SpriteDef {
+    const def = Content.sprites.get(id)
+    if (def === undefined) {
+      throw new Error(`No sprite named "${id}" in the content`)
+    }
+    return def
+  }
+
+  public static hasSprite(id: string): boolean {
+    return Content.sprites.has(id)
+  }
+
+  /** Lays entries over the sprites: the fields named replace, animations by name. */
+  public static layerSprites(defs: Readonly<Record<string, Partial<SpriteDef>>>): void {
+    for (const [id, def] of Object.entries(defs)) {
+      const below = Content.sprite(id)
+      Content.sprites.set(id, { ...below, ...def, anims: { ...below.anims, ...def.anims } })
+    }
+    Content.version++
+  }
+
   public static spawns(): SpawnsDef {
     return Content.spawnTable
   }
@@ -199,6 +223,7 @@ export class Content {
     Content.mobs = new Map(Object.entries(MOBS))
     Content.spawnTable = SPAWNS
     Content.items = new Map(Object.entries(ITEMS))
+    Content.sprites = new Map(Object.entries(SPRITES))
     Strings.reset()
     Content.loot = new Map(Object.entries(LOOT))
     Content.version++

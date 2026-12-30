@@ -115,6 +115,18 @@ export interface OnHitDef {
   readonly duration?: number
 }
 
+/**
+ * A sprite's frames as data (content/sprites.ts): its texture, the grid it
+ * is cut into, and each animation by the sprite's field name (`idleAnim`).
+ * What a sprite does besides -- zaps, particles, clones -- stays in code.
+ */
+export interface SpriteDef {
+  readonly texture: string
+  /** Width and height of a frame; the height is the texture's if left out. */
+  readonly frame: readonly [width: number, height?: number]
+  readonly anims: Readonly<Record<string, AnimDef>>
+}
+
 /** One animation: frames from the texture's grid, at a rate. */
 export interface AnimDef {
   readonly fps: number

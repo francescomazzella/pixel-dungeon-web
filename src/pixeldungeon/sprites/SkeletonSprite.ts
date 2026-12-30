@@ -17,9 +17,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { late } from '@/pixeldungeon/late'
 import { MobSprite } from './MobSprite'
@@ -28,18 +25,7 @@ import { registerClass } from '@/java/registry'
 export class SkeletonSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.SKELETON)
-
-    const frames = TextureFilm.grid(this.texture, 12, 15)
-
-    this.idleAnim = new Animation(12, true).framesFrom(frames, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3)
-
-    this.runAnim = new Animation(15, true).framesFrom(frames, 4, 5, 6, 7, 8, 9)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 14, 15, 16)
-
-    this.dieAnim = new Animation(12, false).framesFrom(frames, 10, 11, 12, 13)
+    this.useLook('sprites.SkeletonSprite')
 
     this.play(this.idleAnim)
   }

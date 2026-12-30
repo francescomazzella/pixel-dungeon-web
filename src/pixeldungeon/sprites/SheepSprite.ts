@@ -17,31 +17,21 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 export class SheepSprite extends MobSprite {
   constructor() {
     super()
+    this.useLook('sprites.SheepSprite')
 
-    this.setTexture(Assets.SHEEP)
-
-    const frames = TextureFilm.grid(this.texture, 16, 15)
-
-    this.idleAnim = new Animation(8, true).framesFrom(frames, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 0)
-
-    this.runAnim = this.idleAnim.clone()
-    this.attackAnim = this.idleAnim.clone()
-
-    this.dieAnim = new Animation(20, false).framesFrom(frames, 0)
+    this.runAnim = this.anim('idleAnim').clone()
+    this.attackAnim = this.anim('idleAnim').clone()
 
     this.play(this.idleAnim)
     // Each sheep starts its chewing at a different point.
-    this.curFrame = Random.Int(this.idleAnim.frames.length)
+    this.curFrame = Random.Int(this.anim('idleAnim').frames.length)
   }
 }
 

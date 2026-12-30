@@ -18,8 +18,6 @@
 
 import type { Tweener } from '@/watabou/noosa/tweeners/Tweener'
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { late } from '@/pixeldungeon/late'
@@ -33,70 +31,7 @@ import { registerClass } from '@/java/registry'
 export class ImpSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.IMP)
-
-    const frames = TextureFilm.grid(this.texture, 12, 14)
-
-    this.idleAnim = new Animation(10, true).framesFrom(
-      frames,
-      0,
-      1,
-      2,
-      3,
-      0,
-      1,
-      2,
-      3,
-      0,
-      0,
-      0,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      0,
-      1,
-      2,
-      3,
-      0,
-      1,
-      2,
-      3,
-      0,
-      1,
-      3,
-      0,
-      0,
-      0,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      0,
-      0,
-      0,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-      4,
-    )
-    this.runAnim = new Animation(20, true).framesFrom(frames, 0)
-    this.dieAnim = new Animation(10, false).framesFrom(frames, 0, 3, 2, 1, 0, 3, 2, 1, 0)
+    this.useLook('sprites.ImpSprite')
 
     this.play(this.idleAnim)
   }

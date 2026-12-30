@@ -16,9 +16,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Splash } from '@/pixeldungeon/effects/Splash'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
@@ -26,18 +23,7 @@ import { registerClass } from '@/java/registry'
 export class LarvaSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.LARVA)
-
-    const frames = TextureFilm.grid(this.texture, 12, 8)
-
-    this.idleAnim = new Animation(5, true).framesFrom(frames, 4, 4, 4, 4, 4, 5, 5)
-
-    this.runAnim = new Animation(12, true).framesFrom(frames, 0, 1, 2, 3)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 6, 5, 7)
-
-    this.dieAnim = new Animation(10, false).framesFrom(frames, 8)
+    this.useLook('sprites.LarvaSprite')
 
     this.play(this.idleAnim)
   }

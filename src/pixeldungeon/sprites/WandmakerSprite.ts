@@ -18,8 +18,6 @@
 
 import { gl } from '@/watabou/gl/context'
 import { Game } from '@/watabou/noosa/Game'
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import type { Char } from '@/pixeldungeon/actors/Char'
@@ -34,40 +32,7 @@ export class WandmakerSprite extends MobSprite {
 
   constructor() {
     super()
-
-    this.setTexture(Assets.MAKER)
-
-    const frames = TextureFilm.grid(this.texture, 12, 14)
-
-    this.idleAnim = new Animation(10, true).framesFrom(
-      frames,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      1,
-      2,
-      3,
-      3,
-      3,
-      3,
-      3,
-      3,
-      2,
-      1,
-    )
-    this.runAnim = new Animation(20, true).framesFrom(frames, 0)
-    this.dieAnim = new Animation(20, false).framesFrom(frames, 0)
+    this.useLook('sprites.WandmakerSprite')
 
     this.play(this.idleAnim)
   }

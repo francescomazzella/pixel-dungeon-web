@@ -17,9 +17,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
@@ -27,18 +24,7 @@ import { registerClass } from '@/java/registry'
 export class AlbinoSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.RAT)
-
-    const frames = TextureFilm.grid(this.texture, 16, 15)
-
-    this.idleAnim = new Animation(2, true).framesFrom(frames, 16, 16, 16, 17)
-
-    this.runAnim = new Animation(10, true).framesFrom(frames, 22, 23, 24, 25, 26)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 18, 19, 20, 21)
-
-    this.dieAnim = new Animation(10, false).framesFrom(frames, 27, 28, 29, 30)
+    this.useLook('sprites.AlbinoSprite')
 
     this.play(this.idleAnim)
   }

@@ -18,32 +18,17 @@
  */
 
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 /** The senior monk: the monk sheet's second row. */
 export class SeniorSprite extends MobSprite {
-  private kickAnim: Animation
+  private kickAnim!: Animation
 
   constructor() {
     super()
-
-    this.setTexture(Assets.MONK)
-
-    const frames = TextureFilm.grid(this.texture, 15, 14)
-
-    this.idleAnim = new Animation(6, true).framesFrom(frames, 18, 17, 18, 19)
-
-    this.runAnim = new Animation(15, true).framesFrom(frames, 28, 29, 30, 31, 32, 33)
-
-    this.attackAnim = new Animation(12, false).framesFrom(frames, 20, 21, 20, 21)
-
-    this.kickAnim = new Animation(10, false).framesFrom(frames, 22, 23, 22)
-
-    this.dieAnim = new Animation(15, false).framesFrom(frames, 18, 24, 25, 25, 26, 27)
+    this.useLook('sprites.SeniorSprite')
 
     this.play(this.idleAnim)
   }

@@ -22,7 +22,16 @@ import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Content } from './Content'
 import { Strings } from './Strings'
 import { BOLTS } from './types'
-import type { ItemDef, LootCategoryDef, LootDef, MobDef, SpawnsDef, Weighted } from './types'
+import type {
+  AnimDef,
+  ItemDef,
+  LootCategoryDef,
+  LootDef,
+  MobDef,
+  SpawnsDef,
+  SpriteDef,
+  Weighted,
+} from './types'
 
 /**
  * A mod: data laid over the game's content. What a player installs is one
@@ -53,6 +62,11 @@ export interface ModDef {
    * translation, or a joke. Placeholders must stay, in order.
    */
   readonly strings?: Readonly<Record<string, string>>
+  /**
+   * Upstream sprites by id (`sprites.RatSprite`): a texture (a mod's image
+   * will do), the grid, and animations by field, naming only what changes.
+   */
+  readonly sprites?: Readonly<Record<string, Partial<SpriteDef>>>
   /** Images, by name (`mymod:slime.png`), as `data:image/png;base64,` URLs. */
   readonly images?: Readonly<Record<string, string>>
 }
@@ -177,6 +191,9 @@ export class Mods {
     if (mod.strings !== undefined) {
       Strings.layer(mod.strings)
     }
+    if (mod.sprites !== undefined) {
+      Content.layerSprites(mod.sprites)
+    }
     if (mod.loot !== undefined) {
       Content.layerLoot(mod.loot)
     }
@@ -274,6 +291,33 @@ export class Mods {
       }
     }
 
+    for (const [id, def] of Object.entries(mod.sprites ?? {})) {
+      const at = `sprite "${id}"`
+      if (!Content.hasSprite(id)) {
+        fail(`there is no sprite "${id}"`)
+      }
+      if (def.texture !== undefined && !image(def.texture)) {
+        fail(`${at}: there is no image "${def.texture}"`)
+      }
+      const frame = def.frame
+      if (
+        frame !== undefined &&
+        !(
+          Array.isArray(frame) &&
+          frame.length >= 1 &&
+          frame.length <= 2 &&
+          frame.every((n) => n !== undefined && Number.isInteger(n) && n > 0)
+        )
+      ) {
+        fail(`${at}: frame must be [width, height]`)
+      }
+      for (const [field, anim] of Object.entries(def.anims ?? {})) {
+        if (!Mods.isAnim(anim)) {
+          fail(`${at}: ${field} needs fps and frames`)
+        }
+      }
+    }
+
     for (const [key, value] of Object.entries(mod.strings ?? {})) {
       const original = Strings.original(key) ?? fail(`there is no text "${key}"`)
       if (typeof value !== 'string') {
@@ -308,6 +352,17 @@ export class Mods {
         }
       }
     }
+  }
+
+  private static isAnim(a: AnimDef | undefined): boolean {
+    return (
+      a !== undefined &&
+      typeof a.fps === 'number' &&
+      a.fps > 0 &&
+      Array.isArray(a.frames) &&
+      a.frames.length > 0 &&
+      a.frames.every((n) => Number.isInteger(n) && n >= 0)
+    )
   }
 
   private static checkItem(id: string, def: ItemDef, fail: (what: string) => never): void {

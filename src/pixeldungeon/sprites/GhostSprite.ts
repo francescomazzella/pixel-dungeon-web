@@ -17,9 +17,6 @@
  */
 
 import { gl } from '@/watabou/gl/context'
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { ShaftParticle } from '@/pixeldungeon/effects/particles/ShaftParticle'
 import { MobSprite } from './MobSprite'
@@ -29,14 +26,7 @@ import { registerClass } from '@/java/registry'
 export class GhostSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.GHOST)
-
-    const frames = TextureFilm.grid(this.texture, 14, 15)
-
-    this.idleAnim = new Animation(5, true).framesFrom(frames, 0, 1)
-    this.runAnim = new Animation(10, true).framesFrom(frames, 0, 1)
-    this.dieAnim = new Animation(20, false).framesFrom(frames, 0)
+    this.useLook('sprites.GhostSprite')
 
     this.play(this.idleAnim)
   }

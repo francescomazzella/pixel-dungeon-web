@@ -16,27 +16,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 export class KingSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.KING)
-
-    const frames = TextureFilm.grid(this.texture, 16, 16)
-
-    this.idleAnim = new Animation(12, true).framesFrom(frames, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2)
-
-    this.runAnim = new Animation(15, true).framesFrom(frames, 3, 4, 5, 6, 7, 8)
-
-    this.attackAnim = new Animation(15, false).framesFrom(frames, 9, 10, 11)
-
-    this.dieAnim = new Animation(8, false).framesFrom(frames, 12, 13, 14, 15)
+    this.useLook('sprites.KingSprite')
 
     this.play(this.idleAnim)
   }

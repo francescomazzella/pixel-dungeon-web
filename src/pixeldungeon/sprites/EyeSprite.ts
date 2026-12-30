@@ -17,8 +17,6 @@
  */
 
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { DeathRay } from '@/pixeldungeon/effects/DeathRay'
@@ -30,18 +28,7 @@ export class EyeSprite extends MobSprite {
 
   constructor() {
     super()
-
-    this.setTexture(Assets.EYE)
-
-    const frames = TextureFilm.grid(this.texture, 16, 18)
-
-    this.idleAnim = new Animation(8, true).framesFrom(frames, 0, 1, 2)
-
-    this.runAnim = new Animation(12, true).framesFrom(frames, 5, 6)
-
-    this.attackAnim = new Animation(8, false).framesFrom(frames, 4, 3)
-
-    this.dieAnim = new Animation(8, false).framesFrom(frames, 7, 8, 9)
+    this.useLook('sprites.EyeSprite')
 
     this.play(this.idleAnim)
   }

@@ -15,28 +15,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
 export class BatSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.BAT)
-
-    const frames = TextureFilm.grid(this.texture, 15, 15)
-
-    // A bat is never still: idle and run are the same wingbeat, run just faster.
-    this.idleAnim = new Animation(8, true).framesFrom(frames, 0, 1)
-
-    this.runAnim = new Animation(12, true).framesFrom(frames, 0, 1)
-
-    this.attackAnim = new Animation(12, false).framesFrom(frames, 2, 3, 0, 1)
-
-    this.dieAnim = new Animation(12, false).framesFrom(frames, 4, 5, 6)
+    this.useLook('sprites.BatSprite')
 
     this.play(this.idleAnim)
   }

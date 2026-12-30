@@ -18,7 +18,6 @@
 
 import type { Tweener } from '@/watabou/noosa/tweeners/Tweener'
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Emitter } from '@/watabou/noosa/particles/Emitter'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -35,14 +34,7 @@ export class BlacksmithSprite extends MobSprite {
 
   constructor() {
     super()
-
-    this.setTexture(Assets.TROLL)
-
-    const frames = TextureFilm.grid(this.texture, 13, 16)
-
-    this.idleAnim = new Animation(15, true).framesFrom(frames, 0, 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 3)
-    this.runAnim = new Animation(20, true).framesFrom(frames, 0)
-    this.dieAnim = new Animation(20, false).framesFrom(frames, 0)
+    this.useLook('sprites.BlacksmithSprite')
 
     this.play(this.idleAnim)
   }

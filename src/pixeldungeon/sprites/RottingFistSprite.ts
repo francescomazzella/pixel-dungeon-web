@@ -17,9 +17,7 @@
  */
 
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Camera } from '@/watabou/noosa/Camera'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
@@ -29,18 +27,7 @@ const FALL_SPEED = 64
 export class RottingFistSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.ROTTING)
-
-    const frames = TextureFilm.grid(this.texture, 24, 17)
-
-    this.idleAnim = new Animation(2, true).framesFrom(frames, 0, 0, 1)
-
-    this.runAnim = new Animation(3, true).framesFrom(frames, 0, 1)
-
-    this.attackAnim = new Animation(2, false).framesFrom(frames, 0)
-
-    this.dieAnim = new Animation(10, false).framesFrom(frames, 0, 2, 3, 4)
+    this.useLook('sprites.RottingFistSprite')
 
     this.play(this.idleAnim)
   }

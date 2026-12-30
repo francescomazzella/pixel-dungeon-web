@@ -17,9 +17,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
@@ -27,18 +24,7 @@ import { registerClass } from '@/java/registry'
 export class ShieldedSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.BRUTE)
-
-    const frames = TextureFilm.grid(this.texture, 12, 16)
-
-    this.idleAnim = new Animation(2, true).framesFrom(frames, 21, 21, 21, 22, 21, 21, 22, 22)
-
-    this.runAnim = new Animation(12, true).framesFrom(frames, 25, 26, 27, 28)
-
-    this.attackAnim = new Animation(12, false).framesFrom(frames, 23, 24)
-
-    this.dieAnim = new Animation(12, false).framesFrom(frames, 29, 30, 31)
+    this.useLook('sprites.ShieldedSprite')
 
     this.play(this.idleAnim)
   }

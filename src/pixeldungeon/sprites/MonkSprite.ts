@@ -17,9 +17,7 @@
  */
 
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
@@ -28,20 +26,7 @@ export class MonkSprite extends MobSprite {
 
   constructor() {
     super()
-
-    this.setTexture(Assets.MONK)
-
-    const frames = TextureFilm.grid(this.texture, 15, 14)
-
-    this.idleAnim = new Animation(6, true).framesFrom(frames, 1, 0, 1, 2)
-
-    this.runAnim = new Animation(15, true).framesFrom(frames, 11, 12, 13, 14, 15, 16)
-
-    this.attackAnim = new Animation(12, false).framesFrom(frames, 3, 4, 3, 4)
-
-    this.kickAnim = new Animation(10, false).framesFrom(frames, 5, 6, 5)
-
-    this.dieAnim = new Animation(15, false).framesFrom(frames, 1, 7, 8, 8, 9, 10)
+    this.useLook('sprites.MonkSprite')
 
     this.play(this.idleAnim)
   }

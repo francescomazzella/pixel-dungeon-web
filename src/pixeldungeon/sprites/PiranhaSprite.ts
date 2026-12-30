@@ -20,8 +20,6 @@
 import { late } from '@/pixeldungeon/late'
 import { Animation } from '@/watabou/noosa/MovieClip'
 import { Tweener } from '@/watabou/noosa/tweeners/Tweener'
-import { TextureFilm } from '@/watabou/noosa/TextureFilm'
-import { Assets } from '@/pixeldungeon/Assets'
 import { skipped } from '@/java/notPorted'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
@@ -29,18 +27,7 @@ import { registerClass } from '@/java/registry'
 export class PiranhaSprite extends MobSprite {
   constructor() {
     super()
-
-    this.setTexture(Assets.PIRANHA)
-
-    const frames = TextureFilm.grid(this.texture, 12, 16)
-
-    this.idleAnim = new Animation(8, true).framesFrom(frames, 0, 1, 2, 1)
-
-    this.runAnim = new Animation(20, true).framesFrom(frames, 0, 1, 2, 1)
-
-    this.attackAnim = new Animation(20, false).framesFrom(frames, 3, 4, 5, 6, 7, 8, 9, 10, 11)
-
-    this.dieAnim = new Animation(4, false).framesFrom(frames, 12, 13, 14)
+    this.useLook('sprites.PiranhaSprite')
 
     this.play(this.idleAnim)
   }
