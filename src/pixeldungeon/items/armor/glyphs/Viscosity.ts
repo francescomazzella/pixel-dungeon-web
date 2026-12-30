@@ -62,7 +62,7 @@ export class Viscosity extends Glyph {
     }
     debuff.prolong(damage)
 
-    defender.sprite?.showStatus(CharSprite.WARNING, 'deferred %d', damage)
+    defender.sprite?.showStatus(CharSprite.WARNING, text('items.armor.glyphs.Viscosity.proc.status1'), damage)
 
     return 0
   }
@@ -124,7 +124,7 @@ export class DeferedDamage extends Buff {
       // Upstream marks this FIXME: the glyph is named by hand rather than
       // asked for its own name.
       Dungeon.fail(Utils.format(ResultDescriptions.GLYPH, 'enchantment of viscosity', Dungeon.depth))
-      GLog.n('The enchantment of viscosity killed you...')
+      GLog.n(text('items.armor.glyphs.Viscosity.DeferedDamage.act.log1'))
       Badges.validateDeathFromGlyph()
     }
 

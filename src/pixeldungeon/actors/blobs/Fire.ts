@@ -28,6 +28,7 @@ import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Blob } from './Blob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Fire, which does not diffuse like a gas: it burns down where it stands and
@@ -109,7 +110,7 @@ export class Fire extends Blob {
   }
 
   public override tileDesc(): string {
-    return 'A fire is raging here.'
+    return text('actors.blobs.Fire.tileDesc')
   }
 }
 

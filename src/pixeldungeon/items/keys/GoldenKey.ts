@@ -19,6 +19,7 @@
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { Key } from './Key'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class GoldenKey extends Key {
   constructor() {
@@ -27,7 +28,7 @@ export class GoldenKey extends Key {
   }
 
   public override info(): string {
-    return 'The notches on this golden key are tiny and intricate. ' + 'Maybe it can open some chest lock?'
+    return text('items.keys.GoldenKey.info')
   }
 }
 

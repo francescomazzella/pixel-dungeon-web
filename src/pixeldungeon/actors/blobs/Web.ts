@@ -25,6 +25,7 @@ import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
 import type { BlobEmitter } from '@/pixeldungeon/effects/BlobEmitter'
 import { WebParticle } from '@/pixeldungeon/effects/particles/WebParticle'
 import { Blob } from './Blob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Spun across a cell to hold whatever walks into it.
@@ -64,7 +65,7 @@ export class Web extends Blob {
   }
 
   public override tileDesc(): string {
-    return 'Everything is covered with a thick web here.'
+    return text('actors.blobs.Web.tileDesc')
   }
 }
 

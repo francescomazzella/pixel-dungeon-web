@@ -26,6 +26,7 @@ import type { Item } from '@/pixeldungeon/items/Item'
 import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
 import { bindLate } from '@/pixeldungeon/late'
 import type { ItemDef } from '@/pixeldungeon/content/types'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A weapon swung in melee; its damage comes from its tier. */
 export class MeleeWeapon extends Weapon {
@@ -119,7 +120,7 @@ export class MeleeWeapon extends Weapon {
         `Its typical average damage is ${min + toInt((max - min) / 2)} points per hit ` +
         `and usually it requires ${this.typicalSTR()} points of strength. `
       if (this.typicalSTR() > hero.getSTR()) {
-        info += 'Probably this weapon is too heavy for you. '
+        info += text('items.weapon.melee.MeleeWeapon.info.part1')
       }
     }
 
@@ -129,23 +130,23 @@ export class MeleeWeapon extends Weapon {
         info += this.ACU > 1 === this.DLY < 1 ? ' and ' : ' but '
         info += this.ACU > 1 ? 'accurate' : 'inaccurate'
       }
-      info += ' weapon. '
+      info += text('items.weapon.melee.MeleeWeapon.info.part2')
     } else if (this.ACU !== 1) {
       info += `This is a rather ${this.ACU > 1 ? 'accurate' : 'inaccurate'} weapon. `
     }
 
     switch (this.imbue) {
       case 'SPEED':
-        info += 'It was balanced to make it faster. '
+        info += text('items.weapon.melee.MeleeWeapon.info.part3')
         break
       case 'ACCURACY':
-        info += 'It was balanced to make it more accurate. '
+        info += text('items.weapon.melee.MeleeWeapon.info.part4')
         break
       case 'NONE':
     }
 
     if (this.enchantment !== null) {
-      info += 'It is enchanted.'
+      info += text('items.weapon.melee.MeleeWeapon.info.part5')
     }
 
     if (this.levelKnown && hero.belongings.backpack.items.includes(this)) {

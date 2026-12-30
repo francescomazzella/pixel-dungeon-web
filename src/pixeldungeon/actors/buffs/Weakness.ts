@@ -23,6 +23,7 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Two points off the hero's strength, and his wands emptied into the bargain. */
 export class Weakness extends FlavourBuff {
@@ -33,7 +34,7 @@ export class Weakness extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Weakened'
+    return text('actors.buffs.Weakness.toString')
   }
 
   public override attachTo(target: Char): boolean {

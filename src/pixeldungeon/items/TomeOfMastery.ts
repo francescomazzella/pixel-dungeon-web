@@ -138,7 +138,7 @@ export class TomeOfMastery extends Item {
     Sample.INSTANCE.play(Assets.SND_MASTERY)
     SpellSprite.show(user, SpellSprite.MASTERY)
     user.sprite?.emitter()?.burst(Speck.factory(Speck.MASTERY), 12)
-    GLog.w('You have chosen the way of the %s!', Utils.capitalize(HeroSubClasses.title(way) ?? ''))
+    GLog.w(text('items.TomeOfMastery.choose.log1'), Utils.capitalize(HeroSubClasses.title(way) ?? ''))
 
     // A berserker who is already badly hurt is furious at once.
     if (way === 'BERSERKER' && user.HP <= user.HT * Fury.LEVEL) {

@@ -25,6 +25,7 @@ import { Paralysis } from '@/pixeldungeon/actors/buffs/Paralysis'
 import type { BlobEmitter } from '@/pixeldungeon/effects/BlobEmitter'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Blob } from './Blob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A yellow haze that holds whatever breathes it in place. */
 export class ParalyticGas extends Blob {
@@ -46,7 +47,7 @@ export class ParalyticGas extends Blob {
   }
 
   public override tileDesc(): string {
-    return 'A cloud of paralytic gas is swirling here.'
+    return text('actors.blobs.ParalyticGas.tileDesc')
   }
 }
 

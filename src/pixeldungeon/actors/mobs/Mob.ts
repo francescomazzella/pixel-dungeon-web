@@ -532,7 +532,7 @@ export abstract class Mob extends Char {
   }
 
   public yell(str: string): void {
-    GLog.n('%s: "%s" ', this.name, str)
+    GLog.n(text('actors.mobs.Mob.yell.log1'), this.name, str)
   }
 }
 

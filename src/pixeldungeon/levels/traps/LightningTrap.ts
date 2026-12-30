@@ -29,6 +29,7 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { SparkParticle } from '@/pixeldungeon/effects/particles/SparkParticle'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const name = 'lightning trap'
 
@@ -49,7 +50,7 @@ export class LightningTrap {
         Camera.main?.shake(2, 0.3)
         if (!ch.isAlive()) {
           Dungeon.fail(Utils.format(ResultDescriptions.TRAP, name, Dungeon.depth))
-          GLog.n('You were killed by a discharge of a lightning trap...')
+          GLog.n(text('levels.traps.LightningTrap.trigger.log1'))
         } else {
           // A shock that does not kill tops the hero's wands back up.
           Dungeon.hero?.belongings.charge(false)

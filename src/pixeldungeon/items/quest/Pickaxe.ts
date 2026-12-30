@@ -163,7 +163,7 @@ export class Pickaxe extends Weapon {
   }
 
   public override info(): string {
-    return 'This is a large and sturdy tool for breaking rocks. Probably it can be used as a weapon.'
+    return text('items.quest.Pickaxe.info')
   }
 }
 

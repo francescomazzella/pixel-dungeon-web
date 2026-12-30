@@ -44,6 +44,7 @@ import { BArray } from '@/pixeldungeon/utils/BArray'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Wand } from './Wand'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Brings the ceiling down where it lands, hurting and stunning everything nearby. */
 export class WandOfAvalanche extends Wand {
@@ -107,7 +108,7 @@ export class WandOfAvalanche extends Wand {
     const user = Item.curUser as Hero
     if (!user.isAlive()) {
       Dungeon.fail(Utils.format(ResultDescriptions.WAND, this.name, Dungeon.depth))
-      GLog.n('You killed yourself with your own Wand of Avalanche...')
+      GLog.n(text('items.wands.WandOfAvalanche.onZap.log1'))
     }
   }
 

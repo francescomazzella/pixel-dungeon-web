@@ -39,7 +39,7 @@ export class Monk extends Mob {
   }
 
   public override defenseVerb(): string {
-    return 'parried'
+    return text('actors.mobs.Monk.defenseVerb')
   }
 
   public override die(cause: unknown): void {

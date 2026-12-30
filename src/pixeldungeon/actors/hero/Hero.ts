@@ -386,33 +386,33 @@ export class Hero extends Char {
     // Upstream's chain, in its order.
     if (this.sprite !== null) {
       if (buff instanceof Burning) {
-        GLog.w('You catch fire!')
+        GLog.w(text('actors.hero.Hero.add.log1'))
         this.interrupt()
       } else if (buff instanceof Paralysis) {
-        GLog.w('You are paralysed!')
+        GLog.w(text('actors.hero.Hero.add.log2'))
         this.interrupt()
       } else if (buff instanceof Poison) {
-        GLog.w('You are poisoned!')
+        GLog.w(text('actors.hero.Hero.add.log3'))
         this.interrupt()
       } else if (buff instanceof Ooze) {
-        GLog.w('Caustic ooze eats your flesh. Wash away it!')
+        GLog.w(text('actors.hero.Hero.add.log4'))
       } else if (buff instanceof Roots) {
-        GLog.w("You can't move!")
+        GLog.w(text('actors.hero.Hero.add.log12'))
       } else if (buff instanceof Weakness) {
-        GLog.w('You feel weakened!')
+        GLog.w(text('actors.hero.Hero.add.log5'))
       } else if (buff instanceof Blindness) {
-        GLog.w('You are blinded!')
+        GLog.w(text('actors.hero.Hero.add.log6'))
       } else if (buff instanceof Fury) {
-        GLog.w('You become furious!')
-        this.sprite.showStatus(CharSprite.POSITIVE, 'furious')
+        GLog.w(text('actors.hero.Hero.add.log7'))
+        this.sprite.showStatus(CharSprite.POSITIVE, text('actors.hero.Hero.add.status1'))
       } else if (buff instanceof Charm) {
-        GLog.w('You are charmed!')
+        GLog.w(text('actors.hero.Hero.add.log8'))
       } else if (buff instanceof Cripple) {
-        GLog.w('You are crippled!')
+        GLog.w(text('actors.hero.Hero.add.log9'))
       } else if (buff instanceof Bleeding) {
-        GLog.w('You are bleeding!')
+        GLog.w(text('actors.hero.Hero.add.log10'))
       } else if (buff instanceof Vertigo) {
-        GLog.w('Everything is spinning around you!')
+        GLog.w(text('actors.hero.Hero.add.log11'))
         this.interrupt()
       } else if (buff instanceof Light) {
         this.sprite.add('ILLUMINATED')

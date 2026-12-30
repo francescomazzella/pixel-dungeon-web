@@ -19,6 +19,7 @@
 import { registerClass } from '@/java/registry'
 import { late } from '@/pixeldungeon/late'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Slow, heavy and unmoved by anything aimed at a mind it does not have. */
 export class Golem extends Mob {
@@ -28,7 +29,7 @@ export class Golem extends Mob {
   }
 
   public override defenseVerb(): string {
-    return 'blocked'
+    return text('actors.mobs.Golem.defenseVerb')
   }
 
   public override die(cause: unknown): void {

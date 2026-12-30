@@ -20,6 +20,7 @@
 import { registerClass } from '@/java/registry'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate } from '@/pixeldungeon/late'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** The fetid rat's skull: proof for the sad ghost that his killer is dead. */
 export class RatSkull extends Item {
@@ -37,7 +38,7 @@ export class RatSkull extends Item {
   }
 
   public override info(): string {
-    return 'It could be a nice hunting trophy, but it smells too bad to place it on a wall.'
+    return text('items.quest.RatSkull.info')
   }
 }
 

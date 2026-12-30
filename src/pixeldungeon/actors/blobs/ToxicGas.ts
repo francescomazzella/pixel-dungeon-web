@@ -33,6 +33,7 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Blob } from './Blob'
 import { ParalyticGas } from './ParalyticGas'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A green cloud that poisons whatever stands in it, and cancels paralytic gas. */
 export class ToxicGas extends Blob implements Doom {
@@ -83,14 +84,14 @@ export class ToxicGas extends Blob implements Doom {
   }
 
   public override tileDesc(): string {
-    return 'A greenish cloud of toxic gas is swirling here.'
+    return text('actors.blobs.ToxicGas.tileDesc')
   }
 
   public onDeath(): void {
     Badges.validateDeathFromGas()
 
     Dungeon.fail(Utils.format(ResultDescriptions.GAS, Dungeon.depth))
-    GLog.n('You died from a toxic gas..')
+    GLog.n(text('actors.blobs.ToxicGas.onDeath.log1'))
   }
 }
 

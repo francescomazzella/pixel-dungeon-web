@@ -25,6 +25,7 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Potion } from './Potion'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class PotionOfStrength extends Potion {
   constructor() {
@@ -36,8 +37,8 @@ export class PotionOfStrength extends Potion {
     this.setKnown()
 
     hero.STR++
-    hero.sprite?.showStatus(CharSprite.POSITIVE, '+1 str')
-    GLog.p('Newfound strength surges through your body.')
+    hero.sprite?.showStatus(CharSprite.POSITIVE, text('items.potions.PotionOfStrength.apply.status1'))
+    GLog.p(text('items.potions.PotionOfStrength.apply.log1'))
 
     Badges.validateStrengthAttained()
   }

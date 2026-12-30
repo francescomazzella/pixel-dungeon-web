@@ -19,6 +19,7 @@ import { registerClass } from '@/java/registry'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import type { Char } from '../Char'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Frightens a creature into fleeing from whoever caused it. */
 export class Terror extends FlavourBuff {
@@ -40,7 +41,7 @@ export class Terror extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Terror'
+    return text('actors.buffs.Terror.toString')
   }
 
   /** Being hurt snaps a creature out of terror, unless it was only just applied. */

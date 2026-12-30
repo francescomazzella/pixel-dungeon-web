@@ -27,6 +27,7 @@ import { Chrome } from '@/pixeldungeon/Chrome'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { Window } from '@/pixeldungeon/ui/Window'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const WIDTH = 120
 const MARGIN = 6
@@ -42,41 +43,15 @@ export const ID_CAVES = 2
 export const ID_METROPOLIS = 3
 export const ID_HALLS = 4
 
-const CHAPTERS = new Map<number, string>([
-  [
-    ID_SEWERS,
-    "The Dungeon lies right beneath the City, its upper levels actually constitute the City's sewer system. " +
-      'Being nominally a part of the City, these levels are not that dangerous. No one will call it a safe place, ' +
-      "but at least you won't need to deal with evil magic here.",
-  ],
-  [
-    ID_PRISON,
-    'Many years ago an underground prison was built here for the most dangerous criminals. At the time it seemed ' +
-      'like a very clever idea, because this place indeed was very hard to escape. But soon dark miasma started to permeate ' +
-      'from below, driving prisoners and guards insane. In the end the prison was abandoned, though some convicts ' +
-      'were left locked up here.',
-  ],
-  [
-    ID_CAVES,
-    'The caves, which stretch down under the abandoned prison, are sparcely populated. They lie too deep to be exploited ' +
-      'by the City and they are too poor in minerals to interest the dwarves. In the past there was a trade outpost ' +
-      'somewhere here on the route between these two states, but it has perished since the decline of Dwarven Metropolis. ' +
-      'Only omnipresent gnolls and subterranean animals dwell here now.',
-  ],
-  [
-    ID_METROPOLIS,
-    'Dwarven Metropolis was once the greatest of dwarven city-states. In its heyday the mechanized army of dwarves ' +
-      'has successfully repelled the invasion of the old god and his demon army. But it is said, that the returning warriors ' +
-      'have brought seeds of corruption with them, and that victory was the beginning of the end for the underground kingdom.',
-  ],
-  [
-    ID_HALLS,
-    'In the past these levels were the outskirts of Metropolis. After the costly victory in the war with the old god ' +
-      'dwarves were too weakened to clear them of remaining demons. Gradually demons have tightened their grip on this place ' +
-      "and now it's called Demon Halls.\n\n" +
-      'Very few adventurers have ever descended this far...',
-  ],
-])
+/** The chapters' text, read when shown. */
+const CHAPTERS = (): Map<number, string> =>
+  new Map<number, string>([
+    [ID_SEWERS, text('windows.WndStory.ID_SEWERS')],
+    [ID_PRISON, text('windows.WndStory.ID_PRISON')],
+    [ID_CAVES, text('windows.WndStory.ID_CAVES')],
+    [ID_METROPOLIS, text('windows.WndStory.ID_METROPOLIS')],
+    [ID_HALLS, text('windows.WndStory.ID_HALLS')],
+  ])
 
 /**
  * A scroll of story text, dismissed by tapping anywhere on it.
@@ -145,7 +120,7 @@ export class WndStory extends Window {
       return
     }
 
-    const text = CHAPTERS.get(id)
+    const text = CHAPTERS().get(id)
     if (text === undefined) {
       return
     }

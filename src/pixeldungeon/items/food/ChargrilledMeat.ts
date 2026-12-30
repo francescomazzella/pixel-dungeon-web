@@ -22,6 +22,7 @@ import { bindLate } from '@/pixeldungeon/late'
 import { Hunger } from '@/pixeldungeon/actors/buffs/Hunger'
 import { Food } from './Food'
 import type { MysteryMeat } from './MysteryMeat'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Mystery meat that went through fire: safe to eat. */
 export class ChargrilledMeat extends Food {
@@ -32,7 +33,7 @@ export class ChargrilledMeat extends Food {
   }
 
   public override info(): string {
-    return 'It looks like a decent steak.'
+    return text('items.food.ChargrilledMeat.info')
   }
 
   public static cook(ingredient: MysteryMeat): Food {

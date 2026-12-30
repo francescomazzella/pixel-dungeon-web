@@ -20,6 +20,7 @@ import { registerClass } from '@/java/registry'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { Bag } from './Bag'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Holds the seeds, and only the seeds. */
 export class SeedPouch extends Bag {
@@ -36,7 +37,7 @@ export class SeedPouch extends Bag {
   }
 
   public override info(): string {
-    return 'This small velvet pouch allows you to store any number of seeds in it. Very convenient.'
+    return text('items.bags.SeedPouch.info')
   }
 }
 

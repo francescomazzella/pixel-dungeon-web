@@ -31,6 +31,7 @@ import { Level } from './Level'
 import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Depths 6-9. An abandoned underground prison: blood on the flagstones,
@@ -149,7 +150,7 @@ export class PrisonLevel extends RegularLevel {
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
-        return 'Dark cold water.'
+        return text('levels.PrisonLevel.tileName.WATER')
       default:
         return super.tileName(tile)
     }
@@ -158,9 +159,9 @@ export class PrisonLevel extends RegularLevel {
   public override tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.EMPTY_DECO:
-        return 'There are old blood stains on the floor.'
+        return text('levels.PrisonLevel.tileDesc.EMPTY_DECO')
       case Terrain.BOOKSHELF:
-        return 'This is probably a vestige of a prison library. Might it burn?'
+        return text('levels.PrisonLevel.tileDesc.BOOKSHELF')
       default:
         return super.tileDesc(tile)
     }

@@ -32,6 +32,7 @@ import { Level } from './Level'
 import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Depths 22-24. The demon halls: cold lava, embermoss, pillars of skulls, and
@@ -106,14 +107,14 @@ export class HallsLevel extends RegularLevel {
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
-        return 'Cold lava'
+        return text('levels.HallsLevel.tileName.WATER')
       case Terrain.GRASS:
-        return 'Embermoss'
+        return text('levels.HallsLevel.tileName.GRASS')
       case Terrain.HIGH_GRASS:
-        return 'Emberfungi'
+        return text('levels.HallsLevel.tileName.HIGH_GRASS')
       case Terrain.STATUE:
       case Terrain.STATUE_SP:
-        return 'Pillar'
+        return text('levels.HallsLevel.tileName.STATUE_SP')
       default:
         return super.tileName(tile)
     }
@@ -122,12 +123,12 @@ export class HallsLevel extends RegularLevel {
   public override tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
-        return "It looks like lava, but it's cold and probably safe to touch."
+        return text('levels.HallsLevel.tileDesc.WATER')
       case Terrain.STATUE:
       case Terrain.STATUE_SP:
-        return 'The pillar is made of real humanoid skulls. Awesome.'
+        return text('levels.HallsLevel.tileDesc.STATUE_SP')
       case Terrain.BOOKSHELF:
-        return 'Books in ancient languages smoulder in the bookshelf.'
+        return text('levels.HallsLevel.tileDesc.BOOKSHELF')
       default:
         return super.tileDesc(tile)
     }

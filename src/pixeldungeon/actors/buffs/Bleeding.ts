@@ -29,6 +29,7 @@ import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Buff } from './Buff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const LEVEL = 'level'
 
@@ -59,7 +60,7 @@ export class Bleeding extends Buff {
   }
 
   public override toString(): string {
-    return 'Bleeding'
+    return text('actors.buffs.Bleeding.toString')
   }
 
   public override act(): boolean {
@@ -87,7 +88,7 @@ export class Bleeding extends Buff {
 
       if (target === Dungeon.hero && !target.isAlive()) {
         Dungeon.fail(Utils.format(ResultDescriptions.BLEEDING, Dungeon.depth))
-        GLog.n('You bled to death...')
+        GLog.n(text('actors.buffs.Bleeding.act.log1'))
       }
 
       this.spend(Buff.TICK)

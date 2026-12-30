@@ -123,7 +123,7 @@ export class Armor extends Buff {
   }
 
   public override toString(): string {
-    return 'Herbal armor'
+    return text('plants.Earthroot.Armor.toString')
   }
 
   private static readonly POS = 'pos'

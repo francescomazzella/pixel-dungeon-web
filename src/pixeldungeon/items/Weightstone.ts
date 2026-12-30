@@ -99,7 +99,7 @@ export class Weightstone extends Item {
   }
 
   public override info(): string {
-    return 'Using a weightstone, you can balance your melee weapon to increase its speed or accuracy.'
+    return text('items.Weightstone.info')
   }
 
   private readonly itemSelector: WndBagListener = {

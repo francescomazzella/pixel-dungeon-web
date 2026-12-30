@@ -35,6 +35,7 @@ import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Item } from '../Item'
 import { Wand } from './Wand'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Arcs from whatever it hits to whatever is standing next to that, and on
@@ -57,7 +58,7 @@ export class WandOfLightning extends Wand {
     const user = Item.curUser
     if (user !== null && !user.isAlive()) {
       Dungeon.fail(Utils.format(ResultDescriptions.WAND, this.name, Dungeon.depth))
-      GLog.n('You killed yourself with your own Wand of Lightning...')
+      GLog.n(text('items.wands.WandOfLightning.onZap.log1'))
     }
   }
 

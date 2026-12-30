@@ -23,6 +23,7 @@ import type { Bundle } from '@/watabou/utils/Bundle'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Smitten with whoever charmed you: `object` is that character's id, and while
@@ -48,7 +49,7 @@ export class Charm extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Charmed'
+    return text('actors.buffs.Charm.toString')
   }
 
   public static durationFactor(ch: Char): number {

@@ -34,6 +34,7 @@ import { Knuckles } from '@/pixeldungeon/items/weapon/melee/Knuckles'
 import { ShortSword } from '@/pixeldungeon/items/weapon/melee/ShortSword'
 import type { Hero } from './Hero'
 import type { Bundle } from '@/watabou/utils/Bundle'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Upstream `HeroClass`, in declaration order — the order `ordinal()` and saves use. */
 export const HERO_CLASSES = ['WARRIOR', 'MAGE', 'ROGUE', 'HUNTRESS'] as const
@@ -154,48 +155,56 @@ export class HeroClasses {
   public static title(cl: HeroClass): string {
     switch (cl) {
       case 'WARRIOR':
-        return 'warrior'
+        return text('actors.hero.HeroClass.HeroClasses.title.WARRIOR')
       case 'MAGE':
-        return 'mage'
+        return text('actors.hero.HeroClass.HeroClasses.title.MAGE')
       case 'ROGUE':
-        return 'rogue'
+        return text('actors.hero.HeroClass.HeroClasses.title.ROGUE')
       case 'HUNTRESS':
-        return 'huntress'
+        return text('actors.hero.HeroClass.HeroClasses.title.HUNTRESS')
     }
   }
 
-  public static readonly WAR_PERKS: readonly string[] = [
-    'Warriors start with 11 points of Strength.',
-    'Warriors start with a unique short sword. This sword can be later "reforged" to upgrade another melee weapon.',
-    'Warriors are less proficient with missile weapons.',
-    'Any piece of food restores some health when eaten.',
-    'Potions of Strength are identified from the beginning.',
-  ]
+  public static get WAR_PERKS(): readonly string[] {
+    return [
+      text('actors.hero.HeroClass.HeroClasses.WAR_PERKS.0'),
+      text('actors.hero.HeroClass.HeroClasses.WAR_PERKS.1'),
+      text('actors.hero.HeroClass.HeroClasses.WAR_PERKS.2'),
+      text('actors.hero.HeroClass.HeroClasses.WAR_PERKS.3'),
+      text('actors.hero.HeroClass.HeroClasses.WAR_PERKS.4'),
+    ]
+  }
 
-  public static readonly MAG_PERKS: readonly string[] = [
-    'Mages start with a unique Wand of Magic Missile. This wand can be later "disenchanted" to upgrade another wand.',
-    'Mages recharge their wands faster.',
-    'When eaten, any piece of food restores 1 charge for all wands in the inventory.',
-    'Mages can use wands as a melee weapon.',
-    'Scrolls of Identify are identified from the beginning.',
-  ]
+  public static get MAG_PERKS(): readonly string[] {
+    return [
+      text('actors.hero.HeroClass.HeroClasses.MAG_PERKS.0'),
+      text('actors.hero.HeroClass.HeroClasses.MAG_PERKS.1'),
+      text('actors.hero.HeroClass.HeroClasses.MAG_PERKS.2'),
+      text('actors.hero.HeroClass.HeroClasses.MAG_PERKS.3'),
+      text('actors.hero.HeroClass.HeroClasses.MAG_PERKS.4'),
+    ]
+  }
 
-  public static readonly ROG_PERKS: readonly string[] = [
-    'Rogues start with a Ring of Shadows+1.',
-    'Rogues identify a type of a ring on equipping it.',
-    'Rogues are proficient with light armor, dodging better while wearing one.',
-    'Rogues are proficient in detecting hidden doors and traps.',
-    'Rogues can go without food longer.',
-    'Scrolls of Magic Mapping are identified from the beginning.',
-  ]
+  public static get ROG_PERKS(): readonly string[] {
+    return [
+      text('actors.hero.HeroClass.HeroClasses.ROG_PERKS.0'),
+      text('actors.hero.HeroClass.HeroClasses.ROG_PERKS.1'),
+      text('actors.hero.HeroClass.HeroClasses.ROG_PERKS.2'),
+      text('actors.hero.HeroClass.HeroClasses.ROG_PERKS.3'),
+      text('actors.hero.HeroClass.HeroClasses.ROG_PERKS.4'),
+      text('actors.hero.HeroClass.HeroClasses.ROG_PERKS.5'),
+    ]
+  }
 
-  public static readonly HUN_PERKS: readonly string[] = [
-    'Huntresses start with 15 points of Health.',
-    'Huntresses start with a unique upgradeable boomerang.',
-    'Huntresses are proficient with missile weapons and get a damage bonus for excessive strength when using them.',
-    'Huntresses gain more health from dewdrops.',
-    'Huntresses sense neighbouring monsters even if they are hidden behind obstacles.',
-  ]
+  public static get HUN_PERKS(): readonly string[] {
+    return [
+      text('actors.hero.HeroClass.HeroClasses.HUN_PERKS.0'),
+      text('actors.hero.HeroClass.HeroClasses.HUN_PERKS.1'),
+      text('actors.hero.HeroClass.HeroClasses.HUN_PERKS.2'),
+      text('actors.hero.HeroClass.HeroClasses.HUN_PERKS.3'),
+      text('actors.hero.HeroClass.HeroClasses.HUN_PERKS.4'),
+    ]
+  }
 
   /** What the class-description window lists. */
   public static perks(cl: HeroClass): readonly string[] {

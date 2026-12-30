@@ -29,6 +29,7 @@ import { Item } from '@/pixeldungeon/items/Item'
 import { ScrollOfTeleportation } from '@/pixeldungeon/items/scrolls/ScrollOfTeleportation'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Wand } from './Wand'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Throws whatever it hits somewhere else on the level -- the hero included. */
 export class WandOfTeleportation extends Wand {
@@ -65,7 +66,7 @@ export class WandOfTeleportation extends Wand {
         GLog.i(user.name + ' teleported ' + ch.name + ' to somewhere')
       }
     } else {
-      GLog.i('nothing happened')
+      GLog.i(text('items.wands.WandOfTeleportation.onZap.log1'))
     }
   }
 

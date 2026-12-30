@@ -16,30 +16,60 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { text } from '@/pixeldungeon/content/Strings'
+
 /** Format strings for the cause-of-death line on the rankings screen. */
 export class ResultDescriptions {
   private constructor() {}
 
   // Mobs
-  public static readonly MOB = 'Killed by %s on level %d'
-  public static readonly BOSS = 'Killed by the %s on level %d'
+  public static get MOB(): string {
+    return text('ResultDescriptions.MOB')
+  }
+  public static get BOSS(): string {
+    return text('ResultDescriptions.BOSS')
+  }
 
   // Items
-  public static readonly WAND = 'Killed by your own %s on level %d'
-  public static readonly GLYPH = 'Killed by the %s on level %d'
-  public static readonly BOMB = 'Killed by an explosion of a bomb on level %d'
+  public static get WAND(): string {
+    return text('ResultDescriptions.WAND')
+  }
+  public static get GLYPH(): string {
+    return text('ResultDescriptions.GLYPH')
+  }
+  public static get BOMB(): string {
+    return text('ResultDescriptions.BOMB')
+  }
 
   // Dungeon features
-  public static readonly TRAP = 'Killed by discharge of %s on level %d'
+  public static get TRAP(): string {
+    return text('ResultDescriptions.TRAP')
+  }
 
   // Debuffs & blobs
-  public static readonly BURNING = 'Burned to death on level %d'
-  public static readonly HUNGER = 'Starved to death on level %d'
-  public static readonly POISON = 'Died from poison on level %d'
-  public static readonly GAS = 'Died from toxic gas on level %d'
-  public static readonly BLEEDING = 'Bled to death on level %d'
-  public static readonly OOZE = 'Killed by a caustic ooze on level %d'
-  public static readonly FALL = 'Fell to death on level %d'
+  public static get BURNING(): string {
+    return text('ResultDescriptions.BURNING')
+  }
+  public static get HUNGER(): string {
+    return text('ResultDescriptions.HUNGER')
+  }
+  public static get POISON(): string {
+    return text('ResultDescriptions.POISON')
+  }
+  public static get GAS(): string {
+    return text('ResultDescriptions.GAS')
+  }
+  public static get BLEEDING(): string {
+    return text('ResultDescriptions.BLEEDING')
+  }
+  public static get OOZE(): string {
+    return text('ResultDescriptions.OOZE')
+  }
+  public static get FALL(): string {
+    return text('ResultDescriptions.FALL')
+  }
 
-  public static readonly WIN = 'Obtained the Amulet of Yendor'
+  public static get WIN(): string {
+    return text('ResultDescriptions.WIN')
+  }
 }

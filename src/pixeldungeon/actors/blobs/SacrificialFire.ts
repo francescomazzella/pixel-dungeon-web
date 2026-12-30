@@ -131,7 +131,7 @@ export class SacrificialFire extends Blob {
   }
 
   public override tileDesc(): string {
-    return 'Sacrificial fire burns here. Every creature touched by this fire is marked as an offering for the spirits of the dungeon.'
+    return text('actors.blobs.SacrificialFire.tileDesc')
   }
 }
 
@@ -144,7 +144,7 @@ export class Marked extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Marked for sacrifice'
+    return text('actors.blobs.SacrificialFire.Marked.toString')
   }
 
   public override detach(): void {

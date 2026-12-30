@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 import type { Bundle } from '@/watabou/utils/Bundle'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Upstream `HeroSubClass`, as a string union in declaration order. */
 export const HERO_SUBCLASSES = [
@@ -42,21 +43,21 @@ export class HeroSubClasses {
       case 'NONE':
         return null
       case 'GLADIATOR':
-        return 'gladiator'
+        return text('actors.hero.HeroSubClass.HeroSubClasses.title.GLADIATOR')
       case 'BERSERKER':
-        return 'berserker'
+        return text('actors.hero.HeroSubClass.HeroSubClasses.title.BERSERKER')
       case 'WARLOCK':
-        return 'warlock'
+        return text('actors.hero.HeroSubClass.HeroSubClasses.title.WARLOCK')
       case 'BATTLEMAGE':
-        return 'battlemage'
+        return text('actors.hero.HeroSubClass.HeroSubClasses.title.BATTLEMAGE')
       case 'ASSASSIN':
-        return 'assassin'
+        return text('actors.hero.HeroSubClass.HeroSubClasses.title.ASSASSIN')
       case 'FREERUNNER':
-        return 'freerunner'
+        return text('actors.hero.HeroSubClass.HeroSubClasses.title.FREERUNNER')
       case 'SNIPER':
-        return 'sniper'
+        return text('actors.hero.HeroSubClass.HeroSubClasses.title.SNIPER')
       case 'WARDEN':
-        return 'warden'
+        return text('actors.hero.HeroSubClass.HeroSubClasses.title.WARDEN')
     }
   }
 
@@ -84,7 +85,7 @@ export class HeroSubClasses {
           'on the current number of charges. Every successful hit restores 1 charge to this wand.'
         )
       case 'ASSASSIN':
-        return 'When performing a surprise attack, the _Assassin_ inflicts additional damage to his target.'
+        return text('actors.hero.HeroSubClass.HeroSubClasses.desc.ASSASSIN')
       case 'FREERUNNER':
         return (
           'The _Freerunner_ can move almost twice faster, than most of the monsters. When he ' +
@@ -101,7 +102,7 @@ export class HeroSubClasses {
           'seeds from plants. Also trampling a high grass grants them a temporary armor buff.'
         )
       case 'NONE':
-        return ''
+        return text('actors.hero.HeroSubClass.HeroSubClasses.desc.NONE')
     }
   }
 

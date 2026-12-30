@@ -20,6 +20,7 @@
 import { registerClass } from '@/java/registry'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { Brute } from './Brute'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** One brute in thirty, behind a shield: hard to hit, and it turns most of a blow. */
 export class Shielded extends Brute {
@@ -29,7 +30,7 @@ export class Shielded extends Brute {
   }
 
   public override defenseVerb(): string {
-    return 'blocked'
+    return text('actors.mobs.Shielded.defenseVerb')
   }
 
   public override die(cause: unknown): void {

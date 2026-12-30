@@ -23,6 +23,7 @@ import { registerClass } from '@/java/registry'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** The floor will not hold still: every step goes somewhere adjacent, not where it was aimed. */
 export class Vertigo extends FlavourBuff {
@@ -33,7 +34,7 @@ export class Vertigo extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Vertigo'
+    return text('actors.buffs.Vertigo.toString')
   }
 
   public static duration(ch: Char): number {

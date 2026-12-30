@@ -40,6 +40,7 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Wand } from './Wand'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Sets fire to what it hits, and to everything flammable on the way. */
 export class WandOfFirebolt extends Wand {
@@ -69,7 +70,7 @@ export class WandOfFirebolt extends Wand {
 
       if (ch === (Item.curUser as Hero | null as unknown) && !ch.isAlive()) {
         Dungeon.fail(Utils.format(ResultDescriptions.WAND, this.name, Dungeon.depth))
-        GLog.n('You killed yourself with your own Wand of Firebolt...')
+        GLog.n(text('items.wands.WandOfFirebolt.onZap.log1'))
       }
     }
   }

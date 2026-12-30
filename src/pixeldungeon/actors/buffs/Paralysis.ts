@@ -24,6 +24,7 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
 import { Frost } from './Frost'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Frozen in place: cannot act at all until it runs out. */
 export class Paralysis extends FlavourBuff {
@@ -49,7 +50,7 @@ export class Paralysis extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Paralysed'
+    return text('actors.buffs.Paralysis.toString')
   }
 
   public static duration(ch: Char): number {

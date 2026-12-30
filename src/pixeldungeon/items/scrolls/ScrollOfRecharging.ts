@@ -28,6 +28,7 @@ import { EnergyParticle } from '@/pixeldungeon/effects/particles/EnergyParticle'
 import { Item } from '@/pixeldungeon/items/Item'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Scroll } from './Scroll'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class ScrollOfRecharging extends Scroll {
   constructor() {
@@ -48,7 +49,7 @@ export class ScrollOfRecharging extends Scroll {
       GLog.i('a surge of energy courses through your pack, recharging your wand' + (count > 1 ? 's' : ''))
       SpellSprite.show(user, SpellSprite.CHARGE)
     } else {
-      GLog.i('a surge of energy courses through your pack, but nothing happens')
+      GLog.i(text('items.scrolls.ScrollOfRecharging.doRead.log1'))
     }
     this.setKnown()
 

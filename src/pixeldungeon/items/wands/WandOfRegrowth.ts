@@ -33,6 +33,7 @@ import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Wand } from './Wand'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Grass along the bolt's path, and where it lands a burst of growth that roots all in it. */
 export class WandOfRegrowth extends Wand {
@@ -64,7 +65,7 @@ export class WandOfRegrowth extends Wand {
     ) {
       GameScene.addBlob(Blob.seed(cell, (this.power() + 2) * 20, Regrowth))
     } else {
-      GLog.i('nothing happened')
+      GLog.i(text('items.wands.WandOfRegrowth.onZap.log1'))
     }
   }
 

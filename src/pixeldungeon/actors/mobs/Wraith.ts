@@ -29,6 +29,7 @@ import { Level } from '@/pixeldungeon/levels/Level'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The spirit a disturbed tomb lets out: one hit point, but almost impossible
@@ -72,7 +73,7 @@ export class Wraith extends Mob {
   }
 
   public override defenseVerb(): string {
-    return 'evaded'
+    return text('actors.mobs.Wraith.defenseVerb')
   }
 
   public override reset(): boolean {

@@ -31,6 +31,7 @@ import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
 import { Item } from '@/pixeldungeon/items/Item'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Wand } from './Wand'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Sends its target berserk -- or, on the hero, merely dizzy. */
 export class WandOfAmok extends Wand {
@@ -48,7 +49,7 @@ export class WandOfAmok extends Wand {
         Buff.affectFor(ch, Amok, 3 + this.power())
       }
     } else {
-      GLog.i('nothing happened')
+      GLog.i(text('items.wands.WandOfAmok.onZap.log1'))
     }
   }
 

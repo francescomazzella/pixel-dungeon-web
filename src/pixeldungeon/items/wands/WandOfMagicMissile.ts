@@ -75,7 +75,7 @@ export class WandOfMagicMissile extends Wand {
 
       if (ch === (Item.curUser as unknown) && !ch.isAlive()) {
         Dungeon.fail(Utils.format(ResultDescriptions.WAND, this.name, Dungeon.depth))
-        GLog.n('You killed yourself with your own Wand of Magic Missile...')
+        GLog.n(text('items.wands.WandOfMagicMissile.onZap.log1'))
       }
     }
   }

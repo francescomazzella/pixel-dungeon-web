@@ -38,6 +38,7 @@ import { Level } from './Level'
 import { Painter } from './painters/Painter'
 import { Patch } from './Patch'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const ROOM_LEFT = idiv(Level.WIDTH, 2) - 1
 const ROOM_RIGHT = idiv(Level.WIDTH, 2) + 1
@@ -234,14 +235,14 @@ export class HallsBossLevel extends Level {
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
-        return 'Cold lava'
+        return text('levels.HallsBossLevel.tileName.WATER')
       case Terrain.GRASS:
-        return 'Embermoss'
+        return text('levels.HallsBossLevel.tileName.GRASS')
       case Terrain.HIGH_GRASS:
-        return 'Emberfungi'
+        return text('levels.HallsBossLevel.tileName.HIGH_GRASS')
       case Terrain.STATUE:
       case Terrain.STATUE_SP:
-        return 'Pillar'
+        return text('levels.HallsBossLevel.tileName.STATUE_SP')
       default:
         return super.tileName(tile)
     }
@@ -250,10 +251,10 @@ export class HallsBossLevel extends Level {
   public override tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
-        return "It looks like lava, but it's cold and probably safe to touch."
+        return text('levels.HallsBossLevel.tileDesc.WATER')
       case Terrain.STATUE:
       case Terrain.STATUE_SP:
-        return 'The pillar is made of real humanoid skulls. Awesome.'
+        return text('levels.HallsBossLevel.tileDesc.STATUE_SP')
       default:
         return super.tileDesc(tile)
     }

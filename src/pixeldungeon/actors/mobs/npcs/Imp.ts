@@ -81,7 +81,7 @@ export class Imp extends NPC {
   }
 
   public override defenseVerb(): string {
-    return 'evaded'
+    return text('actors.mobs.npcs.Imp.defenseVerb')
   }
 
   public override damage(_dmg: number, _src: unknown): void {}

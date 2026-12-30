@@ -254,12 +254,12 @@ export class Armor extends EquipableItem {
         `\n\nTypical ${name} provides damage absorption up to ${this.typicalDR()} points per attack ` +
         ` and requires ${this.typicalSTR()} points of strength. `
       if (this.typicalSTR() > hero.getSTR()) {
-        info += 'Probably this armor is too heavy for you. '
+        info += text('items.armor.Armor.info.part1')
       }
     }
 
     if (this.glyph !== null) {
-      info += 'It is enchanted.'
+      info += text('items.armor.Armor.info.part2')
     }
 
     if (this.isEquipped(hero)) {

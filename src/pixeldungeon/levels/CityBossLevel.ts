@@ -36,6 +36,7 @@ import { CityLevel } from './CityLevel'
 import { Level } from './Level'
 import { Painter } from './painters/Painter'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const TOP = 2
 const HALL_WIDTH = 7
@@ -230,9 +231,9 @@ export class CityBossLevel extends Level {
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
-        return 'Suspiciously colored water'
+        return text('levels.CityBossLevel.tileName.WATER')
       case Terrain.HIGH_GRASS:
-        return 'High blooming flowers'
+        return text('levels.CityBossLevel.tileName.HIGH_GRASS')
       default:
         return super.tileName(tile)
     }
@@ -241,19 +242,19 @@ export class CityBossLevel extends Level {
   public override tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.ENTRANCE:
-        return 'A ramp leads up to the upper depth.'
+        return text('levels.CityBossLevel.tileDesc.ENTRANCE')
       case Terrain.EXIT:
-        return 'A ramp leads down to the lower depth.'
+        return text('levels.CityBossLevel.tileDesc.EXIT')
       case Terrain.WALL_DECO:
       case Terrain.EMPTY_DECO:
-        return 'Several tiles are missing here.'
+        return text('levels.CityBossLevel.tileDesc.EMPTY_DECO')
       case Terrain.EMPTY_SP:
-        return 'Thick carpet covers the floor.'
+        return text('levels.CityBossLevel.tileDesc.EMPTY_SP')
       case Terrain.STATUE:
       case Terrain.STATUE_SP:
-        return 'The statue depicts some dwarf standing in a heroic stance.'
+        return text('levels.CityBossLevel.tileDesc.STATUE_SP')
       case Terrain.BOOKSHELF:
-        return 'The rows of books on different disciplines fill the bookshelf.'
+        return text('levels.CityBossLevel.tileDesc.BOOKSHELF')
       default:
         return super.tileDesc(tile)
     }

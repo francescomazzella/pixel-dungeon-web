@@ -23,6 +23,7 @@ import { registerClass } from '@/java/registry'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Everything takes twice as long; see Char.act, which doubles the time spent. */
 export class Slow extends FlavourBuff {
@@ -33,7 +34,7 @@ export class Slow extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Slowed'
+    return text('actors.buffs.Slow.toString')
   }
 
   public static duration(ch: Char): number {

@@ -135,7 +135,7 @@ export abstract class ClassArmor extends Armor {
     if (this.def?.desc !== undefined) {
       return this.def.desc
     }
-    return 'The thing looks awesome!'
+    return text('items.armor.ClassArmor.desc')
   }
 }
 

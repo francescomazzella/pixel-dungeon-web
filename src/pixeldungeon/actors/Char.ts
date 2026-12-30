@@ -230,7 +230,7 @@ export abstract class Char extends Actor {
   }
 
   public defenseVerb(): string {
-    return 'dodged'
+    return text('actors.Char.defenseVerb')
   }
 
   public dr(): number {
@@ -360,27 +360,27 @@ export abstract class Char extends Actor {
       // The chain is upstream's, in its order.
       if (buff instanceof Poison) {
         CellEmitter.center(this.pos)?.burst(PoisonParticle.SPLASH, 5)
-        sprite.showStatus(CharSprite.NEGATIVE, 'poisoned')
+        sprite.showStatus(CharSprite.NEGATIVE, text('actors.Char.add.status1'))
       } else if (buff instanceof Amok) {
-        sprite.showStatus(CharSprite.NEGATIVE, 'amok')
+        sprite.showStatus(CharSprite.NEGATIVE, text('actors.Char.add.status2'))
       } else if (buff instanceof Slow) {
-        sprite.showStatus(CharSprite.NEGATIVE, 'slowed')
+        sprite.showStatus(CharSprite.NEGATIVE, text('actors.Char.add.status3'))
       } else if (buff instanceof MindVision) {
-        sprite.showStatus(CharSprite.POSITIVE, 'mind')
-        sprite.showStatus(CharSprite.POSITIVE, 'vision')
+        sprite.showStatus(CharSprite.POSITIVE, text('actors.Char.add.status4'))
+        sprite.showStatus(CharSprite.POSITIVE, text('actors.Char.add.status5'))
       } else if (buff instanceof Paralysis) {
         sprite.add('PARALYSED')
-        sprite.showStatus(CharSprite.NEGATIVE, 'paralysed')
+        sprite.showStatus(CharSprite.NEGATIVE, text('actors.Char.add.status6'))
       } else if (buff instanceof Terror) {
-        sprite.showStatus(CharSprite.NEGATIVE, 'frightened')
+        sprite.showStatus(CharSprite.NEGATIVE, text('actors.Char.add.status7'))
       } else if (buff instanceof Roots) {
-        sprite.showStatus(CharSprite.NEGATIVE, 'rooted')
+        sprite.showStatus(CharSprite.NEGATIVE, text('actors.Char.add.status8'))
       } else if (buff instanceof Cripple) {
-        sprite.showStatus(CharSprite.NEGATIVE, 'crippled')
+        sprite.showStatus(CharSprite.NEGATIVE, text('actors.Char.add.status9'))
       } else if (buff instanceof Bleeding) {
-        sprite.showStatus(CharSprite.NEGATIVE, 'bleeding')
+        sprite.showStatus(CharSprite.NEGATIVE, text('actors.Char.add.status10'))
       } else if (buff instanceof Vertigo) {
-        sprite.showStatus(CharSprite.NEGATIVE, 'dizzy')
+        sprite.showStatus(CharSprite.NEGATIVE, text('actors.Char.add.status11'))
       } else if (buff instanceof Sleep) {
         sprite.idle()
       } else if (buff instanceof Burning) {
@@ -393,7 +393,7 @@ export abstract class Char extends Actor {
         // Shadowmelding is invisibility without the announcement.
         const shadows = optionalLate('Shadows')
         if (shadows === null || !(buff instanceof shadows)) {
-          sprite.showStatus(CharSprite.POSITIVE, 'invisible')
+          sprite.showStatus(CharSprite.POSITIVE, text('actors.Char.add.status12'))
         }
         sprite.add('INVISIBLE')
       }

@@ -23,6 +23,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Carrying a light: sees four cells out, or the level's own range if that is further. */
 export class Light extends FlavourBuff {
@@ -53,7 +54,7 @@ export class Light extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Illuminated'
+    return text('actors.buffs.Light.toString')
   }
 }
 

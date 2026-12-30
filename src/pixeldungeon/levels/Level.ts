@@ -398,7 +398,7 @@ export abstract class Level implements Bundlable {
 
     switch (tile) {
       case Terrain.CHASM:
-        return 'Chasm'
+        return text('levels.Level.tileName.CHASM')
       case Terrain.EMPTY:
       case Terrain.EMPTY_SP:
       case Terrain.EMPTY_DECO:
@@ -408,96 +408,96 @@ export abstract class Level implements Bundlable {
       case Terrain.SECRET_POISON_TRAP:
       case Terrain.SECRET_ALARM_TRAP:
       case Terrain.SECRET_LIGHTNING_TRAP:
-        return 'Floor'
+        return text('levels.Level.tileName.SECRET_LIGHTNING_TRAP')
       case Terrain.GRASS:
-        return 'Grass'
+        return text('levels.Level.tileName.GRASS')
       case Terrain.WATER:
-        return 'Water'
+        return text('levels.Level.tileName.WATER')
       case Terrain.WALL:
       case Terrain.WALL_DECO:
       case Terrain.SECRET_DOOR:
-        return 'Wall'
+        return text('levels.Level.tileName.SECRET_DOOR')
       case Terrain.DOOR:
-        return 'Closed door'
+        return text('levels.Level.tileName.DOOR')
       case Terrain.OPEN_DOOR:
-        return 'Open door'
+        return text('levels.Level.tileName.OPEN_DOOR')
       case Terrain.ENTRANCE:
-        return 'Depth entrance'
+        return text('levels.Level.tileName.ENTRANCE')
       case Terrain.EXIT:
-        return 'Depth exit'
+        return text('levels.Level.tileName.EXIT')
       case Terrain.EMBERS:
-        return 'Embers'
+        return text('levels.Level.tileName.EMBERS')
       case Terrain.LOCKED_DOOR:
-        return 'Locked door'
+        return text('levels.Level.tileName.LOCKED_DOOR')
       case Terrain.PEDESTAL:
-        return 'Pedestal'
+        return text('levels.Level.tileName.PEDESTAL')
       case Terrain.BARRICADE:
-        return 'Barricade'
+        return text('levels.Level.tileName.BARRICADE')
       case Terrain.HIGH_GRASS:
-        return 'High grass'
+        return text('levels.Level.tileName.HIGH_GRASS')
       case Terrain.LOCKED_EXIT:
-        return 'Locked depth exit'
+        return text('levels.Level.tileName.LOCKED_EXIT')
       case Terrain.UNLOCKED_EXIT:
-        return 'Unlocked depth exit'
+        return text('levels.Level.tileName.UNLOCKED_EXIT')
       case Terrain.SIGN:
-        return 'Sign'
+        return text('levels.Level.tileName.SIGN')
       case Terrain.WELL:
-        return 'Well'
+        return text('levels.Level.tileName.WELL')
       case Terrain.EMPTY_WELL:
-        return 'Empty well'
+        return text('levels.Level.tileName.EMPTY_WELL')
       case Terrain.STATUE:
       case Terrain.STATUE_SP:
-        return 'Statue'
+        return text('levels.Level.tileName.STATUE_SP')
       case Terrain.TOXIC_TRAP:
-        return 'Toxic gas trap'
+        return text('levels.Level.tileName.TOXIC_TRAP')
       case Terrain.FIRE_TRAP:
-        return 'Fire trap'
+        return text('levels.Level.tileName.FIRE_TRAP')
       case Terrain.PARALYTIC_TRAP:
-        return 'Paralytic gas trap'
+        return text('levels.Level.tileName.PARALYTIC_TRAP')
       case Terrain.POISON_TRAP:
-        return 'Poison dart trap'
+        return text('levels.Level.tileName.POISON_TRAP')
       case Terrain.ALARM_TRAP:
-        return 'Alarm trap'
+        return text('levels.Level.tileName.ALARM_TRAP')
       case Terrain.LIGHTNING_TRAP:
-        return 'Lightning trap'
+        return text('levels.Level.tileName.LIGHTNING_TRAP')
       case Terrain.GRIPPING_TRAP:
-        return 'Gripping trap'
+        return text('levels.Level.tileName.GRIPPING_TRAP')
       case Terrain.SUMMONING_TRAP:
-        return 'Summoning trap'
+        return text('levels.Level.tileName.SUMMONING_TRAP')
       case Terrain.INACTIVE_TRAP:
-        return 'Triggered trap'
+        return text('levels.Level.tileName.INACTIVE_TRAP')
       case Terrain.BOOKSHELF:
-        return 'Bookshelf'
+        return text('levels.Level.tileName.BOOKSHELF')
       case Terrain.ALCHEMY:
-        return 'Alchemy pot'
+        return text('levels.Level.tileName.ALCHEMY')
       default:
-        return '???'
+        return text('levels.Level.tileName.default')
     }
   }
 
   public tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.CHASM:
-        return "You can't see the bottom."
+        return text('levels.Level.tileDesc.CHASM')
       case Terrain.WATER:
-        return 'In case of burning step into the water to extinguish the fire.'
+        return text('levels.Level.tileDesc.WATER')
       case Terrain.ENTRANCE:
-        return 'Stairs lead up to the upper depth.'
+        return text('levels.Level.tileDesc.ENTRANCE')
       case Terrain.EXIT:
       case Terrain.UNLOCKED_EXIT:
-        return 'Stairs lead down to the lower depth.'
+        return text('levels.Level.tileDesc.UNLOCKED_EXIT')
       case Terrain.EMBERS:
-        return 'Embers cover the floor.'
+        return text('levels.Level.tileDesc.EMBERS')
       case Terrain.HIGH_GRASS:
-        return 'Dense vegetation blocks the view.'
+        return text('levels.Level.tileDesc.HIGH_GRASS')
       case Terrain.LOCKED_DOOR:
-        return 'This door is locked, you need a matching key to unlock it.'
+        return text('levels.Level.tileDesc.LOCKED_DOOR')
       case Terrain.LOCKED_EXIT:
-        return 'Heavy bars block the stairs leading down.'
+        return text('levels.Level.tileDesc.LOCKED_EXIT')
       case Terrain.BARRICADE:
-        return 'The wooden barricade is firmly set but has dried over the years. Might it burn?'
+        return text('levels.Level.tileDesc.BARRICADE')
       case Terrain.SIGN:
-        return "You can't read the text from here."
+        return text('levels.Level.tileDesc.SIGN')
       case Terrain.TOXIC_TRAP:
       case Terrain.FIRE_TRAP:
       case Terrain.PARALYTIC_TRAP:
@@ -506,16 +506,16 @@ export abstract class Level implements Bundlable {
       case Terrain.LIGHTNING_TRAP:
       case Terrain.GRIPPING_TRAP:
       case Terrain.SUMMONING_TRAP:
-        return 'Stepping onto a hidden pressure plate will activate the trap.'
+        return text('levels.Level.tileDesc.SUMMONING_TRAP')
       case Terrain.INACTIVE_TRAP:
-        return "The trap has been triggered before and it's not dangerous anymore."
+        return text('levels.Level.tileDesc.INACTIVE_TRAP')
       case Terrain.STATUE:
       case Terrain.STATUE_SP:
-        return 'Someone wanted to adorn this place, but failed, obviously.'
+        return text('levels.Level.tileDesc.STATUE_SP')
       case Terrain.ALCHEMY:
-        return 'Drop some seeds here to cook a potion.'
+        return text('levels.Level.tileDesc.ALCHEMY')
       case Terrain.EMPTY_WELL:
-        return 'The well has run dry.'
+        return text('levels.Level.tileDesc.EMPTY_WELL')
       default:
         if (tile >= Terrain.WATER_TILES) {
           return this.tileDesc(Terrain.WATER)
@@ -523,7 +523,7 @@ export abstract class Level implements Bundlable {
         if ((Terrain.flags[tile] & Terrain.PIT) !== 0) {
           return this.tileDesc(Terrain.CHASM)
         }
-        return ''
+        return text('levels.Level.tileDesc.default')
     }
   }
 

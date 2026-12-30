@@ -42,7 +42,7 @@ export class Combo extends Buff {
   }
 
   public override toString(): string {
-    return 'Combo'
+    return text('actors.buffs.Combo.toString')
   }
 
   /** Returns the extra damage this hit earns. */

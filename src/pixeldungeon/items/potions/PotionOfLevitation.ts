@@ -23,6 +23,7 @@ import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Levitation } from '@/pixeldungeon/actors/buffs/Levitation'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Potion } from './Potion'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class PotionOfLevitation extends Potion {
   constructor() {
@@ -33,7 +34,7 @@ export class PotionOfLevitation extends Potion {
   protected override apply(hero: Hero): void {
     this.setKnown()
     Buff.affectFor(hero, Levitation, Levitation.DURATION)
-    GLog.i('You float into the air!')
+    GLog.i(text('items.potions.PotionOfLevitation.apply.log1'))
   }
 
   protected override isBeneficial(): boolean {

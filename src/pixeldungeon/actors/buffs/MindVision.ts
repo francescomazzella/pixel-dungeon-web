@@ -22,6 +22,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { bindLate } from '@/pixeldungeon/late'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Senses every creature on the level, and sees through nearby walls. */
 export class MindVision extends FlavourBuff {
@@ -34,7 +35,7 @@ export class MindVision extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Mind vision'
+    return text('actors.buffs.MindVision.toString')
   }
 
   public override detach(): void {

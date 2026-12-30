@@ -153,27 +153,27 @@ export class Blacksmith extends NPC {
   /** Why two items cannot be reforged together, or null if they can. */
   public static verify(item1: Item, item2: Item): string | null {
     if (item1 === item2) {
-      return 'Select 2 different items, not the same item twice!'
+      return text('actors.mobs.npcs.Blacksmith.verify')
     }
 
     if (item1.constructor !== item2.constructor) {
-      return 'Select 2 items of the same type!'
+      return text('actors.mobs.npcs.Blacksmith.verify.2')
     }
 
     if (!item1.isIdentified() || !item2.isIdentified()) {
-      return "I need to know what I'm working with, identify them first!"
+      return text('actors.mobs.npcs.Blacksmith.verify.3')
     }
 
     if (item1.cursed || item2.cursed) {
-      return "I don't work with cursed items!"
+      return text('actors.mobs.npcs.Blacksmith.verify.4')
     }
 
     if (item1.getLevel() < 0 || item2.getLevel() < 0) {
-      return "It's a junk, the quality is too poor!"
+      return text('actors.mobs.npcs.Blacksmith.verify.5')
     }
 
     if (!item1.isUpgradable() || !item2.isUpgradable()) {
-      return "I can't reforge these items!"
+      return text('actors.mobs.npcs.Blacksmith.verify.6')
     }
 
     return null

@@ -22,6 +22,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { bindLate } from '@/pixeldungeon/late'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Blinded: sees nothing past the neighbouring cells. */
 export class Blindness extends FlavourBuff {
@@ -35,7 +36,7 @@ export class Blindness extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Blinded'
+    return text('actors.buffs.Blindness.toString')
   }
 }
 

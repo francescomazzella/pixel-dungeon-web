@@ -24,6 +24,7 @@ import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { MindVision } from '@/pixeldungeon/actors/buffs/MindVision'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Potion } from './Potion'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class PotionOfMindVision extends Potion {
   constructor() {
@@ -37,9 +38,9 @@ export class PotionOfMindVision extends Potion {
     Dungeon.observe()
 
     if (Dungeon.level.mobs.size > 0) {
-      GLog.i("You can somehow feel the presence of other creatures' minds!")
+      GLog.i(text('items.potions.PotionOfMindVision.apply.log2'))
     } else {
-      GLog.i('You can somehow tell that you are alone on this level at the moment.')
+      GLog.i(text('items.potions.PotionOfMindVision.apply.log1'))
     }
   }
 

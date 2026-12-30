@@ -21,6 +21,7 @@ import { bindLate } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { Buff } from './Buff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * A bark coating that soaks up damage. The Warden gets it from touching a
@@ -62,7 +63,7 @@ export class Barkskin extends Buff {
   }
 
   public override toString(): string {
-    return 'Barkskin'
+    return text('actors.buffs.Barkskin.toString')
   }
 }
 

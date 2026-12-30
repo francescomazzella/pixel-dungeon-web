@@ -29,6 +29,7 @@ import { bindLate, late } from '@/pixeldungeon/late'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { Blob } from './Blob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The light of an underground garden. It never spreads or fades; burnt
@@ -80,7 +81,7 @@ export class Foliage extends Blob {
   }
 
   public override tileDesc(): string {
-    return 'Shafts of light pierce the gloom of the underground garden.'
+    return text('actors.blobs.Foliage.tileDesc')
   }
 }
 

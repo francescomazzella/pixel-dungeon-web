@@ -29,6 +29,7 @@ import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
 import { Item } from '@/pixeldungeon/items/Item'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Wand } from './Wand'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Leaves its target poisoned for longer the better the wand. */
 export class WandOfPoison extends Wand {
@@ -42,7 +43,7 @@ export class WandOfPoison extends Wand {
     if (ch !== null) {
       Buff.affect(ch, Poison)?.set(Poison.durationFactor(ch) * (5 + this.power()))
     } else {
-      GLog.i('nothing happened')
+      GLog.i(text('items.wands.WandOfPoison.onZap.log1'))
     }
   }
 

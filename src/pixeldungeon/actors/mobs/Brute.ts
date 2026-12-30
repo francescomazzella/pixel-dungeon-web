@@ -56,7 +56,7 @@ export class Brute extends Mob {
       this.spend(Actor.TICK)
       if (Dungeon.visible[this.pos]) {
         GLog.w(TXT_ENRAGED(), this.name)
-        this.sprite?.showStatus(CharSprite.NEGATIVE, 'enraged')
+        this.sprite?.showStatus(CharSprite.NEGATIVE, text('actors.mobs.Brute.damage.status1'))
       }
     }
   }

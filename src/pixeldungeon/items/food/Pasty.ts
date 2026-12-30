@@ -20,6 +20,7 @@
 import { registerClass } from '@/java/registry'
 import { Hunger } from '@/pixeldungeon/actors/buffs/Hunger'
 import { Food } from './Food'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A whole meal: empties the stomach meter from starving. */
 export class Pasty extends Food {
@@ -30,7 +31,7 @@ export class Pasty extends Food {
   }
 
   public override info(): string {
-    return 'This is authentic Cornish pasty with traditional filling of beef and potato.'
+    return text('items.food.Pasty.info')
   }
 }
 

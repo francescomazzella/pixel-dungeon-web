@@ -30,6 +30,7 @@ import { SpellSprite } from '@/pixeldungeon/effects/SpellSprite'
 import { Item } from '@/pixeldungeon/items/Item'
 import { ScrollOfRecharging } from '@/pixeldungeon/items/scrolls/ScrollOfRecharging'
 import { GLog } from '@/pixeldungeon/utils/GLog'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A ration: the food every other food is a kind of. */
 export class Food extends Item {
@@ -89,7 +90,7 @@ export class Food extends Item {
   }
 
   public override info(): string {
-    return 'Nothing fancy here: dried meat, some biscuits - things like that.'
+    return text('items.food.Food.info')
   }
 
   public override isUpgradable(): boolean {

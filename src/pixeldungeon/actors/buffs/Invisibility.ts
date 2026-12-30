@@ -23,6 +23,7 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Unseen by enemies, until you attack one in view. */
 export class Invisibility extends FlavourBuff {
@@ -47,7 +48,7 @@ export class Invisibility extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Invisible'
+    return text('actors.buffs.Invisibility.toString')
   }
 
   /** Attacking where an enemy can see you breaks it. */

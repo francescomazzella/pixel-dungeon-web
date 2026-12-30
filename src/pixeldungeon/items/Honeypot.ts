@@ -30,6 +30,7 @@ import { Splash } from '@/pixeldungeon/effects/Splash'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { Level } from '@/pixeldungeon/levels/Level'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * A golden bee in a pot. Shattered -- thrown, or broken in hand -- it lets the
@@ -124,7 +125,7 @@ export class Honeypot extends Item {
   }
 
   public override info(): string {
-    return "There is not much honey in this small honeypot, but there is a golden bee there and it doesn't want to leave it."
+    return text('items.Honeypot.info')
   }
 }
 

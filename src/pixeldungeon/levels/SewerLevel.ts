@@ -32,6 +32,7 @@ import { Level } from './Level'
 import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Depths 1-4. Murky water, mossy floors, and wall sinks dripping into the pools.
@@ -120,7 +121,7 @@ export class SewerLevel extends RegularLevel {
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
-        return 'Murky water'
+        return text('levels.SewerLevel.tileName.WATER')
       default:
         return super.tileName(tile)
     }
@@ -129,9 +130,9 @@ export class SewerLevel extends RegularLevel {
   public override tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.EMPTY_DECO:
-        return 'Wet yellowish moss covers the floor.'
+        return text('levels.SewerLevel.tileDesc.EMPTY_DECO')
       case Terrain.BOOKSHELF:
-        return 'The bookshelf is packed with cheap useless books. Might it burn?'
+        return text('levels.SewerLevel.tileDesc.BOOKSHELF')
       default:
         return super.tileDesc(tile)
     }

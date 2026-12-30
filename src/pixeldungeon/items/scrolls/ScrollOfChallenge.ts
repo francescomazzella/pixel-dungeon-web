@@ -31,6 +31,7 @@ import { Item } from '@/pixeldungeon/items/Item'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Scroll } from './Scroll'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class ScrollOfChallenge extends Scroll {
   constructor() {
@@ -59,7 +60,7 @@ export class ScrollOfChallenge extends Scroll {
       }
     }
 
-    GLog.w('The scroll emits a challenging roar that echoes throughout the dungeon!')
+    GLog.w(text('items.scrolls.ScrollOfChallenge.doRead.log1'))
     this.setKnown()
 
     user.sprite?.centerEmitter()?.start(Speck.factory(Speck.SCREAM), 0.3, 3)

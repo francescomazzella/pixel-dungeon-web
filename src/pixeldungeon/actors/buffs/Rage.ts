@@ -21,6 +21,7 @@ import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A mob in a fury, for the while it has to cross the level to reach you. */
 export class Rage extends FlavourBuff {
@@ -29,7 +30,7 @@ export class Rage extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Blinded with rage'
+    return text('actors.buffs.Rage.toString')
   }
 }
 

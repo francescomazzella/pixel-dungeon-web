@@ -39,6 +39,7 @@ import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The caves' boss: a mining machine still running centuries after its makers
@@ -70,7 +71,7 @@ export class DM300 extends Mob {
       this.HP += Random.IntBetween(1, this.HT - this.HP)
       this.sprite?.emitter()?.burst(ElmoParticle.FACTORY, 5)
       if (Dungeon.visible[step] && Dungeon.hero?.isAlive() === true) {
-        GLog.n('DM-300 repairs itself!')
+        GLog.n(text('actors.mobs.DM300.move.log1'))
       }
     }
 

@@ -64,7 +64,7 @@ export class Ghost extends NPC {
   }
 
   public override defenseVerb(): string {
-    return 'evaded'
+    return text('actors.mobs.npcs.Ghost.defenseVerb')
   }
 
   public override speed(): number {

@@ -20,6 +20,7 @@
 import { registerClass } from '@/java/registry'
 import { Hunger } from '@/pixeldungeon/actors/buffs/Hunger'
 import { Food } from './Food'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** What the shops sell: a smaller ration at a bigger price. */
 export class OverpricedRation extends Food {
@@ -31,7 +32,7 @@ export class OverpricedRation extends Food {
   }
 
   public override info(): string {
-    return 'It looks exactly like a standard ration of food but smaller.'
+    return text('items.food.OverpricedRation.info')
   }
 }
 

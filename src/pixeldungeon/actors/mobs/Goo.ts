@@ -36,6 +36,7 @@ import type { Char } from '../Char'
 import { Mob } from './Mob'
 import { SkeletonKey } from '@/pixeldungeon/items/keys/SkeletonKey'
 import { LloydsBeacon } from '@/pixeldungeon/items/LloydsBeacon'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** The Sewers' boss: slow to hit, until it pumps itself up and leaps; a third of the time it leaves Lloyd's beacon. */
 export class Goo extends Mob {
@@ -131,8 +132,8 @@ export class Goo extends Mob {
       ;(this.sprite as GooSprite | null)?.pumpUp()
 
       if (Dungeon.visible[this.pos]) {
-        this.sprite?.showStatus(CharSprite.NEGATIVE, '!!!')
-        GLog.n('Goo is pumping itself up!')
+        this.sprite?.showStatus(CharSprite.NEGATIVE, text('actors.mobs.Goo.doAttack.status1'))
+        GLog.n(text('actors.mobs.Goo.doAttack.log1'))
       }
 
       return true

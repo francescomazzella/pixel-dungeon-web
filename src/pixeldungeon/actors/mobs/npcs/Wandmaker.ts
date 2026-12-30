@@ -50,6 +50,7 @@ import { WndQuest } from '@/pixeldungeon/windows/WndQuest'
 import { WndWandmaker } from '@/pixeldungeon/windows/WndWandmaker'
 import type { Char } from '../../Char'
 import { NPC } from './NPC'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The old wandmaker of the prison, lost on his way to a rare ingredient. He
@@ -74,7 +75,7 @@ export class Wandmaker extends NPC {
   }
 
   public override defenseVerb(): string {
-    return 'absorbed'
+    return text('actors.mobs.npcs.Wandmaker.defenseVerb')
   }
 
   public override damage(_dmg: number, _src: unknown): void {}

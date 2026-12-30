@@ -33,6 +33,7 @@ import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import type { Room } from './Room'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Depth 5: Goo's floor. The stairs down sit locked in the boss room's wall,
@@ -247,7 +248,7 @@ export class SewerBossLevel extends RegularLevel {
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
-        return 'Murky water'
+        return text('levels.SewerBossLevel.tileName.WATER')
       default:
         return super.tileName(tile)
     }
@@ -256,7 +257,7 @@ export class SewerBossLevel extends RegularLevel {
   public override tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.EMPTY_DECO:
-        return 'Wet yellowish moss covers the floor.'
+        return text('levels.SewerBossLevel.tileDesc.EMPTY_DECO')
       default:
         return super.tileDesc(tile)
     }

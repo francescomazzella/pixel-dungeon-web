@@ -21,6 +21,7 @@ import { registerClass } from '@/java/registry'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Held to the floor: cannot move, but can still act. */
 export class Roots extends FlavourBuff {
@@ -43,7 +44,7 @@ export class Roots extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Rooted'
+    return text('actors.buffs.Roots.toString')
   }
 }
 

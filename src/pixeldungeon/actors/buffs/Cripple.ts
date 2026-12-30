@@ -21,6 +21,7 @@ import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A bad leg: everything takes twice as long. */
 export class Cripple extends FlavourBuff {
@@ -31,7 +32,7 @@ export class Cripple extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Crippled'
+    return text('actors.buffs.Cripple.toString')
   }
 }
 

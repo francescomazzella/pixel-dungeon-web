@@ -34,6 +34,7 @@ import { Door } from '@/pixeldungeon/levels/features/Door'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Flies: every blow that does not kill them splits off another swarm. */
 export class Swarm extends Mob {
@@ -91,7 +92,7 @@ export class Swarm extends Mob {
   }
 
   public override defenseVerb(): string {
-    return 'evaded'
+    return text('actors.mobs.Swarm.defenseVerb')
   }
 
   private split(): Swarm {

@@ -34,6 +34,7 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Food } from './Food'
 import type { MysteryMeat } from './MysteryMeat'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Mystery meat that went through frost: and one time in five, a small blessing. */
 export class FrozenCarpaccio extends Food {
@@ -49,22 +50,22 @@ export class FrozenCarpaccio extends Food {
     if (action === Food.AC_EAT) {
       switch (Random.Int(5)) {
         case 0:
-          GLog.i('You see your hands turn invisible!')
+          GLog.i(text('items.food.FrozenCarpaccio.execute.log1'))
           Buff.affectFor(hero, Invisibility, Invisibility.DURATION)
           break
         case 1:
-          GLog.i('You feel your skin hardens!')
+          GLog.i(text('items.food.FrozenCarpaccio.execute.log2'))
           Buff.affect(hero, Barkskin)?.setLevel(idiv(hero.HT, 4))
           break
         case 2:
-          GLog.i('Refreshing!')
+          GLog.i(text('items.food.FrozenCarpaccio.execute.log3'))
           Buff.detachFrom(hero, Poison)
           Buff.detachFrom(hero, Cripple)
           Buff.detachFrom(hero, Weakness)
           Buff.detachFrom(hero, Bleeding)
           break
         case 3:
-          GLog.i('You feel better!')
+          GLog.i(text('items.food.FrozenCarpaccio.execute.log4'))
           if (hero.HP < hero.HT) {
             hero.HP = Math.min(hero.HP + idiv(hero.HT, 4), hero.HT)
             hero.sprite?.emitter()?.burst(Speck.factory(Speck.HEALING), 1)

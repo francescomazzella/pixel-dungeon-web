@@ -30,6 +30,7 @@ import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Food } from './Food'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Raw meat off a monster: filling, and one time in five something worse. */
 export class MysteryMeat extends Food {
@@ -46,20 +47,20 @@ export class MysteryMeat extends Food {
     if (action === Food.AC_EAT) {
       switch (Random.Int(5)) {
         case 0:
-          GLog.w("Oh it's hot!")
+          GLog.w(text('items.food.MysteryMeat.execute.log3'))
           Buff.affect(hero, Burning)?.reignite(hero)
           break
         case 1:
-          GLog.w("You can't feel your legs!")
+          GLog.w(text('items.food.MysteryMeat.execute.log4'))
           Buff.prolong(hero, Roots, Paralysis.duration(hero))
           break
         case 2:
-          GLog.w('You are not feeling well.')
+          GLog.w(text('items.food.MysteryMeat.execute.log1'))
           // A float upstream, so no integer division here.
           Buff.affect(hero, Poison)?.set((Poison.durationFactor(hero) * hero.HT) / 5)
           break
         case 3:
-          GLog.w('You are stuffed.')
+          GLog.w(text('items.food.MysteryMeat.execute.log2'))
           Buff.prolong(hero, Slow, Slow.duration(hero))
           break
       }
@@ -67,7 +68,7 @@ export class MysteryMeat extends Food {
   }
 
   public override info(): string {
-    return 'Eat at your own risk!'
+    return text('items.food.MysteryMeat.info')
   }
 }
 

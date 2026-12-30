@@ -81,7 +81,7 @@ export class Seed extends PlantSeed {
           mob.beckon(Dungeon.hero.pos)
         }
 
-        GLog.w('The seed emits a roar that echoes throughout the dungeon!')
+        GLog.w(text('plants.Rotberry.Seed.collect.log1'))
         CellEmitter.center(Dungeon.hero.pos)?.start(Speck.factory(Speck.SCREAM), 0.3, 3)
         Sample.INSTANCE.play(Assets.SND_CHALLENGE)
       }

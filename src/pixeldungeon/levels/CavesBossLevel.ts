@@ -40,6 +40,7 @@ import { Level } from './Level'
 import { Painter } from './painters/Painter'
 import { Patch } from './Patch'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const ROOM_LEFT = idiv(Level.WIDTH, 2) - 2
 const ROOM_RIGHT = idiv(Level.WIDTH, 2) + 2
@@ -275,11 +276,11 @@ export class CavesBossLevel extends Level {
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.GRASS:
-        return 'Fluorescent moss'
+        return text('levels.CavesBossLevel.tileName.GRASS')
       case Terrain.HIGH_GRASS:
-        return 'Fluorescent mushrooms'
+        return text('levels.CavesBossLevel.tileName.HIGH_GRASS')
       case Terrain.WATER:
-        return 'Freezing cold water.'
+        return text('levels.CavesBossLevel.tileName.WATER')
       default:
         return super.tileName(tile)
     }
@@ -288,13 +289,13 @@ export class CavesBossLevel extends Level {
   public override tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.ENTRANCE:
-        return 'The ladder leads up to the upper depth.'
+        return text('levels.CavesBossLevel.tileDesc.ENTRANCE')
       case Terrain.EXIT:
-        return 'The ladder leads down to the lower depth.'
+        return text('levels.CavesBossLevel.tileDesc.EXIT')
       case Terrain.HIGH_GRASS:
-        return 'Huge mushrooms block the view.'
+        return text('levels.CavesBossLevel.tileDesc.HIGH_GRASS')
       case Terrain.WALL_DECO:
-        return 'A vein of some ore is visible on the wall. Gold?'
+        return text('levels.CavesBossLevel.tileDesc.WALL_DECO')
       default:
         return super.tileDesc(tile)
     }

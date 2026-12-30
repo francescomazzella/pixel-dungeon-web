@@ -25,6 +25,7 @@ import { Vertigo } from './Vertigo'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { FlavourBuff } from './FlavourBuff'
 import { Paralysis } from './Paralysis'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Briefly immune to what gases do. */
 export class GasesImmunity extends FlavourBuff {
@@ -35,7 +36,7 @@ export class GasesImmunity extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Immune to gases'
+    return text('actors.buffs.GasesImmunity.toString')
   }
 
   private static immunities: Set<Type> | null = null

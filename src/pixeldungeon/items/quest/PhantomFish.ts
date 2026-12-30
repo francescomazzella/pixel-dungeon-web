@@ -25,6 +25,7 @@ import { Invisibility } from '@/pixeldungeon/actors/buffs/Invisibility'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Item } from '@/pixeldungeon/items/Item'
 import { GLog } from '@/pixeldungeon/utils/GLog'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const AC_EAT = 'EAT'
 const TIME_TO_EAT = 2
@@ -58,7 +59,7 @@ export class PhantomFish extends Item {
     Sample.INSTANCE.play(Assets.SND_EAT)
     Sample.INSTANCE.play(Assets.SND_MELD)
 
-    GLog.i('You see your hands turn invisible!')
+    GLog.i(text('items.quest.PhantomFish.execute.log1'))
     Buff.affectFor(hero, Invisibility, Invisibility.DURATION)
 
     hero.spend(TIME_TO_EAT)

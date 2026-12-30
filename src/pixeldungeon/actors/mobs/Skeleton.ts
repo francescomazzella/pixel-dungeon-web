@@ -85,7 +85,7 @@ export class Skeleton extends Mob {
   }
 
   public override defenseVerb(): string {
-    return 'blocked'
+    return text('actors.mobs.Skeleton.defenseVerb')
   }
 
   // Lazy, not a static initialiser: the enchantments are bound through

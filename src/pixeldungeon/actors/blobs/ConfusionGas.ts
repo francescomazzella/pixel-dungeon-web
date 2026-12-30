@@ -24,6 +24,7 @@ import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Vertigo } from '@/pixeldungeon/actors/buffs/Vertigo'
 import { Blob } from './Blob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** A glittering cloud that leaves anything inside it reeling. */
 export class ConfusionGas extends Blob {
@@ -47,7 +48,7 @@ export class ConfusionGas extends Blob {
   }
 
   public override tileDesc(): string {
-    return 'A cloud of confusion gas is swirling here.'
+    return text('actors.blobs.ConfusionGas.tileDesc')
   }
 }
 

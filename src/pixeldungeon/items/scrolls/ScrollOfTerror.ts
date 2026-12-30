@@ -31,6 +31,7 @@ import { Item } from '@/pixeldungeon/items/Item'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Scroll } from './Scroll'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class ScrollOfTerror extends Scroll {
   constructor() {
@@ -60,7 +61,7 @@ export class ScrollOfTerror extends Scroll {
 
     switch (count) {
       case 0:
-        GLog.i('The scroll emits a brilliant flash of red light')
+        GLog.i(text('items.scrolls.ScrollOfTerror.doRead.log1'))
         break
       case 1:
         GLog.i(
@@ -68,7 +69,7 @@ export class ScrollOfTerror extends Scroll {
         )
         break
       default:
-        GLog.i('The scroll emits a brilliant flash of red light and the monsters flee!')
+        GLog.i(text('items.scrolls.ScrollOfTerror.doRead.log2'))
     }
     this.setKnown()
 

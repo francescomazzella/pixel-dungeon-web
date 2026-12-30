@@ -24,106 +24,103 @@ import type { Item } from './items/Item'
 import type { Mob } from './actors/mobs/Mob'
 import type { HeroClass } from './actors/hero/HeroClass'
 import { GLog } from './utils/GLog'
+import { text } from '@/pixeldungeon/content/Strings'
 
-/** Upstream `Badges.Badge`: [description, image, meta], in declaration order — the order `filtered` sorts by. */
+/** Upstream `Badges.Badge`: [image, meta], in declaration order -- the order `filtered` sorts by. The description is text (`Badges.<NAME>`). */
 const BADGE_TABLE = {
-  MONSTERS_SLAIN_1: ['10 enemies slain', 0, false],
-  MONSTERS_SLAIN_2: ['50 enemies slain', 1, false],
-  MONSTERS_SLAIN_3: ['150 enemies slain', 2, false],
-  MONSTERS_SLAIN_4: ['250 enemies slain', 3, false],
-  GOLD_COLLECTED_1: ['100 gold collected', 4, false],
-  GOLD_COLLECTED_2: ['500 gold collected', 5, false],
-  GOLD_COLLECTED_3: ['2500 gold collected', 6, false],
-  GOLD_COLLECTED_4: ['7500 gold collected', 7, false],
-  LEVEL_REACHED_1: ['Level 6 reached', 8, false],
-  LEVEL_REACHED_2: ['Level 12 reached', 9, false],
-  LEVEL_REACHED_3: ['Level 18 reached', 10, false],
-  LEVEL_REACHED_4: ['Level 24 reached', 11, false],
-  ALL_POTIONS_IDENTIFIED: ['All potions identified', 16, false],
-  ALL_SCROLLS_IDENTIFIED: ['All scrolls identified', 17, false],
-  ALL_RINGS_IDENTIFIED: ['All rings identified', 18, false],
-  ALL_WANDS_IDENTIFIED: ['All wands identified', 19, false],
-  ALL_ITEMS_IDENTIFIED: ['All potions, scrolls, rings & wands identified', 35, true],
-  BAG_BOUGHT_SEED_POUCH: ['', -1, false],
-  BAG_BOUGHT_SCROLL_HOLDER: ['', -1, false],
-  BAG_BOUGHT_WAND_HOLSTER: ['', -1, false],
-  ALL_BAGS_BOUGHT: ['All bags bought', 23, false],
-  DEATH_FROM_FIRE: ['Death from fire', 24, false],
-  DEATH_FROM_POISON: ['Death from poison', 25, false],
-  DEATH_FROM_GAS: ['Death from toxic gas', 26, false],
-  DEATH_FROM_HUNGER: ['Death from hunger', 27, false],
-  DEATH_FROM_GLYPH: ['Death from an enchantment', 57, false],
-  DEATH_FROM_FALLING: ['Death from falling down', 59, false],
-  YASD: ['Death from fire, poison, toxic gas & hunger', 34, true],
-  BOSS_SLAIN_1_WARRIOR: ['', -1, false],
-  BOSS_SLAIN_1_MAGE: ['', -1, false],
-  BOSS_SLAIN_1_ROGUE: ['', -1, false],
-  BOSS_SLAIN_1_HUNTRESS: ['', -1, false],
-  BOSS_SLAIN_1: ['1st boss slain', 12, false],
-  BOSS_SLAIN_2: ['2nd boss slain', 13, false],
-  BOSS_SLAIN_3: ['3rd boss slain', 14, false],
-  BOSS_SLAIN_4: ['4th boss slain', 15, false],
-  BOSS_SLAIN_1_ALL_CLASSES: ['1st boss slain by Warrior, Mage, Rogue & Huntress', 32, true],
-  BOSS_SLAIN_3_GLADIATOR: ['', -1, false],
-  BOSS_SLAIN_3_BERSERKER: ['', -1, false],
-  BOSS_SLAIN_3_WARLOCK: ['', -1, false],
-  BOSS_SLAIN_3_BATTLEMAGE: ['', -1, false],
-  BOSS_SLAIN_3_FREERUNNER: ['', -1, false],
-  BOSS_SLAIN_3_ASSASSIN: ['', -1, false],
-  BOSS_SLAIN_3_SNIPER: ['', -1, false],
-  BOSS_SLAIN_3_WARDEN: ['', -1, false],
-  BOSS_SLAIN_3_ALL_SUBCLASSES: [
-    '3rd boss slain by Gladiator, Berserker, Warlock, Battlemage, Freerunner, Assassin, Sniper & Warden',
-    33,
-    true,
-  ],
-  RING_OF_HAGGLER: ['Ring of Haggler obtained', 20, false],
-  RING_OF_THORNS: ['Ring of Thorns obtained', 21, false],
-  STRENGTH_ATTAINED_1: ['13 points of Strength attained', 40, false],
-  STRENGTH_ATTAINED_2: ['15 points of Strength attained', 41, false],
-  STRENGTH_ATTAINED_3: ['17 points of Strength attained', 42, false],
-  STRENGTH_ATTAINED_4: ['19 points of Strength attained', 43, false],
-  FOOD_EATEN_1: ['10 pieces of food eaten', 44, false],
-  FOOD_EATEN_2: ['20 pieces of food eaten', 45, false],
-  FOOD_EATEN_3: ['30 pieces of food eaten', 46, false],
-  FOOD_EATEN_4: ['40 pieces of food eaten', 47, false],
-  MASTERY_WARRIOR: ['', -1, false],
-  MASTERY_MAGE: ['', -1, false],
-  MASTERY_ROGUE: ['', -1, false],
-  MASTERY_HUNTRESS: ['', -1, false],
-  ITEM_LEVEL_1: ['Item of level 3 acquired', 48, false],
-  ITEM_LEVEL_2: ['Item of level 6 acquired', 49, false],
-  ITEM_LEVEL_3: ['Item of level 9 acquired', 50, false],
-  ITEM_LEVEL_4: ['Item of level 12 acquired', 51, false],
-  RARE_ALBINO: ['', -1, false],
-  RARE_BANDIT: ['', -1, false],
-  RARE_SHIELDED: ['', -1, false],
-  RARE_SENIOR: ['', -1, false],
-  RARE_ACIDIC: ['', -1, false],
-  RARE: ['All rare monsters slain', 37, true],
-  VICTORY_WARRIOR: ['', -1, false],
-  VICTORY_MAGE: ['', -1, false],
-  VICTORY_ROGUE: ['', -1, false],
-  VICTORY_HUNTRESS: ['', -1, false],
-  VICTORY: ['Amulet of Yendor obtained', 22, false],
-  VICTORY_ALL_CLASSES: ['Amulet of Yendor obtained by Warrior, Mage, Rogue & Huntress', 36, true],
-  MASTERY_COMBO: ['7-hit combo', 56, false],
-  POTIONS_COOKED_1: ['3 potions cooked', 52, false],
-  POTIONS_COOKED_2: ['6 potions cooked', 53, false],
-  POTIONS_COOKED_3: ['9 potions cooked', 54, false],
-  POTIONS_COOKED_4: ['12 potions cooked', 55, false],
-  NO_MONSTERS_SLAIN: ['Level completed without killing any monsters', 28, false],
-  GRIM_WEAPON: ['Monster killed by a Grim weapon', 29, false],
-  PIRANHAS: ['6 piranhas killed', 30, false],
-  NIGHT_HUNTER: ['15 monsters killed at nighttime', 58, false],
-  GAMES_PLAYED_1: ['10 games played', 60, true],
-  GAMES_PLAYED_2: ['100 games played', 61, true],
-  GAMES_PLAYED_3: ['500 games played', 62, true],
-  GAMES_PLAYED_4: ['2000 games played', 63, true],
-  HAPPY_END: ['Happy end', 38, false],
-  CHAMPION: ['Challenge won', 39, true],
-  SUPPORTER: ['Thanks for your support!', 31, true],
-} as const satisfies Record<string, readonly [string, number, boolean]>
+  MONSTERS_SLAIN_1: [0, false],
+  MONSTERS_SLAIN_2: [1, false],
+  MONSTERS_SLAIN_3: [2, false],
+  MONSTERS_SLAIN_4: [3, false],
+  GOLD_COLLECTED_1: [4, false],
+  GOLD_COLLECTED_2: [5, false],
+  GOLD_COLLECTED_3: [6, false],
+  GOLD_COLLECTED_4: [7, false],
+  LEVEL_REACHED_1: [8, false],
+  LEVEL_REACHED_2: [9, false],
+  LEVEL_REACHED_3: [10, false],
+  LEVEL_REACHED_4: [11, false],
+  ALL_POTIONS_IDENTIFIED: [16, false],
+  ALL_SCROLLS_IDENTIFIED: [17, false],
+  ALL_RINGS_IDENTIFIED: [18, false],
+  ALL_WANDS_IDENTIFIED: [19, false],
+  ALL_ITEMS_IDENTIFIED: [35, true],
+  BAG_BOUGHT_SEED_POUCH: [-1, false],
+  BAG_BOUGHT_SCROLL_HOLDER: [-1, false],
+  BAG_BOUGHT_WAND_HOLSTER: [-1, false],
+  ALL_BAGS_BOUGHT: [23, false],
+  DEATH_FROM_FIRE: [24, false],
+  DEATH_FROM_POISON: [25, false],
+  DEATH_FROM_GAS: [26, false],
+  DEATH_FROM_HUNGER: [27, false],
+  DEATH_FROM_GLYPH: [57, false],
+  DEATH_FROM_FALLING: [59, false],
+  YASD: [34, true],
+  BOSS_SLAIN_1_WARRIOR: [-1, false],
+  BOSS_SLAIN_1_MAGE: [-1, false],
+  BOSS_SLAIN_1_ROGUE: [-1, false],
+  BOSS_SLAIN_1_HUNTRESS: [-1, false],
+  BOSS_SLAIN_1: [12, false],
+  BOSS_SLAIN_2: [13, false],
+  BOSS_SLAIN_3: [14, false],
+  BOSS_SLAIN_4: [15, false],
+  BOSS_SLAIN_1_ALL_CLASSES: [32, true],
+  BOSS_SLAIN_3_GLADIATOR: [-1, false],
+  BOSS_SLAIN_3_BERSERKER: [-1, false],
+  BOSS_SLAIN_3_WARLOCK: [-1, false],
+  BOSS_SLAIN_3_BATTLEMAGE: [-1, false],
+  BOSS_SLAIN_3_FREERUNNER: [-1, false],
+  BOSS_SLAIN_3_ASSASSIN: [-1, false],
+  BOSS_SLAIN_3_SNIPER: [-1, false],
+  BOSS_SLAIN_3_WARDEN: [-1, false],
+  BOSS_SLAIN_3_ALL_SUBCLASSES: [33, true],
+  RING_OF_HAGGLER: [20, false],
+  RING_OF_THORNS: [21, false],
+  STRENGTH_ATTAINED_1: [40, false],
+  STRENGTH_ATTAINED_2: [41, false],
+  STRENGTH_ATTAINED_3: [42, false],
+  STRENGTH_ATTAINED_4: [43, false],
+  FOOD_EATEN_1: [44, false],
+  FOOD_EATEN_2: [45, false],
+  FOOD_EATEN_3: [46, false],
+  FOOD_EATEN_4: [47, false],
+  MASTERY_WARRIOR: [-1, false],
+  MASTERY_MAGE: [-1, false],
+  MASTERY_ROGUE: [-1, false],
+  MASTERY_HUNTRESS: [-1, false],
+  ITEM_LEVEL_1: [48, false],
+  ITEM_LEVEL_2: [49, false],
+  ITEM_LEVEL_3: [50, false],
+  ITEM_LEVEL_4: [51, false],
+  RARE_ALBINO: [-1, false],
+  RARE_BANDIT: [-1, false],
+  RARE_SHIELDED: [-1, false],
+  RARE_SENIOR: [-1, false],
+  RARE_ACIDIC: [-1, false],
+  RARE: [37, true],
+  VICTORY_WARRIOR: [-1, false],
+  VICTORY_MAGE: [-1, false],
+  VICTORY_ROGUE: [-1, false],
+  VICTORY_HUNTRESS: [-1, false],
+  VICTORY: [22, false],
+  VICTORY_ALL_CLASSES: [36, true],
+  MASTERY_COMBO: [56, false],
+  POTIONS_COOKED_1: [52, false],
+  POTIONS_COOKED_2: [53, false],
+  POTIONS_COOKED_3: [54, false],
+  POTIONS_COOKED_4: [55, false],
+  NO_MONSTERS_SLAIN: [28, false],
+  GRIM_WEAPON: [29, false],
+  PIRANHAS: [30, false],
+  NIGHT_HUNTER: [58, false],
+  GAMES_PLAYED_1: [60, true],
+  GAMES_PLAYED_2: [61, true],
+  GAMES_PLAYED_3: [62, true],
+  GAMES_PLAYED_4: [63, true],
+  HAPPY_END: [38, false],
+  CHAMPION: [39, true],
+  SUPPORTER: [31, true],
+} as const satisfies Record<string, readonly [number, boolean]>
 
 /** Upstream `Badges.Badge`, as a string union; its fields come from `Badges.description` and friends. */
 export type Badge = keyof typeof BADGE_TABLE
@@ -144,15 +141,15 @@ export class Badges {
 
   /** Upstream `Badge.description`, `.image` and `.meta`. */
   public static description(badge: Badge): string {
-    return BADGE_TABLE[badge][0]
+    return text('Badges.' + badge)
   }
 
   public static image(badge: Badge): number {
-    return BADGE_TABLE[badge][1]
+    return BADGE_TABLE[badge][0]
   }
 
   public static meta(badge: Badge): boolean {
-    return BADGE_TABLE[badge][2]
+    return BADGE_TABLE[badge][1]
   }
 
   private static global: Set<Badge> | null = null
@@ -716,16 +713,16 @@ export class Badges {
     const global = Badges.globalSet()
     if (global.has(badge)) {
       if (!Badges.meta(badge)) {
-        GLog.h('Badge endorsed: %s', Badges.description(badge))
+        GLog.h(text('Badges.displayBadge.log1'), Badges.description(badge))
       }
     } else {
       global.add(badge)
       Badges.saveNeeded = true
 
       if (Badges.meta(badge)) {
-        GLog.h('New super badge: %s', Badges.description(badge))
+        GLog.h(text('Badges.displayBadge.log2'), Badges.description(badge))
       } else {
-        GLog.h('New badge: %s', Badges.description(badge))
+        GLog.h(text('Badges.displayBadge.log3'), Badges.description(badge))
       }
       // PixelScene comes through `late`: it is the base of every scene, and
       // this module is reached from deep inside the actor graph.

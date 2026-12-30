@@ -97,7 +97,7 @@ export class Chasm {
         Badges.validateDeathFromFalling()
 
         Dungeon.fail(Utils.format(ResultDescriptions.FALL, Dungeon.depth))
-        GLog.n('You fell to death...')
+        GLog.n(text('levels.features.Chasm.heroLand.log1'))
       },
     })
   }

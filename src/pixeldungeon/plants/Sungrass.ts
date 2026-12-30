@@ -101,7 +101,7 @@ export class Health extends Buff {
   }
 
   public override toString(): string {
-    return 'Herbal healing'
+    return text('plants.Sungrass.Health.toString')
   }
 
   private static readonly POS = 'pos'

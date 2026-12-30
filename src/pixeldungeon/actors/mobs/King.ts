@@ -39,6 +39,7 @@ import { late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const MAX_ARMY_SIZE = 5
 
@@ -74,7 +75,7 @@ export class King extends Mob {
   }
 
   public override defenseVerb(): string {
-    return 'parried'
+    return text('actors.mobs.King.defenseVerb')
   }
 
   /** While he can still summon, he makes for the pedestal rather than the hero. */
@@ -231,7 +232,7 @@ export class Undead extends Mob {
   }
 
   public override defenseVerb(): string {
-    return 'blocked'
+    return text('actors.mobs.King.Undead.defenseVerb')
   }
 }
 

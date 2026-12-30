@@ -30,6 +30,7 @@ import { Level } from './Level'
 import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Depths 16-19. The dwarven metropolis: carpeted floors, bookshelves, and
@@ -95,9 +96,9 @@ export class CityLevel extends RegularLevel {
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
-        return 'Suspiciously colored water'
+        return text('levels.CityLevel.tileName.WATER')
       case Terrain.HIGH_GRASS:
-        return 'High blooming flowers'
+        return text('levels.CityLevel.tileName.HIGH_GRASS')
       default:
         return super.tileName(tile)
     }
@@ -106,19 +107,19 @@ export class CityLevel extends RegularLevel {
   public override tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.ENTRANCE:
-        return 'A ramp leads up to the upper depth.'
+        return text('levels.CityLevel.tileDesc.ENTRANCE')
       case Terrain.EXIT:
-        return 'A ramp leads down to the lower depth.'
+        return text('levels.CityLevel.tileDesc.EXIT')
       case Terrain.WALL_DECO:
       case Terrain.EMPTY_DECO:
-        return 'Several tiles are missing here.'
+        return text('levels.CityLevel.tileDesc.EMPTY_DECO')
       case Terrain.EMPTY_SP:
-        return 'Thick carpet covers the floor.'
+        return text('levels.CityLevel.tileDesc.EMPTY_SP')
       case Terrain.STATUE:
       case Terrain.STATUE_SP:
-        return 'The statue depicts some dwarf standing in a heroic stance.'
+        return text('levels.CityLevel.tileDesc.STATUE_SP')
       case Terrain.BOOKSHELF:
-        return 'The rows of books on different disciplines fill the bookshelf.'
+        return text('levels.CityLevel.tileDesc.BOOKSHELF')
       default:
         return super.tileDesc(tile)
     }

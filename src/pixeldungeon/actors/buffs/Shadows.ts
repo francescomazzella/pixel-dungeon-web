@@ -27,6 +27,7 @@ import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { bindLate } from '@/pixeldungeon/late'
 import { Buff } from './Buff'
 import { Invisibility } from './Invisibility'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const LEFT = 'left'
 
@@ -84,7 +85,7 @@ export class Shadows extends Invisibility {
   }
 
   public override toString(): string {
-    return 'Shadowmelded'
+    return text('actors.buffs.Shadows.toString')
   }
 }
 

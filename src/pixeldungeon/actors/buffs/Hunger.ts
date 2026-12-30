@@ -142,9 +142,9 @@ export class Hunger extends Buff implements Doom {
 
   public override toString(): string {
     if (this.level < Hunger.STARVING) {
-      return 'Hungry'
+      return text('actors.buffs.Hunger.toString')
     } else {
-      return 'Starving'
+      return text('actors.buffs.Hunger.toString.2')
     }
   }
 

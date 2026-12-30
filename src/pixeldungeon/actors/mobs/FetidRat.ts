@@ -26,6 +26,7 @@ import { bindLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The sad ghost's killer. Hitting it vents paralytic gas, and it leaves its
@@ -38,7 +39,7 @@ export class FetidRat extends Mob {
   }
 
   public override defenseVerb(): string {
-    return 'evaded'
+    return text('actors.mobs.FetidRat.defenseVerb')
   }
 
   public override defenseProc(enemy: Char, damage: number): number {

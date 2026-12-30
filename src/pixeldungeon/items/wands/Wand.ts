@@ -289,7 +289,7 @@ export abstract class Wand extends KindOfWeapon {
   public override info(): string {
     let info = this.isKnown() ? this.desc() : Wand.TXT_WOOD.replace('%s', this.wood)
     if (Dungeon.hero !== null && Dungeon.hero.heroClass === 'MAGE') {
-      info += '\n\n'
+      info += text('items.wands.Wand.info.part1')
       if (this.levelKnown) {
         const min = this.min()
         info += Wand.TXT_DAMAGE.replace('%d', String(min + idiv(this.max() - min, 2)))

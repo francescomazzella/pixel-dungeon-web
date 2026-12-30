@@ -135,7 +135,7 @@ export class Burning extends Buff implements Doom {
   }
 
   public override toString(): string {
-    return 'Burning'
+    return text('actors.buffs.Burning.toString')
   }
 
   public static duration(ch: Char): number {

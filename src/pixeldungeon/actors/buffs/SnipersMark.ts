@@ -22,6 +22,7 @@ import type { Bundle } from '@/watabou/utils/Bundle'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { bindLate } from '@/pixeldungeon/late'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const OBJECT = 'object'
 
@@ -48,7 +49,7 @@ export class SnipersMark extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Zeroed in'
+    return text('actors.buffs.SnipersMark.toString')
   }
 }
 

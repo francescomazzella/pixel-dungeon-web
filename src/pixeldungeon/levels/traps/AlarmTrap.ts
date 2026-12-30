@@ -24,6 +24,7 @@ import type { Char } from '@/pixeldungeon/actors/Char'
 import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { GLog } from '@/pixeldungeon/utils/GLog'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** 0xDD3333 */
 export class AlarmTrap {
@@ -38,7 +39,7 @@ export class AlarmTrap {
     }
 
     if (Dungeon.visible[pos]) {
-      GLog.w('The trap emits a piercing sound that echoes throughout the dungeon!')
+      GLog.w(text('levels.traps.AlarmTrap.trigger.log1'))
       CellEmitter.center(pos)?.start(Speck.factory(Speck.SCREAM), 0.3, 3)
     }
 

@@ -39,6 +39,7 @@ import { PrisonLevel } from './PrisonLevel'
 import { RegularLevel } from './RegularLevel'
 import { Room } from './Room'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const ARENA = 'arena'
 const DOOR = 'door'
@@ -355,7 +356,7 @@ export class PrisonBossLevel extends RegularLevel {
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.WATER:
-        return 'Dark cold water.'
+        return text('levels.PrisonBossLevel.tileName.WATER')
       default:
         return super.tileName(tile)
     }
@@ -364,7 +365,7 @@ export class PrisonBossLevel extends RegularLevel {
   public override tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.EMPTY_DECO:
-        return 'There are old blood stains on the floor.'
+        return text('levels.PrisonBossLevel.tileDesc.EMPTY_DECO')
       default:
         return super.tileDesc(tile)
     }

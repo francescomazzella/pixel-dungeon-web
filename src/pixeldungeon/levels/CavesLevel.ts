@@ -33,6 +33,7 @@ import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Room } from './Room'
 import { Terrain } from './Terrain'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * Depths 11-14. Fluorescent moss and giant mushrooms, ore glittering in the
@@ -170,11 +171,11 @@ export class CavesLevel extends RegularLevel {
   public override tileName(tile: number): string {
     switch (tile) {
       case Terrain.GRASS:
-        return 'Fluorescent moss'
+        return text('levels.CavesLevel.tileName.GRASS')
       case Terrain.HIGH_GRASS:
-        return 'Fluorescent mushrooms'
+        return text('levels.CavesLevel.tileName.HIGH_GRASS')
       case Terrain.WATER:
-        return 'Freezing cold water.'
+        return text('levels.CavesLevel.tileName.WATER')
       default:
         return super.tileName(tile)
     }
@@ -183,15 +184,15 @@ export class CavesLevel extends RegularLevel {
   public override tileDesc(tile: number): string {
     switch (tile) {
       case Terrain.ENTRANCE:
-        return 'The ladder leads up to the upper depth.'
+        return text('levels.CavesLevel.tileDesc.ENTRANCE')
       case Terrain.EXIT:
-        return 'The ladder leads down to the lower depth.'
+        return text('levels.CavesLevel.tileDesc.EXIT')
       case Terrain.HIGH_GRASS:
-        return 'Huge mushrooms block the view.'
+        return text('levels.CavesLevel.tileDesc.HIGH_GRASS')
       case Terrain.WALL_DECO:
-        return 'A vein of some ore is visible on the wall. Gold?'
+        return text('levels.CavesLevel.tileDesc.WALL_DECO')
       case Terrain.BOOKSHELF:
-        return 'Who would need a bookshelf in a cave?'
+        return text('levels.CavesLevel.tileDesc.BOOKSHELF')
       default:
         return super.tileDesc(tile)
     }

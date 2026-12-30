@@ -21,6 +21,7 @@ import { registerClass } from '@/java/registry'
 import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { bindLate } from '@/pixeldungeon/late'
 import { Buff } from './Buff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /**
  * The berserker's fury: half as much damage again while he is at or below
@@ -43,7 +44,7 @@ export class Fury extends Buff {
   }
 
   public override toString(): string {
-    return 'Fury'
+    return text('actors.buffs.Fury.toString')
   }
 }
 

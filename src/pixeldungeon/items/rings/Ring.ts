@@ -383,7 +383,7 @@ export class RingBuff extends Buff {
     if (hero.heroClass === 'ROGUE' && !this.ring.isKnown()) {
       // A rogue knows a ring by touch.
       ;(this.ring as unknown as { setKnown(): void }).setKnown()
-      GLog.i('This is a %s', this.ring.getName())
+      GLog.i(text('items.rings.Ring.RingBuff.attachTo.log1'), this.ring.getName())
       Badges.validateItemLevelAquired(this.ring)
     }
 

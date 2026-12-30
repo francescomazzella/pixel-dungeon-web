@@ -19,6 +19,7 @@ import { late } from '@/pixeldungeon/late'
 import { MysteryMeat } from '@/pixeldungeon/items/food/MysteryMeat'
 import { registerClass } from '@/java/registry'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class Crab extends Mob {
   constructor() {
@@ -29,7 +30,7 @@ export class Crab extends Mob {
   }
 
   public override defenseVerb(): string {
-    return 'parried'
+    return text('actors.mobs.Crab.defenseVerb')
   }
 
   public override die(cause: unknown): void {

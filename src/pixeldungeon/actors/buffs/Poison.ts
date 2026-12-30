@@ -32,6 +32,7 @@ import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { Buff } from './Buff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Poisoned: damage every turn, worse the longer it has left to run. */
 export class Poison extends Buff implements Doom {
@@ -58,7 +59,7 @@ export class Poison extends Buff implements Doom {
   }
 
   public override toString(): string {
-    return 'Poisoned'
+    return text('actors.buffs.Poison.toString')
   }
 
   protected override act(): boolean {
@@ -89,7 +90,7 @@ export class Poison extends Buff implements Doom {
     Badges.validateDeathFromPoison()
 
     Dungeon.fail(Utils.format(ResultDescriptions.POISON, Dungeon.depth))
-    GLog.n('You died from poison...')
+    GLog.n(text('actors.buffs.Poison.onDeath.log1'))
   }
 }
 

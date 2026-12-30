@@ -23,6 +23,7 @@ import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Light } from '@/pixeldungeon/actors/buffs/Light'
 import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { Item } from '@/pixeldungeon/items/Item'
+import { text } from '@/pixeldungeon/content/Strings'
 
 const AC_LIGHT = 'LIGHT'
 const TIME_TO_LIGHT = 1
@@ -73,7 +74,7 @@ export class Torch extends Item {
   }
 
   public override info(): string {
-    return "It's an indispensable item in The Demon Halls, which are notorious for their poor ambient lighting."
+    return text('items.Torch.info')
   }
 }
 

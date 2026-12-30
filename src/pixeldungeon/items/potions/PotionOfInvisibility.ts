@@ -27,6 +27,7 @@ import { Buff } from '@/pixeldungeon/actors/buffs/Buff'
 import { Invisibility } from '@/pixeldungeon/actors/buffs/Invisibility'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Potion } from './Potion'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class PotionOfInvisibility extends Potion {
   private static readonly ALPHA = 0.4
@@ -39,7 +40,7 @@ export class PotionOfInvisibility extends Potion {
   protected override apply(hero: Hero): void {
     this.setKnown()
     Buff.affectFor(hero, Invisibility, Invisibility.DURATION)
-    GLog.i('You see your hands turn invisible!')
+    GLog.i(text('items.potions.PotionOfInvisibility.apply.log1'))
     Sample.INSTANCE.play(Assets.SND_MELD)
   }
 

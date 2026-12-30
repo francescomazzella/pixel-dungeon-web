@@ -29,6 +29,7 @@ import { MagicMissile } from '@/pixeldungeon/effects/MagicMissile'
 import { Item } from '@/pixeldungeon/items/Item'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Wand } from './Wand'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Halves whatever it hits: every action it takes costs twice the time. */
 export class WandOfSlowness extends Wand {
@@ -42,7 +43,7 @@ export class WandOfSlowness extends Wand {
     if (ch !== null) {
       Buff.affectFor(ch, Slow, Slow.duration(ch) / 3 + this.power())
     } else {
-      GLog.i('nothing happened')
+      GLog.i(text('items.wands.WandOfSlowness.onZap.log1'))
     }
   }
 

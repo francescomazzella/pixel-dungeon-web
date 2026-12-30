@@ -21,6 +21,7 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
 import type { Char } from '../Char'
 import { Mob } from './Mob'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Drinks what it takes off you: every hit that lands heals it by as much. */
 export class Bat extends Mob {
@@ -32,7 +33,7 @@ export class Bat extends Mob {
   }
 
   public override defenseVerb(): string {
-    return 'evaded'
+    return text('actors.mobs.Bat.defenseVerb')
   }
 
   public override attackProc(_enemy: Char, damage: number): number {

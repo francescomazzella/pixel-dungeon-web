@@ -18,11 +18,12 @@
 import { registerClass } from '@/java/registry'
 import { bindLate } from '@/pixeldungeon/late'
 import { FlavourBuff } from './FlavourBuff'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Sends a creature berserk: it attacks whatever is nearest, friend or foe. */
 export class Amok extends FlavourBuff {
   public override toString(): string {
-    return 'Amok'
+    return text('actors.buffs.Amok.toString')
   }
 }
 

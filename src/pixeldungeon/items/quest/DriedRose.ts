@@ -20,6 +20,7 @@
 import { registerClass } from '@/java/registry'
 import { Item } from '@/pixeldungeon/items/Item'
 import { bindLate } from '@/pixeldungeon/late'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** What the sad ghost asks for in his rose quest. */
 export class DriedRose extends Item {
@@ -37,7 +38,7 @@ export class DriedRose extends Item {
   }
 
   public override info(): string {
-    return 'The rose has dried long ago, but it has kept all its petals somehow.'
+    return text('items.quest.DriedRose.info')
   }
 }
 

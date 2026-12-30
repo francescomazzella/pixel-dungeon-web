@@ -72,7 +72,7 @@ export class Dewdrop extends Item {
   }
 
   public override info(): string {
-    return 'A crystal clear dewdrop.'
+    return text('items.Dewdrop.info')
   }
 }
 

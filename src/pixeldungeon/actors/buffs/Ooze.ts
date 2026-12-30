@@ -42,7 +42,7 @@ export class Ooze extends Buff {
   }
 
   public override toString(): string {
-    return 'Caustic ooze'
+    return text('actors.buffs.Ooze.toString')
   }
 
   protected override act(): boolean {

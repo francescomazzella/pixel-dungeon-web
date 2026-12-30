@@ -24,6 +24,7 @@ import { BuffIndicator } from '@/pixeldungeon/ui/BuffIndicator'
 import { Buff } from './Buff'
 import { FlavourBuff } from './FlavourBuff'
 import { Roots } from './Roots'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Floating: drifts over traps and chasms, and cannot be rooted. */
 export class Levitation extends FlavourBuff {
@@ -50,7 +51,7 @@ export class Levitation extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Levitating'
+    return text('actors.buffs.Levitation.toString')
   }
 }
 

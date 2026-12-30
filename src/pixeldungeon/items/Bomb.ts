@@ -34,6 +34,7 @@ import { bindLate, late } from '@/pixeldungeon/late'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Thrown, it bursts where it lands: it hurts and stuns all round, and blasts away what burns. */
 export class Bomb extends Item {
@@ -77,7 +78,7 @@ export class Bomb extends Item {
                 Buff.prolong(ch, Paralysis, 2)
               } else if (ch === Dungeon.hero) {
                 Dungeon.fail(Utils.format(ResultDescriptions.BOMB, Dungeon.depth))
-                GLog.n('You killed yourself with a bomb...')
+                GLog.n(text('items.Bomb.onThrow.log1'))
               }
             }
           }
@@ -104,7 +105,7 @@ export class Bomb extends Item {
   }
 
   public override info(): string {
-    return 'This is a relatively small bomb, filled with black powder. Conveniently, its fuse is lit automatically when the bomb is thrown.'
+    return text('items.Bomb.info')
   }
 }
 

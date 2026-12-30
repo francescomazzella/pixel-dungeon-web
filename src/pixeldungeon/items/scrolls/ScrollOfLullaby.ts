@@ -31,6 +31,7 @@ import { Item } from '@/pixeldungeon/items/Item'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Scroll } from './Scroll'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class ScrollOfLullaby extends Scroll {
   constructor() {
@@ -59,13 +60,13 @@ export class ScrollOfLullaby extends Scroll {
 
     switch (count) {
       case 0:
-        GLog.i('The scroll utters a soothing melody.')
+        GLog.i(text('items.scrolls.ScrollOfLullaby.doRead.log1'))
         break
       case 1:
         GLog.i('The scroll utters a soothing melody and the ' + (affected as Mob).name + ' falls asleep!')
         break
       default:
-        GLog.i('The scroll utters a soothing melody and the monsters fall asleep!')
+        GLog.i(text('items.scrolls.ScrollOfLullaby.doRead.log2'))
     }
     this.setKnown()
 

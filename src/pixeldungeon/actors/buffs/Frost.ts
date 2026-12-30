@@ -30,6 +30,7 @@ import { Buff } from './Buff'
 import { Burning } from './Burning'
 import { FlavourBuff } from './FlavourBuff'
 import { Paralysis } from './Paralysis'
+import { text } from '@/pixeldungeon/content/Strings'
 
 /** Frozen solid: paralysed, and no longer on fire. */
 export class Frost extends FlavourBuff {
@@ -69,7 +70,7 @@ export class Frost extends FlavourBuff {
   }
 
   public override toString(): string {
-    return 'Frozen'
+    return text('actors.buffs.Frost.toString')
   }
 
   public static duration(ch: Char): number {

@@ -29,6 +29,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Potion } from './Potion'
+import { text } from '@/pixeldungeon/content/Strings'
 
 export class PotionOfHealing extends Potion {
   constructor() {
@@ -39,7 +40,7 @@ export class PotionOfHealing extends Potion {
   protected override apply(_hero: Hero): void {
     this.setKnown()
     PotionOfHealing.heal(Dungeon.hero as Hero)
-    GLog.p('Your wounds heal completely.')
+    GLog.p(text('items.potions.PotionOfHealing.apply.log1'))
   }
 
   public static heal(hero: Hero): void {

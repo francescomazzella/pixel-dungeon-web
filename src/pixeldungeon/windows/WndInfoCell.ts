@@ -70,7 +70,7 @@ export class WndInfoCell extends Window {
       const blobDesc = blob.tileDesc()
       if (blob.cur[cell] > 0 && blobDesc !== null) {
         if (desc.length > 0) {
-          desc += '\n'
+          desc += text('windows.WndInfoCell.constructor.part1')
         }
         desc += blobDesc
       }
