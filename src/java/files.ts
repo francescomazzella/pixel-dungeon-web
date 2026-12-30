@@ -71,6 +71,14 @@ const memory = new Map<string, string>()
 /** Set once `initFiles` has loaded a store; memory is then the whole truth. */
 let store: FileStore | null = null
 
+/** Told of each write and delete (SaveSync); null for none. */
+let changeListener: (() => void) | null = null
+
+/** Web addition (PORTING.md, "Save sync"): `fn` runs after each write or delete. */
+export function onFilesChanged(fn: (() => void) | null): void {
+  changeListener = fn
+}
+
 /** The writes still on their way to the store. */
 let pending: Promise<unknown> = Promise.resolve()
 
@@ -196,6 +204,7 @@ export async function initFiles(backend?: FileStore | null): Promise<void> {
 
 export function writeFile(name: string, data: string): void {
   memory.set(name, data)
+  changeListener?.()
   if (store !== null) {
     // The first save is when keeping them starts to matter.
     requestPersistentStorage()
@@ -237,6 +246,9 @@ export function readFile(name: string): string {
 /** Returns whether there was a file to delete, as Android's does. */
 export function deleteFile(name: string): boolean {
   let existed = memory.delete(name)
+  if (existed) {
+    changeListener?.()
+  }
   if (store !== null) {
     if (existed) {
       journal(name, 'D')
@@ -374,6 +386,7 @@ async function openIndexedDB(): Promise<FileStore | null> {
 
 /** Tests only: forget the store and every file in memory. */
 export function resetFilesForTests(): void {
+  changeListener = null
   store = null
   pending = Promise.resolve()
   memory.clear()

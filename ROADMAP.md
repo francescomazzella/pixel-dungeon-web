@@ -31,7 +31,7 @@ here when committed. Agreed 2026-12-30.
 7. [x] **Mods from a link** (`?mod=https://...`), with the same checks and
        the same code warning. Loading from other sites is a deliberate
        security choice; document it.
-8. [ ] **Optional save sync** through a file the player picks (File System
+8. [x] **Optional save sync** through a file the player picks (File System
        Access API), building on save export.
 9. [ ] **Replays and shareable runs.** Record inputs with the seed for a
        small replay file: watch a run, share a death, a daily seeded

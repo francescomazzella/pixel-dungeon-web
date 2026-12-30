@@ -132,6 +132,20 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'ResultDescriptions.TRAP': 'Killed by discharge of %s on level %d',
   'ResultDescriptions.WAND': 'Killed by your own %s on level %d',
   'ResultDescriptions.WIN': 'Obtained the Amulet of Yendor',
+  'SaveSync.TXT_BUTTON_CONFLICT': 'Save sync: waiting',
+  'SaveSync.TXT_BUTTON_OFF': 'Sync saves to a file',
+  'SaveSync.TXT_BUTTON_ON': 'Save sync: on',
+  'SaveSync.TXT_BUTTON_PAUSED': 'Save sync: paused',
+  'SaveSync.TXT_CANCEL': 'Cancel',
+  'SaveSync.TXT_CONFLICT':
+    "%s holds other saves than this browser's: something else wrote to it since this browser did (another device?). Which saves do you keep? The others are replaced.",
+  'SaveSync.TXT_FAILED': 'Save sync paused: %s',
+  'SaveSync.TXT_INFO':
+    'Your saves are written to %s as you play. Kept in a folder a cloud drive syncs, it carries them between devices.',
+  'SaveSync.TXT_KEEP_THIS': "This browser's saves",
+  'SaveSync.TXT_STOP': 'Stop syncing',
+  'SaveSync.TXT_TITLE': 'Save sync',
+  'SaveSync.TXT_USE_FILE': "The file's saves",
   'SaveTransfer.TXT_CONFIRM':
     'This replaces every game in progress, your rankings and your badges with the %d files in the save file.',
   'SaveTransfer.TXT_NO': 'Cancel',

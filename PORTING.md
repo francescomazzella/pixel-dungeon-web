@@ -1897,6 +1897,20 @@ mobs, spawns, loot, images}`. New mobs are named in the mod's namespace
   player to install (`WndMods.fromLink`), or, for code, given the code
   warning. A link the game will not follow is refused with a message.
   MODDING.md, "Mods from a link", gives the reasoning.
+- **Save sync** (`SaveSync.ts`, new; browsers with the File System Access
+  API, so Chromium's). Settings, Sync saves to a file: the player picks a
+  file, and every file -- games, rankings, badges, mods -- is written to it
+  as Export saves writes them, two seconds after they change (a save writes
+  several) or as the page is hidden. `files.ts` gains `onFilesChanged` for
+  it. Kept in a folder a cloud drive syncs, the file carries the saves
+  between devices. The file's handle is kept in IndexedDB
+  (`pixel-dungeon-sync`) with its time stamp as this browser last wrote it;
+  when the file is newer and holds other saves (another device wrote), sync
+  stops and asks whose to keep -- the file's (imported, then the page starts
+  over) or this browser's -- before every write as well as on start, so
+  nothing is overwritten unasked. After a reload the browser may want its
+  leave again, which it asks only on a tap: sync waits, paused, for the
+  player's next one.
 - **Windows that fit.** A window taller or wider than the screen at the
   game's zoom (the title's settings, after the web's added rows, on a phone
   held upright) is drawn at the largest whole zoom that fits it

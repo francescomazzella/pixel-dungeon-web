@@ -50,6 +50,7 @@ import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 import { initFiles } from '@/java/files'
 import { Preferences } from './pixeldungeon/Preferences'
+import { SaveSync } from './pixeldungeon/SaveSync'
 import { Strings } from './pixeldungeon/content/Strings'
 import { ModError, Mods } from '@/pixeldungeon/content/Mods'
 import { ModLink } from '@/pixeldungeon/content/ModLink'
@@ -360,6 +361,12 @@ async function main(): Promise<void> {
 
   new PixelDungeon(TitleScene).start(canvas)
 
+  // A save sync file chosen before (Settings): picked up again (SaveSync).
+  if (SaveSync.supported()) {
+    SaveSync.installPageHooks()
+    void SaveSync.resume()
+  }
+
   if (import.meta.env.DEV) {
     installHint()
     // The depth changes under the hint as the hero takes the stairs.
@@ -434,6 +441,7 @@ function installDevHandle(): void {
       Level,
       GameScene,
       GLog,
+      SaveSync,
       newLevel,
       stepFrame: (frames = 1, ms = 33): void => {
         // `step`/`stepFrame` are protected upstream too; this is scaffolding

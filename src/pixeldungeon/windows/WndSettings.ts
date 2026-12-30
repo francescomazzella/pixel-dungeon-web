@@ -23,6 +23,7 @@ import { Camera } from '@/watabou/noosa/Camera'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
+import { SaveSync } from '@/pixeldungeon/SaveSync'
 import { SaveTransfer } from '@/pixeldungeon/SaveTransfer'
 import { WndMods } from './WndMods'
 import { WndKeys } from './WndKeys'
@@ -298,7 +299,12 @@ export class WndSettings extends Window {
           parent?.add(new WndMods())
         }
       })(WndSettings.TXT_MODS)
-      btnMods.setRect(0, btnExport.bottom() + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
+      btnMods.setRect(
+        0,
+        this.addSync(btnExport.bottom()) + WndSettings.GAP,
+        WndSettings.WIDTH,
+        WndSettings.BTN_HEIGHT,
+      )
       this.add(btnMods)
 
       this.resize(
@@ -330,6 +336,55 @@ export class WndSettings extends Window {
     colors.setChecked(Accessibility.colorBlind())
     this.add(colors)
     return colors.bottom()
+  }
+
+  /**
+   * Web addition (PORTING.md, "Save sync"): a file the saves are kept in, where
+   * the browser can write one. Returns the bottom (`below` where it cannot).
+   */
+  private addSync(below: number): number {
+    if (!SaveSync.supported()) {
+      return below
+    }
+    const wnd = this
+    const status = SaveSync.status()
+    const label = {
+      off: text('SaveSync.TXT_BUTTON_OFF'),
+      on: text('SaveSync.TXT_BUTTON_ON'),
+      paused: text('SaveSync.TXT_BUTTON_PAUSED'),
+      conflict: text('SaveSync.TXT_BUTTON_CONFLICT'),
+    }[status]
+    const btn = new (class extends RedButton {
+      protected override onClick(): void {
+        const parent = wnd.parent
+        wnd.hide()
+        if (status === 'off') {
+          void SaveSync.choose()
+        } else if (status === 'paused') {
+          void SaveSync.unpause()
+        } else if (status === 'conflict') {
+          SaveSync.ui.conflict(SaveSync.fileName())
+        } else {
+          parent?.add(
+            new (class extends WndOptions {
+              protected override onSelect(index: number): void {
+                if (index === 0) {
+                  void SaveSync.stop()
+                }
+              }
+            })(
+              text('SaveSync.TXT_TITLE'),
+              text('SaveSync.TXT_INFO').replace('%s', SaveSync.fileName()),
+              text('SaveSync.TXT_STOP'),
+              text('SaveSync.TXT_CANCEL'),
+            ),
+          )
+        }
+      }
+    })(label)
+    btn.setRect(0, below + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
+    this.add(btn)
+    return btn.bottom()
   }
 
   /**
