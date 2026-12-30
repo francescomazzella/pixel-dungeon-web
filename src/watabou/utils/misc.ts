@@ -20,8 +20,8 @@
  * Graph and SystemTime — kept together rather than as five near-empty modules.
  */
 
+import { VisualRandom } from './VisualRandom'
 import { INT_MAX, toInt } from '@/java/lang'
-import { Random } from './Random'
 
 /** `com.watabou.utils.Callback` */
 export interface Callback {
@@ -81,7 +81,8 @@ export class ColorMath {
   }
 
   public static random(a: number, b: number): number {
-    return ColorMath.interpolate(a, b, Random.Float())
+    // Web addition (PORTING.md, "Replays"): a colour is only seen, so not the game's dice.
+    return ColorMath.interpolate(a, b, VisualRandom.Float())
   }
 }
 

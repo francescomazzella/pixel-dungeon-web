@@ -15,8 +15,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { gl } from '@/watabou/gl/context'
-import { Random } from '@/watabou/utils/Random'
 import { PointF } from '@/watabou/utils/PointF'
 import { Game } from '../Game'
 import { Group } from '../Group'
@@ -93,7 +93,7 @@ export class Emitter extends Group {
     this.quantity = quantity
 
     this.count = 0
-    this.time = Random.FloatMax(interval)
+    this.time = VisualRandom.FloatMax(interval)
 
     this.on = true
   }
@@ -121,15 +121,15 @@ export class Emitter extends Group {
       this.factory.emit(
         this,
         index,
-        this.x + Random.FloatMax(this.width),
-        this.y + Random.FloatMax(this.height),
+        this.x + VisualRandom.FloatMax(this.width),
+        this.y + VisualRandom.FloatMax(this.height),
       )
     } else {
       this.factory.emit(
         this,
         index,
-        this.target.x + Random.FloatMax(this.target.width),
-        this.target.y + Random.FloatMax(this.target.height),
+        this.target.x + VisualRandom.FloatMax(this.target.width),
+        this.target.y + VisualRandom.FloatMax(this.target.height),
       )
     }
   }

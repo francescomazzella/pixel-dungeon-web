@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import type { Scene } from '@/watabou/noosa/Scene'
@@ -156,7 +157,7 @@ export class SmokeParticle extends PixelParticle {
     super()
 
     this.setColor(0x000000)
-    this.speed.set(Random.FloatMax(8), -Random.FloatMax(8))
+    this.speed.set(VisualRandom.FloatMax(8), -VisualRandom.FloatMax(8))
   }
 
   /** Upstream's `reset( x, y )`; PixelParticle already has a wider one. */

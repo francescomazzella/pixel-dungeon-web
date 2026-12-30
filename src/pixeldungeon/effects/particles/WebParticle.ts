@@ -17,9 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
-import { Random } from '@/watabou/utils/Random'
 
 /** A strand of web: a long thin streak at a random angle, fading in and out. */
 export class WebParticle extends PixelParticle {
@@ -47,7 +47,7 @@ export class WebParticle extends PixelParticle {
     this.y = y
     this.left = this.lifespan
 
-    this.angle = Random.FloatMax(360)
+    this.angle = VisualRandom.FloatMax(360)
   }
 
   public override update(): void {

@@ -17,10 +17,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { ColorMath } from '@/watabou/utils/misc'
-import { Random } from '@/watabou/utils/Random'
 
 /** A drop of poison, swelling and fading from purple to green. */
 export class PoisonParticle extends PixelParticle {
@@ -60,7 +60,7 @@ export class PoisonParticle extends PixelParticle {
 
     this.left = this.lifespan
 
-    this.speed.polar(-Random.FloatMax(3.1415926), Random.FloatMax(6))
+    this.speed.polar(-VisualRandom.FloatMax(3.1415926), VisualRandom.FloatMax(6))
   }
 
   public resetSplash(x: number, y: number): void {
@@ -71,7 +71,7 @@ export class PoisonParticle extends PixelParticle {
 
     this.left = this.lifespan
 
-    this.speed.polar(Random.FloatMax(3.1415926), Random.FloatRange(10, 20))
+    this.speed.polar(VisualRandom.FloatMax(3.1415926), VisualRandom.FloatRange(10, 20))
   }
 
   public override update(): void {

@@ -17,11 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Game } from '@/watabou/noosa/Game'
 import { Group } from '@/watabou/noosa/Group'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
-import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { bindLate } from '@/pixeldungeon/late'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
@@ -39,7 +39,7 @@ export class FlowParticle extends PixelParticle {
 
     this.lifespan = 0.6
     this.acc.set(0, 32)
-    this.angularSpeed = Random.FloatRange(-360, +360)
+    this.angularSpeed = VisualRandom.FloatRange(-360, +360)
   }
 
   /** Upstream's `reset( x, y )`; PixelParticle already has a wider one. */
@@ -84,7 +84,7 @@ export class Flow extends Group {
     // Poured from the bottom edge of the tile, where the water spills over.
     this.fy = p.y + DungeonTilemap.SIZE - 1
 
-    this.delay = Random.FloatMax(DELAY)
+    this.delay = VisualRandom.FloatMax(DELAY)
   }
 
   public override update(): void {
@@ -97,9 +97,9 @@ export class Flow extends Group {
 
     this.delay -= Game.elapsed
     if (this.delay <= 0) {
-      this.delay = Random.FloatMax(DELAY)
+      this.delay = VisualRandom.FloatMax(DELAY)
       ;(this.recycle(FlowParticle) as FlowParticle).resetAt(
-        this.fx + Random.FloatMax(DungeonTilemap.SIZE),
+        this.fx + VisualRandom.FloatMax(DungeonTilemap.SIZE),
         this.fy,
       )
     }

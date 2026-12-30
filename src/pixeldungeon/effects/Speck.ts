@@ -17,13 +17,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import type { RectF } from '@/java/RectF'
 import { Game } from '@/watabou/noosa/Game'
 import { Image } from '@/watabou/noosa/Image'
 import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 
 /**
@@ -127,26 +127,26 @@ export class Speck extends Image {
         break
 
       case Speck.STAR:
-        this.speed.polar(Random.FloatMax(2 * 3.1415926), Random.FloatMax(128))
+        this.speed.polar(VisualRandom.FloatMax(2 * 3.1415926), VisualRandom.FloatMax(128))
         this.acc.set(0, 128)
-        this.angle = Random.FloatMax(360)
-        this.angularSpeed = Random.FloatRange(-360, +360)
+        this.angle = VisualRandom.FloatMax(360)
+        this.angularSpeed = VisualRandom.FloatRange(-360, +360)
         this.lifespan = 1
         break
 
       case Speck.FORGE:
-        this.speed.polar(-Random.FloatMax(3.1415926), Random.FloatMax(64))
+        this.speed.polar(-VisualRandom.FloatMax(3.1415926), VisualRandom.FloatMax(64))
         this.acc.set(0, 128)
-        this.angle = Random.FloatMax(360)
-        this.angularSpeed = Random.FloatRange(-360, +360)
+        this.angle = VisualRandom.FloatMax(360)
+        this.angularSpeed = VisualRandom.FloatRange(-360, +360)
         this.lifespan = 0.51
         break
 
       case Speck.EVOKE:
-        this.speed.polar(-Random.FloatMax(3.1415926), 50)
+        this.speed.polar(-VisualRandom.FloatMax(3.1415926), 50)
         this.acc.set(0, 50)
-        this.angle = Random.FloatMax(360)
-        this.angularSpeed = Random.FloatRange(-180, +180)
+        this.angle = VisualRandom.FloatMax(360)
+        this.angularSpeed = VisualRandom.FloatRange(-180, +180)
         this.lifespan = 1
         break
 
@@ -159,20 +159,23 @@ export class Speck extends Image {
         break
 
       case Speck.MASTERY:
-        this.speed.set(Random.Int(2) === 0 ? Random.FloatRange(-128, -64) : Random.FloatRange(+64, +128), 0)
+        this.speed.set(
+          VisualRandom.Int(2) === 0 ? VisualRandom.FloatRange(-128, -64) : VisualRandom.FloatRange(+64, +128),
+          0,
+        )
         this.angularSpeed = this.speed.x < 0 ? -180 : +180
         this.acc.set(-this.speed.x, 0)
         this.lifespan = 0.5
         break
 
       case Speck.LIGHT:
-        this.angle = Random.FloatMax(360)
+        this.angle = VisualRandom.FloatMax(360)
         this.angularSpeed = 90
         this.lifespan = 1
         break
 
       case Speck.DISCOVER:
-        this.angle = Random.FloatMax(360)
+        this.angle = VisualRandom.FloatMax(360)
         this.angularSpeed = 90
         this.lifespan = 0.5
         this.am = 0
@@ -193,9 +196,9 @@ export class Speck extends Image {
 
       case Speck.BONE:
         this.lifespan = 0.2
-        this.speed.polar(Random.FloatMax(2 * 3.1415926), 24 / this.lifespan)
+        this.speed.polar(VisualRandom.FloatMax(2 * 3.1415926), 24 / this.lifespan)
         this.acc.set(0, 128)
-        this.angle = Random.FloatMax(360)
+        this.angle = VisualRandom.FloatMax(360)
         this.angularSpeed = 360
         break
 
@@ -203,95 +206,95 @@ export class Speck extends Image {
         this.lifespan = 0.5
         this.speed.set(0, -200)
         this.acc.set(0, (-2 * this.speed.y) / this.lifespan)
-        this.angle = Random.FloatMax(360)
+        this.angle = VisualRandom.FloatMax(360)
         this.angularSpeed = 360
         break
 
       case Speck.WOOL:
         this.lifespan = 0.5
         this.speed.set(0, -50)
-        this.angle = Random.FloatMax(360)
-        this.angularSpeed = Random.FloatRange(-360, +360)
+        this.angle = VisualRandom.FloatMax(360)
+        this.angularSpeed = VisualRandom.FloatRange(-360, +360)
         break
 
       case Speck.ROCK:
-        this.angle = Random.FloatMax(360)
-        this.angularSpeed = Random.FloatRange(-360, +360)
-        this.scale.setBoth(Random.FloatRange(1, 2))
+        this.angle = VisualRandom.FloatMax(360)
+        this.angularSpeed = VisualRandom.FloatRange(-360, +360)
+        this.scale.setBoth(VisualRandom.FloatRange(1, 2))
         this.speed.set(0, 64)
         this.lifespan = 0.2
         this.y -= this.speed.y * this.lifespan
         break
 
       case Speck.NOTE:
-        this.angularSpeed = Random.FloatRange(-30, +30)
+        this.angularSpeed = VisualRandom.FloatRange(-30, +30)
         this.speed.polar((this.angularSpeed - 90) * PointF.G2R, 30)
         this.lifespan = 1
         break
 
       case Speck.CHANGE:
-        this.angle = Random.FloatMax(360)
-        this.speed.polar((this.angle - 90) * PointF.G2R, Random.FloatRange(4, 12))
+        this.angle = VisualRandom.FloatMax(360)
+        this.speed.polar((this.angle - 90) * PointF.G2R, VisualRandom.FloatRange(4, 12))
         this.lifespan = 1.5
         break
 
       case Speck.HEART:
-        this.speed.set(Random.IntBetween(-10, +10), -40)
-        this.angularSpeed = Random.FloatRange(-45, +45)
+        this.speed.set(VisualRandom.IntBetween(-10, +10), -40)
+        this.angularSpeed = VisualRandom.FloatRange(-45, +45)
         this.lifespan = 1
         break
 
       case Speck.BUBBLE:
         this.speed.set(0, -15)
-        this.scale.setBoth(Random.FloatRange(0.8, 1))
-        this.lifespan = Random.FloatRange(0.8, 1.5)
+        this.scale.setBoth(VisualRandom.FloatRange(0.8, 1))
+        this.lifespan = VisualRandom.FloatRange(0.8, 1.5)
         break
 
       case Speck.STEAM:
-        this.speed.y = -Random.FloatRange(20, 30)
-        this.angularSpeed = Random.FloatMax(+180)
-        this.angle = Random.FloatMax(360)
+        this.speed.y = -VisualRandom.FloatRange(20, 30)
+        this.angularSpeed = VisualRandom.FloatMax(+180)
+        this.angle = VisualRandom.FloatMax(360)
         this.lifespan = 1
         break
 
       case Speck.JET:
         this.speed.y = +32
         this.acc.y = -64
-        this.angularSpeed = Random.FloatRange(180, 360)
-        this.angle = Random.FloatMax(360)
+        this.angularSpeed = VisualRandom.FloatRange(180, 360)
+        this.angle = VisualRandom.FloatMax(360)
         this.lifespan = 0.5
         break
 
       case Speck.TOXIC:
         this.hardlightColor(0x50ff60)
         this.angularSpeed = 30
-        this.angle = Random.FloatMax(360)
-        this.lifespan = Random.FloatRange(1, 3)
+        this.angle = VisualRandom.FloatMax(360)
+        this.lifespan = VisualRandom.FloatRange(1, 3)
         break
 
       case Speck.PARALYSIS:
         this.hardlightColor(0xffff66)
         this.angularSpeed = -30
-        this.angle = Random.FloatMax(360)
-        this.lifespan = Random.FloatRange(1, 3)
+        this.angle = VisualRandom.FloatMax(360)
+        this.lifespan = VisualRandom.FloatRange(1, 3)
         break
 
       case Speck.CONFUSION:
-        this.hardlightColor(Random.Int(0x1000000) | 0x000080)
-        this.angularSpeed = Random.FloatRange(-20, +20)
-        this.angle = Random.FloatMax(360)
-        this.lifespan = Random.FloatRange(1, 3)
+        this.hardlightColor(VisualRandom.Int(0x1000000) | 0x000080)
+        this.angularSpeed = VisualRandom.FloatRange(-20, +20)
+        this.angle = VisualRandom.FloatMax(360)
+        this.lifespan = VisualRandom.FloatRange(1, 3)
         break
 
       case Speck.DUST:
         this.hardlightColor(0xffff66)
-        this.angle = Random.FloatMax(360)
-        this.speed.polar(Random.FloatMax(2 * 3.1415926), Random.FloatRange(16, 48))
+        this.angle = VisualRandom.FloatMax(360)
+        this.speed.polar(VisualRandom.FloatMax(2 * 3.1415926), VisualRandom.FloatRange(16, 48))
         this.lifespan = 0.5
         break
 
       case Speck.COIN:
-        this.speed.polar(-PointF.PI * Random.FloatRange(0.3, 0.7), Random.FloatRange(48, 96))
+        this.speed.polar(-PointF.PI * VisualRandom.FloatRange(0.3, 0.7), VisualRandom.FloatRange(48, 96))
         this.acc.y = 256
         this.lifespan = (-this.speed.y / this.acc.y) * 2
         break

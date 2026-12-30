@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Lockstep } from './Lockstep'
 import { Keys } from './Keys'
 
 /** What a pad reports: the Gamepad API's shape, as much as is read. */
@@ -62,6 +63,13 @@ export class Gamepads {
       : []
 
   /** Reads the pads and sends what changed; `elapsed` seconds since the last call. */
+  /**
+   * Where a pad's presses go: to the start of this frame's input (Lockstep),
+   * so a replay records them as it does keys.
+   */
+  public static key: (code: number, pressed: boolean) => void = (code, pressed) =>
+    Lockstep.push(['k', code, pressed ? 1 : 0])
+
   public static poll(elapsed: number): void {
     const now = new Set<number>()
     let dx = 0
@@ -87,12 +95,12 @@ export class Gamepads {
 
     for (const code of now) {
       if (!Gamepads.down.has(code)) {
-        Keys.processKeyEvent(code, true)
+        Gamepads.key(code, true)
       }
     }
     for (const code of Gamepads.down) {
       if (!now.has(code)) {
-        Keys.processKeyEvent(code, false)
+        Gamepads.key(code, false)
       }
     }
     Gamepads.down = now
@@ -100,10 +108,10 @@ export class Gamepads {
     const direction = Gamepads.directionCode(Math.sign(dx), Math.sign(dy))
     if (direction !== Gamepads.direction) {
       if (Gamepads.direction !== null) {
-        Keys.processKeyEvent(Gamepads.direction, false)
+        Gamepads.key(Gamepads.direction, false)
       }
       if (direction !== null) {
-        Keys.processKeyEvent(direction, true)
+        Gamepads.key(direction, true)
       }
       Gamepads.direction = direction
       Gamepads.held = 0
@@ -114,7 +122,7 @@ export class Gamepads {
       const count = (t: number): number =>
         t < Gamepads.REPEAT_DELAY ? 0 : 1 + Math.floor((t - Gamepads.REPEAT_DELAY) / Gamepads.REPEAT_EVERY)
       for (let n = count(Gamepads.held) - count(before); n > 0; n--) {
-        Keys.processKeyEvent(direction, true)
+        Gamepads.key(direction, true)
       }
     }
   }

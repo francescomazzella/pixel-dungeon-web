@@ -15,13 +15,13 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { idiv } from '@/java/lang'
 import { Animation } from '@/watabou/noosa/MovieClip'
 import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
 import { ScaleTweener } from '@/watabou/noosa/tweeners/ScaleTweener'
 import { Tweener } from '@/watabou/noosa/tweeners/Tweener'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import { late } from '@/pixeldungeon/late'
 import { CharSprite } from './CharSprite'
@@ -70,7 +70,7 @@ export class MobSprite extends CharSprite {
   /** Spins and shrinks out of sight, for a mob that falls into a chasm. */
   public fall(): void {
     this.origin.set(this.width / 2, this.height - idiv(late.DungeonTilemap.SIZE, 2))
-    this.angularSpeed = Random.Int(2) === 0 ? -720 : 720
+    this.angularSpeed = VisualRandom.Int(2) === 0 ? -720 : 720
 
     const sprite = this
     const parent = this.parent

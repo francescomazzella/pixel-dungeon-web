@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Random } from '@/watabou/utils/Random'
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 
@@ -32,7 +32,7 @@ export class SnowParticle extends PixelParticle {
   constructor() {
     super()
 
-    this.speed.set(0, Random.FloatRange(5, 8))
+    this.speed.set(0, VisualRandom.FloatRange(5, 8))
     this.lifespan = 1.2
   }
 

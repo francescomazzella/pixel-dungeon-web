@@ -15,10 +15,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { getPixel, pixelsOf } from '@/java/bitmap'
 import { toInt } from '@/java/lang'
 import type { SmartTexture } from '@/watabou/gltextures/SmartTexture'
-import { Random } from '@/watabou/utils/Random'
 import type { Image } from '../Image'
 import { Emitter } from './Emitter'
 
@@ -61,8 +61,8 @@ export class BitmaskEmitter extends Emitter {
     let x: number
     let y: number
     do {
-      x = Random.FloatMax(frame.width()) * this.mapW
-      y = Random.FloatMax(frame.height()) * this.mapH
+      x = VisualRandom.FloatMax(frame.width()) * this.mapW
+      y = VisualRandom.FloatMax(frame.height()) * this.mapH
       // Upstream masks 0x000000FF, which is the BLUE channel, not alpha --
       // almost certainly a slip, but kept: PD's transparent pixels are fully
       // zero, so the two tests agree on every sprite the game actually uses.

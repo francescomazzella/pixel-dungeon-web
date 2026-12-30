@@ -17,12 +17,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Game } from '@/watabou/noosa/Game'
 import { Group } from '@/watabou/noosa/Group'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { bindLate } from '@/pixeldungeon/late'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
@@ -41,7 +41,7 @@ export class WindParticle extends PixelParticle {
     }
   })()
 
-  private static angle = Random.FloatMax(PointF.PI2)
+  private static angle = VisualRandom.FloatMax(PointF.PI2)
   private static wind = new PointF().polar(WindParticle.angle, 5)
 
   // Upstream's own `size` field, separate from PixelParticle's -- which this
@@ -51,8 +51,8 @@ export class WindParticle extends PixelParticle {
   constructor() {
     super()
 
-    this.lifespan = Random.FloatRange(1, 2)
-    this.windSize = Random.FloatMax(3)
+    this.lifespan = VisualRandom.FloatRange(1, 2)
+    this.windSize = VisualRandom.FloatMax(3)
     this.scale.set(this.windSize, this.windSize)
   }
 
@@ -69,7 +69,7 @@ export class WindParticle extends PixelParticle {
     this.x = x - (this.speed.x * this.lifespan) / 2
     this.y = y - (this.speed.y * this.lifespan) / 2
 
-    WindParticle.angle += Random.FloatRange(-0.1, +0.1)
+    WindParticle.angle += VisualRandom.FloatRange(-0.1, +0.1)
     WindParticle.wind = new PointF().polar(WindParticle.angle, 5)
 
     this.am = 0
@@ -100,7 +100,7 @@ export class Wind extends Group {
     this.wx = p.x
     this.wy = p.y
 
-    this.delay = Random.FloatMax(5)
+    this.delay = VisualRandom.FloatMax(5)
   }
 
   public override update(): void {
@@ -113,10 +113,10 @@ export class Wind extends Group {
 
     this.delay -= Game.elapsed
     if (this.delay <= 0) {
-      this.delay = Random.FloatMax(5)
+      this.delay = VisualRandom.FloatMax(5)
       ;(this.recycle(WindParticle) as WindParticle).resetAt(
-        this.wx + Random.FloatMax(DungeonTilemap.SIZE),
-        this.wy + Random.FloatMax(DungeonTilemap.SIZE),
+        this.wx + VisualRandom.FloatMax(DungeonTilemap.SIZE),
+        this.wy + VisualRandom.FloatMax(DungeonTilemap.SIZE),
       )
     }
   }

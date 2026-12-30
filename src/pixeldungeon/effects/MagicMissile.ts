@@ -17,13 +17,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Game } from '@/watabou/noosa/Game'
 import type { Group } from '@/watabou/noosa/Group'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PurpleParticle } from '@/pixeldungeon/effects/particles/PurpleParticle'
 import { PixelParticle, Shrinking } from '@/watabou/noosa/particles/PixelParticle'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 import { ColorMath, type Callback } from '@/watabou/utils/misc'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
@@ -192,7 +192,7 @@ export class MagicParticle extends PixelParticle {
     this.setColor(0x88ccff)
     this.lifespan = 0.5
 
-    this.speed.set(Random.FloatRange(-10, +10), Random.FloatRange(-10, +10))
+    this.speed.set(VisualRandom.FloatRange(-10, +10), VisualRandom.FloatRange(-10, +10))
   }
 
   public override reset(x: number, y: number): void {
@@ -238,7 +238,7 @@ export class EarthParticle extends Shrinking {
     this.left = this.lifespan
     this.particleSize = 4
 
-    this.speed.set(Random.FloatRange(-10, +10), Random.FloatRange(-10, +10))
+    this.speed.set(VisualRandom.FloatRange(-10, +10), VisualRandom.FloatRange(-10, +10))
   }
 }
 
@@ -312,7 +312,7 @@ export class SlowParticle extends PixelParticle {
     this.left = this.lifespan
 
     this.acc.setBoth(0)
-    this.speed.set(Random.FloatRange(-20, +20), Random.FloatRange(-20, +20))
+    this.speed.set(VisualRandom.FloatRange(-20, +20), VisualRandom.FloatRange(-20, +20))
   }
 
   public override update(): void {

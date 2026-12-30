@@ -70,4 +70,6 @@ export class Seed {
   // floor's part is its depth.
   public static readonly PART_ITEM_NAMES = -1
   public static readonly PART_SPECIAL_ROOMS = -2
+  /** Play itself: the run's own stream (Random.startPlay; PORTING.md, "Replays"). */
+  public static readonly PART_PLAY = -3
 }

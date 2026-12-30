@@ -17,9 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
-import { Random } from '@/watabou/utils/Random'
 
 /** A puff of dark smoke that swells as it rises. */
 export class SmokeParticle extends PixelParticle {
@@ -43,8 +43,8 @@ export class SmokeParticle extends PixelParticle {
     this.x = x
     this.y = y
 
-    this.left = this.lifespan = Random.FloatRange(0.6, 1)
-    this.speed.set(Random.FloatRange(-4, +4), Random.FloatRange(-8, +8))
+    this.left = this.lifespan = VisualRandom.FloatRange(0.6, 1)
+    this.speed.set(VisualRandom.FloatRange(-4, +4), VisualRandom.FloatRange(-8, +8))
   }
 
   public override update(): void {

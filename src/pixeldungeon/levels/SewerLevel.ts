@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { late } from '@/pixeldungeon/late'
 import type { Scene } from '@/watabou/noosa/Scene'
 import { Game } from '@/watabou/noosa/Game'
@@ -177,7 +178,7 @@ class Sink extends Emitter {
       if (ripple !== null) {
         ripple.y -= DungeonTilemap.SIZE / 2
       }
-      this.rippleDelay = Random.FloatRange(0.2, 0.3)
+      this.rippleDelay = VisualRandom.FloatRange(0.2, 0.3)
     }
   }
 }
@@ -201,7 +202,7 @@ export class WaterParticle extends PixelParticle {
     this.x = x
     this.y = y
 
-    this.speed.set(Random.FloatRange(-2, +2), 0)
+    this.speed.set(VisualRandom.FloatRange(-2, +2), 0)
 
     this.left = this.lifespan = 0.5
   }

@@ -17,11 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Animation } from '@/watabou/noosa/MovieClip'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { Shrinking } from '@/watabou/noosa/particles/PixelParticle'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
@@ -87,7 +87,7 @@ export class GooParticle extends Shrinking {
     this.left = this.lifespan
 
     this.particleSize = 4
-    this.speed.polar(-Random.FloatMax(PointF.PI), Random.FloatRange(32, 48))
+    this.speed.polar(-VisualRandom.FloatMax(PointF.PI), VisualRandom.FloatRange(32, 48))
   }
 
   public override update(): void {

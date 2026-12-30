@@ -17,10 +17,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { Shrinking } from '@/watabou/noosa/particles/PixelParticle'
 import { ColorMath } from '@/watabou/utils/misc'
-import { Random } from '@/watabou/utils/Random'
 
 /** A tuft of wool, drifting up: the trail of the wand of flock. */
 export class WoolParticle extends Shrinking {
@@ -44,9 +44,9 @@ export class WoolParticle extends Shrinking {
     this.x = x
     this.y = y
 
-    this.left = this.lifespan = Random.FloatRange(0.6, 1)
+    this.left = this.lifespan = VisualRandom.FloatRange(0.6, 1)
     this.particleSize = 5
 
-    this.speed.set(Random.FloatRange(-10, +10), Random.FloatRange(-10, +10))
+    this.speed.set(VisualRandom.FloatRange(-10, +10), VisualRandom.FloatRange(-10, +10))
   }
 }

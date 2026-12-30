@@ -23,6 +23,7 @@ import { Quad } from '@/watabou/gl/Quad'
 import { VertexBuffer } from '@/watabou/gl/Attribute'
 import { Keys } from '@/watabou/input/Keys'
 import { Wheel } from '@/watabou/input/Wheel'
+import { Lockstep, type InputEvent } from '@/watabou/input/Lockstep'
 import { Touchscreen } from '@/watabou/input/Touchscreen'
 import { Music } from './audio/Music'
 import { Sample } from './audio/Sample'
@@ -77,7 +78,6 @@ export class Game {
   private frameHandle = 0
 
   private sized = false
-  private resizeTimer = 0
 
   constructor(c: NoArgType<Scene>) {
     this.sceneClass = c
@@ -117,27 +117,68 @@ export class Game {
     ]
   }
 
+  /** Pointers pressed on the canvas: only their moves are the game's. */
+  private readonly pressed = new Set<number>()
+
+  /**
+   * Web addition (PORTING.md, "Replays"): input reaches the game at the start
+   * of a frame (Lockstep), as Android's does, rather than as the page gets it.
+   */
+  private applyInput(e: InputEvent): void {
+    switch (e[0]) {
+      case 'd':
+        Touchscreen.pointerDown(e[1], e[2], e[3])
+        break
+      case 'm':
+        Touchscreen.pointerMove(e[1], e[2], e[3])
+        break
+      case 'u':
+        Touchscreen.pointerUp(e[1])
+        break
+      case 'x':
+        Touchscreen.reset()
+        break
+      case 'k':
+        Keys.processKeyEvent(e[1], e[2] === 1)
+        break
+      case 'w':
+        Wheel.event.dispatch({
+          x: e[1],
+          y: e[2],
+          deltaX: e[3],
+          deltaY: e[4],
+          pinch: e[5] === 1,
+          notched: e[6] === 1,
+        })
+        break
+      case 's':
+        this.applySize(e[1], e[2], e[3])
+        break
+    }
+  }
+
   private listen(): void {
     this.canvas.addEventListener('pointerdown', (e) => {
       e.preventDefault()
       this.canvas.setPointerCapture(e.pointerId)
+      this.pressed.add(e.pointerId)
       const [x, y] = this.pointerPos(e)
-      Touchscreen.pointerDown(e.pointerId, x, y)
+      Lockstep.push(['d', e.pointerId, x, y])
     })
     this.canvas.addEventListener('pointermove', (e) => {
-      if (!Touchscreen.pointers.has(e.pointerId)) {
+      if (!this.pressed.has(e.pointerId)) {
         return
       }
       e.preventDefault()
       const [x, y] = this.pointerPos(e)
-      Touchscreen.pointerMove(e.pointerId, x, y)
+      Lockstep.push(['m', e.pointerId, x, y])
     })
     const release = (e: PointerEvent): void => {
-      if (!Touchscreen.pointers.has(e.pointerId)) {
+      if (!this.pressed.delete(e.pointerId)) {
         return
       }
       e.preventDefault()
-      Touchscreen.pointerUp(e.pointerId)
+      Lockstep.push(['u', e.pointerId])
     }
     this.canvas.addEventListener('pointerup', release)
     this.canvas.addEventListener('pointercancel', release)
@@ -151,14 +192,14 @@ export class Game {
       const code = Keys.fromEvent(e)
       if (code !== null) {
         e.preventDefault()
-        Keys.processKeyEvent(code, true)
+        Lockstep.push(['k', code, 1])
       }
     })
     window.addEventListener('keyup', (e) => {
       const code = Keys.fromEvent(e)
       if (code !== null) {
         e.preventDefault()
-        Keys.processKeyEvent(code, false)
+        Lockstep.push(['k', code, 0])
       }
     })
 
@@ -169,14 +210,15 @@ export class Game {
       (e) => {
         e.preventDefault()
         const rect = this.canvas.getBoundingClientRect()
-        Wheel.event.dispatch({
-          x: ((e.clientX - rect.left) / rect.width) * Game.width,
-          y: ((e.clientY - rect.top) / rect.height) * Game.height,
-          deltaX: e.deltaX * Game.density,
-          deltaY: e.deltaY * Game.density,
-          pinch: e.ctrlKey,
-          notched: Wheel.isNotched(e.deltaMode, e.deltaY),
-        })
+        Lockstep.push([
+          'w',
+          ((e.clientX - rect.left) / rect.width) * Game.width,
+          ((e.clientY - rect.top) / rect.height) * Game.height,
+          e.deltaX * Game.density,
+          e.deltaY * Game.density,
+          e.ctrlKey ? 1 : 0,
+          Wheel.isNotched(e.deltaMode, e.deltaY) ? 1 : 0,
+        ])
       },
       { passive: false },
     )
@@ -188,7 +230,8 @@ export class Game {
     const pause = (): void => {
       if (!paused) {
         paused = true
-        Touchscreen.reset()
+        this.pressed.clear()
+        Lockstep.push(['x'])
         this.onPause()
       }
     }
@@ -231,11 +274,25 @@ export class Game {
    * not thrash it.
    */
   private resize(): void {
-    Game.density = window.devicePixelRatio || 1
+    const density = window.devicePixelRatio || 1
+    const width = Math.max(1, Math.round(this.canvas.clientWidth * density))
+    const height = Math.max(1, Math.round(this.canvas.clientHeight * density))
 
-    const width = Math.max(1, Math.round(this.canvas.clientWidth * Game.density))
-    const height = Math.max(1, Math.round(this.canvas.clientHeight * Game.density))
+    if (!this.sized) {
+      this.applySize(width, height, density)
+      this.sized = true
+      return
+    }
+    // Later sizes are input: they reach the game at a frame (Lockstep).
+    Lockstep.push(['s', width, height, density])
+  }
 
+  /**
+   * A new size, and the scene rebuilt for it a moment later: six frames (a
+   * tenth of a second), so dragging a window edge does not thrash it.
+   */
+  public applySize(width: number, height: number, density: number): void {
+    Game.density = density
     if (this.canvas.width === width && this.canvas.height === height) {
       return
     }
@@ -251,13 +308,15 @@ export class Game {
     Camera.updateProjection()
 
     if (this.sized) {
-      clearTimeout(this.resizeTimer)
-      this.resizeTimer = window.setTimeout(() => {
-        this.requestedReset = true
-      }, 100)
+      this.resetAtFrame = Lockstep.frame + 6
     }
-    this.sized = true
   }
+
+  /** The frame the scene is rebuilt at, after a change of size; -1 for none. */
+  private resetAtFrame = -1
+
+  /** Time not yet stepped, in ms (Lockstep: frames are of one length). */
+  private lag = 0
 
   /** Upstream `onSurfaceCreated`. */
   private onSurfaceCreated(): void {
@@ -344,10 +403,19 @@ export class Game {
 
     SystemTime.tick()
     const rightNow = SystemTime.now
-    this.step = this.now === 0 ? 0 : rightNow - this.now
+    const took = this.now === 0 ? 0 : rightNow - this.now
     this.now = rightNow
 
-    this.stepFrame()
+    // Web addition (PORTING.md, "Replays"): frames of one length, as many as
+    // the time that passed holds (a few at most, after a stall). Upstream
+    // steps once a frame by however long it took.
+    const most = Lockstep.MAX_CATCH_UP * Lockstep.speed
+    this.lag = Math.min(this.lag + took * Lockstep.speed, Lockstep.STEP_MS * most)
+    for (let n = 0; this.lag >= Lockstep.STEP_MS && n < most; n++) {
+      this.lag -= Lockstep.STEP_MS
+      this.step = Lockstep.STEP_MS
+      this.stepFrame()
+    }
 
     NoosaScript.get().resetCamera()
     gl.scissor(0, 0, Game.width, Game.height)
@@ -373,8 +441,10 @@ export class Game {
 
   /** Upstream `step()`; renamed to avoid colliding with the `step` field. */
   protected stepFrame(): void {
-    // Web addition: gamepads, read once a frame (they have no events to listen to).
-    Gamepads.poll(Game.elapsed)
+    if (this.resetAtFrame === Lockstep.frame) {
+      this.resetAtFrame = -1
+      this.requestedReset = true
+    }
 
     if (this.requestedReset) {
       this.requestedReset = false
@@ -382,7 +452,18 @@ export class Game {
       this.switchScene()
     }
 
+    // Web addition: gamepads, read once a frame (they have no events to listen to).
+    if (!Lockstep.replaying) {
+      Gamepads.poll(Game.elapsed)
+    }
+    // The frame's input, once its scene is in place: upstream processes its
+    // touches and keys in update(), after any switch (Lockstep).
+    for (const e of Lockstep.eventsNow()) {
+      Lockstep.apply(e, (ev) => this.applyInput(ev))
+    }
+
     this.update()
+    Lockstep.frame++
   }
 
   protected draw(): void {

@@ -17,11 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { PointF } from '@/watabou/utils/PointF'
 import { ColorMath } from '@/watabou/utils/misc'
-import { Random } from '@/watabou/utils/Random'
 
 /**
  * The disintegration wand's colour: a mote that swells as it fades, cooling
@@ -59,7 +59,7 @@ export class PurpleParticle extends PixelParticle {
     this.x = x
     this.y = y
 
-    this.speed.set(Random.FloatRange(-5, +5), Random.FloatRange(-5, +5))
+    this.speed.set(VisualRandom.FloatRange(-5, +5), VisualRandom.FloatRange(-5, +5))
 
     this.left = this.lifespan
   }
@@ -70,7 +70,7 @@ export class PurpleParticle extends PixelParticle {
     this.x = x
     this.y = y
 
-    this.speed.polar(Random.FloatMax(PointF.PI2), Random.FloatRange(16, 32))
+    this.speed.polar(VisualRandom.FloatMax(PointF.PI2), VisualRandom.FloatRange(16, 32))
 
     this.left = this.lifespan
   }

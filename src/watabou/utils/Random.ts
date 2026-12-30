@@ -46,6 +46,17 @@ class SeededGenerator {
     }
   }
 
+  /** Its state, to carry on from later (`fromState`). */
+  public state(): number[] {
+    return [this.a, this.b, this.c, this.d]
+  }
+
+  public static fromState(state: readonly number[]): SeededGenerator {
+    const g = new SeededGenerator(0)
+    ;[g.a, g.b, g.c, g.d] = state.map((n) => n >>> 0) as [number, number, number, number]
+    return g
+  }
+
   /** A float in [0, 1), as `Random.next()`. */
   public next(): number {
     const t = (((this.a + this.b) | 0) + this.d) | 0
@@ -75,10 +86,36 @@ export class Random {
 
   private static readonly generators: SeededGenerator[] = []
 
+  /**
+   * The run's own stream, beneath any pushed: what play draws from. Web
+   * addition (PORTING.md, "Replays"): upstream draws from Math.random, so no
+   * two plays of a seed went alike; with it, the same seed and the same
+   * moves play the same. Null outside a run.
+   */
+  private static play: SeededGenerator | null = null
+
   /** Where every other method draws from. */
   private static next(): number {
     const g = Random.generators
-    return g.length > 0 ? g[g.length - 1].next() : Math.random()
+    if (g.length > 0) {
+      return g[g.length - 1].next()
+    }
+    return Random.play !== null ? Random.play.next() : Math.random()
+  }
+
+  /** Starts the run's stream from `seed`. */
+  public static startPlay(seed: number): void {
+    Random.play = new SeededGenerator(seed)
+  }
+
+  /** The run's stream as it stands, to save; null outside a run. */
+  public static playState(): number[] | null {
+    return Random.play?.state() ?? null
+  }
+
+  /** Carries the run's stream on from a saved state (null: none). */
+  public static restorePlay(state: readonly number[] | null): void {
+    Random.play = state === null ? null : SeededGenerator.fromState(state)
   }
 
   /** Draws from `seed` until the matching `popGenerator`. */

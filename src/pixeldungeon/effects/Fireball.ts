@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { gl } from '@/watabou/gl/context'
 import { Texture } from '@/watabou/gl/Texture'
 import { Game } from '@/watabou/noosa/Game'
@@ -26,7 +27,6 @@ import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { Shrinking } from '@/watabou/noosa/particles/PixelParticle'
 import { Component } from '@/watabou/noosa/ui/Component'
 import { ColorMath } from '@/watabou/utils/misc'
-import { Random } from '@/watabou/utils/Random'
 import { RectF } from '@/java/RectF'
 import { Assets } from '@/pixeldungeon/Assets'
 
@@ -104,10 +104,10 @@ export class Fireball extends Component {
   public override update(): void {
     super.update()
 
-    if (Random.Float() < Game.elapsed) {
+    if (VisualRandom.Float() < Game.elapsed) {
       const spark = this.sparks.recycle(Shrinking) as Shrinking
-      spark.reset(this.x, this.y, ColorMath.random(COLOR, 0x66ff66), 2, Random.FloatRange(0.5, 1.0))
-      spark.speed.set(Random.FloatRange(-40, +40), Random.FloatRange(-60, +20))
+      spark.reset(this.x, this.y, ColorMath.random(COLOR, 0x66ff66), 2, VisualRandom.FloatRange(0.5, 1.0))
+      spark.speed.set(VisualRandom.FloatRange(-40, +40), VisualRandom.FloatRange(-60, +20))
       spark.acc.set(0, +80)
       this.sparks.add(spark)
     }
@@ -131,7 +131,7 @@ export class Flame extends Image {
   constructor() {
     super(Assets.FIREBALL)
 
-    this.frame(Random.Int(2) === 0 ? FLAME1 : FLAME2)
+    this.frame(VisualRandom.Int(2) === 0 ? FLAME1 : FLAME2)
     this.origin.set(this.width / 2, this.height / 2)
     this.acc.set(0, ACC)
   }

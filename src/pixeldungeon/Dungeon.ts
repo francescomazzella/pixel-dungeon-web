@@ -80,6 +80,7 @@ export class Dungeon {
     PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
 
     Dungeon.seed = Seed.forNewRun()
+    Random.startPlay(Random.deriveSeed(Dungeon.seed, Seed.PART_PLAY))
     Random.withSeed(Random.deriveSeed(Dungeon.seed, Seed.PART_ITEM_NAMES), () => {
       late.Scroll.initLabels()
       late.Potion.initColors()
@@ -246,9 +247,15 @@ export class Dungeon {
     late.Rankings.submit(true)
   }
 
+  /**
+   * Whether it is night where the player is: before 7 in the morning, as
+   * upstream. A replay answers as the recording did (PORTING.md, "Replays").
+   */
+  public static isNight: () => boolean = () => new Date().getHours() < 7
+
   /** Makes `level` current, schedules its actors, and places the hero at `pos` (-1: the exit). */
   public static switchLevel(level: Level, pos: number): void {
-    Dungeon.nightMode = new Date().getHours() < 7
+    Dungeon.nightMode = Dungeon.isNight()
 
     Dungeon.level = level
     Actor.init()
@@ -355,6 +362,8 @@ export class Dungeon {
   private static readonly VERSION = 'version'
   private static readonly CHALLENGES = 'challenges'
   private static readonly SEED = 'seed'
+  /** Web addition (PORTING.md, "Replays"): the run's own random stream, where it stands. */
+  private static readonly PLAY = 'play'
   /** Web addition: the mods the game is played with (content/Mods). */
   private static readonly MODS = 'mods'
   private static readonly HERO = 'hero'
@@ -434,6 +443,10 @@ export class Dungeon {
       bundle.put(Dungeon.VERSION, Game.version)
       bundle.put(Dungeon.CHALLENGES, Dungeon.challenges)
       bundle.put(Dungeon.SEED, Dungeon.seed)
+      const play = Random.playState()
+      if (play !== null) {
+        bundle.put(Dungeon.PLAY, play)
+      }
       bundle.put(Dungeon.MODS, [...new Set([...Dungeon.modsLoaded, ...Mods.active()])])
       bundle.put(Dungeon.HERO, hero)
       bundle.put(Dungeon.GOLD, Dungeon.gold)
@@ -537,6 +550,15 @@ export class Dungeon {
     Dungeon.depth = -1
 
     if (fullLoad) {
+      // A save from before the run's own stream starts one: from its seed and depth.
+      const play = bundle.getIntArray(Dungeon.PLAY)
+      if (play !== null && play.length === 4) {
+        Random.restorePlay(play)
+      } else {
+        Random.startPlay(
+          Random.deriveSeed(Random.deriveSeed(Dungeon.seed, Seed.PART_PLAY), bundle.getInt(Dungeon.DEPTH)),
+        )
+      }
       PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
     }
 

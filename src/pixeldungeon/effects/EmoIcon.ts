@@ -17,9 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Game } from '@/watabou/noosa/Game'
 import { Image } from '@/watabou/noosa/Image'
-import { Random } from '@/watabou/utils/Random'
 import { Icons } from '@/pixeldungeon/ui/Icons'
 import { late } from '@/pixeldungeon/late'
 import type { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
@@ -84,7 +84,7 @@ export class Sleep extends EmoIcon {
     this.maxSize = 1.2
     this.timeScale = 0.5
     this.origin.set(this.width / 2, this.height / 2)
-    const s = Random.FloatRange(1, this.maxSize)
+    const s = VisualRandom.FloatRange(1, this.maxSize)
     this.scale.set(s, s)
   }
 }
@@ -98,7 +98,7 @@ export class Alert extends EmoIcon {
     this.maxSize = 1.3
     this.timeScale = 2
     this.origin.set(2.5, this.height - 2.5)
-    const s = Random.FloatRange(1, this.maxSize)
+    const s = VisualRandom.FloatRange(1, this.maxSize)
     this.scale.set(s, s)
   }
 }

@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Random } from '@/watabou/utils/Random'
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
@@ -31,7 +31,7 @@ export class SheepSprite extends MobSprite {
 
     this.play(this.idleAnim)
     // Each sheep starts its chewing at a different point.
-    this.curFrame = Random.Int(this.anim('idleAnim').frames.length)
+    this.curFrame = VisualRandom.Int(this.anim('idleAnim').frames.length)
   }
 }
 

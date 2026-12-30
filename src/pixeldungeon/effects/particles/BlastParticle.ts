@@ -17,9 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { Shrinking } from '@/watabou/noosa/particles/PixelParticle'
-import { Random } from '@/watabou/utils/Random'
 
 /** A spark of a bomb's blast, thrown up and falling back. */
 export class BlastParticle extends Shrinking {
@@ -47,10 +47,10 @@ export class BlastParticle extends Shrinking {
     this.x = x
     this.y = y
 
-    this.left = this.lifespan = Random.Float()
+    this.left = this.lifespan = VisualRandom.Float()
     this.particleSize = 8
 
-    this.speed.polar(-Random.FloatMax(3.1415926), Random.FloatRange(32, 64))
+    this.speed.polar(-VisualRandom.FloatMax(3.1415926), VisualRandom.FloatRange(32, 64))
   }
 
   public override update(): void {

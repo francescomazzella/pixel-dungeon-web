@@ -17,9 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
-import { Random } from '@/watabou/utils/Random'
 
 /** A rising shaft of light — the dew vial's glow when it fills. */
 export class ShaftParticle extends PixelParticle {
@@ -48,7 +48,7 @@ export class ShaftParticle extends PixelParticle {
     this.x = x
     this.y = y
 
-    this.offs = -Random.FloatMax(this.lifespan)
+    this.offs = -VisualRandom.FloatMax(this.lifespan)
     this.left = this.lifespan - this.offs
   }
 

@@ -17,9 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { idiv } from '@/java/lang'
 import { Emitter } from '@/watabou/noosa/particles/Emitter'
-import { Random } from '@/watabou/utils/Random'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import type { Blob } from '@/pixeldungeon/actors/blobs/Blob'
@@ -53,8 +53,8 @@ export class BlobEmitter extends Emitter {
 
     for (let i = 0; i < Level.LENGTH; i++) {
       if (map[i] > 0 && Dungeon.visible[i]) {
-        const x = ((i % Level.WIDTH) + Random.Float()) * size
-        const y = (idiv(i, Level.WIDTH) + Random.Float()) * size
+        const x = ((i % Level.WIDTH) + VisualRandom.Float()) * size
+        const y = (idiv(i, Level.WIDTH) + VisualRandom.Float()) * size
         this.factory.emit(this, index, x, y)
       }
     }

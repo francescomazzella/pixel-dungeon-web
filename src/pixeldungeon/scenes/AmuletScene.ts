@@ -17,10 +17,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
 import { Image } from '@/watabou/noosa/Image'
-import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { ResultDescriptions } from '@/pixeldungeon/ResultDescriptions'
@@ -142,7 +142,7 @@ export class AmuletScene extends PixelScene {
     // The odd star off the amulet while the offer stands.
     this.timer -= Game.elapsed
     if (this.timer < 0) {
-      this.timer = Random.FloatRange(0.5, 5)
+      this.timer = VisualRandom.FloatRange(0.5, 5)
       const star = this.recycle(Speck) as Speck
       star.reset(0, this.amulet.x + 10.5, this.amulet.y + 5.5, Speck.DISCOVER)
       this.add(star)

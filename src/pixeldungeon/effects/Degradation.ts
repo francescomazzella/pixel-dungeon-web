@@ -17,11 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { gl } from '@/watabou/gl/context'
 import { Group } from '@/watabou/noosa/Group'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 
 /**
  * The burst of red specks when an item breaks, arranged into a crude picture
@@ -106,7 +106,7 @@ export class Speck extends PixelParticle {
 
     // Thrown from a random point on a small circle, so the shape forms out of
     // a scatter rather than from the centre.
-    const p = new PointF().polar(Random.FloatMax(2 * PointF.PI), 8)
+    const p = new PointF().polar(VisualRandom.FloatMax(2 * PointF.PI), 8)
     const sx = x0 + p.x
     const sy = y0 + p.y
 

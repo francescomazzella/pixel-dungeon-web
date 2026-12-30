@@ -1911,6 +1911,30 @@ mobs, spawns, loot, images}`. New mobs are named in the mod's namespace
   nothing is overwritten unasked. After a reload the browser may want its
   leave again, which it asks only on a tap: sync waits, paused, for the
   player's next one.
+- **Lockstep, for replays.** A seeded run now plays the same for the same
+  moves, frame for frame:
+  - _Frames of one length._ The loop steps in sixtieths of a second, as
+    many as the time that passed holds (four at most, after a stall),
+    where upstream steps once a frame by however long it took
+    (`watabou/input/Lockstep.ts`, `Game.onDrawFrame`).
+  - _Input at the start of a frame._ Pointers, keys, the wheel, a pad's
+    presses and a new screen size wait for the next frame, after any scene
+    switch, as upstream's Android touches did; a pointer's moves within one
+    frame count as its last. The scene is rebuilt six frames after a
+    resize, not after a 100 ms timer.
+  - _The run's own random stream._ Upstream draws play from `Math.random`;
+    here a run draws from a stream seeded from its seed
+    (`Seed.PART_PLAY`), kept in the save (`play`) so a loaded game carries
+    on with the same dice. A save from before starts one from its seed and
+    depth. Floors and the other seeded parts still push their own seeds.
+  - _What is only seen draws apart._ Particles, sparks, a camera's shake,
+    the surface's stars, a level's decorations (157 calls: those inside a
+    `Gizmo`, or an `addVisuals`) and `ColorMath.random` draw from
+    `VisualRandom` (`Math.random`), so the frame rate and what a loaded
+    save shows do not move the game's dice. The attack button's choice of
+    target stays the game's.
+  - _Night is asked._ `Dungeon.isNight()` replaces the clock read, so a
+    replay can answer as the recording did.
 - **Windows that fit.** A window taller or wider than the screen at the
   game's zoom (the title's settings, after the web's added rows, on a phone
   held upright) is drawn at the largest whole zoom that fits it

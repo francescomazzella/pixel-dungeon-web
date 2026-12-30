@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Accessibility } from '@/pixeldungeon/ui/Accessibility'
 import { Splash } from '@/pixeldungeon/effects/Splash'
 import { Alert, EmoIcon, Sleep } from '@/pixeldungeon/effects/EmoIcon'
@@ -33,7 +34,6 @@ import { Tweener, type TweenerListener } from '@/watabou/noosa/tweeners/Tweener'
 import type { Visual } from '@/watabou/noosa/Visual'
 import type { Callback } from '@/watabou/utils/misc'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 import type { Char } from '@/pixeldungeon/actors/Char'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Content } from '@/pixeldungeon/content/Content'
@@ -131,7 +131,7 @@ export class CharSprite extends MovieClip implements TweenerListener, AnimationL
     ch.sprite = this
 
     this.place(ch.pos)
-    this.turnTo(ch.pos, Random.Int(late.Level.LENGTH))
+    this.turnTo(ch.pos, VisualRandom.Int(late.Level.LENGTH))
 
     ch.updateSpriteState()
   }

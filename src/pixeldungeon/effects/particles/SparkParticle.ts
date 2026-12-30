@@ -16,9 +16,9 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
-import { Random } from '@/watabou/utils/Random'
 
 /** A spark thrown off by lightning: flies outward, falls, and shrinks away. */
 export class SparkParticle extends PixelParticle {
@@ -44,12 +44,12 @@ export class SparkParticle extends PixelParticle {
     this.revive()
     this.x = x
     this.y = y
-    this.left = this.lifespan = Random.FloatRange(0.5, 1.0)
-    this.speed.polar(-Random.FloatMax(Math.PI), Random.FloatRange(20, 40))
+    this.left = this.lifespan = VisualRandom.FloatRange(0.5, 1.0)
+    this.speed.polar(-VisualRandom.FloatMax(Math.PI), VisualRandom.FloatRange(20, 40))
   }
 
   public override update(): void {
     super.update()
-    this.size(Random.FloatMax((5 * this.left) / this.lifespan))
+    this.size(VisualRandom.FloatMax((5 * this.left) / this.lifespan))
   }
 }

@@ -15,11 +15,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { idiv, toInt } from '@/java/lang'
 import { Matrix } from '@/watabou/gl/Matrix'
 import { Point } from '@/watabou/utils/Point'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 import { Game } from './Game'
 import { Gizmo } from './Gizmo'
 import type { Visual } from './Visual'
@@ -171,8 +171,8 @@ export class Camera extends Gizmo {
 
     if ((this.shakeTime -= Game.elapsed) > 0) {
       const damping = this.shakeTime / this.shakeDuration
-      this.shakeX = Random.FloatRange(-this.shakeMagX, +this.shakeMagX) * damping
-      this.shakeY = Random.FloatRange(-this.shakeMagY, +this.shakeMagY) * damping
+      this.shakeX = VisualRandom.FloatRange(-this.shakeMagX, +this.shakeMagX) * damping
+      this.shakeY = VisualRandom.FloatRange(-this.shakeMagY, +this.shakeMagY) * damping
     } else {
       this.shakeX = 0
       this.shakeY = 0

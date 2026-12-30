@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { idiv } from '@/java/lang'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
@@ -74,7 +75,6 @@ import type { RegularLevel } from '@/pixeldungeon/levels/RegularLevel'
 import { Chasm } from '@/pixeldungeon/levels/features/Chasm'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Sample } from '@/watabou/noosa/audio/Sample'
-import { Random } from '@/watabou/utils/Random'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { HeroSprite } from '@/pixeldungeon/sprites/HeroSprite'
 import { CellSelector, type CellSelectorListener } from './CellSelector'
@@ -364,7 +364,7 @@ export class GameScene extends PixelScene {
         default:
       }
       // Upstream asks `level instanceof RegularLevel`; every ported level is one.
-      if ((Dungeon.level as RegularLevel).secretDoors > Random.IntRange(3, 4)) {
+      if ((Dungeon.level as RegularLevel).secretDoors > VisualRandom.IntRange(3, 4)) {
         GLog.w(GameScene.TXT_SECRETS)
       }
       if (Dungeon.nightMode && !Dungeon.bossLevel()) {

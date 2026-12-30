@@ -17,11 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { Shrinking } from '@/watabou/noosa/particles/PixelParticle'
 import { ColorMath } from '@/watabou/utils/misc'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 
 /** A wisp of darkness: curses, shadows, a lifted curse rising off an item. */
 export class ShadowParticle extends Shrinking {
@@ -50,7 +50,7 @@ export class ShadowParticle extends Shrinking {
     this.x = x
     this.y = y
 
-    this.speed.set(Random.FloatRange(-5, +5), Random.FloatRange(-5, +5))
+    this.speed.set(VisualRandom.FloatRange(-5, +5), VisualRandom.FloatRange(-5, +5))
 
     this.particleSize = 6
     this.left = this.lifespan = 0.5
@@ -62,7 +62,7 @@ export class ShadowParticle extends Shrinking {
     this.particleSize = 8
     this.left = this.lifespan = 0.5
 
-    this.speed.polar(Random.FloatMax(PointF.PI2), Random.FloatRange(16, 32))
+    this.speed.polar(VisualRandom.FloatMax(PointF.PI2), VisualRandom.FloatRange(16, 32))
     this.x = x - this.speed.x * this.lifespan
     this.y = y - this.speed.y * this.lifespan
   }
@@ -70,7 +70,7 @@ export class ShadowParticle extends Shrinking {
   public resetUp(x: number, y: number): void {
     this.revive()
 
-    this.speed.set(Random.FloatRange(-8, +8), Random.FloatRange(-32, -48))
+    this.speed.set(VisualRandom.FloatRange(-8, +8), VisualRandom.FloatRange(-32, -48))
     this.x = x
     this.y = y
 

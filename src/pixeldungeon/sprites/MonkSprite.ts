@@ -16,8 +16,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Animation } from '@/watabou/noosa/MovieClip'
-import { Random } from '@/watabou/utils/Random'
 import { MobSprite } from './MobSprite'
 import { registerClass } from '@/java/registry'
 
@@ -34,7 +34,7 @@ export class MonkSprite extends MobSprite {
   /** Half his strikes are a kick instead of a punch; both land the same. */
   public override attack(cell: number): void {
     super.attack(cell)
-    if (Random.Float() < 0.5) {
+    if (VisualRandom.Float() < 0.5) {
       this.play(this.kickAnim)
     }
   }

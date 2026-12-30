@@ -17,10 +17,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 
 /** A mote of pale energy converging on its source: recharging. */
 export class EnergyParticle extends PixelParticle {
@@ -40,7 +40,7 @@ export class EnergyParticle extends PixelParticle {
     this.lifespan = 1
     this.setColor(0xffffaa)
 
-    this.speed.polar(Random.FloatMax(PointF.PI2), Random.FloatRange(24, 32))
+    this.speed.polar(VisualRandom.FloatMax(PointF.PI2), VisualRandom.FloatRange(24, 32))
   }
 
   /** Upstream `reset( float, float )`; PixelParticle's own reset takes five arguments. */
@@ -58,6 +58,6 @@ export class EnergyParticle extends PixelParticle {
 
     const p = this.left / this.lifespan
     this.am = p < 0.5 ? p * p * 4 : (1 - p) * 2
-    this.size(Random.FloatMax((5 * this.left) / this.lifespan))
+    this.size(VisualRandom.FloatMax((5 * this.left) / this.lifespan))
   }
 }

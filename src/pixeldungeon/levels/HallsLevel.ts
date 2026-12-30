@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { registerClass } from '@/java/registry'
 import { gl } from '@/watabou/gl/context'
 import type { Scene } from '@/watabou/noosa/Scene'
@@ -139,7 +140,7 @@ class Stream extends Group {
     super()
 
     this.cell = pos
-    this.delay = Random.FloatMax(2)
+    this.delay = VisualRandom.FloatMax(2)
   }
 
   public override update(): void {
@@ -152,12 +153,12 @@ class Stream extends Group {
 
     this.delay -= Game.elapsed
     if (this.delay <= 0) {
-      this.delay = Random.FloatMax(2)
+      this.delay = VisualRandom.FloatMax(2)
 
       const p = DungeonTilemap.tileToWorld(this.cell)
       ;(this.recycle(FireParticle) as FireParticle).resetAt(
-        p.x + Random.FloatMax(DungeonTilemap.SIZE),
-        p.y + Random.FloatMax(DungeonTilemap.SIZE),
+        p.x + VisualRandom.FloatMax(DungeonTilemap.SIZE),
+        p.y + VisualRandom.FloatMax(DungeonTilemap.SIZE),
       )
     }
   }

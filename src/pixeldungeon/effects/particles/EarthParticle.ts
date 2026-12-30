@@ -17,10 +17,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { ColorMath } from '@/watabou/utils/misc'
-import { Random } from '@/watabou/utils/Random'
 
 /**
  * A clod of earth thrown up from the floor.
@@ -39,7 +39,7 @@ export class EarthParticle extends PixelParticle {
     super()
 
     this.setColor(ColorMath.random(0x444444, 0x777766))
-    this.angle = Random.FloatRange(-30, 30)
+    this.angle = VisualRandom.FloatRange(-30, 30)
     this.lifespan = 0.5
   }
 

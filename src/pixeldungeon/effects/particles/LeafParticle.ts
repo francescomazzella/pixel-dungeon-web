@@ -17,9 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { Shrinking } from '@/watabou/noosa/particles/PixelParticle'
-import { Random } from '@/watabou/utils/Random'
 import { ColorMath } from '@/watabou/utils/misc'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 
@@ -56,9 +56,9 @@ export class LeafParticle extends Shrinking {
     this.x = x
     this.y = y
 
-    this.speed.set(Random.FloatRange(-8, +8), -20)
+    this.speed.set(VisualRandom.FloatRange(-8, +8), -20)
 
     this.left = this.lifespan
-    this.particleSize = Random.FloatRange(2, 3)
+    this.particleSize = VisualRandom.FloatRange(2, 3)
   }
 }

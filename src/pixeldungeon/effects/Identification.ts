@@ -17,11 +17,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { gl } from '@/watabou/gl/context'
 import { Group } from '@/watabou/noosa/Group'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 
 /** Blue dots that gather into a question mark over an identified item. */
 export class Identification extends Group {
@@ -64,7 +64,7 @@ class Speck extends PixelParticle {
     const x1 = x0 + mx * Speck.SIZE
     const y1 = y0 + my * Speck.SIZE
 
-    const p = new PointF().polar(Random.FloatMax(2 * PointF.PI), 8)
+    const p = new PointF().polar(VisualRandom.FloatMax(2 * PointF.PI), 8)
     x0 += p.x
     y0 += p.y
 

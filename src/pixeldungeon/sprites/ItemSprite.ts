@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { Random } from '@/watabou/utils/Random'
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { idiv } from '@/java/lang'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
@@ -161,7 +161,7 @@ export class ItemSprite extends MovieClip {
     // emitter come through `late`: both reach back to the sprites.
     if (this.visible && heap.peek() instanceof late.Gold) {
       late.CellEmitter.center(heap.pos)?.burst(Speck.factory(Speck.COIN), 5)
-      Sample.INSTANCE.play(Assets.SND_GOLD, 1, 1, Random.FloatRange(0.9, 1.1))
+      Sample.INSTANCE.play(Assets.SND_GOLD, 1, 1, VisualRandom.FloatRange(0.9, 1.1))
     }
   }
 

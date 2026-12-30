@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { toInt } from '@/java/lang'
 import { Camera } from '@/watabou/noosa/Camera'
 import { Game } from '@/watabou/noosa/Game'
@@ -24,7 +25,6 @@ import { Image } from '@/watabou/noosa/Image'
 import { Music } from '@/watabou/noosa/audio/Music'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Button } from '@/watabou/noosa/ui/Button'
-import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Badges, type Badge } from '@/pixeldungeon/Badges'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
@@ -157,7 +157,7 @@ class BadgeButton extends Button {
     // Upstream reads badge.image here with no null check, and is safe because
     // Group.update skips inactive members and a locked slot is inactive. The
     // same holds here, but the check is cheap and says so out loud.
-    if (this.badge !== null && Random.Float() < Game.elapsed * 0.1) {
+    if (this.badge !== null && VisualRandom.Float() < Game.elapsed * 0.1) {
       BadgeBanner.highlight(this.icon, Badges.image(this.badge))
     }
   }

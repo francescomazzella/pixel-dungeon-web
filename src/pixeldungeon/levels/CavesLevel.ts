@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import type { Scene } from '@/watabou/noosa/Scene'
@@ -204,7 +205,7 @@ class Vein extends Group {
     super()
 
     this.cell = pos
-    this.delay = Random.FloatMax(2)
+    this.delay = VisualRandom.FloatMax(2)
   }
 
   public override update(): void {
@@ -217,12 +218,12 @@ class Vein extends Group {
 
     this.delay -= Game.elapsed
     if (this.delay <= 0) {
-      this.delay = Random.Float()
+      this.delay = VisualRandom.Float()
 
       const p = DungeonTilemap.tileToWorld(this.cell)
       ;(this.recycle(Sparkle) as Sparkle).resetAt(
-        p.x + Random.FloatMax(DungeonTilemap.SIZE),
-        p.y + Random.FloatMax(DungeonTilemap.SIZE),
+        p.x + VisualRandom.FloatMax(DungeonTilemap.SIZE),
+        p.y + VisualRandom.FloatMax(DungeonTilemap.SIZE),
       )
     }
   }

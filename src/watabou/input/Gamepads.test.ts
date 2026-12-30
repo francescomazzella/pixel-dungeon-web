@@ -19,6 +19,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Gamepads, type PadState } from './Gamepads'
 import { type Key, Keys } from './Keys'
+import { Lockstep } from './Lockstep'
 
 let pads: (PadState | null)[] = []
 let sent: string[] = []
@@ -28,13 +29,19 @@ function pad(pressed: number[] = [], axes: number[] = [0, 0], mapping = 'standar
   return { mapping, axes, buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: pressed.includes(i) })) }
 }
 
+const toFrame = Gamepads.key
+
 beforeEach(() => {
   Gamepads.source = () => pads
+  // What a pad sends, straight to Keys: the frame's queue is Lockstep's (below).
+  Gamepads.key = (code, pressed) => Keys.processKeyEvent(code, pressed)
   Keys.event.add(listener)
 })
 
 afterEach(() => {
   Keys.event.remove(listener)
+  Gamepads.key = toFrame
+  Lockstep.resetForTests()
   Gamepads.resetForTests()
   pads = []
   sent = []
@@ -83,5 +90,15 @@ describe('Gamepads', () => {
     pads = [pad([0], [0, 0], ''), null]
     Gamepads.poll(0.016)
     expect(sent).toEqual([])
+  })
+})
+
+describe('a pad in lockstep', () => {
+  it("sends its presses to the start of the frame's input, as keys", () => {
+    Gamepads.key = toFrame
+    pads = [pad([0])]
+    Gamepads.poll(0.016)
+    expect(sent).toEqual([])
+    expect(Lockstep.take()).toEqual([['k', Keys.PAD_0, 1]])
   })
 })

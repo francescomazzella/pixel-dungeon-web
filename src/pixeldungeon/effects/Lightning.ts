@@ -17,13 +17,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { gl } from '@/watabou/gl/context'
 import { Game } from '@/watabou/noosa/Game'
 import { Group } from '@/watabou/noosa/Group'
 import { Image } from '@/watabou/noosa/Image'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import type { Callback } from '@/watabou/utils/misc'
-import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { Level } from '@/pixeldungeon/levels/Level'
@@ -112,8 +112,8 @@ export class Lightning extends Group {
       const ey = this.cy[i + 1]
 
       // The kink in the middle of each leg, moved every frame.
-      const x2 = (sx + ex) / 2 + Random.FloatRange(-4, +4)
-      const y2 = (sy + ey) / 2 + Random.FloatRange(-4, +4)
+      const x2 = (sx + ex) / 2 + VisualRandom.FloatRange(-4, +4)
+      const y2 = (sy + ey) / 2 + VisualRandom.FloatRange(-4, +4)
 
       let dx = x2 - sx
       let dy = y2 - sy

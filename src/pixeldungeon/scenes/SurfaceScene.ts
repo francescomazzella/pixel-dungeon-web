@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Matrix } from '@/watabou/gl/Matrix'
 import { Quad } from '@/watabou/gl/Quad'
 import type { SmartTexture } from '@/watabou/gltextures/SmartTexture'
@@ -34,7 +35,6 @@ import { TextureFilm } from '@/watabou/noosa/TextureFilm'
 import { TouchArea } from '@/watabou/noosa/TouchArea'
 import { Visual } from '@/watabou/noosa/Visual'
 import { Music } from '@/watabou/noosa/audio/Music'
-import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Badges } from '@/pixeldungeon/Badges'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -101,10 +101,10 @@ export class SurfaceScene extends PixelScene {
 
     if (!dayTime) {
       for (let i = 0; i < NSTARS; i++) {
-        const size = Random.Float()
+        const size = VisualRandom.Float()
         const star = new ColorBlock(size, size, 0xffffffff)
-        star.x = Random.FloatMax(SKY_WIDTH) - size / 2
-        star.y = Random.FloatMax(SKY_HEIGHT) - size / 2
+        star.x = VisualRandom.FloatMax(SKY_WIDTH) - size / 2
+        star.y = VisualRandom.FloatMax(SKY_HEIGHT) - size / 2
         star.am = size * (1 - star.y / SKY_HEIGHT)
         window.add(star)
       }
@@ -113,7 +113,7 @@ export class SurfaceScene extends PixelScene {
     const range = (SKY_HEIGHT * 2) / 3
     for (let i = 0; i < NCLOUDS; i++) {
       const cloud = new Cloud(
-        (NCLOUDS - 1 - i) * (range / NCLOUDS) + Random.FloatMax(range / NCLOUDS),
+        (NCLOUDS - 1 - i) * (range / NCLOUDS) + VisualRandom.FloatMax(range / NCLOUDS),
         dayTime,
       )
       window.add(cloud)
@@ -233,7 +233,7 @@ class Cloud extends Image {
 
     let index: number
     do {
-      index = Random.Int(3)
+      index = VisualRandom.Int(3)
     } while (index === Cloud.lastIndex)
 
     switch (index) {
@@ -253,7 +253,7 @@ class Cloud extends Image {
     this.y = y
 
     this.scale.setBoth(1 - y / SKY_HEIGHT)
-    this.x = Random.FloatMax(SKY_WIDTH + this.getWidth()) - this.getWidth()
+    this.x = VisualRandom.FloatMax(SKY_WIDTH + this.getWidth()) - this.getWidth()
     this.speed.x = this.scale.x * (dayTime ? +8 : -8)
 
     if (dayTime) {
@@ -327,7 +327,7 @@ class GrassPatch extends Image {
   private tx: number
   private ty: number
 
-  private a = Random.FloatMax(5)
+  private a = VisualRandom.FloatMax(5)
   /**
    * Upstream's own `angle`, which hides Visual's; renamed, since TypeScript
    * has no field hiding. The patch itself never rotates, only skews.
@@ -339,7 +339,7 @@ class GrassPatch extends Image {
   constructor(tx: number, ty: number, forward: boolean) {
     super(Assets.SURFACE)
 
-    this.frameRegion(88 + Random.Int(4) * GrassPatch.WIDTH, 60, GrassPatch.WIDTH, GrassPatch.HEIGHT)
+    this.frameRegion(88 + VisualRandom.Int(4) * GrassPatch.WIDTH, 60, GrassPatch.WIDTH, GrassPatch.HEIGHT)
 
     this.tx = tx
     this.ty = ty
@@ -349,7 +349,7 @@ class GrassPatch extends Image {
 
   public override update(): void {
     super.update()
-    this.a += Random.FloatMax(Game.elapsed * 5)
+    this.a += VisualRandom.FloatMax(Game.elapsed * 5)
     this.swayAngle = (2 + Math.cos(this.a)) * (this.forward ? +0.2 : -0.2)
 
     this.scale.y = Math.cos(this.swayAngle)

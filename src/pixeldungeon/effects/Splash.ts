@@ -17,10 +17,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { VisualRandom } from '@/watabou/utils/VisualRandom'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { Shrinking } from '@/watabou/noosa/particles/PixelParticle'
 import type { PointF } from '@/watabou/utils/PointF'
-import { Random } from '@/watabou/utils/Random'
 import { bindLate, late } from '@/pixeldungeon/late'
 
 /**
@@ -38,10 +38,10 @@ class SplashFactory extends Factory {
 
   public emit(emitter: Emitter, _index: number, x: number, y: number): void {
     const p = emitter.recycle(Shrinking) as Shrinking
-    p.reset(x, y, this.color, 4, Random.FloatRange(0.5, 1.0))
+    p.reset(x, y, this.color, 4, VisualRandom.FloatRange(0.5, 1.0))
     p.speed.polar(
-      Random.FloatRange(this.dir - this.cone / 2, this.dir + this.cone / 2),
-      Random.FloatRange(40, 80),
+      VisualRandom.FloatRange(this.dir - this.cone / 2, this.dir + this.cone / 2),
+      VisualRandom.FloatRange(40, 80),
     )
     p.acc.set(0, +100)
   }
