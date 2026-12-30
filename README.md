@@ -10,7 +10,7 @@ file-for-file, and the original save format is preserved. See
 The port of 1.9.1 is complete and playable (tag `v1.9.1-port`). Since then it
 has grown web features of its own -- keyboard play, fullscreen, saves that
 survive closing the page, export to a file and can sync through one, seeded
-runs (`?seed=`), replays of every run to watch and share,
+runs (`?seed=`), replays of every run to watch and share, a daily challenge,
 offline play and install -- and its content is data that players can mod:
 see [MODDING.md](MODDING.md).
 

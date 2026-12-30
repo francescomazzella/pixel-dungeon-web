@@ -21,9 +21,11 @@ import { Lockstep } from '@/watabou/input/Lockstep'
 import { Game } from '@/watabou/noosa/Game'
 import type { HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Mods } from '@/pixeldungeon/content/Mods'
+import { Daily } from '@/pixeldungeon/Daily'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { Preferences } from '@/pixeldungeon/Preferences'
+import { Rankings } from '@/pixeldungeon/Rankings'
 import { Player, Replay, type ReplayDoc } from '@/pixeldungeon/Replay'
 import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
 import { StartScene } from '@/pixeldungeon/scenes/StartScene'
@@ -41,6 +43,7 @@ export function installReplays(): void {
     mods: () => [...Mods.active()],
     prefs: () => Preferences.snapshot(),
     gameFile: (cl) => Dungeon.gameFile(cl as HeroClass),
+    daily: () => Daily.take(),
     state: () => Replay.hash(`${Replay.bundled('hero', Dungeon.hero)}|${Dungeon.depth}|${Dungeon.gold}`),
     result: () => Dungeon.resultDescription,
     isNight: night,
@@ -51,6 +54,12 @@ export function installReplays(): void {
   Dungeon.onSaved = (file) => Replay.onSave(file)
   Dungeon.onDeleted = (file) => Replay.onDelete(file)
   InterlevelScene.onCreate = (mode, newRun) => Replay.onInterlevel(mode, newRun)
+  Rankings.onSubmit = (rec, depth) => {
+    const day = Replay.onRanked()?.daily
+    if (day !== undefined) {
+      Daily.record(day, { score: rec.score, heroClass: String(rec.heroClass), depth, win: rec.win })
+    }
+  }
   Player.continueRun = () => {
     InterlevelScene.mode = 'CONTINUE'
     Game.switchScene(InterlevelScene)

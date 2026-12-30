@@ -61,9 +61,14 @@ export class Seed {
     return (h >>> 0) % Random.SEED_LIMIT
   }
 
+  /** The seed of the next new run only (the daily challenge); taken by it. */
+  public static next: number | null = null
+
   /** The seed a new run starts on. */
   public static forNewRun(): number {
-    return Seed.custom ?? Random.newSeed()
+    const seed = Seed.next ?? Seed.custom ?? Random.newSeed()
+    Seed.next = null
+    return seed
   }
 
   // The parts of a run that draw from their own seed (Random.deriveSeed). A

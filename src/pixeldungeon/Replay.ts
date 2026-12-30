@@ -57,6 +57,8 @@ export interface ReplayDoc {
   /** How it ended, once it has. */
   result?: string
   depth?: number
+  /** The daily challenge's day, when the run was one. */
+  daily?: string
 }
 
 /** What the game lends the recorder, set in `Replay.install` (no import cycles). */
@@ -69,6 +71,8 @@ export interface ReplayHost {
   mods(): string[]
   prefs(): Record<string, string>
   gameFile(heroClass: string): string
+  /** The daily challenge's day, when this new run is one (taken once). */
+  daily(): string | null
   /** A hash of where play stands: the hero, the depth, the gold. */
   state(): string
   result(): string
@@ -94,6 +98,12 @@ export class Replay {
 
   public static host: ReplayHost
   private static doc: ReplayDoc | null = null
+  /**
+   * The run whose save was just deleted. A hero a mob kills dies (and the
+   * save goes) before the run is failed and ranked, so how it ended comes
+   * after: `onRanked` puts it in.
+   */
+  private static ended: ReplayDoc | null = null
   private static session: ReplaySession | null = null
   /** The frame its session began at. */
   private static start = 0
@@ -161,6 +171,10 @@ export class Replay {
         files: listFiles().includes('badges.dat') ? { 'badges.dat': readFile('badges.dat') } : {},
         sessions: [],
       }
+      const daily = Replay.host.daily()
+      if (daily !== null) {
+        Replay.doc.daily = daily
+      }
       Replay.begin('new')
     } else if (mode === 'CONTINUE') {
       const file = Replay.fileFor(Replay.host.gameFile(Replay.host.heroClass()))
@@ -175,6 +189,7 @@ export class Replay {
   }
 
   private static begin(kind: ReplaySession['kind']): void {
+    Replay.ended = null
     const session: ReplaySession = {
       kind,
       screen: [Game.width, Game.height, Game.density],
@@ -235,10 +250,30 @@ export class Replay {
       doc.depth = Replay.host.depth()
       writeFile(Replay.LAST, JSON.stringify(doc))
       Replay.stop()
+      Replay.ended = doc
     }
     if (listFiles().includes(Replay.fileFor(gameFile))) {
       deleteFile(Replay.fileFor(gameFile))
     }
+  }
+
+  /**
+   * The run was ranked (Rankings.submit): its recording, live or just
+   * ended -- the ended one given how it ended, which it may not have known
+   * when its save went. Null while watching, or for an unrecorded run.
+   */
+  public static onRanked(): ReplayDoc | null {
+    if (Player.playing) {
+      return null
+    }
+    const ended = Replay.ended
+    if (ended !== null) {
+      ended.result = Replay.host.result()
+      ended.depth = Replay.host.depth()
+      writeFile(Replay.LAST, JSON.stringify(ended))
+      return ended
+    }
+    return Replay.current()
   }
 
   /** A replay file, checked; throws an Error saying what is wrong. */
@@ -279,6 +314,7 @@ export class Replay {
 
   /** Tests only. */
   public static resetForTests(): void {
+    Replay.ended = null
     Replay.doc = null
     Replay.session = null
     Replay.start = 0

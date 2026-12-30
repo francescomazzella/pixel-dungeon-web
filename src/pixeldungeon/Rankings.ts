@@ -109,6 +109,9 @@ export class Rankings {
     return Rankings
   }
 
+  /** Told of each finished run's record, and how deep it went. */
+  public static onSubmit: ((rec: Record, depth: number) => void) | null = null
+
   public static submit(win: boolean): void {
     Rankings.load()
     const records = Rankings.records as Record[]
@@ -165,6 +168,9 @@ export class Rankings {
     if (win) {
       Rankings.wonNumber++
     }
+
+    // Web addition (PORTING.md, "Replays"): the daily challenge's best.
+    Rankings.onSubmit?.(rec, Statistics.deepestFloor)
 
     Badges.validateGamesPlayed()
 

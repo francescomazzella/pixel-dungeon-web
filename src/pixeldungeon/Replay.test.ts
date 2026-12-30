@@ -36,6 +36,7 @@ const host: ReplayHost = {
   mods: () => ['kn'],
   prefs: () => ({ zoom: '1' }),
   gameFile: (cl) => cl.toLowerCase() + '.dat',
+  daily: () => null,
   state: () => state,
   result: () => 'Killed by a rat on level 3',
   isNight: () => nightNow,
@@ -135,6 +136,15 @@ describe('recording', () => {
     expect(Replay.current()!.seed).toBe(777)
   })
 
+  it("marks a daily challenge's run with its day", () => {
+    host.daily = () => '2026-12-30'
+    Replay.onInterlevel('DESCEND', true)
+    expect(Replay.current()!.daily).toBe('2026-12-30')
+    host.daily = () => null
+    Replay.onInterlevel('DESCEND', true)
+    expect(Replay.current()!.daily).toBeUndefined()
+  })
+
   it("leaves a run begun before replays unrecorded, and another class's saves alone", () => {
     Replay.onInterlevel('CONTINUE', false)
     expect(Replay.recording()).toBe(false)
@@ -152,6 +162,22 @@ describe('recording', () => {
     const last = Replay.last()!
     expect(last).toMatchObject({ result: 'Killed by a rat on level 3', depth: 3, seed: 4242 })
     expect(last.sessions).toHaveLength(2)
+  })
+
+  it('learns how a run ended when it is ranked after its save went', () => {
+    host.daily = () => '2026-12-30'
+    Replay.onInterlevel('DESCEND', true)
+    playTo(5)
+    const result = host.result
+    host.result = () => '' // killed by a mob: the save goes before the run is failed
+    Replay.onDelete('mage.dat')
+    host.result = result
+    expect(Replay.last()!.result).toBe('')
+    expect(Replay.onRanked()!.daily).toBe('2026-12-30')
+    expect(Replay.last()!.result).toBe('Killed by a rat on level 3')
+    // A run ranked while still recorded (the ankh's refusal, a win) is the live one.
+    Replay.onInterlevel('DESCEND', true)
+    expect(Replay.onRanked()).toBe(Replay.current())
   })
 
   it('refuses what is not a replay it can play', () => {

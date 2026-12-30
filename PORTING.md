@@ -1954,6 +1954,14 @@ mobs, spawns, loot, images}`. New mobs are named in the mod's namespace
   - _Pause saves._ A page hidden mid-run saves through `Actor.fixTime`,
     which moves the game; the recording keeps a pause event and the replay
     saves at that frame too.
+  - _A run ended by a mob_ loses its save before it is failed and ranked
+    (upstream's order); the recording learns how it ended when it is
+    ranked (`Replay.onRanked`, from `Rankings.onSubmit`).
+  - _The daily challenge_ (`Daily.ts`): one seed a day by the player's
+    date (`Seed.parse('daily 2026-12-30')`), for the next new run only
+    (`Seed.next`; the title lets a chosen one go). Its recording names the
+    day, and when it is ranked its score is kept as the day's best if it
+    beats it (`daily.json`). Started and shown from the Replays window.
   - _Not carried:_ code mods (the viewer must have them installed; a
     replay names what it needs). Runs begun before replays have none.
 - **Windows that fit.** A window taller or wider than the screen at the

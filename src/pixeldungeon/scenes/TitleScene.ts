@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { Daily } from '@/pixeldungeon/Daily'
 import { idiv, toInt } from '@/java/lang'
 
 import { skipped } from '@/java/notPorted'
@@ -56,6 +57,10 @@ export class TitleScene extends PixelScene {
   public static notice: string | null = null
 
   public override create(): void {
+    // Web addition (PORTING.md, "Replays"): a daily challenge chosen but not
+    // begun is let go here.
+    Daily.cancel()
+
     super.create()
 
     Music.INSTANCE.play(Assets.THEME, true)

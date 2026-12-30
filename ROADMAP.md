@@ -33,9 +33,9 @@ here when committed. Agreed 2026-12-30.
        security choice; document it.
 8. [x] **Optional save sync** through a file the player picks (File System
        Access API), building on save export.
-9. [ ] **Replays and shareable runs.** Record inputs with the seed for a
+9. [x] **Replays and shareable runs.** Record inputs with the seed for a
        small replay file: watch a run, share a death, a daily seeded
        challenge with a local best, and exact bug reproduction.
 
    - [x] Recording, watching, saving and loading replay files.
-   - [ ] The daily seeded challenge with a local best.
+   - [x] The daily seeded challenge with a local best.

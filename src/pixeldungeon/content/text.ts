@@ -914,11 +914,16 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'windows.WndSettings.TXT_MUSIC': 'Music',
   'windows.WndSettings.TXT_QUICKSLOT': 'Second quickslot',
   'windows.WndGame.TXT_SAVE_REPLAY': 'Save replay',
+  'windows.WndReplays.TXT_DAILY': "Play today's challenge",
+  'windows.WndReplays.TXT_DAILY_BEST':
+    "Today's challenge: one dungeon a day, the same for everyone. Your best today: %1$s points, a %2$s reaching depth %3$s.",
+  'windows.WndReplays.TXT_DAILY_NONE':
+    "Today's challenge: one dungeon a day, the same for everyone. You have not finished it today.",
   'windows.WndReplays.TXT_INFO':
     'Every run is recorded as you play it. Watch one from a replay file, or the last run you finished. Watching leaves your own games as they are.',
   'windows.WndReplays.TXT_LAST': 'Your last run: %s',
   'windows.WndReplays.TXT_SAVE_LAST': 'Save your last run',
-  'windows.WndReplays.TXT_TITLE': 'Replays',
+  'windows.WndReplays.TXT_TITLE': 'Replays and challenges',
   'windows.WndReplays.TXT_WATCH_FILE': 'Watch a replay file',
   'windows.WndReplays.TXT_WATCH_LAST': 'Watch your last run',
   'windows.WndSettings.TXT_REPLAYS': 'Replays',

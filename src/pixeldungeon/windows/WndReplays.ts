@@ -18,7 +18,10 @@
 
 import { Game } from '@/watabou/noosa/Game'
 import { text } from '@/pixeldungeon/content/Strings'
+import { Daily } from '@/pixeldungeon/Daily'
+import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { Replay } from '@/pixeldungeon/Replay'
+import { StartScene } from '@/pixeldungeon/scenes/StartScene'
 import { downloadReplay, watchReplay } from '@/pixeldungeon/ReplayHost'
 import { WndMessage } from './WndMessage'
 import { WndOptions } from './WndOptions'
@@ -32,7 +35,9 @@ export class WndReplays extends WndOptions {
 
   constructor() {
     const last = Replay.last()
+    const day = Daily.today()
     const actions: [string, () => void][] = [
+      [text('windows.WndReplays.TXT_DAILY'), () => WndReplays.daily(day)],
       [text('windows.WndReplays.TXT_WATCH_FILE'), () => WndReplays.pickFile()],
     ]
     if (last !== null) {
@@ -42,9 +47,17 @@ export class WndReplays extends WndOptions {
       ])
       actions.push([text('windows.WndReplays.TXT_SAVE_LAST'), () => downloadReplay(last)])
     }
+    const best = Daily.best(day)
     const info =
+      (best === null
+        ? text('windows.WndReplays.TXT_DAILY_NONE')
+        : text('windows.WndReplays.TXT_DAILY_BEST')
+            .replace('%1$s', String(best.score))
+            .replace('%2$s', best.heroClass.toLowerCase())
+            .replace('%3$s', String(best.depth))) +
+      '\n\n' +
       text('windows.WndReplays.TXT_INFO') +
-      (last?.result !== undefined
+      (last?.result !== undefined && last.result !== ''
         ? '\n\n' + text('windows.WndReplays.TXT_LAST').replace('%s', last.result)
         : '')
     super(text('windows.WndReplays.TXT_TITLE'), info, ...actions.map(([label]) => label))
@@ -53,6 +66,12 @@ export class WndReplays extends WndOptions {
 
   protected override onSelect(index: number): void {
     this.actions[index]?.()
+  }
+
+  /** The next run is today's challenge: off to choose the hero. */
+  private static daily(day: string): void {
+    Daily.start(day)
+    PixelDungeon.switchNoFade(StartScene)
   }
 
   private static async watch(json: string): Promise<void> {
