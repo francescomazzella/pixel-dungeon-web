@@ -16,6 +16,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import MOD_SCHEMA from './mod.schema.json'
+import { type Schema, schemaProblem } from './schemaCheck'
 import { readFile, writeFile } from '@/java/files'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
@@ -87,6 +89,15 @@ const FILE = 'mods.json'
 const ID = /^[a-z0-9][a-z0-9-]{0,31}$/
 const STATES = ['SLEEPING', 'HUNTING', 'WANDERING', 'FLEEING', 'PASSIVE']
 
+/**
+ * A mod file as written: what mod.schema.json describes. Code mods carry
+ * their source only once installed, so a file never does.
+ */
+export type ModFile = Omit<ModDef, 'script'> & {
+  /** The schema, for editors: `./mod.schema.json` or its URL. */
+  readonly $schema?: string
+}
+
 /** What a code mod's module exports. */
 export interface CodeModule {
   readonly mod?: Omit<ModDef, 'format' | 'script'>
@@ -120,10 +131,16 @@ export class Mods {
   private constructor() {}
 
   private static activeIds: string[] = []
+  private static devIds: string[] = []
 
   /** The ids of the mods applied this session, in order: saves record them. */
   public static active(): readonly string[] {
     return Mods.activeIds
+  }
+
+  /** Every mod in play, dev mods too: what a save that needs one may find. */
+  public static present(): readonly string[] {
+    return [...Mods.activeIds, ...Mods.devIds]
   }
 
   public static installed(): InstalledMod[] {
@@ -188,6 +205,9 @@ export class Mods {
     return { applied, failed }
   }
 
+  /** Whether the game has an image by this name. `pnpm mod` looks on disk. */
+  public static gameImage: (name: string) => boolean = (name) => TextureCache.hasBitmap(name)
+
   /** Whether a mod runs code (and so needed the player's say-so). */
   public static runsCode(mod: ModDef): boolean {
     return mod.script !== undefined
@@ -207,14 +227,14 @@ export class Mods {
   }
 
   /** Runs a code mod's register(api): its classes exist before its data is checked. */
-  private static async run(mod: ModDef): Promise<void> {
+  private static async run(mod: ModDef, reload = false): Promise<void> {
     if (mod.script === undefined) {
       return
     }
     const module = await Mods.loadModule(mod.script)
     if (module.register !== undefined) {
       const { makeApi } = await import('./ModApi')
-      await module.register(makeApi(mod.id))
+      await module.register(makeApi(mod.id, reload))
     }
   }
 
@@ -223,6 +243,17 @@ export class Mods {
    * only once the player has agreed to run it.
    */
   public static async installCode(source: string): Promise<ModDef> {
+    const withCode = await Mods.fromCode(source)
+    await Mods.run(withCode)
+    Mods.check(withCode)
+    const list = Mods.installed().filter((m) => m.mod.id !== withCode.id)
+    list.push({ mod: withCode, enabled: true })
+    Mods.store(list)
+    return withCode
+  }
+
+  /** A code mod's ModDef, from its source. Importing it runs it. */
+  public static async fromCode(source: string): Promise<ModDef> {
     let module: CodeModule
     try {
       module = await Mods.loadModule(source)
@@ -233,18 +264,16 @@ export class Mods {
       throw new ModError('A code mod must export `mod`: its id, its name and any data.')
     }
     const mod = Mods.parseDoc({ ...module.mod, format: FORMAT })
-    const withCode: ModDef = { ...mod, script: source }
-    await Mods.run(withCode)
-    Mods.check(withCode)
-    const list = Mods.installed().filter((m) => m.mod.id !== mod.id)
-    list.push({ mod: withCode, enabled: true })
-    Mods.store(list)
-    return withCode
+    return { ...mod, script: source }
   }
 
   /** Runs a mod's code, if any, decodes its images and lays its data over the content. */
-  public static async apply(mod: ModDef): Promise<void> {
-    await Mods.run(mod)
+  /**
+   * `dev`: a mod under development (DevMods), which is not recorded in
+   * saves and whose classes take over their names on a reload.
+   */
+  public static async apply(mod: ModDef, dev = false): Promise<void> {
+    await Mods.run(mod, dev)
     Mods.check(mod)
     for (const [name, url] of Object.entries(mod.images ?? {})) {
       await TextureCache.decode(name, await (await fetch(url)).blob())
@@ -267,12 +296,18 @@ export class Mods {
     if (mod.loot !== undefined) {
       Content.layerLoot(mod.loot)
     }
-    Mods.activeIds = [...Mods.activeIds.filter((id) => id !== mod.id), mod.id]
+    // A dev mod is not installed, so a save cannot ask for it back.
+    if (dev) {
+      Mods.devIds = [...Mods.devIds.filter((id) => id !== mod.id), mod.id]
+    } else {
+      Mods.activeIds = [...Mods.activeIds.filter((id) => id !== mod.id), mod.id]
+    }
   }
 
   /** Back to no mods applied (tests; the game restarts instead). */
   public static resetForTests(): void {
     Mods.activeIds = []
+    Mods.devIds = []
   }
 
   /** The mod in `json`, or a ModError saying what is wrong with its shape. */
@@ -309,10 +344,16 @@ export class Mods {
     const fail = (what: string): never => {
       throw new ModError(`Mod "${mod.id}": ${what}`)
     }
+    // The shape first: what mod.schema.json says, so a misspelt key is
+    // refused rather than ignored.
+    const { script: _, ...file } = mod
+    const shape = schemaProblem(file, MOD_SCHEMA as unknown as Schema)
+    if (shape !== null) {
+      fail(shape)
+    }
     const own = new Set(Object.keys(mod.mobs ?? {}))
     const mobExists = (id: string): boolean => own.has(id) || Content.hasMob(id)
-    const image = (name: string): boolean =>
-      (mod.images ?? {})[name] !== undefined || TextureCache.hasBitmap(name)
+    const image = (name: string): boolean => (mod.images ?? {})[name] !== undefined || Mods.gameImage(name)
 
     for (const [name, url] of Object.entries(mod.images ?? {})) {
       if (!name.startsWith(mod.id + ':')) {

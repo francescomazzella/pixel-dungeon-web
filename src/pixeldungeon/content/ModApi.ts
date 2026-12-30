@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { registerClass, typeForName } from '@/java/registry'
+import { registerClass, replaceClass, typeForName } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Char } from '@/pixeldungeon/actors/Char'
@@ -72,7 +72,8 @@ export interface ModApi {
   }
 }
 
-export function makeApi(id: string): ModApi {
+/** `replace`: a reload, whose classes take over their names (dev only). */
+export function makeApi(id: string, replace = false): ModApi {
   return {
     id,
     registerClass(name, ctor) {
@@ -80,7 +81,9 @@ export function makeApi(id: string): ModApi {
         throw new Error(`Mod "${id}" can only name classes "${id}:..." (not "${name}")`)
       }
       // Installing, then starting: the first stays until the page restarts.
-      if (typeForName(name) === undefined) {
+      if (replace) {
+        replaceClass(name, ctor)
+      } else if (typeForName(name) === undefined) {
         registerClass(name, ctor)
       }
     },

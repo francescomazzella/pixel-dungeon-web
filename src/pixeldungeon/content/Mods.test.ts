@@ -42,6 +42,7 @@ function newGame(): Hero {
   Dungeon.depth = 0
   Statistics.deepestFloor = 0
   Dungeon.challenges = 0
+  Dungeon.modsLoaded = [] // as Dungeon.init does
   Dungeon.visible = new Array<boolean>(Level.LENGTH).fill(false)
   const hero = new Hero()
   Dungeon.hero = hero
@@ -289,6 +290,27 @@ describe('saves', () => {
     Content.reset()
     expect(() => Dungeon.loadGameFile('modded.dat')).toThrow(MissingModsError)
     expect(() => Dungeon.loadGameFile('modded.dat')).toThrow(/not turned on: slimes/)
+  })
+
+  it('do not record dev mods, but load with one standing in, and keep needing it', async () => {
+    await Mods.apply(Mods.parse(json(SLIMES)), true)
+    newGame()
+    Dungeon.saveGame('dev.dat')
+    expect(Dungeon.modsOf(Dungeon.gameBundle('dev.dat'))).toEqual([])
+
+    // A game that needs slimes, loaded while slimes is a dev mod...
+    Mods.resetForTests()
+    Mods.install(json(SLIMES))
+    await Mods.applyInstalled()
+    newGame()
+    Dungeon.saveGame('needs.dat')
+    Mods.resetForTests()
+    Content.reset()
+    await Mods.apply(Mods.parse(json(SLIMES)), true)
+    expect(() => Dungeon.loadGameFile('needs.dat')).not.toThrow()
+    // ...and saved again, still needs it.
+    Dungeon.saveGame('needs.dat')
+    expect(Dungeon.modsOf(Dungeon.gameBundle('needs.dat'))).toEqual(['slimes'])
   })
 
   it('from before mods name none, and load as ever', () => {

@@ -11,16 +11,20 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "format": "prettier --write \"src/**/*.ts\" \"*.{ts,json,md}\"",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\" \"*.{ts,json,md}\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"*.{ts,json,md}\"",
     "reference": "git clone --depth 1 https://github.com/watabou/pixel-dungeon.git reference/pixel-dungeon && git clone --depth 1 https://github.com/watabou/PD-classes.git reference/PD-classes",
-    "stubs": "grep -rn 'notPorted(\\|skipped(' src --include=*.ts | grep -v 'src/java/notPorted.ts' | sort"
+    "stubs": "grep -rn 'notPorted(\\|skipped(' src --include=*.ts | grep -v 'src/java/notPorted.ts' | sort",
+    "mod": "vite-node scripts/mod.ts --",
+    "mod:schema": "vite-node scripts/mod-schema.ts"
   },
   "devDependencies": {
     "@types/node": "^26.4.1",
     "prettier": "^3.9.6",
+    "ts-json-schema-generator": "^3.0.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.6",
+    "vite-node": "3.2.4",
     "vitest": "^3.2.7"
   }
 }

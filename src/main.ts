@@ -222,7 +222,7 @@ function updateHint(): void {
   hint.textContent =
     `${regionName(Dungeon.depth)}, depth ${Dungeon.depth}${feeling}\n` +
     `arrows/keypad step · space wait · Z rest · S search · I pack · X examine · 1/2 quickslots\n` +
-    `dev: Alt+R new level · Alt+1-4 depth · Alt+P potions · Alt+S scrolls · Alt+M ${revealMap ? 'hide' : 'reveal'} map`
+    `dev: Alt+R new level · Alt+1-4 depth · Alt+P potions · Alt+S scrolls · Alt+M ${revealMap ? 'hide' : 'reveal'} map · \` console`
 }
 
 function installHint(): void {
@@ -331,8 +331,17 @@ async function main(): Promise<void> {
   // Installed mods that are on, over the content, before anything is built
   // from it. One that no longer applies is skipped (and logged). ?nomods
   // starts without them, for when one keeps the game from starting.
-  if (!new URLSearchParams(location.search).has('nomods')) {
+  const withMods = !new URLSearchParams(location.search).has('nomods')
+  if (withMods) {
     await Mods.applyInstalled()
+  }
+  // Dev only: mods being written, from the dev server's mod folder, over
+  // the installed ones and re-applied on each save (DevMods).
+  if (import.meta.env.DEV && location.search.includes('devmods=')) {
+    const { DevMods } = await import('./pixeldungeon/content/DevMods')
+    for (const problem of await DevMods.start(DevMods.filesIn(location.search), withMods)) {
+      console.error('Dev mod not applied:', problem)
+    }
   }
 
   PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
@@ -348,6 +357,29 @@ async function main(): Promise<void> {
     // The depth changes under the hint as the hero takes the stairs.
     window.setInterval(updateHint, 500)
     installControls()
+    // Dev tools load apart, so the game the build ships carries none of them.
+    const { installConsole, consolePrint } = await import('./dev/consoleOverlay')
+    installConsole({
+      newLevel: (depth) => {
+        newLevel(depth)
+        Game.switchScene(GameScene)
+      },
+    })
+    import.meta.hot?.on('pd:mod-changed', async (data: { file: string }) => {
+      const { DevMods } = await import('./pixeldungeon/content/DevMods')
+      if (DevMods.has(data.file)) {
+        void DevMods.reload().then((problems) => {
+          const said = problems.length === 0 ? `reloaded ${data.file}` : problems.join('\n')
+          consolePrint(said)
+          if (problems.length === 0) {
+            GLog.p('Dev: %s reloaded', data.file)
+          } else {
+            GLog.n('Dev: %s', problems[0]!)
+            console.error(said)
+          }
+        })
+      }
+    })
   }
 
   installDevHandle()

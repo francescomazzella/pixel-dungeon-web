@@ -4,7 +4,7 @@ Features beyond the port, in the order they are being built. Each is done in
 slices (implement, test, browser check, PORTING.md, commit) and ticked off
 here when committed. Agreed 2026-12-30.
 
-1. [ ] **Mod-author tools.** A JSON schema generated from
+1. [x] **Mod-author tools.** A JSON schema generated from
        `content/types.ts`, so editors autocomplete and check mods; a
        `pnpm mod check <file>` command running the install checks; a dev
        mode that reloads a mod file when it changes; an in-game dev console

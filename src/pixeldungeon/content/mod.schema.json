@@ -1,0 +1,378 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pixel Dungeon Web mod",
+  "description": "A mod for the Pixel Dungeon web port. See MODDING.md.",
+  "$ref": "#/definitions/ModFile",
+  "definitions": {
+    "ModFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "The schema, for editors: `./mod.schema.json` or its URL."
+        },
+        "format": { "type": "string", "const": "pixel-dungeon-web-mod" },
+        "id": {
+          "type": "string",
+          "description": "Lower case, digits and dashes: the namespace of what it adds."
+        },
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "description": { "type": "string" },
+        "mobs": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/MobDef" },
+          "description": "Mobs by id. A new one is named in the mod's namespace (`mymod:Slime`); an upstream id (`Gnoll`) changes that mob, naming only what changes."
+        },
+        "spawns": {
+          "type": "object",
+          "properties": {
+            "depths": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": { "$ref": "#/definitions/Weighted" }
+              },
+              "description": "By depth."
+            },
+            "otherwise": {
+              "type": "array",
+              "items": { "$ref": "#/definitions/Weighted" },
+              "description": "Any depth not listed."
+            },
+            "rareOneIn": {
+              "type": "number",
+              "description": "One in this many spawns comes out as its rare variant."
+            },
+            "rare": {
+              "type": "object",
+              "additionalProperties": { "type": "string" },
+              "description": "A mob's rare variant, by id."
+            }
+          },
+          "additionalProperties": false
+        },
+        "items": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/ItemDef" },
+          "description": "Items by id (`items.weapon.melee.Sword`), naming only what changes. A mod cannot add an item: what an item does is code."
+        },
+        "loot": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "prob": {
+                "type": "number",
+                "description": "How likely this category is, before each roll halves it."
+              },
+              "superClass": {
+                "type": ["string", "null"],
+                "description": "The class every member extends: what sorts the backpack."
+              },
+              "items": {
+                "type": "array",
+                "items": { "$ref": "#/definitions/Weighted" },
+                "description": "Item classes, weighted."
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Loot categories (`WEAPON`, `POTION`, ...), naming only what changes."
+        },
+        "strings": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "The game's text, by key (content/text.ts), in other words: a translation, or a joke. Placeholders must stay, in order."
+        },
+        "sprites": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "texture": { "type": "string" },
+              "frame": {
+                "type": "array",
+                "minItems": 1,
+                "items": [
+                  { "type": "number", "title": "width" },
+                  { "type": "number", "title": "height" }
+                ],
+                "maxItems": 2,
+                "description": "Width and height of a frame; the height is the texture's if left out."
+              },
+              "anims": {
+                "type": "object",
+                "additionalProperties": { "$ref": "#/definitions/AnimDef" }
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Upstream sprites by id (`sprites.RatSprite`): a texture (a mod's image will do), the grid, and animations by field, naming only what changes."
+        },
+        "images": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "description": "Images, by name (`mymod:slime.png`), as `data:image/png;base64,` URLs."
+        }
+      },
+      "required": ["format", "id", "name"],
+      "description": "A mod file as written: what mod.schema.json describes. Code mods carry their source only once installed, so a file never does."
+    },
+    "MobDef": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "sprite": {
+          "type": "string",
+          "description": "A sprite class: `sprites.GnollSprite`."
+        },
+        "hp": { "type": "number" },
+        "defense": { "type": "number", "description": "`defenseSkillBase`." },
+        "attack": {
+          "type": "number",
+          "description": "`attackSkill`, against anyone."
+        },
+        "damage": { "$ref": "#/definitions/Range" },
+        "armor": { "type": "number", "description": "`dr`: damage absorbed." },
+        "exp": { "type": "number" },
+        "maxLvl": {
+          "type": "number",
+          "description": "Past this hero level, no experience."
+        },
+        "loot": { "$ref": "#/definitions/LootDef" },
+        "speed": {
+          "type": "number",
+          "description": "`baseSpeed`: 2 moves twice a turn."
+        },
+        "attackDelay": {
+          "type": "number",
+          "description": "Turns an attack takes."
+        },
+        "flying": { "type": "boolean" },
+        "state": { "$ref": "#/definitions/MobStateName" },
+        "resistances": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Classes (buffs, blobs) it takes half damage from."
+        },
+        "immunities": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Classes it is immune to."
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [{ "type": "number" }, { "$ref": "#/definitions/Range" }]
+          },
+          "description": "Numbers a mob's own behaviour reads (`Mob.param`): Brute's `enragedDamage`, say. Free-form, so a mod can tune them too."
+        },
+        "boss": {
+          "type": "boolean",
+          "description": "A boss: `Bestiary.isBoss`, which badges and the journal read."
+        },
+        "look": {
+          "$ref": "#/definitions/LookDef",
+          "description": "Its look as data, in place of `sprite`."
+        },
+        "ai": {
+          "type": "string",
+          "enum": ["melee", "ranged"],
+          "description": "`melee` (the default) closes in; `ranged` fires bolts from afar."
+        },
+        "bolt": {
+          "$ref": "#/definitions/BoltDef",
+          "description": "A ranged mob's bolt."
+        },
+        "fleeBelow": {
+          "type": "number",
+          "description": "Flees once its health falls below this share of its maximum."
+        },
+        "onHit": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/OnHitDef" },
+          "description": "What its hits do, on top of the damage: melee and bolts alike."
+        }
+      },
+      "additionalProperties": false
+    },
+    "Range": {
+      "type": "array",
+      "minItems": 2,
+      "items": [
+        { "type": "number", "title": "min" },
+        { "type": "number", "title": "max" }
+      ],
+      "maxItems": 2,
+      "description": "A damage range, rolled as upstream rolls it (`Random.NormalIntRange`)."
+    },
+    "LootDef": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "item": { "type": "string" },
+            "chance": { "type": "number" }
+          },
+          "required": ["item", "chance"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "category": { "type": "string" },
+            "chance": { "type": "number" }
+          },
+          "required": ["category", "chance"],
+          "additionalProperties": false
+        }
+      ],
+      "description": "What a mob drops: one item class, or a draw from a Generator category."
+    },
+    "MobStateName": {
+      "type": "string",
+      "enum": ["SLEEPING", "HUNTING", "WANDERING", "FLEEING", "PASSIVE"],
+      "description": "The AI state a mob starts in (`Mob.SLEEPEING` and the rest)."
+    },
+    "LookDef": {
+      "type": "object",
+      "properties": {
+        "texture": {
+          "type": "string",
+          "description": "A game asset (`rat.png`) or a mod's image (`mymod:slime.png`)."
+        },
+        "frame": {
+          "type": "array",
+          "minItems": 2,
+          "items": [
+            { "type": "number", "title": "width" },
+            { "type": "number", "title": "height" }
+          ],
+          "maxItems": 2,
+          "description": "Width and height of one frame."
+        },
+        "idle": { "$ref": "#/definitions/AnimDef" },
+        "run": { "$ref": "#/definitions/AnimDef" },
+        "attack": { "$ref": "#/definitions/AnimDef" },
+        "die": { "$ref": "#/definitions/AnimDef" },
+        "zap": {
+          "$ref": "#/definitions/AnimDef",
+          "description": "A ranged mob's casting; its attack, if left out."
+        },
+        "blood": {
+          "type": "number",
+          "description": "The colour it bleeds, as 0xRRGGBB."
+        }
+      },
+      "required": ["texture", "frame", "idle", "run", "attack", "die"],
+      "additionalProperties": false,
+      "description": "A mob's look: a texture cut into a grid, and its four (or five) animations."
+    },
+    "AnimDef": {
+      "type": "object",
+      "properties": {
+        "fps": { "type": "number" },
+        "loop": { "type": "boolean" },
+        "frames": { "type": "array", "items": { "type": "number" } }
+      },
+      "required": ["fps", "frames"],
+      "additionalProperties": false,
+      "description": "One animation: frames from the texture's grid, at a rate."
+    },
+    "BoltDef": {
+      "type": "object",
+      "properties": {
+        "missile": {
+          "type": "string",
+          "enum": [
+            "shadow",
+            "fire",
+            "earth",
+            "poison",
+            "force",
+            "slowness",
+            "foliage",
+            "wool",
+            "blueLight",
+            "purpleLight",
+            "whiteLight",
+            "coldLight"
+          ]
+        },
+        "damage": { "$ref": "#/definitions/Range" }
+      },
+      "required": ["missile", "damage"],
+      "additionalProperties": false
+    },
+    "OnHitDef": {
+      "type": "object",
+      "properties": {
+        "buff": {
+          "type": "string",
+          "description": "A buff class: `actors.buffs.Poison`."
+        },
+        "chance": {
+          "type": "number",
+          "description": "Out of 1; always, if left out."
+        },
+        "duration": {
+          "type": "number",
+          "description": "How long, for a buff that lasts; left out, the buff's own."
+        }
+      },
+      "required": ["buff"],
+      "additionalProperties": false,
+      "description": "A buff a hit lays on its target."
+    },
+    "Weighted": {
+      "type": "array",
+      "minItems": 2,
+      "items": [
+        { "type": "number", "title": "weight" },
+        { "type": "string", "title": "id" }
+      ],
+      "maxItems": 2,
+      "description": "One weighted entry: `[weight, id]`."
+    },
+    "ItemDef": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "image": {
+          "type": ["string", "number"],
+          "description": "A picture on the item sheet, by its ItemSpriteSheet name (`SWORD`)."
+        },
+        "desc": { "type": "string" },
+        "stackable": { "type": "boolean" },
+        "unique": { "type": "boolean" },
+        "price": {
+          "type": "number",
+          "description": "What it sells for: each, if `priceEach`, else the whole stack."
+        },
+        "priceEach": { "type": "boolean" },
+        "tier": {
+          "type": "number",
+          "description": "Melee weapons and armor: their tier, which sets damage, armor and strength."
+        },
+        "accuracy": {
+          "type": "number",
+          "description": "Melee weapons: accuracy and attack delay, as multipliers."
+        },
+        "delay": { "type": "number" },
+        "strength": {
+          "type": "number",
+          "description": "The strength it needs, where not the tier's."
+        },
+        "damage": {
+          "$ref": "#/definitions/Range",
+          "description": "Missile weapons: damage, least to most."
+        }
+      },
+      "additionalProperties": false,
+      "description": "An item's entry: what upstream's item classes set in their constructors and return from their constant methods. Ids are class paths below `com.watabou.pixeldungeon.` (`items.weapon.melee.Sword`); a subclass's entry is laid over its parent's."
+    }
+  }
+}

@@ -8,6 +8,33 @@ adds behaviour of its own.
 Two examples live in [`examples/mods/`](examples/mods): `tough-gnolls.json`
 (data only) and `wisps.js` (a code mod). Both are kept working by the tests.
 
+## Tools for writing mods
+
+- **A schema.** [`mod.schema.json`](src/pixeldungeon/content/mod.schema.json)
+  describes a mod file; name it in `"$schema"` and editors that read JSON
+  schemas (VS Code among them) autocomplete and check the file as you type.
+  The game serves it at `/mod.schema.json` too. It is generated from the
+  game's own types (`pnpm mod:schema`), and the game checks every mod with it
+  on install, so a misspelt key is refused -- `mobs.Rat has no "hpp" (did you
+mean "hp"?)` -- rather than ignored.
+- **`pnpm mod check <file>...`** runs the checks installing does, from the
+  command line, and exits non-zero if a file fails. A `.js` mod is imported,
+  so its code runs: check only code you trust.
+- **Live reload.** Run `pnpm dev` and open the game with
+  `?devmods=my-mod.json` (several: `?devmods=a.json,b.js`). The files come
+  from `examples/mods`, or the folder in `PD_MODS_DIR`
+  (`PD_MODS_DIR=~/my-mods pnpm dev`). They go over the installed mods
+  without being installed, and each time you save one the content is laid
+  out again from the start: new monsters and items use the change at once,
+  while those already on the floor or in the pack keep what they were made
+  with (`depth <n>` or Alt+R builds a fresh floor). A problem is printed in
+  the dev console and the game log. Saves do not record dev mods, but a save
+  that needs a mod loads while that mod is a dev mod.
+- **The dev console** (`pnpm dev` only; the backquote key opens it):
+  `spawn <mob> [n]`, `give <item> [n]`, `depth <n>`, `heal`, `find <text>`,
+  `reload`, `mods`. Ids may be short: `spawn Gnoll`, `give Sword`,
+  `spawn Wisp` for `wisps:Wisp`.
+
 ## Data mods (`.json`)
 
 ```json

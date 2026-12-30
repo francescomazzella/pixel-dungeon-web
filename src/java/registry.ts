@@ -51,6 +51,16 @@ export function registerClass<T extends object>(name: string, ctor: NoArgType<T>
 }
 
 /**
+ * Names `ctor` `name` even if another class had the name: for a mod reloaded
+ * while the game runs (dev only). Things made from the old class still save
+ * under the name, and load as the new one.
+ */
+export function replaceClass<T extends object>(name: string, ctor: NoArgType<T>): void {
+  byName.set(name, ctor as NoArgType)
+  byCtor.set(ctor as NoArgType, name)
+}
+
+/**
  * Register a class that is written to a save but can never be read back.
  *
  * Upstream these are *non-static* inner classes -- `Ring.RingBuff` and its

@@ -1616,6 +1616,39 @@ pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
   and a `<noscript>` line. `index.html` gains the theme colour, icons and
   app-capable tags.
 
+### Mod-author tools (2026-12-30)
+
+ROADMAP.md item 1; the players' and authors' guide is MODDING.md.
+
+- **Schema** (`content/mod.schema.json`, generated; `scripts/schema.ts`,
+  `scripts/mod-schema.ts`, new). Generated from the `ModFile` type (a
+  `ModDef` less its code, plus `$schema`) with `ts-json-schema-generator`;
+  `modSchema.test.ts` fails while the file is behind the types. The build
+  and dev server serve it at `/mod.schema.json` (a Vite plugin).
+- **Shape check** (`content/schemaCheck.ts`, new). A small checker for the
+  part of JSON Schema the generator writes. `Mods.check` runs it first, so
+  an unknown or misspelt key, a string for a number or a short range is
+  refused with its path and, for a key, the nearest one it may have meant.
+  Before, unknown keys were ignored.
+- **`pnpm mod check`** (`scripts/mod.ts`, new; run through `vite-node` for
+  the `@/` paths). Installs each file into a throwaway store as the game
+  would; `Mods.gameImage` looks in `public/assets` instead of the texture
+  cache.
+- **Dev mods** (`content/DevMods.ts`, new; a Vite plugin). `?devmods=` names
+  files in `PD_MODS_DIR` (default `examples/mods`), served by the dev
+  server at `/__devmods/<name>` (bare names only) and watched; a change
+  sends `pd:mod-changed` over Vite's socket and the page resets the content
+  and applies installed and dev mods again. `Mods.apply(mod, dev)`: a dev
+  mod's classes take over their names (`replaceClass` in the registry) and
+  it is kept out of `Mods.active()`, which saves record. A save's needed
+  mods may be met by dev mods (`Mods.present()`), and a game remembers the
+  mods it was loaded with (`Dungeon.modsLoaded`) so saving it again keeps
+  them.
+- **Dev console** (`src/dev/`, new; dev server only, loaded by dynamic import
+  so the build carries none of it). Spawning places monsters on open cells
+  around the hero, nearest first, through `GameScene.addMob`; giving
+  collects into the pack or drops at the hero's feet.
+
 ### Content as data (2026-12-29)
 
 The plan, built in slices: every number and string as data; a library of

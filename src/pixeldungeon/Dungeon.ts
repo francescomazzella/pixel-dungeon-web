@@ -70,6 +70,7 @@ export class Dungeon {
 
   /** Starts a new run for `StartScene.curClass`. */
   public static init(): void {
+    Dungeon.modsLoaded = []
     Dungeon.challenges = PixelDungeon.challenges()
 
     Actor.clear()
@@ -128,6 +129,11 @@ export class Dungeon {
    * item names and the special rooms' order are drawn from it (Seed).
    */
   public static seed = 0
+  /**
+   * Mods the loaded game was played with: a save keeps needing them even if
+   * they now come as dev mods, which saves do not otherwise record.
+   */
+  public static modsLoaded: readonly string[] = []
 
   /**
    * Cells the hero can currently see. Upstream sizes it in a static
@@ -502,7 +508,7 @@ export class Dungeon {
       bundle.put(Dungeon.VERSION, Game.version)
       bundle.put(Dungeon.CHALLENGES, Dungeon.challenges)
       bundle.put(Dungeon.SEED, Dungeon.seed)
-      bundle.put(Dungeon.MODS, [...Mods.active()])
+      bundle.put(Dungeon.MODS, [...new Set([...Dungeon.modsLoaded, ...Mods.active()])])
       bundle.put(Dungeon.HERO, hero)
       bundle.put(Dungeon.GOLD, Dungeon.gold)
       bundle.put(Dungeon.DEPTH, Dungeon.depth)
@@ -588,11 +594,13 @@ export class Dungeon {
     const bundle = Dungeon.gameBundle(fileName)
 
     // A game played with mods needs them on: what they add is in the save.
-    const active = Mods.active()
-    const missing = Dungeon.modsOf(bundle).filter((id) => !active.includes(id))
+    const present = Mods.present()
+    const needed = Dungeon.modsOf(bundle)
+    const missing = needed.filter((id) => !present.includes(id))
     if (missing.length > 0) {
       throw new MissingModsError(missing)
     }
+    Dungeon.modsLoaded = needed
 
     Dungeon.challenges = bundle.getInt(Dungeon.CHALLENGES)
     // A save from upstream, or from before seeds, carries none: its floors
