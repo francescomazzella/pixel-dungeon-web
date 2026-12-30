@@ -813,6 +813,11 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'windows.WndInfoItem.TXT_WONT_KNOW': "You won't know what's inside until you open it!",
   'windows.WndJournal.TXT_TITLE': 'Journal',
   'windows.WndMods.TXT_CANCEL': 'Cancel',
+  'windows.WndMods.TXT_CODE_MARK': '%s (code)',
+  'windows.WndMods.TXT_CODE_TITLE': 'This mod runs code',
+  'windows.WndMods.TXT_CODE_WARNING':
+    '"%s" is a code mod. Its code runs with full access to the game and this page, and could do anything they can, including reading your saves. Only install it if you trust whoever made it.',
+  'windows.WndMods.TXT_CODE_YES': 'Install and run it',
   'windows.WndMods.TXT_INSTALL': 'Install mod',
   'windows.WndMods.TXT_INSTALLED': 'Installed "%s". Restart to play with it.',
   'windows.WndMods.TXT_NONE':

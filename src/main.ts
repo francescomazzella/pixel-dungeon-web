@@ -329,8 +329,11 @@ async function main(): Promise<void> {
   await Promise.all([TextureCache.preload(PRELOAD), initFiles()])
 
   // Installed mods that are on, over the content, before anything is built
-  // from it. One that no longer applies is skipped (and logged).
-  await Mods.applyInstalled()
+  // from it. One that no longer applies is skipped (and logged). ?nomods
+  // starts without them, for when one keeps the game from starting.
+  if (!new URLSearchParams(location.search).has('nomods')) {
+    await Mods.applyInstalled()
+  }
 
   PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
 

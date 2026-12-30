@@ -67,6 +67,12 @@ export interface ModDef {
    * will do), the grid, and animations by field, naming only what changes.
    */
   readonly sprites?: Readonly<Record<string, Partial<SpriteDef>>>
+  /**
+   * A code mod's source: an ES module exporting `mod` (this, less the
+   * format) and, optionally, `register(api)`. Set by installCode, after the
+   * player agreed to run it.
+   */
+  readonly script?: string
   /** Images, by name (`mymod:slime.png`), as `data:image/png;base64,` URLs. */
   readonly images?: Readonly<Record<string, string>>
 }
@@ -80,6 +86,12 @@ export const FORMAT = 'pixel-dungeon-web-mod'
 const FILE = 'mods.json'
 const ID = /^[a-z0-9][a-z0-9-]{0,31}$/
 const STATES = ['SLEEPING', 'HUNTING', 'WANDERING', 'FLEEING', 'PASSIVE']
+
+/** What a code mod's module exports. */
+export interface CodeModule {
+  readonly mod?: Omit<ModDef, 'format' | 'script'>
+  readonly register?: (api: import('./ModApi').ModApi) => void | Promise<void>
+}
 
 /** A mod that cannot be installed or applied, and why, in words for players. */
 export class ModError extends Error {}
@@ -136,6 +148,9 @@ export class Mods {
   /** Reads and checks a mod file; installs it on, replacing one with its id. */
   public static install(json: string): ModDef {
     const mod = Mods.parse(json)
+    if (mod.script !== undefined) {
+      throw new ModError('A mod with code is installed from its .js file.')
+    }
     Mods.check(mod)
     const list = Mods.installed().filter((m) => m.mod.id !== mod.id)
     list.push({ mod, enabled: true })
@@ -173,8 +188,63 @@ export class Mods {
     return { applied, failed }
   }
 
-  /** Decodes a mod's images and lays its data over the content. */
+  /** Whether a mod runs code (and so needed the player's say-so). */
+  public static runsCode(mod: ModDef): boolean {
+    return mod.script !== undefined
+  }
+
+  /**
+   * How a code mod's source becomes a module. In the page, a blob URL;
+   * tests hand over a module object instead.
+   */
+  public static loadModule: (source: string) => Promise<CodeModule> = async (source) => {
+    const url = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))
+    try {
+      return (await import(/* @vite-ignore */ url)) as CodeModule
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
+
+  /** Runs a code mod's register(api): its classes exist before its data is checked. */
+  private static async run(mod: ModDef): Promise<void> {
+    if (mod.script === undefined) {
+      return
+    }
+    const module = await Mods.loadModule(mod.script)
+    if (module.register !== undefined) {
+      const { makeApi } = await import('./ModApi')
+      await module.register(makeApi(mod.id))
+    }
+  }
+
+  /**
+   * Installs a code mod (a .js file). Importing it runs it, so call this
+   * only once the player has agreed to run it.
+   */
+  public static async installCode(source: string): Promise<ModDef> {
+    let module: CodeModule
+    try {
+      module = await Mods.loadModule(source)
+    } catch (e) {
+      throw new ModError(`This mod's code does not load: ${e instanceof Error ? e.message : String(e)}`)
+    }
+    if (typeof module.mod !== 'object' || module.mod === null) {
+      throw new ModError('A code mod must export `mod`: its id, its name and any data.')
+    }
+    const mod = Mods.parseDoc({ ...module.mod, format: FORMAT })
+    const withCode: ModDef = { ...mod, script: source }
+    await Mods.run(withCode)
+    Mods.check(withCode)
+    const list = Mods.installed().filter((m) => m.mod.id !== mod.id)
+    list.push({ mod: withCode, enabled: true })
+    Mods.store(list)
+    return withCode
+  }
+
+  /** Runs a mod's code, if any, decodes its images and lays its data over the content. */
   public static async apply(mod: ModDef): Promise<void> {
+    await Mods.run(mod)
     Mods.check(mod)
     for (const [name, url] of Object.entries(mod.images ?? {})) {
       await TextureCache.decode(name, await (await fetch(url)).blob())
@@ -213,6 +283,10 @@ export class Mods {
     } catch {
       throw new ModError('This is not a Pixel Dungeon mod.')
     }
+    return Mods.parseDoc(doc)
+  }
+
+  private static parseDoc(doc: unknown): ModDef {
     const d = doc as Partial<ModDef>
     if (typeof doc !== 'object' || doc === null || d.format !== FORMAT) {
       throw new ModError('This is not a Pixel Dungeon mod.')
@@ -250,7 +324,12 @@ export class Mods {
     }
 
     for (const [id, def] of Object.entries(mod.mobs ?? {})) {
+      // A class the mod's code named is new too, but brings its own look.
       const isNew = !Content.hasMob(id)
+      if (isNew && Content.hasClass(id)) {
+        Mods.checkMob(id, def, false, image, fail)
+        continue
+      }
       if (isNew && !id.startsWith(mod.id + ':')) {
         fail(`there is no mob "${id}"; a new one is named "${mod.id}:${id}"`)
       }

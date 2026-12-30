@@ -39,6 +39,22 @@ export class WndMods extends Window {
   private static readonly BTN_HEIGHT = 20
   private static readonly GAP = 2
 
+  private static get TXT_CODE_TITLE(): string {
+    return text('windows.WndMods.TXT_CODE_TITLE')
+  }
+
+  private static get TXT_CODE_WARNING(): string {
+    return text('windows.WndMods.TXT_CODE_WARNING')
+  }
+
+  private static get TXT_CODE_YES(): string {
+    return text('windows.WndMods.TXT_CODE_YES')
+  }
+
+  private static get TXT_CODE_MARK(): string {
+    return text('windows.WndMods.TXT_CODE_MARK')
+  }
+
   private static get TXT_TITLE(): string {
     return text('windows.WndMods.TXT_TITLE')
   }
@@ -106,7 +122,7 @@ export class WndMods extends Window {
           Mods.setEnabled(mod.id, this.checked())
           WndMods.markChanged()
         }
-      })(mod.name)
+      })(Mods.runsCode(mod) ? WndMods.TXT_CODE_MARK.replace('%s', mod.name) : mod.name)
       box.setRect(0, bottom, W, WndMods.BTN_HEIGHT)
       box.setChecked(enabled)
       this.add(box)
@@ -163,14 +179,52 @@ export class WndMods extends Window {
   private static pickFile(): void {
     const input = document.createElement('input')
     input.type = 'file'
-    input.accept = '.json,application/json'
+    input.accept = '.json,.js,.mjs,application/json,text/javascript'
     input.addEventListener('change', () => {
       const file = input.files?.[0]
-      if (file !== undefined) {
+      if (file === undefined) {
+        return
+      }
+      if (/\.m?js$/i.test(file.name)) {
+        // Code: nothing in it runs before the player says so.
+        void file.text().then((source) => WndMods.askToRunCode(file.name, source))
+      } else {
         void file.text().then(WndMods.install)
       }
     })
     input.click()
+  }
+
+  /** Warns that a mod runs code, and installs it only on a yes. */
+  public static askToRunCode(fileName: string, source: string): void {
+    Game.getScene()?.add(
+      new (class extends WndOptions {
+        protected override onSelect(index: number): void {
+          if (index === 0) {
+            void WndMods.installCode(source)
+          } else {
+            Game.getScene()?.add(new WndMods())
+          }
+        }
+      })(
+        WndMods.TXT_CODE_TITLE,
+        WndMods.TXT_CODE_WARNING.replace('%s', fileName),
+        WndMods.TXT_CODE_YES,
+        WndMods.TXT_CANCEL,
+      ),
+    )
+  }
+
+  private static async installCode(source: string): Promise<void> {
+    const scene = Game.getScene()
+    try {
+      const mod = await Mods.installCode(source)
+      WndMods.changed = true
+      scene?.add(new WndMods())
+      scene?.add(new WndMessage(WndMods.TXT_INSTALLED.replace('%s', mod.name)))
+    } catch (e) {
+      scene?.add(new WndMessage(e instanceof Error ? e.message : String(e)))
+    }
   }
 
   /** Installs the mod in `json` and says how that went. */

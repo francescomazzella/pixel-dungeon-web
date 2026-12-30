@@ -1623,7 +1623,8 @@ named behaviours (AI modes, on-hit effects) that data-only mods compose new
 enemies from; player-loaded mods (JSON) laid over the defaults; and, as a
 separate opt-in tier, code mods (an ES module registering behaviour
 classes), which run with the game's full access and so ask for explicit
-consent. Saves and rankings will record the mods a run used.
+consent. Saves and rankings record the mods a run used. All of it is
+built; players' guide: MODDING.md.
 
 - **Mobs** (`content/types.ts`, `content/Content.ts`, `content/mobs.ts`,
   new). Each of the 46 mobs and NPCs has an entry: name, description,
@@ -1683,6 +1684,18 @@ consent. Saves and rankings will record the mods a run used.
   `sprites.snapshot.test.ts` records every mob sprite's texture and frames
   headless (stand-in textures the size of the real pictures) and is
   unchanged.
+- **Code mods** (`content/ModApi.ts`, new). A `.js` ES module exporting
+  `mod` (what a JSON mod holds, less its format) and `register(api)`. Its
+  code runs only after the player has read a warning that it has full access
+  to the page and chosen to run it; the Mods window marks it "(code)". It is
+  imported from a blob URL (`Mods.loadModule`, swapped out in tests), and
+  `register` runs before its data is checked and applied, so the data can
+  name its classes. `api.registerClass` takes names in the mod's namespace
+  only; a mob entry whose id is a registered class spawns as that class
+  rather than a DataMob, and saves restore it like any other. JSON mods
+  cannot carry code. `?nomods` starts without any mod. The example mods in
+  `examples/mods/` are held to the API by `exampleMods.test.ts`; the format
+  is documented in MODDING.md.
 - **Spawns and loot** (`content/spawns.ts`, `content/loot.ts`, new).
   Bestiary's tables (weights and mob ids by depth, the fallback, the
   one-in-30 rare variants) and Generator's rows (each category's chance,

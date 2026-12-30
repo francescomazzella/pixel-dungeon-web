@@ -1,0 +1,9 @@
+{
+  "format": "pixel-dungeon-web-mod",
+  "id": "tough-gnolls",
+  "name": "Tough gnolls",
+  "description": "Gnoll scouts with twice the health, and their spears in the shops for less.",
+  "mobs": { "Gnoll": { "hp": 24, "name": "gnoll veteran" } },
+  "items": { "items.weapon.melee.Spear": { "price": 20 } },
+  "strings": { "windows.WndSettings.TXT_MUSIC": "Music (modded)" }
+}

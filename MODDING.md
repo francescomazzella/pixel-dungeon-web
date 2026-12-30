@@ -1,0 +1,126 @@
+# Modding
+
+Pixel Dungeon Web loads mods that players install from the title screen
+(settings, **Mods**, **Install mod**). A mod changes the game's content -- its
+monsters, what spawns where, loot, items, sprites and text -- or, with code,
+adds behaviour of its own.
+
+Two examples live in [`examples/mods/`](examples/mods): `tough-gnolls.json`
+(data only) and `wisps.js` (a code mod). Both are kept working by the tests.
+
+## Data mods (`.json`)
+
+```json
+{
+  "format": "pixel-dungeon-web-mod",
+  "id": "my-mod",
+  "name": "My mod",
+  "description": "Optional.",
+  "mobs": {},
+  "spawns": {},
+  "loot": {},
+  "items": {},
+  "sprites": {},
+  "strings": {},
+  "images": {}
+}
+```
+
+`id` is lower case letters, digits and dashes; it is the namespace of what the
+mod adds. Every section is optional, and every entry names only what it
+changes. Installing checks the whole mod -- every class, buff, mob, item,
+image and key it names must exist, and its numbers must be numbers -- and
+refuses it with a sentence saying what is wrong.
+
+The game's own content, which a mod changes, is in
+[`src/pixeldungeon/content/`](src/pixeldungeon/content): read those files for
+every id, field and default.
+
+| Section   | Keys                                         | Defaults in  |
+| --------- | -------------------------------------------- | ------------ |
+| `mobs`    | mob ids: `Gnoll`, `Yog.Larva`                | `mobs.ts`    |
+| `spawns`  | `depths`, `otherwise`, `rareOneIn`, `rare`   | `spawns.ts`  |
+| `loot`    | categories: `WEAPON`, `POTION`, ...          | `loot.ts`    |
+| `items`   | class paths: `items.weapon.melee.Sword`      | `items.ts`   |
+| `sprites` | class paths: `sprites.RatSprite`             | `sprites.ts` |
+| `strings` | text keys: `windows.WndSettings.TXT_MUSIC`   | `text.ts`    |
+| `images`  | `my-mod:name.png`, as PNG/WebP/GIF data URLs | --           |
+
+### New monsters
+
+A mob id in the mod's namespace (`my-mod:Slime`) is a new monster. It needs a
+`name`, `hp` and a look: an upstream `sprite` (`sprites.RatSprite`), or a
+`look` of its own -- a texture (a mod image will do), the frame size, and
+`idle`, `run`, `attack` and `die` animations (`zap` for a ranged one). What it
+does comes from a small library of behaviours:
+
+- `ai`: `"melee"` (the default) or `"ranged"`, with a `bolt`: a style
+  (`shadow`, `fire`, `poison`, ...) and a damage range;
+- `fleeBelow`: runs once its health falls below this share of its maximum;
+- `onHit`: buffs its hits lay (`actors.buffs.Poison`), each with an optional
+  `chance` and `duration`.
+
+Put it in `spawns` to meet it in the dungeon.
+
+### Text and translations
+
+`strings` replaces the game's text by key, so a translation is a mod of
+nothing but strings. A replacement must keep the original's `%s` and `%d`
+placeholders, in the same order.
+
+## Code mods (`.js`)
+
+A behaviour the library cannot express -- a new AI, an item that does
+something new -- takes code. A code mod is an ES module:
+
+```js
+export const mod = {
+  id: 'wisps',
+  name: 'Wisps',
+  mobs: { 'wisps:Wisp': { name: 'wisp', hp: 6, sprite: 'sprites.BatSprite' } },
+  spawns: {
+    depths: {
+      1: [
+        [1, 'Rat'],
+        [1, 'wisps:Wisp'],
+      ],
+    },
+  },
+}
+
+export function register(api) {
+  class Wisp extends api.classes.Mob {
+    constructor() {
+      super()
+      this.useDef('wisps:Wisp') // its numbers and text, from the entry above
+    }
+  }
+  api.registerClass('wisps:Wisp', Wisp)
+}
+```
+
+`mod` holds what a JSON mod would, less `format`. `register(api)` runs before
+that data is checked and applied, so the data can name the classes it
+registers; a mob entry whose id is a registered class spawns as that class.
+`api` (see [`ModApi.ts`](src/pixeldungeon/content/ModApi.ts)) offers:
+
+- `registerClass(name, ctor)`, for names in the mod's namespace only, so the
+  content and saves can find the class;
+- `classes`: `Actor`, `Char`, `Mob`, `DataMob`, `Item`, `Buff`, `CharSprite`,
+  `MobSprite`, `DataMobSprite`;
+- `game`: `Dungeon`, `Level`, `GLog`, `Random`, `Content`, `Strings`, `text`.
+
+**A code mod is not sandboxed.** Its code runs on the page with the same
+access as the game: it could read or change saves, or anything else the page
+can reach. So nothing in it runs until the player has read a warning saying
+so and chosen **Install and run it**; the Mods window marks it "(code)".
+
+## Saves, rankings and recovery
+
+A saved game records the mods it was played with, and will not load while
+one of them is off -- the game says which. Ranking records keep the list too.
+Mods are stored with the saves, so **Export saves** carries them.
+
+Turning mods on or off takes a restart (**Restart to apply**). If a mod keeps
+the game from starting, open the page with `?nomods` to start without any,
+then remove it from the Mods window.

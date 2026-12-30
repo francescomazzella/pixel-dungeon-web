@@ -101,6 +101,11 @@ export class Content {
    */
   public static mobClass<T = unknown>(id: string): T {
     if (id.includes(':')) {
+      // A code mod's own class, if it named one; else a DataMob of its own.
+      const own = typeForName(id)
+      if (own !== undefined && !Content.dataMobs.has(id)) {
+        return own as T
+      }
       let cls = Content.dataMobs.get(id)
       if (cls === undefined) {
         Content.mob(id) // it has to exist
