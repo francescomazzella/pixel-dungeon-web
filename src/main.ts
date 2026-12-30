@@ -51,7 +51,8 @@ import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 import { initFiles } from '@/java/files'
 import { Preferences } from './pixeldungeon/Preferences'
 import { Strings } from './pixeldungeon/content/Strings'
-import { Mods } from '@/pixeldungeon/content/Mods'
+import { ModError, Mods } from '@/pixeldungeon/content/Mods'
+import { ModLink } from '@/pixeldungeon/content/ModLink'
 import { Seed } from '@/pixeldungeon/Seed'
 import { registerServiceWorker, showStartupFailure } from '@/web/platform'
 
@@ -334,6 +335,9 @@ async function main(): Promise<void> {
   // from it. One that no longer applies is skipped (and logged). ?nomods
   // starts without them, for when one keeps the game from starting.
   const withMods = !new URLSearchParams(location.search).has('nomods')
+  // ?mod=https://...: offered on the title screen, once (ModLink). The link
+  // leaves the address now, so a reload does not offer it again.
+  offerModLink()
   // The translation chosen (Settings, Language) shows once its mod applies.
   Strings.setLanguage(Preferences.INSTANCE.getString(Preferences.KEY_LANGUAGE, ''))
   if (withMods) {
@@ -387,6 +391,20 @@ async function main(): Promise<void> {
   }
 
   installDevHandle()
+}
+
+/** Takes a `?mod=` link out of the address and keeps it for the title screen. */
+function offerModLink(): void {
+  let link: URL | ModError | null
+  try {
+    link = ModLink.urlIn(location.href)
+  } catch (e) {
+    link = e instanceof ModError ? e : new ModError(String(e))
+  }
+  if (new URL(location.href).searchParams.has('mod')) {
+    history.replaceState(history.state, '', ModLink.withoutLink(location.href))
+  }
+  ModLink.setPending(link)
 }
 
 /**

@@ -1890,6 +1890,13 @@ mobs, spawns, loot, images}`. New mobs are named in the mod's namespace
   made plain); a mod whose text has a character the fonts cannot draw even
   so is refused. Folding is a no-op for ASCII, so the game's own text is
   untouched.
+- **Mods from a link** (`content/ModLink.ts`, new). `?mod=<url>` (https, or
+  this site's own) is taken out of the address as the page starts and
+  offered on the title screen once: fetched without cookies or referrer,
+  with a timeout and a size cap, then shown by name and host for the
+  player to install (`WndMods.fromLink`), or, for code, given the code
+  warning. A link the game will not follow is refused with a message.
+  MODDING.md, "Mods from a link", gives the reasoning.
 - **Windows that fit.** A window taller or wider than the screen at the
   game's zoom (the title's settings, after the web's added rows, on a phone
   held upright) is drawn at the largest whole zoom that fits it

@@ -237,6 +237,36 @@ access as the game: it could read or change saves, or anything else the page
 can reach. So nothing in it runs until the player has read a warning saying
 so and chosen **Install and run it**; the Mods window marks it "(code)".
 
+## Mods from a link
+
+A link to the game with `?mod=` and a mod's address offers that mod to whoever
+opens it:
+
+```
+https://<owner>.github.io/pixel-dungeon-web/?mod=https://example.com/knight.json
+```
+
+The game fetches the file, says which mod it is and where it comes from, and
+installs it only if the player chooses **Install it**; a `.js` file (or one
+served as JavaScript) gets the code warning instead, as one picked from a
+file would. Then it is an installed mod like any other. The link leaves the
+address at once, so reloading does not offer it again.
+
+What the game will and will not do, by design:
+
+- **The player decides.** A link never installs or runs anything by itself.
+  Loading mods from other sites is deliberate: it lets anyone share a mod
+  with a link, so the choice to install, and the code warning, stay with
+  the player, who should trust a code mod's maker as much as a program's.
+- **https only** (or the game's own site): no `http:`, `data:` or
+  `javascript:` links, and none with a user name or password in them.
+- **Nothing of the player's goes with it.** The fetch sends no cookies and
+  no referrer; the mod's host sees only that someone fetched the file. It
+  gives up after 20 seconds, and refuses a file over 4 MB.
+- **The host must allow it.** A browser fetches from another site only if
+  that site says so (CORS): GitHub's raw files, gists and most static hosts
+  do. A mod on one that does not says it could not be fetched.
+
 ## Saves, rankings and recovery
 
 A saved game records the mods it was played with, and will not load while

@@ -853,6 +853,10 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'windows.WndMods.TXT_CODE_YES': 'Install and run it',
   'windows.WndMods.TXT_INSTALL': 'Install mod',
   'windows.WndMods.TXT_INSTALLED': 'Installed "%s". Restart to play with it.',
+  'windows.WndMods.TXT_LINK_TITLE': 'A mod from a link',
+  'windows.WndMods.TXT_LINK_INFO': 'This link offers "%s", from %s.\n\n%s',
+  'windows.WndMods.TXT_LINK_REPLACES': 'It replaces the one of the same name you have installed.',
+  'windows.WndMods.TXT_LINK_YES': 'Install it',
   'windows.WndMods.TXT_NONE':
     'No mods installed. A mod is a .json file that changes or adds monsters, spawns and loot.',
   'windows.WndMods.TXT_REMOVE': 'Remove mod',

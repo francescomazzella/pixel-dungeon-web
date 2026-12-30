@@ -19,7 +19,9 @@
 import { toInt } from '@/java/lang'
 import { flushFiles } from '@/java/files'
 import { Game } from '@/watabou/noosa/Game'
-import { Mods } from '@/pixeldungeon/content/Mods'
+import { ModError, Mods } from '@/pixeldungeon/content/Mods'
+import { ModLink } from '@/pixeldungeon/content/ModLink'
+import { Utils } from '@/pixeldungeon/utils/Utils'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { CheckBox } from '@/pixeldungeon/ui/CheckBox'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
@@ -89,6 +91,22 @@ export class WndMods extends Window {
 
   private static get TXT_INSTALLED(): string {
     return text('windows.WndMods.TXT_INSTALLED')
+  }
+
+  private static get TXT_LINK_TITLE(): string {
+    return text('windows.WndMods.TXT_LINK_TITLE')
+  }
+
+  private static get TXT_LINK_INFO(): string {
+    return text('windows.WndMods.TXT_LINK_INFO')
+  }
+
+  private static get TXT_LINK_REPLACES(): string {
+    return text('windows.WndMods.TXT_LINK_REPLACES')
+  }
+
+  private static get TXT_LINK_YES(): string {
+    return text('windows.WndMods.TXT_LINK_YES')
   }
 
   /** Whether anything changed since the page started. */
@@ -225,6 +243,58 @@ export class WndMods extends Window {
     } catch (e) {
       scene?.add(new WndMessage(e instanceof Error ? e.message : String(e)))
     }
+  }
+
+  /**
+   * Web addition (PORTING.md, "Mods from a link"): fetches the mod a link
+   * names and offers it -- a data mod by its name and host, a code mod with
+   * the code warning. Nothing installs unless the player says so.
+   */
+  public static async fromLink(url: URL | ModError): Promise<void> {
+    const say = (e: unknown): void => {
+      Game.getScene()?.add(new WndMessage(e instanceof Error ? e.message : String(e)))
+    }
+    if (url instanceof ModError) {
+      say(url)
+      return
+    }
+    let source: string
+    let code: boolean
+    try {
+      ;({ source, code } = await ModLink.fetch(url))
+    } catch (e) {
+      say(e)
+      return
+    }
+    if (code) {
+      WndMods.askToRunCode(url.host + url.pathname, source)
+      return
+    }
+
+    let info: string
+    try {
+      const mod = Mods.parse(source)
+      if (mod.script !== undefined) {
+        throw new ModError('A mod with code is installed from its .js file.')
+      }
+      Mods.check(mod)
+      info = Utils.format(WndMods.TXT_LINK_INFO, mod.name, url.host, mod.description ?? '')
+      if (Mods.installed().some((m) => m.mod.id === mod.id)) {
+        info += '\n\n' + WndMods.TXT_LINK_REPLACES
+      }
+    } catch (e) {
+      say(e)
+      return
+    }
+    Game.getScene()?.add(
+      new (class extends WndOptions {
+        protected override onSelect(index: number): void {
+          if (index === 0) {
+            WndMods.install(source)
+          }
+        }
+      })(WndMods.TXT_LINK_TITLE, info.trim(), WndMods.TXT_LINK_YES, WndMods.TXT_CANCEL),
+    )
   }
 
   /** Installs the mod in `json` and says how that went. */

@@ -31,6 +31,7 @@ import { Image } from '@/watabou/noosa/Image'
 import { Fireball } from '@/pixeldungeon/effects/Fireball'
 import { BannerSprites } from '@/pixeldungeon/effects/BannerSprites'
 import { bindLate } from '@/pixeldungeon/late'
+import { ModLink } from '@/pixeldungeon/content/ModLink'
 import { Archs } from '@/pixeldungeon/ui/Archs'
 import { ExitButton } from '@/pixeldungeon/ui/ExitButton'
 import { PrefsButton } from '@/pixeldungeon/ui/PrefsButton'
@@ -143,6 +144,12 @@ export class TitleScene extends PixelScene {
     this.add(btnExit)
 
     this.fadeIn()
+
+    // Web addition (PORTING.md, "Mods from a link"): a ?mod= link, offered once.
+    const link = ModLink.takePending()
+    if (link !== null) {
+      void import('@/pixeldungeon/windows/WndMods').then(({ WndMods }) => WndMods.fromLink(link))
+    }
   }
 
   private placeTorch(x: number, y: number): void {
