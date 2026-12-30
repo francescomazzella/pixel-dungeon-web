@@ -15,6 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Gamepads } from '../input/Gamepads'
 import type { NoArgType } from '@/java/lang'
 import { Script } from '@/watabou/glscripts/Script'
 import { initGL, gl } from '@/watabou/gl/context'
@@ -372,6 +373,9 @@ export class Game {
 
   /** Upstream `step()`; renamed to avoid colliding with the `step` field. */
   protected stepFrame(): void {
+    // Web addition: gamepads, read once a frame (they have no events to listen to).
+    Gamepads.poll(Game.elapsed)
+
     if (this.requestedReset) {
       this.requestedReset = false
       this.requestedScene = new this.sceneClass()

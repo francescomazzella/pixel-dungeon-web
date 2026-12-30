@@ -606,7 +606,8 @@ describe('the wand of disintegration', () => {
       }
 
       let total = 0
-      const runs = 200
+      // Enough zaps that the two means settle: at 200 the gap now and then fell short.
+      const runs = 1000
       for (let i = 0; i < runs; i++) {
         far.HP = 100_000
         zap(new WandOfDisintegration(), hero as Hero, b)

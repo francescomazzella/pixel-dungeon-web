@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { WindowFocus } from './WindowFocus'
 import { toInt } from '@/java/lang'
 import type { Touch } from '@/watabou/input/Touchscreen'
 import { type Key, Keys } from '@/watabou/input/Keys'
@@ -106,6 +107,16 @@ export class Window extends Group implements Listener<Key> {
     this.shadow.boxRect(camera.x / camera.zoom, camera.y / camera.zoom, chrome.width, chrome.height)
   }
 
+  private focusRing: WindowFocus | null = null
+
+  /** The keyboard's place among the buttons, made on first use: after the window is built. */
+  protected focus(): WindowFocus {
+    if (this.focusRing === null) {
+      this.focusRing = new WindowFocus(this, this)
+    }
+    return this.focusRing
+  }
+
   public hide(): void {
     this.parent?.erase(this)
     this.destroy()
@@ -128,6 +139,24 @@ export class Window extends Group implements Listener<Key> {
           break
         case Keys.MENU:
           this.onMenuPressed()
+          break
+        // Web addition (WindowFocus): buttons without a pointer.
+        case Keys.DPAD_UP:
+          this.focus().move(0, -1)
+          break
+        case Keys.DPAD_DOWN:
+          this.focus().move(0, 1)
+          break
+        case Keys.DPAD_LEFT:
+          this.focus().move(-1, 0)
+          break
+        case Keys.DPAD_RIGHT:
+          this.focus().move(1, 0)
+          break
+        case Keys.ENTER:
+        case Keys.SPACE:
+        case Keys.PAD_0:
+          this.focus().press()
           break
       }
     }

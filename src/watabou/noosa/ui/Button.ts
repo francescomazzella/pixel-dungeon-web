@@ -85,6 +85,13 @@ export class Button extends Component {
     }
   }
 
+  /** Presses the button as a tap would: for the keyboard and gamepad (WindowFocus). Web addition. */
+  public press(): void {
+    if (this.visible && this.hotArea.active) {
+      this.onClick()
+    }
+  }
+
   protected onTouchDown(): void {}
 
   protected onTouchUp(): void {}

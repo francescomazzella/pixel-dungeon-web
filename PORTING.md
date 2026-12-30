@@ -1637,8 +1637,29 @@ ROADMAP.md item 2, in parts.
   pick up is not gone back to. Visible enemies are counted afresh from
   `Dungeon.visible`: the hero's own list is refreshed only when he acts,
   and `Level.fieldOfView` is shared with the monsters' sight. D and U walk
-  to known stairs and take them, as a tap on them does. Keys only for now;
-  the gamepad part maps them.
+  to known stairs and take them, as a tap on them does.
+- **Remappable keys** (`scenes/KeyBindings.ts`, `windows/WndKeys.ts`, new
+  window). The bindings are a table, action to keys (`DEFAULT_KEYS`), with
+  the player's changes kept in the preferences (`keymap`) and laid over the
+  defaults action by action, so a new action keeps its keys. Settings,
+  Controls lists each action; choosing one waits for a key (Esc cancels,
+  Clear empties it) and a key taken from another action says so. Esc and
+  the menu key can't be bound. The defaults are the keys as they were.
+- **Gamepads** (`watabou/input/Gamepads.ts`, new). Polled once a frame in
+  `Game.stepFrame`, pads in the standard mapping send keys: the d-pad and
+  left stick the arrows (diagonals as Home/PgUp/End/PgDn), repeating while
+  held; B is BACK and Start MENU; the other buttons send codes of their own
+  (`Keys.PAD_0` + n), bound by default (A wait, X search, Y pack, LB/RB the
+  quickslots, LT examine, RT explore, Select messages, L3 rest, R3 stairs
+  down) and remappable like keys.
+- **Windows without a pointer** (`ui/WindowFocus.ts`, new). In any window
+  the arrows (so the d-pad) outline the nearest button that way, and Enter,
+  Space or pad A press it (`Button.press`); Esc or B closes, as before.
+  Buttons inside scroll panes (the catalogue, the journal) are not reached
+  yet: they sit under a camera of their own.
+- **Fixed:** the title settings' Mods button hid its window before adding
+  the new one to the window's parent, which `hide()` had just cleared, so
+  it opened nothing.
 
 ### Mod-author tools (2026-12-30)
 

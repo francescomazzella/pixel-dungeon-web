@@ -36,6 +36,11 @@ export class Group extends Gizmo {
     this.length = 0
   }
 
+  /** The members as they stand, to look through (WindowFocus). Web addition. */
+  public children(): readonly (Gizmo | null)[] {
+    return this.members.slice(0, this.length)
+  }
+
   public override destroy(): void {
     for (let i = 0; i < this.length; i++) {
       const g = this.members[i]

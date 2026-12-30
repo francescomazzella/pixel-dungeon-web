@@ -24,6 +24,7 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { SaveTransfer } from '@/pixeldungeon/SaveTransfer'
 import { WndMods } from './WndMods'
+import { WndKeys } from './WndKeys'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { CheckBox } from '@/pixeldungeon/ui/CheckBox'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
@@ -86,6 +87,10 @@ export class WndSettings extends Window {
 
   private static get TXT_IMPORT(): string {
     return text('windows.WndSettings.TXT_IMPORT')
+  }
+
+  private static get TXT_CONTROLS(): string {
+    return text('windows.WndSettings.TXT_CONTROLS')
   }
 
   private static get TXT_MODS(): string {
@@ -221,7 +226,7 @@ export class WndSettings extends Window {
       btnQuickslot.setChecked(Toolbar.secondQuickslot())
       this.add(btnQuickslot)
 
-      this.resize(WndSettings.WIDTH, toInt(btnQuickslot.bottom()))
+      this.resize(WndSettings.WIDTH, toInt(this.addControls(btnQuickslot.bottom()).bottom()))
     } else {
       const btnOrientation = new (class extends RedButton {
         protected override onClick(): void {
@@ -259,15 +264,33 @@ export class WndSettings extends Window {
       // Web addition: player-installed mods (content/Mods).
       const btnMods = new (class extends RedButton {
         protected override onClick(): void {
+          // hide() takes the window off its parent: keep the parent first.
+          const parent = wnd.parent
           wnd.hide()
-          wnd.parent?.add(new WndMods())
+          parent?.add(new WndMods())
         }
       })(WndSettings.TXT_MODS)
       btnMods.setRect(0, btnExport.bottom() + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
       this.add(btnMods)
 
-      this.resize(WndSettings.WIDTH, toInt(btnMods.bottom()))
+      this.resize(WndSettings.WIDTH, toInt(this.addControls(btnMods.bottom()).bottom()))
     }
+  }
+
+  /** Web addition (PORTING.md, "Quality of life"): keys and pad buttons. */
+  private addControls(below: number): RedButton {
+    const wnd = this
+    const btn = new (class extends RedButton {
+      protected override onClick(): void {
+        // hide() takes the window off its parent: keep the parent first.
+        const parent = wnd.parent
+        wnd.hide()
+        parent?.add(new WndKeys())
+      }
+    })(WndSettings.TXT_CONTROLS)
+    btn.setRect(0, below + WndSettings.GAP, WndSettings.WIDTH, WndSettings.BTN_HEIGHT)
+    this.add(btn)
+    return btn
   }
 
   private zoom(value: number): void {

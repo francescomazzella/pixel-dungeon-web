@@ -64,7 +64,78 @@ export class Keys {
   /** `LETTER_A` + n for the alphabet's nth letter. */
   public static readonly LETTER_A = 29
 
+  /**
+   * `PAD_0` + n for a gamepad's button n, in the standard mapping (0 A,
+   * 1 B, 2 X, 3 Y, 4 LB, 5 RB, 6 LT, 7 RT, 8 Select, 9 Start, 10 L3, 11 R3).
+   * Web addition (Gamepads): far from Android's codes. B and Start send BACK
+   * and MENU instead, and the d-pad and stick the arrows, so they are not
+   * among these.
+   */
+  public static readonly PAD_0 = 1000
+
   public static event = new Signal<Key>(true)
+
+  private static readonly PAD_NAMES = [
+    'A',
+    'B',
+    'X',
+    'Y',
+    'LB',
+    'RB',
+    'LT',
+    'RT',
+    'Select',
+    'Start',
+    'L3',
+    'R3',
+  ]
+
+  /** A key's name, for showing what is bound to what. */
+  public static nameOf(code: number): string {
+    switch (code) {
+      case Keys.BACK:
+        return 'Esc'
+      case Keys.MENU:
+        return 'Menu'
+      case Keys.DPAD_UP:
+        return 'Up'
+      case Keys.DPAD_DOWN:
+        return 'Down'
+      case Keys.DPAD_LEFT:
+        return 'Left'
+      case Keys.DPAD_RIGHT:
+        return 'Right'
+      case Keys.ENTER:
+        return 'Enter'
+      case Keys.SPACE:
+        return 'Space'
+      case Keys.PERIOD:
+        return '.'
+      case Keys.MOVE_HOME:
+        return 'Home'
+      case Keys.MOVE_END:
+        return 'End'
+      case Keys.PAGE_UP:
+        return 'PgUp'
+      case Keys.PAGE_DOWN:
+        return 'PgDn'
+      case Keys.NUMPAD_DOT:
+        return 'Num .'
+    }
+    if (code >= Keys.PAD_0 && code < Keys.PAD_0 + Keys.PAD_NAMES.length) {
+      return 'Pad ' + Keys.PAD_NAMES[code - Keys.PAD_0]
+    }
+    if (code >= Keys.DIGIT_0 && code <= Keys.DIGIT_0 + 9) {
+      return String(code - Keys.DIGIT_0)
+    }
+    if (code >= Keys.NUMPAD_0 && code <= Keys.NUMPAD_0 + 9) {
+      return 'Num ' + (code - Keys.NUMPAD_0)
+    }
+    if (code >= Keys.LETTER_A && code < Keys.LETTER_A + 26) {
+      return String.fromCharCode(65 + code - Keys.LETTER_A)
+    }
+    return '#' + code
+  }
 
   /** Browser `KeyboardEvent.code` -> the engine's key code, or null for keys it ignores. */
   public static codeOf(code: string): number | null {

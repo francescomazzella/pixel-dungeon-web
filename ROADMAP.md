@@ -12,8 +12,8 @@ here when committed. Agreed 2026-12-30.
 2. [ ] **Quality of life and accessibility.**
    - [x] a message history window (L, or the game menu)
    - [x] auto-explore (E); travel to the stairs (D, U)
-   - [ ] gamepad support
-   - [ ] remappable keys
+   - [x] gamepad support (and arrows/Enter in windows)
+   - [x] remappable keys (Settings, Controls)
    - [ ] a text-size option
    - [ ] a colour-blind-safe palette for health bars and status colours
 3. [ ] **Levels as data.** Room types, each depth's traps and plants, and
