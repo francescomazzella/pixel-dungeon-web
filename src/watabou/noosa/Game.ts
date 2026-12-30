@@ -153,6 +153,12 @@ export class Game {
         break
       case 's':
         this.applySize(e[1], e[2], e[3])
+        if (Game.fixedSize !== null) {
+          Game.fixedSize = [e[1], e[2], e[3]]
+          this.resize()
+        }
+        break
+      case 'p':
         break
     }
   }
@@ -232,7 +238,11 @@ export class Game {
         paused = true
         this.pressed.clear()
         Lockstep.push(['x'])
-        this.onPause()
+        // Saved now, while the page still can: a replay does it at this frame.
+        if (!Lockstep.replaying) {
+          Lockstep.mark(['p'])
+          this.onPause()
+        }
       }
     }
     const resume = (): void => {
@@ -273,7 +283,26 @@ export class Game {
    * once in `create()`. The rebuild is debounced so dragging a window edge does
    * not thrash it.
    */
+  /**
+   * Web addition (PORTING.md, "Replays"): the size a replay was recorded at,
+   * width, height and density. The canvas keeps it, letterboxed in the
+   * window; the page's own sizes are not the game's while it is set.
+   */
+  public static fixedSize: [number, number, number] | null = null
+
   private resize(): void {
+    if (Game.fixedSize !== null) {
+      const [w, h, d] = Game.fixedSize
+      const scale = Math.min(window.innerWidth / (w / d), window.innerHeight / (h / d))
+      this.canvas.style.width = `${(w / d) * scale}px`
+      this.canvas.style.height = `${(h / d) * scale}px`
+      this.canvas.style.margin = 'auto'
+      if (!this.sized) {
+        this.applySize(w, h, d)
+        this.sized = true
+      }
+      return
+    }
     const density = window.devicePixelRatio || 1
     const width = Math.max(1, Math.round(this.canvas.clientWidth * density))
     const height = Math.max(1, Math.round(this.canvas.clientHeight * density))
@@ -441,6 +470,11 @@ export class Game {
 
   /** Upstream `step()`; renamed to avoid colliding with the `step` field. */
   protected stepFrame(): void {
+    const events = Lockstep.eventsNow()
+    // A replay saves where the recording's page was hidden, before the frame.
+    if (events.some((e) => e[0] === 'p')) {
+      this.scene?.pause()
+    }
     if (this.resetAtFrame === Lockstep.frame) {
       this.resetAtFrame = -1
       this.requestedReset = true
@@ -458,8 +492,10 @@ export class Game {
     }
     // The frame's input, once its scene is in place: upstream processes its
     // touches and keys in update(), after any switch (Lockstep).
-    for (const e of Lockstep.eventsNow()) {
-      Lockstep.apply(e, (ev) => this.applyInput(ev))
+    for (const e of events) {
+      if (e[0] !== 'p') {
+        Lockstep.apply(e, (ev) => this.applyInput(ev))
+      }
     }
 
     this.update()

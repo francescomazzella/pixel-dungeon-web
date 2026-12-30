@@ -37,6 +37,7 @@ import { Preferences } from '@/pixeldungeon/Preferences'
 import { late } from '@/pixeldungeon/late'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 import { WndOptions } from './WndOptions'
+import { WndReplays } from './WndReplays'
 
 /**
  * Settings, in two shapes. In a run it offers zoom, brightness and the second
@@ -299,13 +300,19 @@ export class WndSettings extends Window {
           parent?.add(new WndMods())
         }
       })(WndSettings.TXT_MODS)
-      btnMods.setRect(
-        0,
-        this.addSync(btnExport.bottom()) + WndSettings.GAP,
-        WndSettings.WIDTH,
-        WndSettings.BTN_HEIGHT,
-      )
+      btnMods.setRect(0, this.addSync(btnExport.bottom()) + WndSettings.GAP, half, WndSettings.BTN_HEIGHT)
       this.add(btnMods)
+
+      // Web addition (PORTING.md, "Replays").
+      const btnReplays = new (class extends RedButton {
+        protected override onClick(): void {
+          const parent = wnd.parent
+          wnd.hide()
+          parent?.add(new WndReplays())
+        }
+      })(text('windows.WndSettings.TXT_REPLAYS'))
+      btnReplays.setRect(btnMods.right() + WndSettings.GAP, btnMods.top(), half, WndSettings.BTN_HEIGHT)
+      this.add(btnReplays)
 
       this.resize(
         WndSettings.WIDTH,

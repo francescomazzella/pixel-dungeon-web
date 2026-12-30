@@ -102,8 +102,12 @@ export class InterlevelScene extends PixelScene {
   private done = false
   private error: string | null = null
 
+  /** Told as the scene starts, before anything is loaded (Replay; PORTING.md, "Replays"). */
+  public static onCreate: ((mode: InterlevelMode, newRun: boolean) => void) | null = null
+
   public override create(): void {
     super.create()
+    InterlevelScene.onCreate?.(InterlevelScene.mode, Dungeon.hero === null)
 
     let text = ''
     switch (InterlevelScene.mode) {

@@ -17,6 +17,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Replay } from '@/pixeldungeon/Replay'
+import { downloadReplay } from '@/pixeldungeon/ReplayHost'
 import { WndMessages } from './WndMessages'
 import { Game } from '@/watabou/noosa/Game'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
@@ -101,6 +103,21 @@ export class WndGame extends Window {
         }
       })(WndGame.TXT_MESSAGES),
     )
+
+    // Web addition (PORTING.md, "Replays"): the run so far, as a replay file.
+    if (Replay.current() !== null) {
+      this.addButton(
+        new (class extends RedButton {
+          protected override onClick(): void {
+            wnd.hide()
+            const doc = Replay.current()
+            if (doc !== null) {
+              downloadReplay(doc)
+            }
+          }
+        })(text('windows.WndGame.TXT_SAVE_REPLAY')),
+      )
+    }
 
     if (Dungeon.challenges > 0) {
       this.addButton(

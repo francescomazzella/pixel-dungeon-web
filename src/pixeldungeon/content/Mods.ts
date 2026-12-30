@@ -214,13 +214,21 @@ export class Mods {
    * Lays every mod that is on over the content, at startup. One that no
    * longer fits (a mod before it changed) is skipped and reported, not fatal.
    */
-  public static async applyInstalled(): Promise<{ applied: string[]; failed: string[] }> {
+  /**
+   * `only`: these installed mods, in this order, on or off -- what a replay
+   * was played with (PORTING.md, "Replays").
+   */
+  public static async applyInstalled(
+    only?: readonly string[],
+  ): Promise<{ applied: string[]; failed: string[] }> {
     const applied: string[] = []
     const failed: string[] = []
-    for (const { mod, enabled } of Mods.installed()) {
-      if (!enabled) {
-        continue
-      }
+    const installed = Mods.installed()
+    const chosen =
+      only === undefined
+        ? installed.filter((m) => m.enabled)
+        : only.flatMap((id) => installed.filter((m) => m.mod.id === id))
+    for (const { mod } of chosen) {
       try {
         await Mods.apply(mod)
         applied.push(mod.id)

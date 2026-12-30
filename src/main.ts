@@ -48,9 +48,12 @@ import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
 import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
-import { initFiles } from '@/java/files'
+import { deleteFile, flushFiles, initFiles, listFiles, readFile } from '@/java/files'
 import { Preferences } from './pixeldungeon/Preferences'
 import { SaveSync } from './pixeldungeon/SaveSync'
+import { Player, Replay, type ReplayDoc } from './pixeldungeon/Replay'
+import { Lockstep } from '@/watabou/input/Lockstep'
+import { beginReplay, installReplays, showReplayControls, watchReplay } from './pixeldungeon/ReplayHost'
 import { Strings } from './pixeldungeon/content/Strings'
 import { ModError, Mods } from '@/pixeldungeon/content/Mods'
 import { ModLink } from '@/pixeldungeon/content/ModLink'
@@ -332,13 +335,20 @@ async function main(): Promise<void> {
   // Saves load from IndexedDB into memory while the textures load.
   await Promise.all([TextureCache.preload(PRELOAD), initFiles()])
 
+  // Replays: every run recorded as it is played (Replay). ?replay starts the
+  // page as the replay kept to watch, with its own mods, files and settings.
+  installReplays()
+  const replay = await replayToWatch()
+
   // Installed mods that are on, over the content, before anything is built
   // from it. One that no longer applies is skipped (and logged). ?nomods
   // starts without them, for when one keeps the game from starting.
-  const withMods = !new URLSearchParams(location.search).has('nomods')
+  const withMods = replay === null && !new URLSearchParams(location.search).has('nomods')
   // ?mod=https://...: offered on the title screen, once (ModLink). The link
   // leaves the address now, so a reload does not offer it again.
-  offerModLink()
+  if (replay === null) {
+    offerModLink()
+  }
   // The translation chosen (Settings, Language) shows once its mod applies.
   Strings.setLanguage(Preferences.INSTANCE.getString(Preferences.KEY_LANGUAGE, ''))
   if (withMods) {
@@ -356,13 +366,18 @@ async function main(): Promise<void> {
   PathFinder.setMapSize(Level.WIDTH, Level.HEIGHT)
 
   // ?seed=CODE: every new run in this page starts on that seed.
-  const seedParam = new URLSearchParams(location.search).get('seed')
-  Seed.custom = seedParam === null ? null : Seed.parse(seedParam)
+  if (replay === null) {
+    const seedParam = new URLSearchParams(location.search).get('seed')
+    Seed.custom = seedParam === null ? null : Seed.parse(seedParam)
+  }
 
-  new PixelDungeon(TitleScene).start(canvas)
+  new PixelDungeon(replay !== null ? InterlevelScene : TitleScene).start(canvas)
+  if (replay !== null) {
+    showReplayControls()
+  }
 
   // A save sync file chosen before (Settings): picked up again (SaveSync).
-  if (SaveSync.supported()) {
+  if (replay === null && SaveSync.supported()) {
     SaveSync.installPageHooks()
     void SaveSync.resume()
   }
@@ -398,6 +413,33 @@ async function main(): Promise<void> {
   }
 
   installDevHandle()
+}
+
+/**
+ * The replay `?replay` asks to watch, set up to play; null for none, or when
+ * it cannot be (the title then says why). The kept copy goes, so starting
+ * the page again leaves the replay.
+ */
+async function replayToWatch(): Promise<ReplayDoc | null> {
+  if (!new URLSearchParams(location.search).has('replay') || !listFiles().includes(Replay.WATCH)) {
+    return null
+  }
+  const json = readFile(Replay.WATCH)
+  deleteFile(Replay.WATCH)
+  await flushFiles()
+  let problem: string | null
+  let doc: ReplayDoc | null = null
+  try {
+    doc = Replay.parse(json)
+    problem = await beginReplay(doc)
+  } catch (e) {
+    problem = e instanceof Error ? e.message : String(e)
+  }
+  if (problem !== null) {
+    TitleScene.notice = problem
+    return null
+  }
+  return doc
 }
 
 /** Takes a `?mod=` link out of the address and keeps it for the title screen. */
@@ -442,6 +484,10 @@ function installDevHandle(): void {
       GameScene,
       GLog,
       SaveSync,
+      Replay,
+      Player,
+      watchReplay,
+      Lockstep,
       newLevel,
       stepFrame: (frames = 1, ms = 33): void => {
         // `step`/`stepFrame` are protected upstream too; this is scaffolding

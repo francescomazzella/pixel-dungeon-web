@@ -52,6 +52,9 @@ const TXT_ABOUT = (): string => text('scenes.TitleScene.TXT_ABOUT')
  * the version.
  */
 export class TitleScene extends PixelScene {
+  /** Said once, on the title's next start; null for nothing. */
+  public static notice: string | null = null
+
   public override create(): void {
     super.create()
 
@@ -144,6 +147,15 @@ export class TitleScene extends PixelScene {
     this.add(btnExit)
 
     this.fadeIn()
+
+    // Web addition: something the page's start has to say (a replay that would not play).
+    const notice = TitleScene.notice
+    TitleScene.notice = null
+    if (notice !== null) {
+      void import('@/pixeldungeon/windows/WndMessage').then(({ WndMessage }) =>
+        this.add(new WndMessage(notice)),
+      )
+    }
 
     // Web addition (PORTING.md, "Mods from a link"): a ?mod= link, offered once.
     const link = ModLink.takePending()

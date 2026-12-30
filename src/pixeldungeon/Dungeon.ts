@@ -435,6 +435,10 @@ export class Dungeon {
     return late.HeroClasses.def(cl).depthFile
   }
 
+  /** Told of each game file saved and deleted (Replay; PORTING.md, "Replays"). */
+  public static onSaved: ((fileName: string) => void) | null = null
+  public static onDeleted: ((fileName: string) => void) | null = null
+
   public static saveGame(fileName: string): void {
     const hero = Dungeon.hero as Hero
     try {
@@ -487,6 +491,7 @@ export class Dungeon {
       bundle.put(Dungeon.BADGES, badges)
 
       writeFile(fileName, Bundle.write(bundle))
+      Dungeon.onSaved?.(fileName)
     } catch (e) {
       // Upstream swallows the failure and forgets what it knew about the save.
       console.error(e)
@@ -634,6 +639,7 @@ export class Dungeon {
 
   public static deleteGame(cl: HeroClass, deleteLevels: boolean): void {
     deleteFile(Dungeon.gameFile(cl))
+    Dungeon.onDeleted?.(Dungeon.gameFile(cl))
 
     if (deleteLevels) {
       let depth = 1

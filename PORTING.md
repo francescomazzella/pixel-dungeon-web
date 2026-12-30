@@ -1935,6 +1935,27 @@ mobs, spawns, loot, images}`. New mobs are named in the mod's namespace
     target stays the game's.
   - _Night is asked._ `Dungeon.isNight()` replaces the clock read, so a
     replay can answer as the recording did.
+- **Replays.** Every new run is recorded beside its save (`<save>.replay`,
+  `Replay.ts`): the class, seed, challenges, the mods it ran with,
+  `badges.dat` (the starting kit hangs on it), and per page it was played
+  in (a _session_) the screen size, the settings that move input (zoom,
+  layout, keys), the input events by frame, night's answers and, at each
+  save, a hash of the hero, depth and gold. A run that ends leaves its
+  recording as the last run (`replay-last.json`), with how it ended.
+  - _Watching_ (title settings, Replays; `?replay`, `ReplayHost.ts`)
+    begins the run as recorded and feeds the events back at their frames,
+    on a letterboxed screen of the recorded size, with the files in memory
+    and the settings overlaid, so the player's own saves and settings stay
+    as they were. A session's last save is where the next carried on from:
+    play switches to CONTINUE there. Each save's hash is compared, and the
+    bar shows where play went another way. Pause, 1× to 8×, and leaving.
+  - _Saving one:_ the game menu's Save replay downloads the run so far;
+    the Replays window saves the last run.
+  - _Pause saves._ A page hidden mid-run saves through `Actor.fixTime`,
+    which moves the game; the recording keeps a pause event and the replay
+    saves at that frame too.
+  - _Not carried:_ code mods (the viewer must have them installed; a
+    replay names what it needs). Runs begun before replays have none.
 - **Windows that fit.** A window taller or wider than the screen at the
   game's zoom (the title's settings, after the web's added rows, on a phone
   held upright) is drawn at the largest whole zoom that fits it

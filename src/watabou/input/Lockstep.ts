@@ -28,6 +28,7 @@ export type InputEvent =
   | ['k', number, 0 | 1]
   | ['w', number, number, number, number, 0 | 1, 0 | 1]
   | ['s', number, number, number]
+  | ['p']
 
 /**
  * The game in lockstep: frames of a fixed length, counted, with what comes
@@ -87,6 +88,15 @@ export class Lockstep {
       const next = q.slice(i + 1).find((f) => pointer(f) === e[1] || f[0] === 'x')
       return next === undefined || next[0] !== 'm'
     })
+  }
+
+  /**
+   * Something that happened between frames, and was acted on then (the page
+   * hidden: the game saved, which moves actors' clocks): told to the
+   * recorder as at the start of the next frame, where a replay does it.
+   */
+  public static mark(e: InputEvent): void {
+    Lockstep.recorder?.(Lockstep.frame, e)
   }
 
   /** Applies `e` through `apply`, telling the recorder. */

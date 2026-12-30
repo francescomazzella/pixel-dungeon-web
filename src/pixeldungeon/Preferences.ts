@@ -50,7 +50,34 @@ export class Preferences {
 
   private constructor() {}
 
+  /**
+   * Web addition (PORTING.md, "Replays"): settings that stand in for the
+   * player's while a replay plays, read and written in their place. Null:
+   * the player's own.
+   */
+  public static overlay: Map<string, string> | null = null
+
+  /** Every setting the player has, by key (for a recording to carry). */
+  public static snapshot(): Record<string, string> {
+    const out: Record<string, string> = {}
+    try {
+      const s = window.localStorage
+      for (let i = 0; i < s.length; i++) {
+        const key = s.key(i)
+        if (key !== null && key.startsWith(Preferences.PREFIX) && !/^pd\.(file|journal)\./.test(key)) {
+          out[key.substring(Preferences.PREFIX.length)] = s.getItem(key) ?? ''
+        }
+      }
+    } catch {
+      // No storage: no settings.
+    }
+    return out
+  }
+
   private read(key: string): string | null {
+    if (Preferences.overlay !== null) {
+      return Preferences.overlay.get(key) ?? null
+    }
     try {
       return window.localStorage.getItem(Preferences.PREFIX + key)
     } catch {
@@ -59,6 +86,10 @@ export class Preferences {
   }
 
   private write(key: string, value: string): void {
+    if (Preferences.overlay !== null) {
+      Preferences.overlay.set(key, value)
+      return
+    }
     try {
       window.localStorage.setItem(Preferences.PREFIX + key, value)
     } catch {

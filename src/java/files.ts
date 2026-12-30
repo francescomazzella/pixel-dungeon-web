@@ -104,7 +104,30 @@ function reportFailure(e: unknown): void {
   console.error('Saving a file failed', e)
 }
 
+/**
+ * Set by `useMemoryFiles`: every file lives in memory alone, and nothing
+ * reaches the store, the journal or localStorage.
+ */
+let memoryOnly = false
+
+/**
+ * Web addition (PORTING.md, "Replays"): from now on the files are `files`,
+ * in memory alone -- a replay plays with the recording's, and leaves the
+ * player's saves as they were. Until the page starts over.
+ */
+export function useMemoryFiles(files: Readonly<Record<string, string>>): void {
+  memoryOnly = true
+  memory.clear()
+  for (const [name, data] of Object.entries(files)) {
+    memory.set(name, data)
+  }
+  store = { loadAll: async () => new Map(), put: async () => {}, remove: async () => {} }
+}
+
 function journal(name: string, entry: string): void {
+  if (memoryOnly) {
+    return
+  }
   try {
     storage()?.setItem(JOURNAL + name, entry)
   } catch {
@@ -114,6 +137,9 @@ function journal(name: string, entry: string): void {
 
 /** Clears the entry once the store has it -- unless a later write replaced it. */
 function settle(name: string, entry: string): void {
+  if (memoryOnly) {
+    return
+  }
   try {
     const s = storage()
     if (s?.getItem(JOURNAL + name) === entry) {
@@ -207,7 +233,9 @@ export function writeFile(name: string, data: string): void {
   changeListener?.()
   if (store !== null) {
     // The first save is when keeping them starts to matter.
-    requestPersistentStorage()
+    if (!memoryOnly) {
+      requestPersistentStorage()
+    }
     const entry = 'W' + data
     journal(name, entry)
     persist(store.put(name, data).then(() => settle(name, entry)))
@@ -386,6 +414,7 @@ async function openIndexedDB(): Promise<FileStore | null> {
 
 /** Tests only: forget the store and every file in memory. */
 export function resetFilesForTests(): void {
+  memoryOnly = false
   changeListener = null
   store = null
   pending = Promise.resolve()
