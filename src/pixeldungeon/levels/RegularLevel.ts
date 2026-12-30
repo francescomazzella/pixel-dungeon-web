@@ -25,7 +25,9 @@ import { Rect } from '@/watabou/utils/Rect'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import { Bestiary } from '@/pixeldungeon/actors/mobs/Bestiary'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
-import { Level } from './Level'
+import { type Feeling, Level } from './Level'
+import { Patch } from './Patch'
+import { TRAPS, type PatchDef } from '@/pixeldungeon/content/types'
 import { Painter } from './painters/Painter'
 import { Door, Room, type RoomType } from './Room'
 import { late, optionalLate } from '@/pixeldungeon/late'
@@ -285,8 +287,18 @@ export abstract class RegularLevel extends Level {
     }
   }
 
-  protected abstract water(): boolean[]
-  protected abstract grass(): boolean[]
+  /** The region's water and grass: upstream's per-class `water()` and `grass()`. */
+  protected water(): boolean[] {
+    return this.patch(this.region().water, 'WATER')
+  }
+
+  protected grass(): boolean[] {
+    return this.patch(this.region().grass, 'GRASS')
+  }
+
+  private patch(def: PatchDef, feeling: Feeling): boolean[] {
+    return Patch.generate(this.feeling === feeling ? (def.feelingFill ?? def.fill) : def.fill, def.smooth)
+  }
 
   protected placeTraps(): void {
     const nTraps = this.nTraps()
@@ -330,12 +342,19 @@ export abstract class RegularLevel extends Level {
     return Dungeon.depth <= 1 ? 0 : Random.IntBetween(1, this.rooms.size + Dungeon.depth)
   }
 
+  /** The region's trap weights, in the order placeTraps switches on. */
   protected trapChances(): number[] {
-    return [1, 1, 1, 1, 1, 1, 1, 1]
+    const traps = this.region().traps
+    return TRAPS.map((kind) => traps[kind] ?? 0)
   }
 
-  protected minRoomSize = 7
-  protected maxRoomSize = 9
+  protected get minRoomSize(): number {
+    return this.region().rooms[0]
+  }
+
+  protected get maxRoomSize(): number {
+    return this.region().rooms[1]
+  }
 
   /**
    * Recursive binary split into rooms.

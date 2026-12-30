@@ -201,3 +201,76 @@ export interface LootCategoryDef {
   /** Item classes, weighted. */
   readonly items: readonly Weighted[]
 }
+
+/** What one depth is (content/levels.ts). */
+export interface FloorDef {
+  /** A level class: `levels.SewerLevel`, or a code mod's. */
+  readonly level: string
+  /** A boss's floor: locked stairs, no feelings, no Lloyd's beacon. */
+  readonly boss?: boolean
+  /** A shop in one of its rooms (a level built from rooms only). */
+  readonly shop?: boolean
+}
+
+/** A patch of water or grass (upstream's `Patch.generate`). */
+export interface PatchDef {
+  /** The share of cells it starts on, 0 to 1. */
+  readonly fill: number
+  /** The fill on a level whose feeling is this (a wet level's water). */
+  readonly feelingFill?: number
+  /** Passes of smoothing, which clump it. */
+  readonly smooth: number
+}
+
+/** The hidden traps a level built from rooms scatters, by weight. */
+export const TRAPS = [
+  'toxic',
+  'fire',
+  'paralytic',
+  'poison',
+  'alarm',
+  'lightning',
+  'gripping',
+  'summoning',
+] as const
+
+/** How a level class looks and fills itself in, by its id (content/levels.ts). */
+export interface RegionDef {
+  /** Its tile sheet: a game asset (`tiles0.png`) or a mod's image. */
+  readonly tiles?: string
+  /** Its water's texture. */
+  readonly waterTiles?: string
+  readonly water?: PatchDef
+  readonly grass?: PatchDef
+  /** Trap weights, by kind; a kind left out keeps its weight. */
+  readonly traps?: Readonly<Partial<Record<(typeof TRAPS)[number], number>>>
+  /** Room sizes the map is split into, smallest and largest. */
+  readonly rooms?: readonly [min: number, max: number]
+}
+
+/** The dungeon's floors and what fills them (upstream's Dungeon.newLevel and Room.SPECIALS). */
+export interface LevelsDef {
+  /** By depth. */
+  readonly floors: Readonly<Record<number, FloorDef>>
+  /** Any depth not listed (upstream: a dead end, which the record does not count). */
+  readonly below: string
+  /**
+   * The special rooms a level may roll, upstream's or a code mod's
+   * (`mymod:Shrine`): a new run shuffles them, and each level favours
+   * those not used lately.
+   */
+  readonly specials: readonly string[]
+  /** By level class id. */
+  readonly regions: Readonly<Record<string, RegionDef>>
+  /** What a region leaves out. */
+  readonly defaults: Required<Omit<RegionDef, 'tiles' | 'waterTiles'>> &
+    Pick<RegionDef, 'tiles' | 'waterTiles'>
+}
+
+/** What a mod lays over the levels: depths named replace, regions' fields named replace. */
+export interface LevelsLayer {
+  readonly floors?: Readonly<Record<number, FloorDef>>
+  readonly below?: string
+  readonly specials?: readonly string[]
+  readonly regions?: Readonly<Record<string, RegionDef>>
+}

@@ -165,7 +165,8 @@ export class InterlevelScene extends PixelScene {
         default:
       }
 
-      if (Dungeon.depth % 5 === 0) {
+      // Upstream: `depth % 5 == 0`. Web: the content says which floors are bosses'.
+      if (Dungeon.bossLevel()) {
         Sample.INSTANCE.load(Assets.SND_BOSS)
       }
     } catch (e) {

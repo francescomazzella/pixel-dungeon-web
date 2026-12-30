@@ -25,6 +25,10 @@ import { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Item } from '@/pixeldungeon/items/Item'
 import { Level } from '@/pixeldungeon/levels/Level'
+import { RegularLevel } from '@/pixeldungeon/levels/RegularLevel'
+import { Room, type PaintFn } from '@/pixeldungeon/levels/Room'
+import { Painter } from '@/pixeldungeon/levels/painters/Painter'
+import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { MobSprite } from '@/pixeldungeon/sprites/MobSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -50,6 +54,12 @@ export interface ModApi {
    * entry with that id spawns as this class, not as a DataMob.
    */
   registerClass(name: string, ctor: new () => object): void
+  /**
+   * Names a room type `<id>:<Name>`, painted by `paint` (Painter's helpers
+   * draw with Terrain's tiles). Listing it in the mod's `levels.specials`
+   * lets levels roll it.
+   */
+  registerRoom(name: string, paint: PaintFn): void
   readonly classes: {
     readonly Actor: typeof Actor
     readonly Char: typeof Char
@@ -60,10 +70,16 @@ export interface ModApi {
     readonly CharSprite: typeof CharSprite
     readonly MobSprite: typeof MobSprite
     readonly DataMobSprite: typeof DataMobSprite
+    /** For a level class of the mod's own: extend RegularLevel, name it, list it in `levels.floors`. */
+    readonly Level: typeof Level
+    readonly RegularLevel: typeof RegularLevel
+    readonly Room: typeof Room
   }
   readonly game: {
     readonly Dungeon: typeof Dungeon
     readonly Level: typeof Level
+    readonly Painter: typeof Painter
+    readonly Terrain: typeof Terrain
     readonly GLog: typeof GLog
     readonly Random: typeof Random
     readonly Content: typeof Content
@@ -87,7 +103,26 @@ export function makeApi(id: string, replace = false): ModApi {
         registerClass(name, ctor)
       }
     },
-    classes: { Actor, Char, Mob, DataMob, Item, Buff, CharSprite, MobSprite, DataMobSprite },
-    game: { Dungeon, Level, GLog, Random, Content, Strings, text },
+    registerRoom(name, paint) {
+      if (!name.startsWith(id + ':')) {
+        throw new Error(`Mod "${id}" can only name rooms "${id}:..." (not "${name}")`)
+      }
+      Room.addType(name as `${string}:${string}`, paint)
+    },
+    classes: {
+      Actor,
+      Char,
+      Mob,
+      DataMob,
+      Item,
+      Buff,
+      CharSprite,
+      MobSprite,
+      DataMobSprite,
+      Level,
+      RegularLevel,
+      Room,
+    },
+    game: { Dungeon, Level, Painter, Terrain, GLog, Random, Content, Strings, text },
   }
 }

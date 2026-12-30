@@ -23,13 +23,11 @@ import { registerClass } from '@/java/registry'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Graph } from '@/watabou/utils/misc'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Actor } from '@/pixeldungeon/actors/Actor'
-import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
+import { late, optionalLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Level } from './Level'
-import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import type { Room } from './Room'
 import { Terrain } from './Terrain'
@@ -47,14 +45,6 @@ export class SewerBossLevel extends RegularLevel {
     super()
     this.color1 = 0x48763c
     this.color2 = 0x59994a
-  }
-
-  public override tilesTex(): string {
-    return Assets.TILES_SEWERS
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_SEWERS
   }
 
   protected override build(): boolean {
@@ -153,14 +143,6 @@ export class SewerBossLevel extends RegularLevel {
     this.placeTraps()
 
     return true
-  }
-
-  protected water(): boolean[] {
-    return Patch.generate(0.5, 5)
-  }
-
-  protected grass(): boolean[] {
-    return Patch.generate(0.4, 4)
   }
 
   protected override decorate(): void {
@@ -267,4 +249,3 @@ export class SewerBossLevel extends RegularLevel {
 registerClass('com.watabou.pixeldungeon.levels.SewerBossLevel', SewerBossLevel)
 
 // Dungeon.newLevel builds this through `late`; see late.ts.
-bindLate('SewerBossLevel', SewerBossLevel)

@@ -22,12 +22,10 @@ import { toInt } from '@/java/lang'
 import type { Scene } from '@/watabou/noosa/Scene'
 import { Graph } from '@/watabou/utils/misc'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import type { Actor } from '@/pixeldungeon/actors/Actor'
 import { bindLate, optionalLate } from '@/pixeldungeon/late'
 import { CityLevel } from './CityLevel'
 import { Level } from './Level'
-import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Room } from './Room'
 import { Terrain } from './Terrain'
@@ -42,22 +40,6 @@ export class LastShopLevel extends RegularLevel {
     super()
     this.color1 = 0x4b6636
     this.color2 = 0xf2f2f2
-  }
-
-  public override tilesTex(): string {
-    return Assets.TILES_CITY
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_CITY
-  }
-
-  protected water(): boolean[] {
-    return Patch.generate(0.35, 4)
-  }
-
-  protected grass(): boolean[] {
-    return Patch.generate(0.3, 3)
   }
 
   protected override build(): boolean {

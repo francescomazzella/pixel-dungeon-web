@@ -16,8 +16,12 @@ here when committed. Agreed 2026-12-30.
    - [x] remappable keys (Settings, Controls)
    - [x] a text-size option (large log and message text)
    - [x] a colour-blind-safe palette for health bars and status colours
-3. [ ] **Levels as data.** Room types, each depth's traps and plants, and
+3. [x] **Levels as data.** Room types, each depth's traps and plants, and
        boss floor layouts, so a mod can add a room type or move a boss.
+       (Done as: floors by depth with boss and shop flags, the specials
+       list, and each region's textures, patches, traps and room sizes;
+       new room types and layouts come from code mods. Boss arenas stay
+       code.)
 4. [ ] **Hero classes and subclasses as data**, with code mods able to add
        a class.
 5. [ ] **A language picker**, using text mods: a translation installs like

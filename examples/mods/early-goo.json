@@ -1,0 +1,30 @@
+{
+  "$schema": "../../src/pixeldungeon/content/mod.schema.json",
+  "format": "pixel-dungeon-web-mod",
+  "id": "early-goo",
+  "name": "Early Goo",
+  "description": "Goo waits on depth 3; the sewers run on to depth 5. The sewers' traps are mostly alarms.",
+  "levels": {
+    "floors": {
+      "3": { "level": "levels.SewerBossLevel", "boss": true },
+      "4": { "level": "levels.SewerLevel" },
+      "5": { "level": "levels.SewerLevel" }
+    },
+    "regions": {
+      "levels.SewerLevel": { "traps": { "alarm": 6 } }
+    }
+  },
+  "spawns": {
+    "depths": {
+      "3": [[1, "Goo"]],
+      "5": [
+        [1, "Rat"],
+        [2, "Gnoll"],
+        [3, "Crab"],
+        [0.02, "Swarm"],
+        [0.01, "Skeleton"],
+        [0.01, "Thief"]
+      ]
+    }
+  }
+}

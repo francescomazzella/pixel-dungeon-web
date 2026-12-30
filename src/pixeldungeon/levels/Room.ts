@@ -15,6 +15,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { Content } from '@/pixeldungeon/content/Content'
+import { LEVELS } from '@/pixeldungeon/content/levels'
 import { idiv } from '@/java/lang'
 import { skipped } from '@/java/notPorted'
 import { registerClass } from '@/java/registry'
@@ -79,9 +81,13 @@ export const ROOM_TYPES = [
   'ALTAR',
 ] as const
 
-export type RoomType = (typeof ROOM_TYPES)[number]
+/**
+ * Upstream's room types, and a code mod's (`mymod:Shrine`), which
+ * Room.addType names. Web addition (PORTING.md, "Content as data").
+ */
+export type RoomType = (typeof ROOM_TYPES)[number] | `${string}:${string}`
 
-type PaintFn = (level: Level, room: Room) => void
+export type PaintFn = (level: Level, room: Room) => void
 
 /**
  * Upstream binds each Type to its painter by reflection
@@ -91,7 +97,7 @@ type PaintFn = (level: Level, room: Room) => void
  * as STANDARD, with a warning -- stays as a guard: special rooms appear on
  * almost every level, so a throw there would fail nearly every generation.
  */
-const PAINTERS: Partial<Record<RoomType, PaintFn>> = {
+const PAINTERS: Partial<Record<(typeof ROOM_TYPES)[number], PaintFn>> = {
   STANDARD: StandardPainter.paint,
   ENTRANCE: EntrancePainter.paint,
   EXIT: ExitPainter.paint,
@@ -158,35 +164,44 @@ export class Room extends Rect implements GraphNode, Bundlable {
   public distance = 0
   public price = 1
 
-  public static SPECIALS: RoomType[] = [
-    'ARMORY',
-    'WEAK_FLOOR',
-    'MAGIC_WELL',
-    'CRYPT',
-    'POOL',
-    'GARDEN',
-    'LIBRARY',
-    'TREASURY',
-    'TRAPS',
-    'STORAGE',
-    'STATUE',
-    'LABORATORY',
-    'VAULT',
-    'ALTAR',
-  ]
+  /**
+   * The special rooms a level may roll, least lately used first. A new run
+   * (Dungeon.init) sets them from the content (content/levels.ts) and
+   * shuffles them; `useType` sends a used one to the back.
+   */
+  public static SPECIALS: RoomType[] = [...(Content.levels().specials as RoomType[])]
+
+  /** Code mods' room types, by name (`mymod:Shrine`). */
+  private static readonly added = new Map<string, PaintFn>()
 
   /**
-   * Web addition (PORTING.md, "Divergences"): SPECIALS as declared. `useType`
-   * reorders SPECIALS as rooms are used, so a seeded run puts it back in this
-   * order before shuffling, or the last run's choices would leak into the next.
+   * Web addition (PORTING.md, "Content as data"): a code mod's room type,
+   * painted by `paint`. Naming it in the content's specials lets levels
+   * roll it.
    */
-  public static readonly SPECIALS_ORDER: readonly RoomType[] = [...Room.SPECIALS]
+  public static addType(name: `${string}:${string}`, paint: PaintFn): void {
+    Room.added.set(name, paint)
+  }
+
+  /** Whether `type` is a room type, upstream's or a mod's. */
+  public static isType(type: string): type is RoomType {
+    return (ROOM_TYPES as readonly string[]).includes(type) || Room.added.has(type)
+  }
+
+  /**
+   * Whether `type` may be listed among the specials: upstream's own, or a
+   * mod's. The rest -- entrances, tunnels, shops, pits -- are placed by the
+   * level, not rolled.
+   */
+  public static canBeSpecial(type: string): boolean {
+    return LEVELS.specials.includes(type) || Room.added.has(type)
+  }
 
   public type: RoomType = 'NULL'
 
   /** Upstream `Type.paint( level, room )`. */
   public static paint(type: RoomType, level: Level, room: Room): void {
-    const painter = PAINTERS[type]
+    const painter = Room.added.get(type) ?? PAINTERS[type as (typeof ROOM_TYPES)[number]]
     if (painter !== undefined) {
       painter(level, room)
     } else {
@@ -298,7 +313,8 @@ export class Room extends Rect implements GraphNode, Bundlable {
     this.top = bundle.getInt('top')
     this.right = bundle.getInt('right')
     this.bottom = bundle.getInt('bottom')
-    this.type = bundle.getEnum('type', ROOM_TYPES)
+    const type = bundle.getString('type')
+    this.type = Room.isType(type) ? type : bundle.getEnum('type', ROOM_TYPES)
   }
 
   public static shuffleTypes(): void {
@@ -329,10 +345,17 @@ export class Room extends Rect implements GraphNode, Bundlable {
     if (bundle.contains(Room.ROOMS)) {
       Room.SPECIALS.length = 0
       for (const type of bundle.getStringArray(Room.ROOMS) ?? []) {
-        if ((ROOM_TYPES as readonly string[]).includes(type)) {
-          Room.SPECIALS.push(type as RoomType)
+        if (Room.isType(type)) {
+          Room.SPECIALS.push(type)
         }
       }
+      // Web addition (PORTING.md, "Content as data"): the saved order, kept
+      // to what the content lists now, and what it lists that the save did
+      // not (a mod installed since) at the back. Without mods, a no-op.
+      const listed = Content.levels().specials as readonly RoomType[]
+      const kept = Room.SPECIALS.filter((type) => listed.includes(type))
+      Room.SPECIALS.length = 0
+      Room.SPECIALS.push(...kept, ...listed.filter((type) => !kept.includes(type)))
     } else {
       Room.shuffleTypes()
     }

@@ -49,6 +49,7 @@ mean "hp"?)` -- rather than ignored.
   "items": {},
   "sprites": {},
   "strings": {},
+  "levels": {},
   "images": {}
 }
 ```
@@ -71,6 +72,7 @@ every id, field and default.
 | `items`   | class paths: `items.weapon.melee.Sword`      | `items.ts`   |
 | `sprites` | class paths: `sprites.RatSprite`             | `sprites.ts` |
 | `strings` | text keys: `windows.WndSettings.TXT_MUSIC`   | `text.ts`    |
+| `levels`  | `floors`, `below`, `specials`, `regions`     | `levels.ts`  |
 | `images`  | `my-mod:name.png`, as PNG/WebP/GIF data URLs | --           |
 
 ### New monsters
@@ -88,6 +90,30 @@ does comes from a small library of behaviours:
   `chance` and `duration`.
 
 Put it in `spawns` to meet it in the dungeon.
+
+### Levels
+
+`levels` says what each floor is and what fills it:
+
+- `floors`, by depth: the level class (`levels.SewerBossLevel`, or a code
+  mod's), and whether it is a `boss` floor (locked stairs, no level
+  feelings, no Lloyd's Beacon) or has a `shop`. A depth named is replaced
+  whole. `below` is the level for any depth not listed (a dead end).
+- `specials`: the special rooms levels roll, replaced whole. Upstream's
+  fourteen are in `levels.ts`; a code mod's room (see below) goes here too.
+- `regions`, by level class: `tiles` and `waterTiles` (a game sheet or a mod
+  image), `water` and `grass` patches (`fill` from 0 to 1, `feelingFill` on
+  a level with that feeling, `smooth` passes), `traps` by weight (`toxic`,
+  `fire`, `paralytic`, `poison`, `alarm`, `lightning`, `gripping`,
+  `summoning`; a kind left out keeps its weight), and `rooms`, the smallest
+  and largest room size. Fields named replace.
+
+A boss floor places whatever `spawns` gives for its depth, so moving a boss
+takes both: [`early-goo.json`](examples/mods/early-goo.json) puts Goo on
+depth 3. Some code still counts depths as upstream does (a laboratory on
+every chapter's second floor; more monsters deeper in a chapter); moving
+floors leaves that as it is. How a level is laid out -- its rooms, a boss's
+arena -- is code: a new layout is a code mod's level class.
 
 ### Text and translations
 
@@ -133,9 +159,15 @@ registers; a mob entry whose id is a registered class spawns as that class.
 
 - `registerClass(name, ctor)`, for names in the mod's namespace only, so the
   content and saves can find the class;
+- `registerRoom(name, paint)`: a room type in the mod's namespace, painted by
+  `paint(level, room)`. List it in `levels.specials` and levels roll it
+  ([`ponds.js`](examples/mods/ponds.js));
 - `classes`: `Actor`, `Char`, `Mob`, `DataMob`, `Item`, `Buff`, `CharSprite`,
-  `MobSprite`, `DataMobSprite`;
-- `game`: `Dungeon`, `Level`, `GLog`, `Random`, `Content`, `Strings`, `text`.
+  `MobSprite`, `DataMobSprite`, `Level`, `RegularLevel`, `Room`. A level
+  class of the mod's own extends `RegularLevel` (or `Level`), is registered
+  with `registerClass`, and is named in `levels.floors`;
+- `game`: `Dungeon`, `Level`, `Painter`, `Terrain`, `GLog`, `Random`,
+  `Content`, `Strings`, `text`.
 
 **A code mod is not sandboxed.** Its code runs on the page with the same
 access as the game: it could read or change saves, or anything else the page

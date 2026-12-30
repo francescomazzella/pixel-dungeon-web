@@ -45,6 +45,8 @@ import { Painter } from './painters/Painter'
 import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
 import { Terrain } from './Terrain'
 import { text } from '@/pixeldungeon/content/Strings'
+import { Content } from '@/pixeldungeon/content/Content'
+import type { RegionDef } from '@/pixeldungeon/content/types'
 
 export type Feeling = 'NONE' | 'CHASM' | 'WATER' | 'GRASS'
 
@@ -321,12 +323,22 @@ export abstract class Level implements Bundlable {
     return idiv(pos, Level.loadedMapSize) * Level.WIDTH + (pos % Level.loadedMapSize)
   }
 
+  /**
+   * This level's region in the content (content/levels.ts), by its class:
+   * its textures, water, grass, traps and room sizes. Web addition
+   * (PORTING.md, "Content as data"): upstream overrides tilesTex, water and
+   * the rest in each level class.
+   */
+  public region(): Required<RegionDef> {
+    return Content.region(Content.idOf(this))
+  }
+
   public tilesTex(): string | null {
-    return null
+    return this.region().tiles
   }
 
   public waterTex(): string | null {
-    return null
+    return this.region().waterTiles
   }
 
   protected abstract build(): boolean

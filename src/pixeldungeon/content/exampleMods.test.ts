@@ -25,10 +25,33 @@ import '@/pixeldungeon/registry'
 import { resetFilesForTests } from '@/java/files'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import { Generator } from '@/pixeldungeon/items/Generator'
+import { Dungeon } from '@/pixeldungeon/Dungeon'
+import { Level } from '@/pixeldungeon/levels/Level'
+import type { Room } from '@/pixeldungeon/levels/Room'
+import { Terrain } from '@/pixeldungeon/levels/Terrain'
+import { Seed } from '@/pixeldungeon/Seed'
+import { StartScene } from '@/pixeldungeon/scenes/StartScene'
 import { Content } from './Content'
 import { type CodeModule, Mods } from './Mods'
 
 const realLoader = Mods.loadModule
+
+/** A seeded run down to `depth`. */
+function run(seed: number, depth: number): Level[] {
+  Seed.custom = seed
+  StartScene.curClass = 'WARRIOR'
+  Dungeon.visible = []
+  Generator.reset()
+  Dungeon.init()
+  const floors: Level[] = []
+  for (let d = 1; d <= depth; d++) {
+    const level = Dungeon.newLevel()
+    Dungeon.switchLevel(level, level.entrance)
+    floors.push(level)
+  }
+  Seed.custom = null
+  return floors
+}
 
 beforeEach(() => {
   resetFilesForTests()
@@ -52,6 +75,43 @@ describe('the example mods (examples/mods)', () => {
     const ht = wisp.HT
     wisp.damage(1, wisp)
     expect(wisp.HT).toBe(ht + 2)
+  })
+
+  it('ponds.js installs, and levels roll its pond', async () => {
+    const path = '../../../examples/mods/ponds.js'
+    Mods.loadModule = async () => (await import(/* @vite-ignore */ path)) as CodeModule
+    await Mods.installCode('/* examples/mods/ponds.js */')
+    await Mods.applyInstalled()
+    expect(Content.levels().specials).toContain('ponds:Pond')
+    let ponds = 0
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      for (const level of run(seed, 4)) {
+        for (const r of (level as unknown as { rooms: Set<Room> }).rooms) {
+          if (r.type === 'ponds:Pond') {
+            ponds++
+            expect(level.map[r.left + 1 + (r.top + 1) * Level.WIDTH]).toBe(Terrain.WATER)
+          }
+        }
+      }
+    }
+    expect(ponds).toBeGreaterThan(0)
+  })
+
+  it('early-goo.json installs and moves Goo to depth 3', async () => {
+    const { readFileSync } = await import('node:fs')
+    Mods.install(readFileSync('examples/mods/early-goo.json', 'utf8'))
+    await Mods.applyInstalled()
+    const floors = run(11, 5)
+    expect(floors.map((l) => Content.idOf(l))).toEqual([
+      'levels.SewerLevel',
+      'levels.SewerLevel',
+      'levels.SewerBossLevel',
+      'levels.SewerLevel',
+      'levels.SewerLevel',
+    ])
+    expect([...floors[2]!.mobs].map((m) => m.constructor.name)).toContain('Goo')
+    expect([...floors[4]!.mobs].map((m) => m.constructor.name)).not.toContain('Goo')
+    expect(Dungeon.bossLevelAt(5)).toBe(false)
   })
 
   it('tough-gnolls.json installs and toughens the gnolls', async () => {

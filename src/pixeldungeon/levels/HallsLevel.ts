@@ -17,19 +17,16 @@
  */
 
 import { registerClass } from '@/java/registry'
-import { bindLate } from '@/pixeldungeon/late'
 import { gl } from '@/watabou/gl/context'
 import type { Scene } from '@/watabou/noosa/Scene'
 import { Game } from '@/watabou/noosa/Game'
 import { Group } from '@/watabou/noosa/Group'
 import { Shrinking } from '@/watabou/noosa/particles/PixelParticle'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { Torch } from '@/pixeldungeon/items/Torch'
 import { Level } from './Level'
-import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Terrain } from './Terrain'
 import { text } from '@/pixeldungeon/content/Strings'
@@ -43,7 +40,6 @@ export class HallsLevel extends RegularLevel {
   constructor() {
     super()
 
-    this.minRoomSize = 6
     // 3 at depth 22, down to 1 by depth 24.
     this.viewDistance = Math.max(25 - Dungeon.depth, 1)
 
@@ -54,22 +50,6 @@ export class HallsLevel extends RegularLevel {
   public override create(): void {
     this.addItemToSpawn(new Torch())
     super.create()
-  }
-
-  public override tilesTex(): string {
-    return Assets.TILES_HALLS
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_HALLS
-  }
-
-  protected water(): boolean[] {
-    return Patch.generate(this.feeling === 'WATER' ? 0.55 : 0.4, 6)
-  }
-
-  protected grass(): boolean[] {
-    return Patch.generate(this.feeling === 'GRASS' ? 0.55 : 0.3, 3)
   }
 
   protected override decorate(): void {
@@ -221,5 +201,3 @@ export class FireParticle extends Shrinking {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.HallsLevel', HallsLevel)
-
-bindLate('HallsLevel', HallsLevel)

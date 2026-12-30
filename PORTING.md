@@ -1833,6 +1833,29 @@ mobs, spawns, loot, images}`. New mobs are named in the mod's namespace
 - `content/tables.snapshot.test.ts` freezes what the tables do: for every
   depth and category, the weights each roll sees and what each outcome makes,
   the rare variants and every mob's boss flag.
+- **Levels as data** (`content/levels.ts`, new). Which level each depth is,
+  and whether it is a boss's floor or has a shop (upstream: the switch in
+  `Dungeon.newLevel`, `bossLevel` and `shopOnLevel`); the level below the
+  last (`DeadEndLevel`); the special rooms (`Room.SPECIALS`, upstream's
+  order; `Room.SPECIALS_ORDER` is gone); and, per level class, its tile and
+  water textures, water and grass patches, trap weights and room sizes
+  (upstream: `tilesTex`, `waterTex`, `water`, `grass`, `trapChances` and
+  `minRoomSize`/`maxRoomSize` in each class, now read through
+  `Level.region()`). `Dungeon.newLevel` builds the class by name
+  (`Content.classOf`), so 11 late bindings for level classes are gone.
+  The boss sound now loads on a boss floor (`Dungeon.bossLevel()`) rather
+  than on `depth % 5 == 0`, the same floors without mods. Mods lay
+  `levels` over this (`Content.layerLevels`); a code mod adds a room type
+  with `registerRoom` (`Room.addType`). A save keeps its specials' order;
+  on loading, rooms the content no longer lists are dropped and new ones
+  join at the back (without mods, nothing changes). Room layouts and boss
+  arenas stay in their classes, and code that counts depths in fives
+  (`RegularLevel`'s laboratory and mob count, `WndTradeItem`'s prices)
+  is left as upstream wrote it.
+- `levels/levels.snapshot.test.ts` freezes every floor of three seeded runs
+  (depths 1 to 27): the level class, boss and shop flags, and a hash of the
+  terrain, items, mobs and plants. It was recorded before levels moved to
+  data and has not changed since.
 - `content/mobs.snapshot.test.ts` records every mob as play sees it (fields,
   each stat method, the random range its damage asks for, text, loot, sprite,
   resistances), on fixed seeds, and must not change. The snapshot is kept out

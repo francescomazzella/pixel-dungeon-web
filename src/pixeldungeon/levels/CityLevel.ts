@@ -18,16 +18,13 @@
 
 import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
-import { bindLate } from '@/pixeldungeon/late'
 import type { Scene } from '@/watabou/noosa/Scene'
 import { Emitter, Factory } from '@/watabou/noosa/particles/Emitter'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { Level } from './Level'
-import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Terrain } from './Terrain'
 import { text } from '@/pixeldungeon/content/Strings'
@@ -41,22 +38,6 @@ export class CityLevel extends RegularLevel {
     super()
     this.color1 = 0x4b6636
     this.color2 = 0xf2f2f2
-  }
-
-  public override tilesTex(): string {
-    return Assets.TILES_CITY
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_CITY
-  }
-
-  protected water(): boolean[] {
-    return Patch.generate(this.feeling === 'WATER' ? 0.65 : 0.45, 4)
-  }
-
-  protected grass(): boolean[] {
-    return Patch.generate(this.feeling === 'GRASS' ? 0.6 : 0.4, 3)
   }
 
   /** A city has streets, not tunnels. */
@@ -199,5 +180,3 @@ export class SmokeParticle extends PixelParticle {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.CityLevel', CityLevel)
-
-bindLate('CityLevel', CityLevel)

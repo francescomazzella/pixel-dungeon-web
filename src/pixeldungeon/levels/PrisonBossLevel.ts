@@ -20,7 +20,6 @@ import { registerClass } from '@/java/registry'
 import { Random } from '@/watabou/utils/Random'
 import { Graph } from '@/watabou/utils/misc'
 import type { Bundle } from '@/watabou/utils/Bundle'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
@@ -29,11 +28,10 @@ import type { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { IronKey } from '@/pixeldungeon/items/keys/IronKey'
 import { SkeletonKey } from '@/pixeldungeon/items/keys/SkeletonKey'
-import { bindLate, optionalLate } from '@/pixeldungeon/late'
+import { optionalLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { Level } from './Level'
 import { Painter } from './painters/Painter'
-import { Patch } from './Patch'
 import type { Scene } from '@/watabou/noosa/Scene'
 import { PrisonLevel } from './PrisonLevel'
 import { RegularLevel } from './RegularLevel'
@@ -62,14 +60,6 @@ export class PrisonBossLevel extends RegularLevel {
   private arenaDoor = 0
   private enteredArena = false
   private keyDropped = false
-
-  public override tilesTex(): string {
-    return Assets.TILES_PRISON
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_PRISON
-  }
 
   public override storeInBundle(bundle: Bundle): void {
     super.storeInBundle(bundle)
@@ -170,14 +160,6 @@ export class PrisonBossLevel extends RegularLevel {
     this.placeTraps()
 
     return true
-  }
-
-  protected water(): boolean[] {
-    return Patch.generate(0.45, 5)
-  }
-
-  protected grass(): boolean[] {
-    return Patch.generate(0.3, 4)
   }
 
   protected override paintDoors(r: Room): void {
@@ -373,5 +355,3 @@ export class PrisonBossLevel extends RegularLevel {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.PrisonBossLevel', PrisonBossLevel)
-
-bindLate('PrisonBossLevel', PrisonBossLevel)

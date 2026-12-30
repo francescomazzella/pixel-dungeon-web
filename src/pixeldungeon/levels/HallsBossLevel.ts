@@ -21,7 +21,6 @@ import { idiv } from '@/java/lang'
 import type { Scene } from '@/watabou/noosa/Scene'
 import { Random } from '@/watabou/utils/Random'
 import type { Bundle } from '@/watabou/utils/Bundle'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
@@ -31,7 +30,7 @@ import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import type { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { SkeletonKey } from '@/pixeldungeon/items/keys/SkeletonKey'
-import { bindLate, optionalLate } from '@/pixeldungeon/late'
+import { optionalLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { HallsLevel } from './HallsLevel'
 import { Level } from './Level'
@@ -68,14 +67,6 @@ export class HallsBossLevel extends Level {
   private stairs = -1
   private enteredArena = false
   private keyDropped = false
-
-  public override tilesTex(): string {
-    return Assets.TILES_HALLS
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_HALLS
-  }
 
   public override storeInBundle(bundle: Bundle): void {
     super.storeInBundle(bundle)
@@ -267,5 +258,3 @@ export class HallsBossLevel extends Level {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.HallsBossLevel', HallsBossLevel)
-
-bindLate('HallsBossLevel', HallsBossLevel)

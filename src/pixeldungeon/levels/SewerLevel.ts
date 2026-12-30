@@ -24,12 +24,10 @@ import { ColorMath } from '@/watabou/utils/misc'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { registerClass } from '@/java/registry'
-import { bindLate, optionalLate } from '@/pixeldungeon/late'
+import { optionalLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { Level } from './Level'
-import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Terrain } from './Terrain'
 import { text } from '@/pixeldungeon/content/Strings'
@@ -42,22 +40,6 @@ export class SewerLevel extends RegularLevel {
     super()
     this.color1 = 0x48763c
     this.color2 = 0x59994a
-  }
-
-  public override tilesTex(): string {
-    return Assets.TILES_SEWERS
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_SEWERS
-  }
-
-  protected water(): boolean[] {
-    return Patch.generate(this.feeling === 'WATER' ? 0.6 : 0.45, 5)
-  }
-
-  protected grass(): boolean[] {
-    return Patch.generate(this.feeling === 'GRASS' ? 0.6 : 0.4, 4)
   }
 
   protected override decorate(): void {
@@ -228,4 +210,3 @@ export class WaterParticle extends PixelParticle {
 registerClass('com.watabou.pixeldungeon.levels.SewerLevel', SewerLevel)
 
 // Dungeon.newLevel builds this through `late`; see late.ts.
-bindLate('SewerLevel', SewerLevel)

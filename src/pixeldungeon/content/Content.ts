@@ -16,14 +16,24 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { typeForName } from '@/java/registry'
+import { nameOfClass, typeForName } from '@/java/registry'
 import { ITEMS } from './items'
 import { SPRITES } from './sprites'
+import { LEVELS } from './levels'
 import { LOOT } from './loot'
 import { MOBS } from './mobs'
 import { SPAWNS } from './spawns'
 import { Strings } from './Strings'
-import type { ItemDef, LootCategoryDef, MobDef, SpawnsDef, SpriteDef } from './types'
+import type {
+  ItemDef,
+  LevelsDef,
+  LevelsLayer,
+  LootCategoryDef,
+  MobDef,
+  RegionDef,
+  SpawnsDef,
+  SpriteDef,
+} from './types'
 
 const PACKAGE = 'com.watabou.pixeldungeon.'
 
@@ -44,6 +54,9 @@ export class Content {
   private static items = new Map<string, ItemDef>(Object.entries(ITEMS))
   private static sprites = new Map<string, SpriteDef>(Object.entries(SPRITES))
   private static loot = new Map<string, LootCategoryDef>(Object.entries(LOOT))
+  private static levelTable: LevelsDef = LEVELS
+  /** Regions with their defaults filled in, by level class id. */
+  private static readonly regions = new Map<string, Required<RegionDef>>()
 
   /** Bumped on every change, so what is built from content knows to rebuild. */
   public static version = 0
@@ -223,6 +236,52 @@ export class Content {
     Content.version++
   }
 
+  public static levels(): LevelsDef {
+    return Content.levelTable
+  }
+
+  /**
+   * A level class's region (`levels.SewerLevel`), with the defaults for what
+   * it leaves out: a code mod's level class needs no entry. A texture left
+   * out is null, as upstream's Level.tilesTex.
+   */
+  public static region(id: string): Required<RegionDef> {
+    let region = Content.regions.get(id)
+    if (region === undefined) {
+      const d = Content.levelTable.defaults
+      const own = Content.levelTable.regions[id] ?? {}
+      region = {
+        tiles: own.tiles ?? d.tiles ?? (null as unknown as string),
+        waterTiles: own.waterTiles ?? d.waterTiles ?? (null as unknown as string),
+        water: own.water ?? d.water,
+        grass: own.grass ?? d.grass,
+        traps: { ...d.traps, ...own.traps },
+        rooms: own.rooms ?? d.rooms,
+      }
+      Content.regions.set(id, region)
+    }
+    return region
+  }
+
+  /** Lays `def` over the levels: depths named are replaced, and a region's fields named. */
+  public static layerLevels(def: LevelsLayer): void {
+    const t = Content.levelTable
+    const regions: Record<string, RegionDef> = { ...t.regions }
+    for (const [id, region] of Object.entries(def.regions ?? {})) {
+      const old = regions[id] ?? {}
+      regions[id] = { ...old, ...region, traps: { ...old.traps, ...region.traps } }
+    }
+    Content.levelTable = {
+      floors: { ...t.floors, ...def.floors },
+      below: def.below ?? t.below,
+      specials: def.specials ?? t.specials,
+      regions,
+      defaults: t.defaults,
+    }
+    Content.regions.clear()
+    Content.version++
+  }
+
   /** Back to upstream's content alone. */
   public static reset(): void {
     Content.mobs = new Map(Object.entries(MOBS))
@@ -231,6 +290,8 @@ export class Content {
     Content.sprites = new Map(Object.entries(SPRITES))
     Strings.reset()
     Content.loot = new Map(Object.entries(LOOT))
+    Content.levelTable = LEVELS
+    Content.regions.clear()
     Content.version++
   }
 
@@ -241,6 +302,15 @@ export class Content {
       throw new Error(`Content names a class that isn't loaded: "${id}"`)
     }
     return ctor as T
+  }
+
+  /** How data names an object's class: `levels.SewerLevel`, `mymod:IceLevel`. */
+  public static idOf(o: object): string {
+    const name = nameOfClass(o.constructor as never)
+    if (name === undefined) {
+      throw new Error(`Content cannot name a class that isn't registered: ${o.constructor.name}`)
+    }
+    return name.startsWith(PACKAGE) ? name.slice(PACKAGE.length) : name
   }
 
   /** Whether a class named in data is loaded. */

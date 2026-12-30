@@ -22,7 +22,6 @@ import type { Scene } from '@/watabou/noosa/Scene'
 import { AlphaTweener } from '@/watabou/noosa/tweeners/AlphaTweener'
 import { Random } from '@/watabou/utils/Random'
 import type { Bundle } from '@/watabou/utils/Bundle'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Actor } from '@/pixeldungeon/actors/Actor'
 import type { Char } from '@/pixeldungeon/actors/Char'
@@ -69,14 +68,6 @@ export class CityBossLevel extends Level {
   private arenaDoor = 0
   private enteredArena = false
   private keyDropped = false
-
-  public override tilesTex(): string {
-    return Assets.TILES_CITY
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_CITY
-  }
 
   public override storeInBundle(bundle: Bundle): void {
     super.storeInBundle(bundle)

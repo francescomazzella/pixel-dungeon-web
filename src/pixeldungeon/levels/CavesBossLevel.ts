@@ -33,7 +33,7 @@ import { Speck } from '@/pixeldungeon/effects/Speck'
 import type { Heap } from '@/pixeldungeon/items/Heap'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { SkeletonKey } from '@/pixeldungeon/items/keys/SkeletonKey'
-import { bindLate, optionalLate } from '@/pixeldungeon/late'
+import { optionalLate } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { CavesLevel } from './CavesLevel'
 import { Level } from './Level'
@@ -70,14 +70,6 @@ export class CavesBossLevel extends Level {
   private arenaDoor = 0
   private enteredArena = false
   private keyDropped = false
-
-  public override tilesTex(): string {
-    return Assets.TILES_CAVES
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_CAVES
-  }
 
   public override storeInBundle(bundle: Bundle): void {
     super.storeInBundle(bundle)
@@ -308,5 +300,3 @@ export class CavesBossLevel extends Level {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.CavesBossLevel', CavesBossLevel)
-
-bindLate('CavesBossLevel', CavesBossLevel)

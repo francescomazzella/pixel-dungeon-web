@@ -111,6 +111,10 @@
           },
           "description": "Upstream sprites by id (`sprites.RatSprite`): a texture (a mod's image will do), the grid, and animations by field, naming only what changes."
         },
+        "levels": {
+          "$ref": "#/definitions/LevelsLayer",
+          "description": "The floors: which level class each depth is and whether a boss or a shop is there, the special rooms levels roll (a code mod's among them), and each region's textures, water, grass, traps and room sizes."
+        },
         "images": {
           "type": "object",
           "additionalProperties": { "type": "string" },
@@ -373,6 +377,105 @@
       },
       "additionalProperties": false,
       "description": "An item's entry: what upstream's item classes set in their constructors and return from their constant methods. Ids are class paths below `com.watabou.pixeldungeon.` (`items.weapon.melee.Sword`); a subclass's entry is laid over its parent's."
+    },
+    "LevelsLayer": {
+      "type": "object",
+      "properties": {
+        "floors": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/FloorDef" }
+        },
+        "below": { "type": "string" },
+        "specials": { "type": "array", "items": { "type": "string" } },
+        "regions": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/RegionDef" }
+        }
+      },
+      "additionalProperties": false,
+      "description": "What a mod lays over the levels: depths named replace, regions' fields named replace."
+    },
+    "FloorDef": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "type": "string",
+          "description": "A level class: `levels.SewerLevel`, or a code mod's."
+        },
+        "boss": {
+          "type": "boolean",
+          "description": "A boss's floor: locked stairs, no feelings, no Lloyd's beacon."
+        },
+        "shop": {
+          "type": "boolean",
+          "description": "A shop in one of its rooms (a level built from rooms only)."
+        }
+      },
+      "required": ["level"],
+      "additionalProperties": false,
+      "description": "What one depth is (content/levels.ts)."
+    },
+    "RegionDef": {
+      "type": "object",
+      "properties": {
+        "tiles": {
+          "type": "string",
+          "description": "Its tile sheet: a game asset (`tiles0.png`) or a mod's image."
+        },
+        "waterTiles": {
+          "type": "string",
+          "description": "Its water's texture."
+        },
+        "water": { "$ref": "#/definitions/PatchDef" },
+        "grass": { "$ref": "#/definitions/PatchDef" },
+        "traps": {
+          "type": "object",
+          "properties": {
+            "toxic": { "type": "number" },
+            "fire": { "type": "number" },
+            "paralytic": { "type": "number" },
+            "poison": { "type": "number" },
+            "alarm": { "type": "number" },
+            "lightning": { "type": "number" },
+            "gripping": { "type": "number" },
+            "summoning": { "type": "number" }
+          },
+          "additionalProperties": false,
+          "description": "Trap weights, by kind; a kind left out keeps its weight."
+        },
+        "rooms": {
+          "type": "array",
+          "minItems": 2,
+          "items": [
+            { "type": "number", "title": "min" },
+            { "type": "number", "title": "max" }
+          ],
+          "maxItems": 2,
+          "description": "Room sizes the map is split into, smallest and largest."
+        }
+      },
+      "additionalProperties": false,
+      "description": "How a level class looks and fills itself in, by its id (content/levels.ts)."
+    },
+    "PatchDef": {
+      "type": "object",
+      "properties": {
+        "fill": {
+          "type": "number",
+          "description": "The share of cells it starts on, 0 to 1."
+        },
+        "feelingFill": {
+          "type": "number",
+          "description": "The fill on a level whose feeling is this (a wet level's water)."
+        },
+        "smooth": {
+          "type": "number",
+          "description": "Passes of smoothing, which clump it."
+        }
+      },
+      "required": ["fill", "smooth"],
+      "additionalProperties": false,
+      "description": "A patch of water or grass (upstream's `Patch.generate`)."
     }
   }
 }

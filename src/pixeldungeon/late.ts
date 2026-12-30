@@ -132,18 +132,8 @@ import type { RingOfHaggler } from './items/rings/RingOfHaggler'
 import type { RingOfThorns } from './items/rings/RingOfThorns'
 import type { InterlevelScene } from './scenes/InterlevelScene'
 import type { Level } from './levels/Level'
-import type { SewerLevel } from './levels/SewerLevel'
-import type { SewerBossLevel } from './levels/SewerBossLevel'
-import type { PrisonLevel } from './levels/PrisonLevel'
-import type { PrisonBossLevel } from './levels/PrisonBossLevel'
-import type { CavesLevel } from './levels/CavesLevel'
-import type { CavesBossLevel } from './levels/CavesBossLevel'
-import type { CityLevel } from './levels/CityLevel'
 import type { CityBossLevel } from './levels/CityBossLevel'
 import type { LastShopLevel } from './levels/LastShopLevel'
-import type { HallsLevel } from './levels/HallsLevel'
-import type { HallsBossLevel } from './levels/HallsBossLevel'
-import type { LastLevel } from './levels/LastLevel'
 import type { ScrollOfPsionicBlast } from './items/scrolls/ScrollOfPsionicBlast'
 import type { WandOfFirebolt } from './items/wands/WandOfFirebolt'
 import type { WandOfDisintegration } from './items/wands/WandOfDisintegration'
@@ -422,21 +412,11 @@ interface LateBound {
    */
   Traps: typeof Traps
   /**
-   * Dungeon.newLevel builds these; the level classes reach the painters and
-   * rooms, which are downstream of Dungeon.
+   * The level classes reach the painters and rooms, which are downstream of
+   * Dungeon. (Dungeon.newLevel builds levels by name, from the content.)
    */
-  SewerLevel: typeof SewerLevel
-  PrisonLevel: typeof PrisonLevel
-  PrisonBossLevel: typeof PrisonBossLevel
-  CavesLevel: typeof CavesLevel
-  CavesBossLevel: typeof CavesBossLevel
-  CityLevel: typeof CityLevel
   CityBossLevel: typeof CityBossLevel
   LastShopLevel: typeof LastShopLevel
-  HallsLevel: typeof HallsLevel
-  HallsBossLevel: typeof HallsBossLevel
-  LastLevel: typeof LastLevel
-  SewerBossLevel: typeof SewerBossLevel
   /** Goo resists it; Bestiary imports every mob, and the scroll reaches the buffs. */
   ScrollOfPsionicBlast: typeof ScrollOfPsionicBlast
   /** The fire elemental is immune to it; both are Items. */
@@ -741,41 +721,11 @@ export const late: LateBound = {
   get Traps() {
     return need('Traps')
   },
-  get SewerLevel() {
-    return need('SewerLevel')
-  },
-  get PrisonLevel() {
-    return need('PrisonLevel')
-  },
-  get PrisonBossLevel() {
-    return need('PrisonBossLevel')
-  },
-  get CavesLevel() {
-    return need('CavesLevel')
-  },
-  get CavesBossLevel() {
-    return need('CavesBossLevel')
-  },
-  get CityLevel() {
-    return need('CityLevel')
-  },
   get CityBossLevel() {
     return need('CityBossLevel')
   },
   get LastShopLevel() {
     return need('LastShopLevel')
-  },
-  get HallsLevel() {
-    return need('HallsLevel')
-  },
-  get HallsBossLevel() {
-    return need('HallsBossLevel')
-  },
-  get LastLevel() {
-    return need('LastLevel')
-  },
-  get SewerBossLevel() {
-    return need('SewerBossLevel')
   },
   get ScrollOfPsionicBlast() {
     return need('ScrollOfPsionicBlast')

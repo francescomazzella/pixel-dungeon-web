@@ -19,9 +19,8 @@
 import { registerClass } from '@/java/registry'
 import { idiv } from '@/java/lang'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
-import { bindLate } from '@/pixeldungeon/late'
 import { Level } from './Level'
+import { bindLate } from '@/pixeldungeon/late'
 import { Terrain } from './Terrain'
 
 const SIZE = 5
@@ -35,14 +34,6 @@ export class DeadEndLevel extends Level {
     super()
     this.color1 = 0x534f3e
     this.color2 = 0xb9d661
-  }
-
-  public override tilesTex(): string {
-    return Assets.TILES_CAVES
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_HALLS
   }
 
   protected override build(): boolean {
@@ -92,4 +83,5 @@ export class DeadEndLevel extends Level {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.DeadEndLevel', DeadEndLevel)
+
 bindLate('DeadEndLevel', DeadEndLevel)

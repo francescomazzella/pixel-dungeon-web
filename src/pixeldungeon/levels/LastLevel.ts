@@ -17,11 +17,9 @@
  */
 
 import { registerClass } from '@/java/registry'
-import { bindLate } from '@/pixeldungeon/late'
 import { idiv } from '@/java/lang'
 import type { Scene } from '@/watabou/noosa/Scene'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import type { Actor } from '@/pixeldungeon/actors/Actor'
 import { Amulet } from '@/pixeldungeon/items/Amulet'
 import { HallsLevel } from './HallsLevel'
@@ -44,14 +42,6 @@ export class LastLevel extends Level {
   }
 
   private pedestal = 0
-
-  public override tilesTex(): string {
-    return Assets.TILES_HALLS
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_HALLS
-  }
 
   protected override build(): boolean {
     this.map.fill(Terrain.WALL)
@@ -134,5 +124,3 @@ export class LastLevel extends Level {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.LastLevel', LastLevel)
-
-bindLate('LastLevel', LastLevel)

@@ -21,6 +21,7 @@ import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
 import { Seed } from '@/pixeldungeon/Seed'
 import { Level } from './levels/Level'
+import type { RoomType } from './levels/Room'
 import { GameScene } from './scenes/GameScene'
 import { BArray } from './utils/BArray'
 import { PathFinder } from '@/watabou/utils/PathFinder'
@@ -35,6 +36,7 @@ import { Utils } from './utils/Utils'
 import { Game } from '@/watabou/noosa/Game'
 import type { Bundlable } from '@/watabou/utils/Bundle'
 import { Badges } from './Badges'
+import { Content } from './content/Content'
 import { MissingModsError, Mods } from './content/Mods'
 import { GamesInProgress, type Info } from './GamesInProgress'
 import { Journal } from './Journal'
@@ -105,7 +107,7 @@ export class Dungeon {
     late.Blacksmith.Quest.reset()
     late.Imp.Quest.reset()
 
-    late.Room.SPECIALS.splice(0, late.Room.SPECIALS.length, ...late.Room.SPECIALS_ORDER)
+    late.Room.SPECIALS.splice(0, late.Room.SPECIALS.length, ...(Content.levels().specials as RoomType[]))
     Random.withSeed(Random.deriveSeed(Dungeon.seed, Seed.PART_SPECIAL_ROOMS), () => late.Room.shuffleTypes())
 
     late.QuickSlot.primaryValue = null
@@ -160,11 +162,11 @@ export class Dungeon {
 
   /** Upstream `bossLevel( int depth )`. */
   public static bossLevelAt(depth: number): boolean {
-    return depth === 5 || depth === 10 || depth === 15 || depth === 20 || depth === 25
+    return Content.levels().floors[depth]?.boss === true
   }
 
   public static shopOnLevel(): boolean {
-    return Dungeon.depth === 6 || Dungeon.depth === 11 || Dungeon.depth === 16
+    return Content.levels().floors[Dungeon.depth]?.shop === true
   }
 
   public static posNeeded(): boolean {
@@ -398,62 +400,15 @@ export class Dungeon {
 
     Dungeon.clearVisible()
 
+    // Which level each depth is comes from the content (content/levels.ts).
+    const floor = Content.levels().floors[Dungeon.depth]
     let level: Level
-    switch (Dungeon.depth) {
-      case 1:
-      case 2:
-      case 3:
-      case 4:
-        level = new late.SewerLevel()
-        break
-      case 5:
-        level = new late.SewerBossLevel()
-        break
-      case 6:
-      case 7:
-      case 8:
-      case 9:
-        level = new late.PrisonLevel()
-        break
-      case 10:
-        level = new late.PrisonBossLevel()
-        break
-      case 11:
-      case 12:
-      case 13:
-      case 14:
-        level = new late.CavesLevel()
-        break
-      case 15:
-        level = new late.CavesBossLevel()
-        break
-      case 16:
-      case 17:
-      case 18:
-      case 19:
-        level = new late.CityLevel()
-        break
-      case 20:
-        level = new late.CityBossLevel()
-        break
-      case 21:
-        level = new late.LastShopLevel()
-        break
-      case 22:
-      case 23:
-      case 24:
-        level = new late.HallsLevel()
-        break
-      case 25:
-        level = new late.HallsBossLevel()
-        break
-      case 26:
-        level = new late.LastLevel()
-        break
-      default:
-        // Below the last floor: a dead end, and the record does not count it.
-        level = new late.DeadEndLevel()
-        Statistics.deepestFloor--
+    if (floor !== undefined) {
+      level = new (Content.classOf<new () => Level>(floor.level))()
+    } else {
+      // Below the last floor: a dead end, and the record does not count it.
+      level = new (Content.classOf<new () => Level>(Content.levels().below))()
+      Statistics.deepestFloor--
     }
 
     // Each floor draws from its own seed, so what happens between floors --

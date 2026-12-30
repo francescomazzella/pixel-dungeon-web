@@ -24,11 +24,8 @@ import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { Halo } from '@/pixeldungeon/effects/Halo'
 import { FlameParticle } from '@/pixeldungeon/effects/particles/FlameParticle'
 import { registerClass } from '@/java/registry'
-import { bindLate } from '@/pixeldungeon/late'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Level } from './Level'
-import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Terrain } from './Terrain'
 import { text } from '@/pixeldungeon/content/Strings'
@@ -43,22 +40,6 @@ export class PrisonLevel extends RegularLevel {
     super()
     this.color1 = 0x6a723d
     this.color2 = 0x88924c
-  }
-
-  public override tilesTex(): string {
-    return Assets.TILES_PRISON
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_PRISON
-  }
-
-  protected water(): boolean[] {
-    return Patch.generate(this.feeling === 'WATER' ? 0.65 : 0.45, 4)
-  }
-
-  protected grass(): boolean[] {
-    return Patch.generate(this.feeling === 'GRASS' ? 0.6 : 0.4, 3)
   }
 
   /** The prison has no tunnels: what would be one is a lit passage instead. */
@@ -194,5 +175,3 @@ class Torch extends Emitter {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.PrisonLevel', PrisonLevel)
-
-bindLate('PrisonLevel', PrisonLevel)

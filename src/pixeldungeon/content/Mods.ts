@@ -21,13 +21,16 @@ import { type Schema, schemaProblem } from './schemaCheck'
 import { readFile, writeFile } from '@/java/files'
 import { TextureCache } from '@/watabou/gltextures/TextureCache'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
+import { late } from '@/pixeldungeon/late'
 import { Content } from './Content'
 import { Strings } from './Strings'
-import { BOLTS } from './types'
+import { BOLTS, TRAPS } from './types'
 import type {
   AnimDef,
   ItemDef,
+  LevelsLayer,
   LootCategoryDef,
+  PatchDef,
   LootDef,
   MobDef,
   SpawnsDef,
@@ -69,6 +72,12 @@ export interface ModDef {
    * will do), the grid, and animations by field, naming only what changes.
    */
   readonly sprites?: Readonly<Record<string, Partial<SpriteDef>>>
+  /**
+   * The floors: which level class each depth is and whether a boss or a
+   * shop is there, the special rooms levels roll (a code mod's among them),
+   * and each region's textures, water, grass, traps and room sizes.
+   */
+  readonly levels?: LevelsLayer
   /**
    * A code mod's source: an ES module exporting `mod` (this, less the
    * format) and, optionally, `register(api)`. Set by installCode, after the
@@ -296,6 +305,9 @@ export class Mods {
     if (mod.loot !== undefined) {
       Content.layerLoot(mod.loot)
     }
+    if (mod.levels !== undefined) {
+      Content.layerLevels(mod.levels)
+    }
     // A dev mod is not installed, so a save cannot ask for it back.
     if (dev) {
       Mods.devIds = [...Mods.devIds.filter((id) => id !== mod.id), mod.id]
@@ -453,6 +465,10 @@ export class Mods {
       Mods.checkItem(id, def, fail)
     }
 
+    if (mod.levels !== undefined) {
+      Mods.checkLevels(mod.levels, image, fail)
+    }
+
     for (const [category, def] of Object.entries(mod.loot ?? {})) {
       if (!Content.hasLootCategory(category)) {
         fail(`there is no loot category "${category}"`)
@@ -470,6 +486,78 @@ export class Mods {
         if (!Content.hasClass(e[1])) {
           fail(`loot ${category}: there is no item "${e[1]}"`)
         }
+      }
+    }
+  }
+
+  private static checkLevels(
+    levels: LevelsLayer,
+    image: (name: string) => boolean,
+    fail: (what: string) => never,
+  ): void {
+    const levelClass = (id: string, at: string): void => {
+      if (!Content.hasClass(id)) {
+        fail(`${at}: there is no level "${id}"`)
+      }
+      const ctor = Content.classOf<{ prototype: unknown }>(id)
+      if (!(ctor.prototype instanceof late.Level)) {
+        fail(`${at}: "${id}" is not a level`)
+      }
+    }
+    for (const [depth, floor] of Object.entries(levels.floors ?? {})) {
+      if (!/^[1-9][0-9]*$/.test(depth)) {
+        fail(`floor "${depth}" is not a depth`)
+      }
+      levelClass(floor.level, `floor ${depth}`)
+    }
+    if (levels.below !== undefined) {
+      levelClass(levels.below, 'levels.below')
+    }
+    if (levels.specials !== undefined) {
+      if (levels.specials.length === 0) {
+        fail('levels.specials must list rooms')
+      }
+      for (const type of levels.specials) {
+        if (!late.Room.canBeSpecial(type)) {
+          fail(
+            late.Room.isType(type)
+              ? `the room "${type}" is placed by the level, not rolled as a special`
+              : `there is no room "${type}"`,
+          )
+        }
+      }
+      if (new Set(levels.specials).size !== levels.specials.length) {
+        fail('levels.specials names a room twice')
+      }
+    }
+    for (const [id, region] of Object.entries(levels.regions ?? {})) {
+      const at = `region "${id}"`
+      levelClass(id, at)
+      for (const texture of [region.tiles, region.waterTiles]) {
+        if (texture !== undefined && !image(texture)) {
+          fail(`${at}: there is no image "${texture}"`)
+        }
+      }
+      const patch = (name: string, p: PatchDef | undefined): void => {
+        const share = (n: number | undefined): boolean => n === undefined || (n >= 0 && n <= 1)
+        if (p !== undefined && !(share(p.fill) && share(p.feelingFill) && p.smooth >= 0 && p.smooth <= 10)) {
+          fail(`${at}: ${name} needs fill and feelingFill from 0 to 1, and smooth from 0 to 10`)
+        }
+      }
+      patch('water', region.water)
+      patch('grass', region.grass)
+      for (const [kind, weight] of Object.entries(region.traps ?? {})) {
+        if (!(TRAPS as readonly string[]).includes(kind)) {
+          fail(`${at}: there is no trap "${kind}"`)
+        }
+        if (!(weight >= 0)) {
+          fail(`${at}: trap weights must be 0 or more`)
+        }
+      }
+      // Smaller rooms than this leave no room for a door; larger, no room for a level.
+      const rooms = region.rooms
+      if (rooms !== undefined && !(rooms[0] >= 5 && rooms[0] <= rooms[1] && rooms[1] <= 16)) {
+        fail(`${at}: rooms must be [min, max], from 5 to 16`)
       }
     }
   }

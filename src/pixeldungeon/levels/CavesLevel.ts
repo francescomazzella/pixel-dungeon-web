@@ -18,18 +18,15 @@
 
 import { late } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
-import { bindLate } from '@/pixeldungeon/late'
 import type { Scene } from '@/watabou/noosa/Scene'
 import { Game } from '@/watabou/noosa/Game'
 import { Group } from '@/watabou/noosa/Group'
 import { PixelParticle } from '@/watabou/noosa/particles/PixelParticle'
 import { Random } from '@/watabou/utils/Random'
-import { Assets } from '@/pixeldungeon/Assets'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { DungeonTilemap } from '@/pixeldungeon/DungeonTilemap'
 import { Level } from './Level'
 import { Painter } from './painters/Painter'
-import { Patch } from './Patch'
 import { RegularLevel } from './RegularLevel'
 import { Room } from './Room'
 import { Terrain } from './Terrain'
@@ -47,22 +44,6 @@ export class CavesLevel extends RegularLevel {
     this.color1 = 0x534f3e
     this.color2 = 0xb9d661
     this.viewDistance = 6
-  }
-
-  public override tilesTex(): string {
-    return Assets.TILES_CAVES
-  }
-
-  public override waterTex(): string {
-    return Assets.WATER_CAVES
-  }
-
-  protected water(): boolean[] {
-    return Patch.generate(this.feeling === 'WATER' ? 0.6 : 0.45, 6)
-  }
-
-  protected grass(): boolean[] {
-    return Patch.generate(this.feeling === 'GRASS' ? 0.55 : 0.35, 3)
   }
 
   protected override assignRoomType(): void {
@@ -269,5 +250,3 @@ export class Sparkle extends PixelParticle {
 }
 
 registerClass('com.watabou.pixeldungeon.levels.CavesLevel', CavesLevel)
-
-bindLate('CavesLevel', CavesLevel)
