@@ -8,6 +8,8 @@
  * arrive by the load after.
  */
 
+// Renamed for each build (vite.config.ts, sw-version), so an update drops
+// the last build's files.
 const CACHE = 'pixel-dungeon-v1'
 
 self.addEventListener('install', (event) => {

@@ -2296,5 +2296,13 @@ pnpm format
 pnpm test
 ```
 
+CI (`.github/workflows/deploy.yml`) runs `format:check`, the tests, `mod
+check` on the examples and the build; without `reference/`, the one test
+that reads upstream's manifest is skipped. A `v*` tag publishes `dist` to
+GitHub Pages (README, "Publishing it"). The build renames the service
+worker's cache after its own files (`vite.config.ts`, `sw-version`): the
+new `sw.js` differs, so browsers install it, and it drops the last build's
+files, which a fixed cache name kept forever.
+
 The upstream Java lives in `reference/` and is **not** committed — it is the
 thing being ported from, kept alongside for line-by-line comparison.

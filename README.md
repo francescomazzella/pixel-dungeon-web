@@ -20,6 +20,21 @@ pnpm install
 pnpm dev
 ```
 
+## Publishing it
+
+[`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) checks every
+push and pull request (format, tests, the example mods, the build). A version
+tag also publishes the build to GitHub Pages:
+
+```sh
+git tag v1.0.0 && git push origin main v1.0.0
+```
+
+It can be run by hand too (Actions, Deploy, Run workflow). Once, beforehand:
+Settings, Pages, Source: **GitHub Actions**. The game then plays at
+`https://<owner>.github.io/pixel-dungeon-web/`. Tags made before the workflow
+existed (`v1.9.1-port`) publish nothing.
+
 ## Credits and licence
 
 Pixel Dungeon was created by **Oleg Dolya (Watabou)** — original game and art,

@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
-import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
@@ -47,9 +48,29 @@ const modSchema: Plugin = {
   },
 }
 
+// The service worker's cache, named for the build: a new build's sw.js
+// differs, so browsers install it, and it drops the last build's files.
+const swVersion: Plugin = {
+  name: 'sw-version',
+  apply: 'build',
+  writeBundle(options, bundle) {
+    const file = resolve(options.dir ?? 'dist', 'sw.js')
+    if (!existsSync(file)) {
+      return
+    }
+    const id = createHash('sha256').update(Object.keys(bundle).sort().join('\n')).digest('hex').slice(0, 12)
+    const sw = readFileSync(file, 'utf8')
+    const stamped = sw.replace("const CACHE = 'pixel-dungeon-v1'", `const CACHE = 'pixel-dungeon-${id}'`)
+    if (stamped === sw) {
+      this.error('sw.js: no cache name to stamp')
+    }
+    writeFileSync(file, stamped)
+  },
+}
+
 export default defineConfig({
   base: './',
-  plugins: [modSchema, devMods],
+  plugins: [modSchema, devMods, swVersion],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -26,7 +26,7 @@ here when committed. Agreed 2026-12-30.
        a class.
 5. [x] **A language picker**, using text mods: a translation installs like
        any other mod.
-6. [ ] **A deploy pipeline**, e.g. GitHub Pages from a tag, for a playable
+6. [x] **A deploy pipeline**, e.g. GitHub Pages from a tag, for a playable
        link. (The push stays the owner's.)
 7. [ ] **Mods from a link** (`?mod=https://...`), with the same checks and
        the same code warning. Loading from other sites is a deliberate
