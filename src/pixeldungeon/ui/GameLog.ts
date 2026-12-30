@@ -26,7 +26,7 @@ import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { Utils } from '@/pixeldungeon/utils/Utils'
 
-interface Entry {
+export interface Entry {
   text: string
   color: number
 }
@@ -47,6 +47,17 @@ export class GameLog extends Component implements Listener<string> {
 
   private static entries: Entry[] = []
 
+  /**
+   * Every message this game, one entry each, the last HISTORY of them: what
+   * WndMessages lists. Web addition (PORTING.md, "Quality of life").
+   */
+  private static past: Entry[] = []
+  public static readonly HISTORY = 200
+
+  public static history(): readonly Readonly<Entry>[] {
+    return GameLog.past
+  }
+
   constructor() {
     super()
     GLog.update.add(this)
@@ -62,11 +73,9 @@ export class GameLog extends Component implements Listener<string> {
     }
   }
 
-  public newLine(): void {
-    this.lastEntry = null
-  }
-
-  public onSignal(text: string): void {
+  /** A message as shown: its prefix turned to a colour, capitalised, ended. */
+  public static parse(message: string): Entry {
+    let text = message
     let color = CharSprite.DEFAULT
     if (text.startsWith(GLog.POSITIVE)) {
       text = text.substring(GLog.POSITIVE.length)
@@ -81,8 +90,24 @@ export class GameLog extends Component implements Listener<string> {
       text = text.substring(GLog.HIGHLIGHT.length)
       color = CharSprite.NEUTRAL
     }
+    return { text: Utils.capitalize(text) + (GameLog.PUNCTUATION.test(text) ? '' : '.'), color }
+  }
 
-    text = Utils.capitalize(text) + (GameLog.PUNCTUATION.test(text) ? '' : '.')
+  /** Adds a message to the history, dropping the oldest past HISTORY. */
+  public static remember(entry: Entry): void {
+    GameLog.past.push(entry)
+    if (GameLog.past.length > GameLog.HISTORY) {
+      GameLog.past.shift()
+    }
+  }
+
+  public newLine(): void {
+    this.lastEntry = null
+  }
+
+  public onSignal(message: string): void {
+    const { text, color } = GameLog.parse(message)
+    GameLog.remember({ text, color })
 
     if (this.lastEntry !== null && color === this.lastColor && this.lastEntry.nLines < GameLog.MAX_LINES) {
       const lastMessage = this.lastEntry.getText()
@@ -140,5 +165,6 @@ export class GameLog extends Component implements Listener<string> {
 
   public static wipe(): void {
     GameLog.entries.length = 0
+    GameLog.past.length = 0
   }
 }

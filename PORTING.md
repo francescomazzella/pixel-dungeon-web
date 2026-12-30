@@ -1616,6 +1616,30 @@ pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
   and a `<noscript>` line. `index.html` gains the theme colour, icons and
   app-capable tags.
 
+### Quality of life (2026-12-30)
+
+ROADMAP.md item 2, in parts.
+
+- **Message history** (`windows/WndMessages.ts`, new). `GameLog` keeps the
+  last 200 messages of a game (`GameLog.history`), each as shown (colour,
+  capital, full stop; `GameLog.parse`, split out of `onSignal`), wiped with
+  the log at a new game or a restore. L, or Messages in the game menu, lists
+  them in a scroll pane opened at the newest. Not saved: a restored game
+  starts an empty history, as its on-screen log does.
+- **Auto-explore and travel** (`actors/hero/Explore.ts`, new). E explores:
+  each frame the hero is ready (`GameScene.update`), he is sent, as a tap
+  would send him, to the nearest item in view or else the nearest known
+  walkable cell beside unknown ground (breadth first). It stops when a
+  hostile monster is in view, he is hurt, the floor changes, someone stands
+  where he would go (exploring never attacks), nothing is in reach, or the
+  player presses another key or taps; E again stops it. A cell he cannot
+  get to (someone in a corridor) is passed over, and an item he could not
+  pick up is not gone back to. Visible enemies are counted afresh from
+  `Dungeon.visible`: the hero's own list is refreshed only when he acts,
+  and `Level.fieldOfView` is shared with the monsters' sight. D and U walk
+  to known stairs and take them, as a tap on them does. Keys only for now;
+  the gamepad part maps them.
+
 ### Mod-author tools (2026-12-30)
 
 ROADMAP.md item 1; the players' and authors' guide is MODDING.md.

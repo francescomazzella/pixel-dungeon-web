@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { WndMessages } from './WndMessages'
 import { Game } from '@/watabou/noosa/Game'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
@@ -39,6 +40,10 @@ import { text } from '@/pixeldungeon/content/Strings'
  * which is how a finished run is left behind without reloading the page.
  */
 export class WndGame extends Window {
+  private static get TXT_MESSAGES(): string {
+    return text('windows.WndGame.TXT_MESSAGES')
+  }
+
   private static get TXT_SETTINGS(): string {
     return text('windows.WndGame.TXT_SETTINGS')
   }
@@ -85,6 +90,16 @@ export class WndGame extends Window {
           GameScene.show(new WndSettings(true))
         }
       })(WndGame.TXT_SETTINGS),
+    )
+
+    // Web addition (PORTING.md, "Quality of life"): every message so far.
+    this.addButton(
+      new (class extends RedButton {
+        protected override onClick(): void {
+          wnd.hide()
+          GameScene.show(new WndMessages())
+        }
+      })(WndGame.TXT_MESSAGES),
     )
 
     if (Dungeon.challenges > 0) {

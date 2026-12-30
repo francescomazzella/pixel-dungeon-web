@@ -79,9 +79,19 @@ function newGame(): Hero {
 }
 
 /** A floor cell with nothing on it, so a plant has somewhere to go. */
+/**
+ * Plain floor, away from the hero and any item. Plain: a random floor's
+ * first passable cell can be one a seed falls into rather than grows on.
+ */
 function freeCell(hero: Hero): number {
   for (let i = 0; i < Level.LENGTH; i++) {
-    if (Level.passable[i] && i !== hero.pos && Dungeon.level.heaps.get(i) === null) {
+    if (
+      Dungeon.level.map[i] === Terrain.EMPTY &&
+      !Level.pit[i] &&
+      i !== hero.pos &&
+      Dungeon.level.heaps.get(i) === null &&
+      Dungeon.level.plants.get(i) === null
+    ) {
       return i
     }
   }

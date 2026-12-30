@@ -221,7 +221,7 @@ function updateHint(): void {
   const feeling = Dungeon.level.feeling === 'NONE' ? '' : ` · feeling: ${Dungeon.level.feeling.toLowerCase()}`
   hint.textContent =
     `${regionName(Dungeon.depth)}, depth ${Dungeon.depth}${feeling}\n` +
-    `arrows/keypad step · space wait · Z rest · S search · I pack · X examine · 1/2 quickslots\n` +
+    `arrows/keypad step · space wait · Z rest · S search · I pack · X examine · 1/2 quickslots · E explore · D/U stairs · L messages\n` +
     `dev: Alt+R new level · Alt+1-4 depth · Alt+P potions · Alt+S scrolls · Alt+M ${revealMap ? 'hide' : 'reveal'} map · \` console`
 }
 

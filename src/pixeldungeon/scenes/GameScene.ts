@@ -43,6 +43,8 @@ import { Toolbar } from '@/pixeldungeon/ui/Toolbar'
 import { type Key, Keys } from '@/watabou/input/Keys'
 import type { Listener } from '@/watabou/utils/Signal'
 import { KeyBindings } from './KeyBindings'
+import { Explore } from '@/pixeldungeon/actors/hero/Explore'
+import { WndMessages } from '@/pixeldungeon/windows/WndMessages'
 import type { Window } from '@/pixeldungeon/ui/Window'
 import { WndBag, type WndBagListener, type WndBagMode } from '@/pixeldungeon/windows/WndBag'
 import { Statistics } from '@/pixeldungeon/Statistics'
@@ -406,6 +408,10 @@ export class GameScene extends PixelScene {
         return
       }
       Keys.event.cancel()
+      // Anything else the player does takes over from exploring.
+      if (action.kind !== 'explore') {
+        Explore.stop()
+      }
 
       // The same rule that enables the toolbar's buttons; a step goes through
       // the cell selector, which applies it for itself.
@@ -433,6 +439,19 @@ export class GameScene extends PixelScene {
           break
         case 'quickslot':
           if (ready) QuickSlot.use(action.primary)
+          break
+        case 'messages':
+          GameScene.show(new WndMessages())
+          break
+        case 'explore':
+          if (Explore.isActive()) {
+            Explore.stop()
+          } else if (ready) {
+            Explore.start()
+          }
+          break
+        case 'travel':
+          if (ready) Explore.travel(action.down)
           break
       }
     },
@@ -462,6 +481,8 @@ export class GameScene extends PixelScene {
     this.water.offset(0, -5 * Game.elapsed)
 
     Actor.process()
+    // Auto-explore takes its next step once the hero is ready for one.
+    Explore.step()
 
     if (Dungeon.hero.ready && !Dungeon.hero.paralysed) {
       this.log.newLine()
@@ -755,6 +776,7 @@ export class GameScene extends PixelScene {
   /** The hero acts on whatever cell is tapped. */
   private static readonly defaultCellListener: CellSelectorListener = {
     onSelect(cell: number | null): void {
+      Explore.stop()
       const hero = Dungeon.hero
       if (hero !== null && hero.handle(cell ?? -1)) {
         hero.next()

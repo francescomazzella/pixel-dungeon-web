@@ -29,7 +29,9 @@ import { Level } from '@/pixeldungeon/levels/Level'
  * - Space, the full stop, the keypad's 5 and its dot wait a turn; Z rests
  *   until something happens, as a long press on the wait button does.
  * - S searches, I opens the backpack, X examines a cell, 1 and 2 use the
- *   quickslots.
+ *   quickslots, L lists the messages so far (WndMessages).
+ * - E explores until something comes up (again: stops); D walks to the
+ *   stairs down and takes them, U the stairs up (Explore).
  */
 export type KeyAction =
   | { kind: 'step'; offset: number }
@@ -39,6 +41,9 @@ export type KeyAction =
   | { kind: 'inventory' }
   | { kind: 'examine' }
   | { kind: 'quickslot'; primary: boolean }
+  | { kind: 'messages' }
+  | { kind: 'explore' }
+  | { kind: 'travel'; down: boolean }
 
 const letter = (c: string): number => Keys.LETTER_A + (c.charCodeAt(0) - 65)
 
@@ -85,6 +90,14 @@ export class KeyBindings {
         return { kind: 'inventory' }
       case letter('X'):
         return { kind: 'examine' }
+      case letter('L'):
+        return { kind: 'messages' }
+      case letter('E'):
+        return { kind: 'explore' }
+      case letter('D'):
+        return { kind: 'travel', down: true }
+      case letter('U'):
+        return { kind: 'travel', down: false }
       case Keys.DIGIT_0 + 1:
         return { kind: 'quickslot', primary: true }
       case Keys.DIGIT_0 + 2:

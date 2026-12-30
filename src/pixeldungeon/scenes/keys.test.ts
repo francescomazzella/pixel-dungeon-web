@@ -23,6 +23,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import '@/pixeldungeon/registry'
 
 // Windows need textures; this stand-in records which bag it was opened on.
+vi.mock('@/pixeldungeon/windows/WndMessages', () => ({ WndMessages: class WndMessages {} }))
 vi.mock('@/pixeldungeon/windows/WndBag', async (importOriginal) => {
   const real = await importOriginal<typeof import('@/pixeldungeon/windows/WndBag')>()
   class WndBag {
@@ -107,6 +108,7 @@ describe('KeyBindings', () => {
     expect(kind(letter('S'))).toBe('search')
     expect(kind(letter('I'))).toBe('inventory')
     expect(kind(letter('X'))).toBe('examine')
+    expect(kind(letter('L'))).toBe('messages')
     expect(KeyBindings.actionOf(Keys.DIGIT_0 + 1)).toEqual({ kind: 'quickslot', primary: true })
     expect(KeyBindings.actionOf(Keys.DIGIT_0 + 2)).toEqual({ kind: 'quickslot', primary: false })
     expect(kind(Keys.BACK)).toBeNull()
@@ -157,6 +159,8 @@ describe('the scene, given a key', () => {
     expect(examine).toHaveBeenCalled()
     press(Keys.DIGIT_0 + 2)
     expect(use).toHaveBeenCalledWith(false)
+    press(letter('L'))
+    expect(show.mock.calls.at(-1)![0].constructor.name).toBe('WndMessages')
   })
 
   it('leaves alone a key it does not bind, so Escape still reaches the scene', () => {
