@@ -38,8 +38,8 @@ import { Random } from '@/watabou/utils/Random'
 import { Assets } from '@/pixeldungeon/Assets'
 import { Badges } from '@/pixeldungeon/Badges'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
-import { type HeroClass, HERO_CLASSES } from '@/pixeldungeon/actors/hero/HeroClass'
-import { bindLate } from '@/pixeldungeon/late'
+import type { HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { Archs } from '@/pixeldungeon/ui/Archs'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { PixelScene } from './PixelScene'
@@ -282,7 +282,9 @@ class Avatar extends Image {
   constructor(cl: HeroClass) {
     super(Assets.AVATARS)
     this.frame(
-      TextureFilm.grid(this.texture, Avatar.WIDTH, Avatar.HEIGHT).get(HERO_CLASSES.indexOf(cl)) as RectF,
+      TextureFilm.grid(this.texture, Avatar.WIDTH, Avatar.HEIGHT).get(
+        late.HeroClasses.def(cl).avatar,
+      ) as RectF,
     )
   }
 }

@@ -174,7 +174,7 @@ export abstract class Wand extends KindOfWeapon {
     if (this.curCharges > 0 || !this.curChargeKnown) {
       actions.push(Wand.AC_ZAP)
     }
-    if (hero.heroClass !== 'MAGE') {
+    if (!late.HeroClasses.has(hero, 'wands')) {
       for (const a of [Wand.AC_EQUIP, Wand.AC_UNEQUIP]) {
         const i = actions.indexOf(a)
         if (i >= 0) {
@@ -288,7 +288,7 @@ export abstract class Wand extends KindOfWeapon {
 
   public override info(): string {
     let info = this.isKnown() ? this.desc() : Wand.TXT_WOOD.replace('%s', this.wood)
-    if (Dungeon.hero !== null && Dungeon.hero.heroClass === 'MAGE') {
+    if (Dungeon.hero !== null && late.HeroClasses.has(Dungeon.hero, 'wands')) {
       info += text('items.wands.Wand.info.part1')
       if (this.levelKnown) {
         const min = this.min()
@@ -504,10 +504,9 @@ export class Charger extends Buff {
   }
 
   protected delay(): void {
-    const time2charge =
-      (this.target as Hero).heroClass === 'MAGE'
-        ? Charger.TIME_TO_CHARGE / Math.sqrt(1 + this.wand.effectiveLevel())
-        : Charger.TIME_TO_CHARGE
+    const time2charge = late.HeroClasses.has(this.target as Hero, 'wands')
+      ? Charger.TIME_TO_CHARGE / Math.sqrt(1 + this.wand.effectiveLevel())
+      : Charger.TIME_TO_CHARGE
     this.spend(time2charge)
   }
 }

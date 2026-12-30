@@ -17,6 +17,7 @@
  */
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import '@/pixeldungeon/registry'
 import { Bundle } from '@/watabou/utils/Bundle'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'

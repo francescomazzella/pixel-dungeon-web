@@ -24,9 +24,12 @@ import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { late } from '@/pixeldungeon/late'
 import { Content } from './Content'
 import { Strings } from './Strings'
-import { BOLTS, TRAPS } from './types'
+import { BOLTS, HERO_TRAITS, TRAPS } from './types'
 import type {
   AnimDef,
+  HeroClassDef,
+  KitItemDef,
+  SubClassDef,
   ItemDef,
   LevelsLayer,
   LootCategoryDef,
@@ -78,6 +81,14 @@ export interface ModDef {
    * and each region's textures, water, grass, traps and room sizes.
    */
   readonly levels?: LevelsLayer
+  /**
+   * Hero classes by id, naming only what changes (`WARRIOR`), or a new one
+   * in the mod's namespace (`mymod:Knight`): its title, sprite, kit,
+   * traits and two subclasses.
+   */
+  readonly heroClasses?: Readonly<Record<string, Partial<HeroClassDef>>>
+  /** Subclasses by id, as heroClasses; a new one's behaviour is a code mod's buff. */
+  readonly subclasses?: Readonly<Record<string, Partial<SubClassDef>>>
   /**
    * A code mod's source: an ES module exporting `mod` (this, less the
    * format) and, optionally, `register(api)`. Set by installCode, after the
@@ -308,6 +319,9 @@ export class Mods {
     if (mod.levels !== undefined) {
       Content.layerLevels(mod.levels)
     }
+    if (mod.heroClasses !== undefined || mod.subclasses !== undefined) {
+      Content.layerHeroes(Mods.withDefaults(mod.heroClasses ?? {}), mod.subclasses ?? {})
+    }
     // A dev mod is not installed, so a save cannot ask for it back.
     if (dev) {
       Mods.devIds = [...Mods.devIds.filter((id) => id !== mod.id), mod.id]
@@ -468,6 +482,7 @@ export class Mods {
     if (mod.levels !== undefined) {
       Mods.checkLevels(mod.levels, image, fail)
     }
+    Mods.checkHeroes(mod, image, fail)
 
     for (const [category, def] of Object.entries(mod.loot ?? {})) {
       if (!Content.hasLootCategory(category)) {
@@ -559,6 +574,165 @@ export class Mods {
       if (rooms !== undefined && !(rooms[0] >= 5 && rooms[0] <= rooms[1] && rooms[1] <= 16)) {
         fail(`${at}: rooms must be [min, max], from 5 to 16`)
       }
+    }
+  }
+
+  /** What a new class leaves out: a cloth armour, food and a key ring, and its own save files. */
+  private static withDefaults(
+    classes: Readonly<Record<string, Partial<HeroClassDef>>>,
+  ): Record<string, Partial<HeroClassDef>> {
+    const out: Record<string, Partial<HeroClassDef>> = {}
+    for (const [id, def] of Object.entries(classes)) {
+      const file = id.toLowerCase().replace(/[^a-z0-9-]/g, '-')
+      out[id] = Content.hasHeroClass(id)
+        ? def
+        : {
+            perks: [],
+            avatar: 0,
+            icon: 'WARRIOR',
+            saveFile: `${file}.dat`,
+            depthFile: `${file}%d.dat`,
+            armor: 'items.armor.ClothArmor',
+            items: [{ item: 'items.food.Food' }, { item: 'items.bags.Keyring' }],
+            known: [],
+            traits: [],
+            ...def,
+          }
+    }
+    return out
+  }
+
+  private static checkHeroes(
+    mod: ModDef,
+    image: (name: string) => boolean,
+    fail: (what: string) => never,
+  ): void {
+    const ownSubs = new Set(Object.keys(mod.subclasses ?? {}))
+    for (const [id, def] of Object.entries(mod.subclasses ?? {})) {
+      const at = `subclass "${id}"`
+      const isNew = !Content.hasSubClass(id)
+      if (isNew && !id.startsWith(mod.id + ':')) {
+        fail(`there is no subclass "${id}"; a new one is named "${mod.id}:${id}"`)
+      }
+      if (isNew && (def.title === undefined || def.desc === undefined)) {
+        fail(`${at} needs a title and a desc`)
+      }
+      if (def.buff !== undefined) {
+        if (!Content.hasClass(def.buff)) {
+          fail(`${at}: there is no buff "${def.buff}"`)
+        }
+        if (!(Content.classOf<{ prototype: unknown }>(def.buff).prototype instanceof late.Buff)) {
+          fail(`${at}: "${def.buff}" is not a buff`)
+        }
+      }
+    }
+
+    const itemClass = (id: string | undefined, at: string): void => {
+      if (id !== undefined && !Content.hasItemClass(id)) {
+        fail(`${at}: there is no item "${id}"`)
+      }
+    }
+    const kit = (k: KitItemDef, at: string): void => {
+      itemClass(k.item, at)
+      for (const [name, n] of [
+        ['quantity', k.quantity],
+        ['upgrade', k.upgrade],
+      ] as const) {
+        if (n !== undefined && !(Number.isInteger(n) && n >= 0 && n <= 99)) {
+          fail(`${at}: ${name} must be a whole number from 0 to 99`)
+        }
+      }
+    }
+    const badge = (b: string | undefined, at: string): void => {
+      if (b !== undefined && !(late.Badges.names() as readonly string[]).includes(b)) {
+        fail(`${at}: there is no badge "${b}"`)
+      }
+    }
+
+    for (const [id, def] of Object.entries(mod.heroClasses ?? {})) {
+      const at = `class "${id}"`
+      const isNew = !Content.hasHeroClass(id)
+      if (isNew) {
+        if (!id.startsWith(mod.id + ':')) {
+          fail(`there is no hero class "${id}"; a new one is named "${mod.id}:${id}"`)
+        }
+        for (const field of ['title', 'sprite', 'weapon', 'classArmor', 'subclasses'] as const) {
+          if (def[field] === undefined) {
+            fail(`${at} needs a ${field}`)
+          }
+        }
+      }
+      if (def.sprite !== undefined && !image(def.sprite)) {
+        fail(`${at}: there is no image "${def.sprite}"`)
+      }
+      if (def.avatar !== undefined && !(Number.isInteger(def.avatar) && def.avatar >= 0 && def.avatar <= 3)) {
+        fail(`${at}: avatar is one of upstream's four, 0 to 3`)
+      }
+      if (def.icon !== undefined && !['WARRIOR', 'MAGE', 'ROGUE', 'HUNTRESS'].includes(def.icon)) {
+        fail(`${at}: icon is one of WARRIOR, MAGE, ROGUE or HUNTRESS`)
+      }
+      for (const file of [def.saveFile, def.depthFile]) {
+        if (file !== undefined && !/^[a-z0-9-]+(%d)?\.dat$/.test(file)) {
+          fail(`${at}: save files are lower case names ending in .dat`)
+        }
+      }
+      if (def.depthFile !== undefined && !def.depthFile.includes('%d')) {
+        fail(`${at}: depthFile needs %d, for the depth`)
+      }
+      if (def.str !== undefined && !(Number.isInteger(def.str) && def.str >= -5 && def.str <= 10)) {
+        fail(`${at}: str must be a whole number from -5 to 10`)
+      }
+      if (def.hp !== undefined && !(Number.isInteger(def.hp) && def.hp >= -15 && def.hp <= 100)) {
+        fail(`${at}: hp must be a whole number from -15 to 100`)
+      }
+      itemClass(def.armor, `${at}: armor`)
+      itemClass(def.weapon, `${at}: weapon`)
+      itemClass(def.classArmor, `${at}: classArmor`)
+      if (
+        def.classArmor !== undefined &&
+        !(Content.classOf<{ prototype: unknown }>(def.classArmor).prototype instanceof late.ClassArmor)
+      ) {
+        fail(`${at}: "${def.classArmor}" is not a class armour`)
+      }
+      if (def.ring !== undefined) {
+        kit(def.ring, `${at}: ring`)
+      }
+      for (const k of def.items ?? []) {
+        kit(k, `${at}: items`)
+      }
+      if (def.quickslot !== undefined) {
+        itemClass(def.quickslot, `${at}: quickslot`)
+        const items = def.items ?? (isNew ? [] : Content.heroClass(id).items)
+        if (!items.some((k) => k.item === def.quickslot)) {
+          fail(`${at}: the quickslot must hold one of its items`)
+        }
+      }
+      for (const k of def.known ?? []) {
+        itemClass(k, `${at}: known`)
+      }
+      for (const trait of def.traits ?? []) {
+        if (!(HERO_TRAITS as readonly string[]).includes(trait)) {
+          fail(`${at}: there is no trait "${trait}"`)
+        }
+      }
+      const subExists = (sub: string): boolean => ownSubs.has(sub) || Content.hasSubClass(sub)
+      if (def.subclasses !== undefined) {
+        if (def.subclasses.length !== 2 || def.subclasses[0] === def.subclasses[1]) {
+          fail(`${at}: subclasses names two, not the same one twice`)
+        }
+        for (const sub of def.subclasses) {
+          if (!subExists(sub)) {
+            fail(`${at}: there is no subclass "${sub}"`)
+          }
+        }
+      }
+      for (const sub of def.masteryTab ?? []) {
+        if (!subExists(sub)) {
+          fail(`${at}: there is no subclass "${sub}"`)
+        }
+      }
+      badge(def.mastery, `${at}: mastery`)
+      badge(def.unlockedBy, `${at}: unlockedBy`)
     }
   }
 

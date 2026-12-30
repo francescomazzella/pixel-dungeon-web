@@ -32,7 +32,7 @@ import { Badges } from '@/pixeldungeon/Badges'
 import { Dungeon } from '@/pixeldungeon/Dungeon'
 import { GamesInProgress } from '@/pixeldungeon/GamesInProgress'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
-import { HERO_CLASSES, HeroClasses, type HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
+import { HeroClasses, type HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
 import { BannerSprites } from '@/pixeldungeon/effects/BannerSprites'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Archs } from '@/pixeldungeon/ui/Archs'
@@ -47,7 +47,7 @@ import { Utils } from '@/pixeldungeon/utils/Utils'
 import { InterlevelScene } from './InterlevelScene'
 import { PixelScene } from './PixelScene'
 import { IntroScene } from './IntroScene'
-import { text } from '@/pixeldungeon/content/Strings'
+import { Strings, text } from '@/pixeldungeon/content/Strings'
 
 const BUTTON_HEIGHT = 24
 const GAP = 2
@@ -88,8 +88,8 @@ export class StartScene extends PixelScene {
   private btnLoad!: GameButton
   private btnNewGame!: GameButton
 
-  private huntressUnlocked = false
-  private unlock!: Group
+  /** What each locked class's unlock says (upstream: the huntress's alone). */
+  private readonly locks = new Map<HeroClass, Group>()
 
   public static curClass: HeroClass | null = null
 
@@ -150,7 +150,8 @@ export class StartScene extends PixelScene {
 
     const centralHeight = this.buttonY - title.y - title.getHeight()
 
-    const classes: HeroClass[] = ['WARRIOR', 'MAGE', 'ROGUE', 'HUNTRESS']
+    // Upstream's four, and any a mod adds (content/heroes.ts).
+    const classes: HeroClass[] = HeroClasses.all()
     StartScene.shields = new Map<HeroClass, ClassShield>()
     for (const cl of classes) {
       const shield = new ClassShield(cl, (picked) => this.updateClass(picked))
@@ -159,7 +160,7 @@ export class StartScene extends PixelScene {
     }
 
     if (PixelDungeon.landscape()) {
-      const shieldW = width / 4
+      const shieldW = width / classes.length
       const shieldH = Math.min(centralHeight, shieldW)
       // Upstream reads the raw field here and the scaled accessor in the
       // portrait branch below. Mirrored as-is: the banner is never scaled, so
@@ -173,9 +174,11 @@ export class StartScene extends PixelScene {
       challenge.setPos(w / 2 - challenge.getWidth() / 2, top + shieldH - challenge.getHeight() / 2)
       this.add(challenge)
     } else {
+      // Two to a row; upstream's four make two rows.
+      const rows = Math.ceil(classes.length / 2)
       const shieldW = width / 2
-      const shieldH = Math.min(centralHeight / 2, shieldW * 1.2)
-      top = title.y + title.getHeight() + centralHeight / 2 - shieldH
+      const shieldH = Math.min(centralHeight / rows, shieldW * 1.2)
+      top = title.y + title.getHeight() + centralHeight / 2 - (shieldH * rows) / 2
       for (let i = 0; i < classes.length; i++) {
         StartScene.shields
           .get(classes[i])!
@@ -187,12 +190,18 @@ export class StartScene extends PixelScene {
       this.add(challenge)
     }
 
-    this.unlock = new Group()
-    this.add(this.unlock)
+    for (const cl of classes) {
+      const badge = HeroClasses.unlockedBy(cl)
+      if (badge === null || Badges.isUnlocked(badge)) {
+        continue
+      }
+      const unlock = new Group()
+      unlock.visible = false
+      this.add(unlock)
+      this.locks.set(cl, unlock)
 
-    this.huntressUnlocked = Badges.isUnlocked('BOSS_SLAIN_3')
-    if (!this.huntressUnlocked) {
-      const text = PixelScene.createMultiline(TXT_UNLOCK(), 9)
+      const words = HeroClasses.def(cl).unlockText
+      const text = PixelScene.createMultiline(words !== undefined ? Strings.words(words) : TXT_UNLOCK(), 9)
       text.maxWidth = Math.trunc(width)
       text.measure()
 
@@ -202,7 +211,7 @@ export class StartScene extends PixelScene {
         line.hardlightColor(0xffff00)
         line.x = PixelScene.align(Camera.main, w / 2 - line.getWidth() / 2)
         line.y = PixelScene.align(Camera.main, pos)
-        this.unlock.add(line)
+        unlock.add(line)
 
         pos += line.getHeight()
       }
@@ -213,7 +222,7 @@ export class StartScene extends PixelScene {
     this.add(btnExit)
 
     StartScene.curClass = null
-    this.updateClass(HERO_CLASSES[PixelDungeon.lastClass()] ?? 'WARRIOR')
+    this.updateClass(classes[PixelDungeon.lastClass()] ?? 'WARRIOR')
 
     this.fadeIn()
 
@@ -243,9 +252,10 @@ export class StartScene extends PixelScene {
     StartScene.curClass = cl
     StartScene.shields.get(cl)?.highlight(true)
 
-    if (cl !== 'HUNTRESS' || this.huntressUnlocked) {
-      this.unlock.visible = false
-
+    for (const [locked, unlock] of this.locks) {
+      unlock.visible = locked === cl
+    }
+    if (!this.locks.has(cl)) {
       const info = GamesInProgress.check(StartScene.curClass)
       if (info !== null) {
         this.btnLoad.visible = true
@@ -271,7 +281,6 @@ export class StartScene extends PixelScene {
         )
       }
     } else {
-      this.unlock.visible = true
       this.btnLoad.visible = false
       this.btnNewGame.visible = false
     }
@@ -384,14 +393,15 @@ class ClassShield extends Button {
     this.onPick = onPick
 
     this.avatar.frameRegion(
-      HeroClasses.ordinal(cl) * ClassShield.WIDTH,
+      HeroClasses.def(cl).avatar * ClassShield.WIDTH,
       0,
       ClassShield.WIDTH,
       ClassShield.HEIGHT,
     )
     this.avatar.scale.set(ClassShield.SCALE, ClassShield.SCALE)
 
-    if (Badges.isUnlocked(HeroClasses.masteryBadge(cl))) {
+    const mastery = HeroClasses.masteryBadge(cl)
+    if (mastery !== null && Badges.isUnlocked(mastery)) {
       this.normal = ClassShield.MASTERY_NORMAL
       this.highlighted = ClassShield.MASTERY_HIGHLIGHTED
     } else {

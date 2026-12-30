@@ -21,7 +21,7 @@ import { toInt } from '@/java/lang'
 import { Group } from '@/watabou/noosa/Group'
 import { Badges } from '@/pixeldungeon/Badges'
 import { type HeroClass, HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
-import { HeroSubClasses } from '@/pixeldungeon/actors/hero/HeroSubClass'
+import { type HeroSubClass, HeroSubClasses } from '@/pixeldungeon/actors/hero/HeroSubClass'
 import { PixelScene } from '@/pixeldungeon/scenes/PixelScene'
 import { HighlightedText } from '@/pixeldungeon/ui/HighlightedText'
 import { Utils } from '@/pixeldungeon/utils/Utils'
@@ -52,7 +52,8 @@ export class WndClass extends WndTabbed {
     tab.setSize(TAB_WIDTH, this.tabHeight())
     this.addTab(tab)
 
-    if (Badges.isUnlocked(HeroClasses.masteryBadge(cl))) {
+    const mastery = HeroClasses.masteryBadge(cl)
+    if (mastery !== null && Badges.isUnlocked(mastery)) {
       this.tabMastery = new MasteryTab(cl)
       this.add(this.tabMastery)
 
@@ -149,21 +150,10 @@ class MasteryTab extends Group {
   constructor(cl: HeroClass) {
     super()
 
-    let message = ''
-    switch (cl) {
-      case 'WARRIOR':
-        message = HeroSubClasses.desc('GLADIATOR') + '\n\n' + HeroSubClasses.desc('BERSERKER')
-        break
-      case 'MAGE':
-        message = HeroSubClasses.desc('BATTLEMAGE') + '\n\n' + HeroSubClasses.desc('WARLOCK')
-        break
-      case 'ROGUE':
-        message = HeroSubClasses.desc('FREERUNNER') + '\n\n' + HeroSubClasses.desc('ASSASSIN')
-        break
-      case 'HUNTRESS':
-        message = HeroSubClasses.desc('SNIPER') + '\n\n' + HeroSubClasses.desc('WARDEN')
-        break
-    }
+    const def = HeroClasses.def(cl)
+    const message = (def.masteryTab ?? def.subclasses)
+      .map((sub) => HeroSubClasses.desc(sub as HeroSubClass))
+      .join('\n\n')
 
     const text = new HighlightedText(6)
     text.text(message, WIDTH - MARGIN * 2)

@@ -1087,7 +1087,7 @@ export abstract class Level implements Bundlable {
         for (const mob of this.mobs) {
           reveal(mob.pos)
         }
-      } else if (c === (Dungeon.hero as Char | null) && (c as Hero).heroClass === 'HUNTRESS') {
+      } else if (c === (Dungeon.hero as Char | null) && late.HeroClasses.has(c as Hero, 'senses')) {
         for (const mob of this.mobs) {
           if (Level.distance(c.pos, mob.pos) === 2) {
             reveal(mob.pos)

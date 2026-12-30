@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { HERO_CLASS_DEFS, SUBCLASS_DEFS } from './heroes'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -46,6 +47,15 @@ describe('the game text', () => {
         read.add(m[1])
         if (!Strings.has(m[1])) missing.push(`${file}: ${m[1]}`)
       }
+    }
+    // The hero classes name theirs in data (content/heroes.ts).
+    const named = [
+      ...Object.values(HERO_CLASS_DEFS).flatMap((c) => [c.title, ...c.perks, c.unlockText ?? '']),
+      ...Object.values(SUBCLASS_DEFS).flatMap((c) => [c.title, c.desc]),
+    ]
+    for (const key of named.filter((k) => /^[a-zA-Z]+\.[\w.]+$/.test(k))) {
+      read.add(key)
+      if (!Strings.has(key)) missing.push(`content/heroes.ts: ${key}`)
     }
     expect(missing).toEqual([])
     // Badges read theirs by name: 'Badges.' + badge.

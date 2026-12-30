@@ -27,7 +27,7 @@ import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { bindLate, late } from '@/pixeldungeon/late'
 import { InterlevelScene } from '@/pixeldungeon/scenes/InterlevelScene'
 import { TitleScene } from '@/pixeldungeon/scenes/TitleScene'
-import { Icons } from '@/pixeldungeon/ui/Icons'
+import { type Icon, Icons } from '@/pixeldungeon/ui/Icons'
 import { RedButton } from '@/pixeldungeon/ui/RedButton'
 import { Window } from '@/pixeldungeon/ui/Window'
 import { text } from '@/pixeldungeon/content/Strings'
@@ -125,7 +125,7 @@ export class WndGame extends Window {
         }
       })(WndGame.TXT_START)
       this.addButton(btnStart)
-      btnStart.setIcon(Icons.get(hero.heroClass))
+      btnStart.setIcon(Icons.get(late.HeroClasses.icon(hero.heroClass) as Icon))
 
       this.addButton(
         new (class extends RedButton {

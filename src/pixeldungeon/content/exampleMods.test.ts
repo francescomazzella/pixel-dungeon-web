@@ -31,10 +31,14 @@ import type { Room } from '@/pixeldungeon/levels/Room'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { Seed } from '@/pixeldungeon/Seed'
 import { StartScene } from '@/pixeldungeon/scenes/StartScene'
+import { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
+import { PotionOfHealing } from '@/pixeldungeon/items/potions/PotionOfHealing'
 import { Content } from './Content'
 import { type CodeModule, Mods } from './Mods'
 
 const realLoader = Mods.loadModule
+const realImage = Mods.gameImage
 
 /** A seeded run down to `depth`. */
 function run(seed: number, depth: number): Level[] {
@@ -112,6 +116,23 @@ describe('the example mods (examples/mods)', () => {
     expect([...floors[2]!.mobs].map((m) => m.constructor.name)).toContain('Goo')
     expect([...floors[4]!.mobs].map((m) => m.constructor.name)).not.toContain('Goo')
     expect(Dungeon.bossLevelAt(5)).toBe(false)
+  })
+
+  it('knight.json installs and adds its class', async () => {
+    const { readFileSync } = await import('node:fs')
+    Mods.gameImage = (name) => name === 'warrior.png'
+    Mods.install(readFileSync('examples/mods/knight.json', 'utf8'))
+    await Mods.applyInstalled()
+    Mods.gameImage = realImage
+    expect(HeroClasses.all()).toContain('knight:Knight')
+    const hero = new Hero()
+    Dungeon.hero = hero
+    HeroClasses.initHero('knight:Knight', hero)
+    expect(hero.STR).toBe(11)
+    expect(hero.HT).toBe(25)
+    expect(Content.idOf(hero.belongings.weapon!)).toBe('items.weapon.melee.Quarterstaff')
+    expect(new PotionOfHealing().isKnown()).toBe(true)
+    Dungeon.hero = null
   })
 
   it('tough-gnolls.json installs and toughens the gnolls', async () => {

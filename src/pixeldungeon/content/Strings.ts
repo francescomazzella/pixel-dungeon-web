@@ -44,6 +44,15 @@ export class Strings {
     return Object.hasOwn(STRINGS, key) ? STRINGS[key] : undefined
   }
 
+  /**
+   * Text that data names: a key of the game's text (looked up, so a
+   * translation reaches it), or else the words themselves, as a mod's own
+   * entries give them.
+   */
+  public static words(keyOrWords: string): string {
+    return Strings.has(keyOrWords) ? Strings.get(keyOrWords) : keyOrWords
+  }
+
   public static layer(defs: Readonly<Record<string, string>>): void {
     for (const [key, value] of Object.entries(defs)) {
       Strings.layered.set(key, value)

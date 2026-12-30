@@ -25,7 +25,7 @@ import type { Bag } from '@/pixeldungeon/items/bags/Bag'
 import { EquipableItem } from '@/pixeldungeon/items/EquipableItem'
 import type { Item } from '@/pixeldungeon/items/Item'
 import { Weapon } from '@/pixeldungeon/items/weapon/Weapon'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { WndOptions } from '@/pixeldungeon/windows/WndOptions'
 import { text } from '@/pixeldungeon/content/Strings'
@@ -59,7 +59,7 @@ export abstract class MissileWeapon extends Weapon {
 
   public override actions(hero: Hero): string[] {
     const actions = super.actions(hero)
-    if (hero.heroClass !== 'HUNTRESS' && hero.heroClass !== 'ROGUE') {
+    if (!late.HeroClasses.has(hero, 'throwsWeapons')) {
       return actions.filter((a) => a !== EquipableItem.AC_EQUIP && a !== EquipableItem.AC_UNEQUIP)
     }
     return actions

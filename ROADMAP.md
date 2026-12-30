@@ -22,7 +22,7 @@ here when committed. Agreed 2026-12-30.
        list, and each region's textures, patches, traps and room sizes;
        new room types and layouts come from code mods. Boss arenas stay
        code.)
-4. [ ] **Hero classes and subclasses as data**, with code mods able to add
+4. [x] **Hero classes and subclasses as data**, with code mods able to add
        a class.
 5. [ ] **A language picker**, using text mods: a translation installs like
        any other mod.

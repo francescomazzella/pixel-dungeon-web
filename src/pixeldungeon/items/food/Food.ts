@@ -17,7 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { Badges } from '@/pixeldungeon/Badges'
 import { registerClass } from '@/java/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -59,20 +59,13 @@ export class Food extends Item {
       ;(hero.buff(Hunger) as Hunger).satisfy(this.energy)
       GLog.i(this.message)
 
-      switch (hero.heroClass) {
-        case 'WARRIOR':
-          if (hero.HP < hero.HT) {
-            hero.HP = Math.min(hero.HP + 5, hero.HT)
-            hero.sprite?.emitter()?.burst(Speck.factory(Speck.HEALING), 1)
-          }
-          break
-        case 'MAGE':
-          hero.belongings.charge(false)
-          ScrollOfRecharging.charge(hero)
-          break
-        case 'ROGUE':
-        case 'HUNTRESS':
-          break
+      if (late.HeroClasses.has(hero, 'eatHeals') && hero.HP < hero.HT) {
+        hero.HP = Math.min(hero.HP + 5, hero.HT)
+        hero.sprite?.emitter()?.burst(Speck.factory(Speck.HEALING), 1)
+      }
+      if (late.HeroClasses.has(hero, 'eatRecharges')) {
+        hero.belongings.charge(false)
+        ScrollOfRecharging.charge(hero)
       }
 
       hero.sprite?.operate(hero.pos)

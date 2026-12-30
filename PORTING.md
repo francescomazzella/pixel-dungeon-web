@@ -1852,6 +1852,34 @@ mobs, spawns, loot, images}`. New mobs are named in the mod's namespace
   arenas stay in their classes, and code that counts depths in fives
   (`RegularLevel`'s laboratory and mob count, `WndTradeItem`'s prices)
   is left as upstream wrote it.
+- **Hero classes as data** (`content/heroes.ts`, new). Each class's
+  title and perks (text keys), sprite, avatar, icon, save files, starting
+  kit (stats, armour, weapon, ring, backpack, quickslot, known items),
+  class armour, subclasses, mastery and unlock badges; each subclass's
+  title and text. `HeroClasses` reads them, and the kit is laid out in one
+  order for every class (stats, armour, weapon, ring, backpack): upstream's
+  per-class order differs a little, and the hero snapshot shows the same
+  result. What set a class apart was a check of its name at each place
+  (`heroClass === 'ROGUE'` in Hunger, Hero, Ring, MissileWeapon, Weapon,
+  Dewdrop, Level, Wand, Food); each is now a named trait
+  (`HeroClasses.has(hero, 'slowHunger')`, `HERO_TRAITS`). The class
+  armours check the class's `classArmor`, and the Armor Kit makes it; the
+  Tome of Mastery offers the class's `subclasses`; the save files come from
+  the data (upstream's names, `game.dat` and `depth%d.dat` for the rogue,
+  kept); the start screen lays out every class (two to a row in portrait,
+  one row in landscape: upstream's layout for four) and locks each by its
+  `unlockedBy`. `HeroClass` and `HeroSubClass` widen to mods' names
+  (`mymod:Knight`); a ranking keeps a class the content has lost, and
+  shows the warrior's icon for it. Class badges stay upstream's four
+  classes': a mod's class earns none of its own, and the all-classes badges
+  still need upstream's four. Mods lay `heroClasses` and `subclasses` over
+  this; a new subclass's behaviour is a code mod's buff (`buff`), given on
+  choosing it. The class window keeps the rogue's
+  subclasses in upstream's order (`masteryTab`). The four class armours'
+  late bindings are gone.
+- `actors/hero/heroes.snapshot.test.ts` freezes what each class starts
+  with and how it reads (stats, kit, quickslot, known items, darts and
+  wands in its hands, files, text), recorded before the classes moved.
 - `levels/levels.snapshot.test.ts` freezes every floor of three seeded runs
   (depths 1 to 27): the level class, boss and shop flags, and a hash of the
   terrain, items, mobs and plants. It was recorded before levels moved to

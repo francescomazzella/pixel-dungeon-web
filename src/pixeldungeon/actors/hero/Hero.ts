@@ -756,7 +756,7 @@ export class Hero extends Char {
 
     // Only a rogue turns spare strength over his armour into evasion -- and
     // a freerunner on the move, not starving, dodges twice as well.
-    if (this.heroClass === 'ROGUE') {
+    if (late.HeroClasses.has(this, 'evasive')) {
       if (this.curAction !== null && this.subClass === 'FREERUNNER' && !this.isStarving()) {
         evasion *= 2
       }
@@ -936,7 +936,8 @@ export class Hero extends Char {
 
   /** How likely the hero is to spot secrets; it improves up to level 10. */
   updateAwareness(): void {
-    this.awareness = 1 - Math.pow(this.heroClass === 'ROGUE' ? 0.85 : 0.9, (1 + Math.min(this.lvl, 9)) * 0.5)
+    this.awareness =
+      1 - Math.pow(late.HeroClasses.has(this, 'keenEyed') ? 0.85 : 0.9, (1 + Math.min(this.lvl, 9)) * 0.5)
   }
 
   /** Takes one step toward `target`, through explored cells only. */

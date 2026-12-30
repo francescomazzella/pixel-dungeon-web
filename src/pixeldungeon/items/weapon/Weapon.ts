@@ -140,14 +140,11 @@ export abstract class Weapon extends KindOfWeapon {
 
     // A warrior throws badly, a huntress well.
     if (this instanceof late.MissileWeapon) {
-      switch (hero.heroClass) {
-        case 'WARRIOR':
-          encumbrance += 3
-          break
-        case 'HUNTRESS':
-          encumbrance -= 2
-          break
-        default:
+      if (late.HeroClasses.has(hero, 'throwsBadly')) {
+        encumbrance += 3
+      }
+      if (late.HeroClasses.has(hero, 'marksman')) {
+        encumbrance -= 2
       }
     }
 
@@ -159,7 +156,7 @@ export abstract class Weapon extends KindOfWeapon {
 
   public override speedFactor(hero: Hero): number {
     let encumrance = this.STR - hero.getSTR()
-    if (this instanceof late.MissileWeapon && hero.heroClass === 'HUNTRESS') {
+    if (this instanceof late.MissileWeapon && late.HeroClasses.has(hero, 'marksman')) {
       encumrance -= 2
     }
 
@@ -174,7 +171,7 @@ export abstract class Weapon extends KindOfWeapon {
 
     // Excess strength adds damage in melee -- or, for a huntress, only when
     // she throws.
-    if ((hero.rangedWeapon !== null) === (hero.heroClass === 'HUNTRESS')) {
+    if ((hero.rangedWeapon !== null) === late.HeroClasses.has(hero, 'marksman')) {
       const exStr = hero.getSTR() - this.STR
       if (exStr > 0) {
         damage += Random.IntRange(0, exStr)

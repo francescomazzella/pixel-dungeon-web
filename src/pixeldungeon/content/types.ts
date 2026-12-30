@@ -274,3 +274,102 @@ export interface LevelsLayer {
   readonly specials?: readonly string[]
   readonly regions?: Readonly<Record<string, RegionDef>>
 }
+
+/**
+ * What sets a hero class apart in play, by name: upstream checks the class
+ * itself at each place, and the data says which class does what.
+ */
+export const HERO_TRAITS = [
+  /** Food heals a little (warrior). */
+  'eatHeals',
+  /** Food recharges wands a little (mage). */
+  'eatRecharges',
+  /** Missile weapons are clumsier (warrior). */
+  'throwsBadly',
+  /** Wands as melee weapons, faster recharge, and wand stats shown (mage). */
+  'wands',
+  /** Grows hungry more slowly (rogue). */
+  'slowHunger',
+  /** Strength to spare over the armour's turns into evasion (rogue). */
+  'evasive',
+  /** Knows a ring once it is put on (rogue). */
+  'ringTouch',
+  /** Can hold a missile weapon ready, as a weapon (rogue, huntress). */
+  'throwsWeapons',
+  /** Finds hidden things more readily (rogue). */
+  'keenEyed',
+  /** Missile weapons are surer and quicker, and spare strength adds to throws, not blows (huntress). */
+  'marksman',
+  /** Dew heals more (huntress). */
+  'dewHeals',
+  /** Senses monsters two cells away, through walls (huntress). */
+  'senses',
+] as const
+
+export type HeroTrait = (typeof HERO_TRAITS)[number]
+
+/** An item a hero starts with. */
+export interface KitItemDef {
+  /** An item class: `items.weapon.missiles.Dart`. */
+  readonly item: string
+  readonly quantity?: number
+  /** Upgrades on top. */
+  readonly upgrade?: number
+}
+
+/**
+ * A hero class (content/heroes.ts): its words, looks, starting kit and
+ * traits. Text is a key of the game's text, or the words themselves.
+ */
+export interface HeroClassDef {
+  readonly title: string
+  /** What the class window lists. */
+  readonly perks: readonly string[]
+  /** The hero's sprite sheet: a game asset (`warrior.png`) or a mod's image. */
+  readonly sprite: string
+  /** Its frame in `avatars.png`, as the start and surface screens show it. */
+  readonly avatar: number
+  /** Its icon (ui/Icons.ts), as the rankings show it. */
+  readonly icon: string
+  /** Its save files: the game, and each floor (`%d`, the depth). */
+  readonly saveFile: string
+  readonly depthFile: string
+  /** Strength and health on top of the hero's. */
+  readonly str?: number
+  readonly hp?: number
+  readonly armor: string
+  readonly weapon: string
+  readonly ring?: KitItemDef
+  /** Into the backpack, in order. */
+  readonly items: readonly KitItemDef[]
+  /**
+   * What the quickslot holds: one of the kit's items, by class. A stackable
+   * one (darts) holds whatever of its kind the hero carries.
+   */
+  readonly quickslot?: string
+  /** Items known from the start: `items.potions.PotionOfStrength`. */
+  readonly known: readonly string[]
+  /** What the Armor Kit makes of the hero's armour. */
+  readonly classArmor: string
+  /** The two the Tome of Mastery offers, in its order. */
+  readonly subclasses: readonly [string, string]
+  /** The order the class window describes them in, if not that. */
+  readonly masteryTab?: readonly string[]
+  /** The badge that starts each run with a Tome of Mastery. */
+  readonly mastery?: string
+  /** The badge that unlocks the class, and what the start screen says until then. */
+  readonly unlockedBy?: string
+  readonly unlockText?: string
+  readonly traits: readonly HeroTrait[]
+}
+
+/** A way of fighting a hero takes with the Tome of Mastery. */
+export interface SubClassDef {
+  readonly title: string
+  readonly desc: string
+  /**
+   * A buff class the hero gets on choosing it, for a code mod's subclass:
+   * its behaviour. Buffs are saved with the hero.
+   */
+  readonly buff?: string
+}

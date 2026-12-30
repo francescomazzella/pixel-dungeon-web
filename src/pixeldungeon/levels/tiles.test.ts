@@ -17,6 +17,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+import '@/pixeldungeon/registry'
 import { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { SewerLevel } from './SewerLevel'

@@ -29,12 +29,12 @@ import { Assets } from '@/pixeldungeon/Assets'
 import { PixelDungeon } from '@/pixeldungeon/PixelDungeon'
 import { Rankings, type Record as RankingRecord } from '@/pixeldungeon/Rankings'
 import { Flare } from '@/pixeldungeon/effects/Flare'
-import { bindLate } from '@/pixeldungeon/late'
+import { bindLate, late } from '@/pixeldungeon/late'
 import { ItemSprite } from '@/pixeldungeon/sprites/ItemSprite'
 import { ItemSpriteSheet } from '@/pixeldungeon/sprites/ItemSpriteSheet'
 import { Archs } from '@/pixeldungeon/ui/Archs'
 import { ExitButton } from '@/pixeldungeon/ui/ExitButton'
-import { Icons } from '@/pixeldungeon/ui/Icons'
+import { type Icon, Icons } from '@/pixeldungeon/ui/Icons'
 import { Window } from '@/pixeldungeon/ui/Window'
 import { WndError } from '@/pixeldungeon/windows/WndError'
 import { WndRanking } from '@/pixeldungeon/windows/WndRanking'
@@ -110,7 +110,7 @@ class RecordButton extends Button {
       this.desc.hardlightColor(RecordButton.TEXT_LOSE)
     }
 
-    this.classIcon.copy(Icons.get(rec.heroClass))
+    this.classIcon.copy(Icons.get(late.HeroClasses.icon(rec.heroClass) as Icon))
   }
 
   protected override createChildren(): void {

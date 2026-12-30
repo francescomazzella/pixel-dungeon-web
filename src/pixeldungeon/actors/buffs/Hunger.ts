@@ -18,7 +18,7 @@
  */
 
 import { Badges } from '@/pixeldungeon/Badges'
-import { optionalLate } from '@/pixeldungeon/late'
+import { late, optionalLate } from '@/pixeldungeon/late'
 import { registerClass } from '@/java/registry'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import { Random } from '@/watabou/utils/Random'
@@ -104,7 +104,7 @@ export class Hunger extends Buff implements Doom {
         }
       }
 
-      const step = hero.heroClass === 'ROGUE' ? Hunger.STEP * 1.2 : Hunger.STEP
+      const step = late.HeroClasses.has(hero, 'slowHunger') ? Hunger.STEP * 1.2 : Hunger.STEP
       // Shadowmelded, he grows hungry half as fast again.
       const shadows = optionalLate('Shadows')
       this.spend(shadows === null || hero.buff(shadows) === null ? step : step * 1.5)

@@ -60,7 +60,8 @@ export class Record implements Bundlable {
     this.win = bundle.getBoolean(Record.WIN)
     this.score = bundle.getInt(Record.SCORE)
 
-    this.heroClass = late.HeroClasses.restoreInBundle(bundle)
+    // A record outlives the mod whose class it was: keep the name it had.
+    this.heroClass = late.HeroClasses.restoreLoose(bundle)
     this.armorTier = bundle.getInt(Record.TIER)
 
     this.gameFile = bundle.getString(Record.GAME)

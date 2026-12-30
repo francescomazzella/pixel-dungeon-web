@@ -25,7 +25,7 @@ import { Dungeon } from '@/pixeldungeon/Dungeon'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Item } from '@/pixeldungeon/items/Item'
-import { bindLate, optionalLate } from '@/pixeldungeon/late'
+import { bindLate, late, optionalLate } from '@/pixeldungeon/late'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
 import { text } from '@/pixeldungeon/content/Strings'
 
@@ -51,7 +51,7 @@ export class Dewdrop extends Item {
 
     if (hero.HP < hero.HT || vial === null || vial.isFull()) {
       let value = 1 + idiv(Dungeon.depth - 1, 5)
-      if (hero.heroClass === 'HUNTRESS') {
+      if (late.HeroClasses.has(hero, 'dewHeals')) {
         value++
       }
 

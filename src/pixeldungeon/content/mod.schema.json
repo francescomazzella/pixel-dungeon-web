@@ -115,6 +115,106 @@
           "$ref": "#/definitions/LevelsLayer",
           "description": "The floors: which level class each depth is and whether a boss or a shop is there, the special rooms levels roll (a code mod's among them), and each region's textures, water, grass, traps and room sizes."
         },
+        "heroClasses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "perks": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "What the class window lists."
+              },
+              "sprite": {
+                "type": "string",
+                "description": "The hero's sprite sheet: a game asset (`warrior.png`) or a mod's image."
+              },
+              "avatar": {
+                "type": "number",
+                "description": "Its frame in `avatars.png`, as the start and surface screens show it."
+              },
+              "icon": {
+                "type": "string",
+                "description": "Its icon (ui/Icons.ts), as the rankings show it."
+              },
+              "saveFile": {
+                "type": "string",
+                "description": "Its save files: the game, and each floor (`%d`, the depth)."
+              },
+              "depthFile": { "type": "string" },
+              "str": {
+                "type": "number",
+                "description": "Strength and health on top of the hero's."
+              },
+              "hp": { "type": "number" },
+              "armor": { "type": "string" },
+              "weapon": { "type": "string" },
+              "ring": { "$ref": "#/definitions/KitItemDef" },
+              "items": {
+                "type": "array",
+                "items": { "$ref": "#/definitions/KitItemDef" },
+                "description": "Into the backpack, in order."
+              },
+              "quickslot": {
+                "type": "string",
+                "description": "What the quickslot holds: one of the kit's items, by class. A stackable one (darts) holds whatever of its kind the hero carries."
+              },
+              "known": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Items known from the start: `items.potions.PotionOfStrength`."
+              },
+              "classArmor": {
+                "type": "string",
+                "description": "What the Armor Kit makes of the hero's armour."
+              },
+              "subclasses": {
+                "type": "array",
+                "items": { "type": "string" },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "The two the Tome of Mastery offers, in its order."
+              },
+              "masteryTab": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "The order the class window describes them in, if not that."
+              },
+              "mastery": {
+                "type": "string",
+                "description": "The badge that starts each run with a Tome of Mastery."
+              },
+              "unlockedBy": {
+                "type": "string",
+                "description": "The badge that unlocks the class, and what the start screen says until then."
+              },
+              "unlockText": { "type": "string" },
+              "traits": {
+                "type": "array",
+                "items": { "$ref": "#/definitions/HeroTrait" }
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Hero classes by id, naming only what changes (`WARRIOR`), or a new one in the mod's namespace (`mymod:Knight`): its title, sprite, kit, traits and two subclasses."
+        },
+        "subclasses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "desc": { "type": "string" },
+              "buff": {
+                "type": "string",
+                "description": "A buff class the hero gets on choosing it, for a code mod's subclass: its behaviour. Buffs are saved with the hero."
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Subclasses by id, as heroClasses; a new one's behaviour is a code mod's buff."
+        },
         "images": {
           "type": "object",
           "additionalProperties": { "type": "string" },
@@ -476,6 +576,37 @@
       "required": ["fill", "smooth"],
       "additionalProperties": false,
       "description": "A patch of water or grass (upstream's `Patch.generate`)."
+    },
+    "KitItemDef": {
+      "type": "object",
+      "properties": {
+        "item": {
+          "type": "string",
+          "description": "An item class: `items.weapon.missiles.Dart`."
+        },
+        "quantity": { "type": "number" },
+        "upgrade": { "type": "number", "description": "Upgrades on top." }
+      },
+      "required": ["item"],
+      "additionalProperties": false,
+      "description": "An item a hero starts with."
+    },
+    "HeroTrait": {
+      "type": "string",
+      "enum": [
+        "eatHeals",
+        "eatRecharges",
+        "throwsBadly",
+        "wands",
+        "slowHunger",
+        "evasive",
+        "ringTouch",
+        "throwsWeapons",
+        "keenEyed",
+        "marksman",
+        "dewHeals",
+        "senses"
+      ]
     }
   }
 }

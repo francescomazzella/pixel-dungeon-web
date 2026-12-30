@@ -31,7 +31,6 @@ import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { Ballistica } from '@/pixeldungeon/mechanics/Ballistica'
-import { bindLate } from '@/pixeldungeon/late'
 import type { CellSelectorListener } from '@/pixeldungeon/scenes/CellSelector'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -61,7 +60,7 @@ export class WarriorArmor extends ClassArmor {
   }
 
   public override doEquip(hero: Hero): boolean {
-    if (hero.heroClass === 'WARRIOR') {
+    if (this.belongsTo(hero)) {
       return super.doEquip(hero)
     }
     GLog.w(TXT_NOT_WARRIOR())
@@ -127,4 +126,3 @@ const leaper: CellSelectorListener = {
 }
 
 registerClass('com.watabou.pixeldungeon.items.armor.WarriorArmor', WarriorArmor)
-bindLate('WarriorArmor', WarriorArmor)

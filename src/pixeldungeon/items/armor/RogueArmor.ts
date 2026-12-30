@@ -30,7 +30,6 @@ import { CellEmitter } from '@/pixeldungeon/effects/CellEmitter'
 import { Speck } from '@/pixeldungeon/effects/Speck'
 import { WandOfBlink } from '@/pixeldungeon/items/wands/WandOfBlink'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { bindLate } from '@/pixeldungeon/late'
 import type { CellSelectorListener } from '@/pixeldungeon/scenes/CellSelector'
 import { GameScene } from '@/pixeldungeon/scenes/GameScene'
 import { GLog } from '@/pixeldungeon/utils/GLog'
@@ -58,7 +57,7 @@ export class RogueArmor extends ClassArmor {
   }
 
   public override doEquip(hero: Hero): boolean {
-    if (hero.heroClass === 'ROGUE') {
+    if (this.belongsTo(hero)) {
       return super.doEquip(hero)
     }
     GLog.w(TXT_NOT_ROGUE())
@@ -111,4 +110,3 @@ const teleporter: CellSelectorListener = {
 }
 
 registerClass('com.watabou.pixeldungeon.items.armor.RogueArmor', RogueArmor)
-bindLate('RogueArmor', RogueArmor)

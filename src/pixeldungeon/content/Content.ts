@@ -19,12 +19,14 @@
 import { nameOfClass, typeForName } from '@/java/registry'
 import { ITEMS } from './items'
 import { SPRITES } from './sprites'
+import { HERO_CLASS_DEFS, SUBCLASS_DEFS } from './heroes'
 import { LEVELS } from './levels'
 import { LOOT } from './loot'
 import { MOBS } from './mobs'
 import { SPAWNS } from './spawns'
 import { Strings } from './Strings'
 import type {
+  HeroClassDef,
   ItemDef,
   LevelsDef,
   LevelsLayer,
@@ -33,6 +35,7 @@ import type {
   RegionDef,
   SpawnsDef,
   SpriteDef,
+  SubClassDef,
 } from './types'
 
 const PACKAGE = 'com.watabou.pixeldungeon.'
@@ -55,6 +58,8 @@ export class Content {
   private static sprites = new Map<string, SpriteDef>(Object.entries(SPRITES))
   private static loot = new Map<string, LootCategoryDef>(Object.entries(LOOT))
   private static levelTable: LevelsDef = LEVELS
+  private static heroClasses = new Map<string, HeroClassDef>(Object.entries(HERO_CLASS_DEFS))
+  private static subClasses = new Map<string, SubClassDef>(Object.entries(SUBCLASS_DEFS))
   /** Regions with their defaults filled in, by level class id. */
   private static readonly regions = new Map<string, Required<RegionDef>>()
 
@@ -282,6 +287,53 @@ export class Content {
     Content.version++
   }
 
+  /** The hero classes, upstream's four first, then mods' in the order added. */
+  public static heroClassIds(): string[] {
+    return [...Content.heroClasses.keys()]
+  }
+
+  public static hasHeroClass(id: string): boolean {
+    return Content.heroClasses.has(id)
+  }
+
+  public static heroClass(id: string): HeroClassDef {
+    const def = Content.heroClasses.get(id)
+    if (def === undefined) {
+      throw new Error(`No hero class "${id}" in the content`)
+    }
+    return def
+  }
+
+  public static hasSubClass(id: string): boolean {
+    return Content.subClasses.has(id)
+  }
+
+  public static subClass(id: string): SubClassDef {
+    const def = Content.subClasses.get(id)
+    if (def === undefined) {
+      throw new Error(`No subclass "${id}" in the content`)
+    }
+    return def
+  }
+
+  /**
+   * Lays classes and subclasses over the content: an entry named replaces
+   * the fields it names; a new id (a mod's namespace) adds one, and needs
+   * every field a class must have.
+   */
+  public static layerHeroes(
+    classes: Readonly<Record<string, Partial<HeroClassDef>>>,
+    subs: Readonly<Record<string, Partial<SubClassDef>>>,
+  ): void {
+    for (const [id, def] of Object.entries(classes)) {
+      Content.heroClasses.set(id, { ...(Content.heroClasses.get(id) ?? ({} as HeroClassDef)), ...def })
+    }
+    for (const [id, def] of Object.entries(subs)) {
+      Content.subClasses.set(id, { ...(Content.subClasses.get(id) ?? ({} as SubClassDef)), ...def })
+    }
+    Content.version++
+  }
+
   /** Back to upstream's content alone. */
   public static reset(): void {
     Content.mobs = new Map(Object.entries(MOBS))
@@ -292,6 +344,8 @@ export class Content {
     Content.loot = new Map(Object.entries(LOOT))
     Content.levelTable = LEVELS
     Content.regions.clear()
+    Content.heroClasses = new Map(Object.entries(HERO_CLASS_DEFS))
+    Content.subClasses = new Map(Object.entries(SUBCLASS_DEFS))
     Content.version++
   }
 

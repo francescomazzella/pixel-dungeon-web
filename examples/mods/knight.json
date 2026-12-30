@@ -1,0 +1,33 @@
+{
+  "$schema": "../../src/pixeldungeon/content/mod.schema.json",
+  "format": "pixel-dungeon-web-mod",
+  "id": "knight",
+  "name": "Knight",
+  "description": "A fifth hero: a knight with a quarterstaff and a potion of healing, sturdier than most.",
+  "heroClasses": {
+    "knight:Knight": {
+      "title": "knight",
+      "perks": [
+        "Knights start with 5 more health and 11 points of Strength.",
+        "Knights start with a quarterstaff and a potion of healing.",
+        "Any piece of food restores some health when eaten.",
+        "Potions of Healing are identified from the beginning."
+      ],
+      "sprite": "warrior.png",
+      "avatar": 0,
+      "icon": "WARRIOR",
+      "str": 1,
+      "hp": 5,
+      "weapon": "items.weapon.melee.Quarterstaff",
+      "items": [
+        { "item": "items.food.Food" },
+        { "item": "items.bags.Keyring" },
+        { "item": "items.potions.PotionOfHealing" }
+      ],
+      "known": ["items.potions.PotionOfHealing"],
+      "classArmor": "items.armor.WarriorArmor",
+      "subclasses": ["GLADIATOR", "WARDEN"],
+      "traits": ["eatHeals"]
+    }
+  }
+}

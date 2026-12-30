@@ -27,6 +27,9 @@ import { Item } from '@/pixeldungeon/items/Item'
 import { Level } from '@/pixeldungeon/levels/Level'
 import { RegularLevel } from '@/pixeldungeon/levels/RegularLevel'
 import { Room, type PaintFn } from '@/pixeldungeon/levels/Room'
+import { ClassArmor } from '@/pixeldungeon/items/armor/ClassArmor'
+import { Hero } from '@/pixeldungeon/actors/hero/Hero'
+import { HeroClasses } from '@/pixeldungeon/actors/hero/HeroClass'
 import { Painter } from '@/pixeldungeon/levels/painters/Painter'
 import { Terrain } from '@/pixeldungeon/levels/Terrain'
 import { CharSprite } from '@/pixeldungeon/sprites/CharSprite'
@@ -74,11 +77,16 @@ export interface ModApi {
     readonly Level: typeof Level
     readonly RegularLevel: typeof RegularLevel
     readonly Room: typeof Room
+    /** For a class of the mod's own: its armour (`classArmor`), and the hero it fits. */
+    readonly ClassArmor: typeof ClassArmor
+    readonly Hero: typeof Hero
   }
   readonly game: {
     readonly Dungeon: typeof Dungeon
     readonly Level: typeof Level
     readonly Painter: typeof Painter
+    /** The classes: `HeroClasses.has(hero, 'marksman')` asks for a trait. */
+    readonly HeroClasses: typeof HeroClasses
     readonly Terrain: typeof Terrain
     readonly GLog: typeof GLog
     readonly Random: typeof Random
@@ -122,7 +130,9 @@ export function makeApi(id: string, replace = false): ModApi {
       Level,
       RegularLevel,
       Room,
+      ClassArmor,
+      Hero,
     },
-    game: { Dungeon, Level, Painter, Terrain, GLog, Random, Content, Strings, text },
+    game: { Dungeon, Level, Painter, HeroClasses, Terrain, GLog, Random, Content, Strings, text },
   }
 }

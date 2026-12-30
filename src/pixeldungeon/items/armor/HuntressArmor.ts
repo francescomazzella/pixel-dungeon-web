@@ -25,7 +25,6 @@ import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 import { Shuriken } from '@/pixeldungeon/items/weapon/missiles/Shuriken'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { bindLate } from '@/pixeldungeon/late'
 import { MissileSprite } from '@/pixeldungeon/sprites/MissileSprite'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { ClassArmor } from './ClassArmor'
@@ -101,7 +100,7 @@ export class HuntressArmor extends ClassArmor {
   }
 
   public override doEquip(hero: Hero): boolean {
-    if (hero.heroClass === 'HUNTRESS') {
+    if (this.belongsTo(hero)) {
       return super.doEquip(hero)
     }
     GLog.w(TXT_NOT_HUNTRESS())
@@ -110,4 +109,3 @@ export class HuntressArmor extends ClassArmor {
 }
 
 registerClass('com.watabou.pixeldungeon.items.armor.HuntressArmor', HuntressArmor)
-bindLate('HuntressArmor', HuntressArmor)

@@ -29,7 +29,6 @@ import { Roots } from '@/pixeldungeon/actors/buffs/Roots'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { ElmoParticle } from '@/pixeldungeon/effects/particles/ElmoParticle'
 import { Level } from '@/pixeldungeon/levels/Level'
-import { bindLate } from '@/pixeldungeon/late'
 import { GLog } from '@/pixeldungeon/utils/GLog'
 import { ClassArmor } from './ClassArmor'
 import { text } from '@/pixeldungeon/content/Strings'
@@ -69,7 +68,7 @@ export class MageArmor extends ClassArmor {
   }
 
   public override doEquip(hero: Hero): boolean {
-    if (hero.heroClass === 'MAGE') {
+    if (this.belongsTo(hero)) {
       return super.doEquip(hero)
     }
     GLog.w(TXT_NOT_MAGE())
@@ -78,4 +77,3 @@ export class MageArmor extends ClassArmor {
 }
 
 registerClass('com.watabou.pixeldungeon.items.armor.MageArmor', MageArmor)
-bindLate('MageArmor', MageArmor)

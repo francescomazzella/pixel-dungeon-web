@@ -139,6 +139,11 @@ function isBadge(name: string): name is Badge {
 export class Badges {
   private constructor() {}
 
+  /** Every badge's name (mods name them). */
+  public static names(): readonly Badge[] {
+    return BADGES
+  }
+
   /** Upstream `Badge.description`, `.image` and `.meta`. */
   public static description(badge: Badge): string {
     return text('Badges.' + badge)
@@ -463,7 +468,7 @@ export class Badges {
     20: 'BOSS_SLAIN_4',
   }
 
-  private static readonly FIRST_BOSS_BY_CLASS: Readonly<Record<HeroClass, Badge>> = {
+  private static readonly FIRST_BOSS_BY_CLASS: Readonly<Partial<Record<HeroClass, Badge>>> = {
     WARRIOR: 'BOSS_SLAIN_1_WARRIOR',
     MAGE: 'BOSS_SLAIN_1_MAGE',
     ROGUE: 'BOSS_SLAIN_1_ROGUE',
@@ -497,13 +502,16 @@ export class Badges {
       return
     }
 
+    // Upstream's four classes have badges of their own; a mod's has none.
     const classBadge = Badges.FIRST_BOSS_BY_CLASS[hero.heroClass]
     const global = Badges.globalSet()
 
-    Badges.local.add(classBadge)
-    if (!global.has(classBadge)) {
-      global.add(classBadge)
-      Badges.saveNeeded = true
+    if (classBadge !== undefined) {
+      Badges.local.add(classBadge)
+      if (!global.has(classBadge)) {
+        global.add(classBadge)
+        Badges.saveNeeded = true
+      }
     }
 
     if (
@@ -600,7 +608,8 @@ export class Badges {
     }
     const badge = late.HeroClasses.masteryBadge(hero.heroClass)
     const global = Badges.globalSet()
-    if (!global.has(badge)) {
+    // A mod's class may have no mastery badge.
+    if (badge !== null && !global.has(badge)) {
       global.add(badge)
       Badges.saveNeeded = true
     }
@@ -641,7 +650,7 @@ export class Badges {
     Badges.validateRingKnown('NIGHT_HUNTER', Statistics.nightHunt >= 15)
   }
 
-  private static readonly VICTORY_BY_CLASS: Readonly<Record<HeroClass, Badge>> = {
+  private static readonly VICTORY_BY_CLASS: Readonly<Partial<Record<HeroClass, Badge>>> = {
     WARRIOR: 'VICTORY_WARRIOR',
     MAGE: 'VICTORY_MAGE',
     ROGUE: 'VICTORY_ROGUE',
@@ -660,10 +669,12 @@ export class Badges {
     const classBadge = Badges.VICTORY_BY_CLASS[hero.heroClass]
     const global = Badges.globalSet()
 
-    Badges.local.add(classBadge)
-    if (!global.has(classBadge)) {
-      global.add(classBadge)
-      Badges.saveNeeded = true
+    if (classBadge !== undefined) {
+      Badges.local.add(classBadge)
+      if (!global.has(classBadge)) {
+        global.add(classBadge)
+        Badges.saveNeeded = true
+      }
     }
 
     if (

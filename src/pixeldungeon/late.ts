@@ -171,10 +171,6 @@ import type { WndChooseWay } from './windows/WndChooseWay'
 import type { Combo } from './actors/buffs/Combo'
 import type { ScrollOfRecharging } from './items/scrolls/ScrollOfRecharging'
 import type { ClassArmor } from './items/armor/ClassArmor'
-import type { WarriorArmor } from './items/armor/WarriorArmor'
-import type { MageArmor } from './items/armor/MageArmor'
-import type { RogueArmor } from './items/armor/RogueArmor'
-import type { HuntressArmor } from './items/armor/HuntressArmor'
 import type { Keyring } from './items/bags/Keyring'
 import type { Mimic } from './actors/mobs/Mimic'
 import type { Wraith } from './actors/mobs/Wraith'
@@ -442,11 +438,6 @@ interface LateBound {
   IronKey: typeof IronKey
   SkeletonKey: typeof SkeletonKey
   Keyring: typeof Keyring
-  HuntressArmor: typeof HuntressArmor
-  RogueArmor: typeof RogueArmor
-  MageArmor: typeof MageArmor
-  /** ClassArmor.upgrade makes one; it extends ClassArmor. */
-  WarriorArmor: typeof WarriorArmor
   /** The armour kit makes one; armour reaches the items. */
   ClassArmor: typeof ClassArmor
   /** Its charge effect shows when a battlemage's blow recharges his wand. */
@@ -843,18 +834,6 @@ export const late: LateBound = {
   },
   get ScrollOfRemoveCurse() {
     return need('ScrollOfRemoveCurse')
-  },
-  get HuntressArmor() {
-    return need('HuntressArmor')
-  },
-  get RogueArmor() {
-    return need('RogueArmor')
-  },
-  get MageArmor() {
-    return need('MageArmor')
-  },
-  get WarriorArmor() {
-    return need('WarriorArmor')
   },
   get ClassArmor() {
     return need('ClassArmor')

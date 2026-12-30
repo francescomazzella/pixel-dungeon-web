@@ -60,7 +60,7 @@ export class Tengu extends Mob {
     const hero = Dungeon.hero
     if (hero !== null) {
       const mastery = late.HeroClasses.masteryBadge(hero.heroClass)
-      if (!Badges.isUnlocked(mastery) || hero.subClass !== 'NONE') {
+      if (mastery === null || !Badges.isUnlocked(mastery) || hero.subClass !== 'NONE') {
         Dungeon.level.drop(new late.TomeOfMastery(), this.pos).sprite?.drop()
       }
     }

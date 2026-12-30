@@ -352,18 +352,6 @@ export class Dungeon {
     return PathFinder.getStepBack(cur, from, passable)
   }
 
-  private static readonly RG_GAME_FILE = 'game.dat'
-  private static readonly RG_DEPTH_FILE = 'depth%d.dat'
-
-  private static readonly WR_GAME_FILE = 'warrior.dat'
-  private static readonly WR_DEPTH_FILE = 'warrior%d.dat'
-
-  private static readonly MG_GAME_FILE = 'mage.dat'
-  private static readonly MG_DEPTH_FILE = 'mage%d.dat'
-
-  private static readonly RN_GAME_FILE = 'ranger.dat'
-  private static readonly RN_DEPTH_FILE = 'ranger%d.dat'
-
   private static readonly VERSION = 'version'
   private static readonly CHALLENGES = 'challenges'
   private static readonly SEED = 'seed'
@@ -429,30 +417,13 @@ export class Dungeon {
     Dungeon.switchLevel(Dungeon.level, Dungeon.level.entrance)
   }
 
+  /** The class's save file (content/heroes.ts): upstream's are warrior.dat, mage.dat, ranger.dat and game.dat. */
   public static gameFile(cl: HeroClass): string {
-    switch (cl) {
-      case 'WARRIOR':
-        return Dungeon.WR_GAME_FILE
-      case 'MAGE':
-        return Dungeon.MG_GAME_FILE
-      case 'HUNTRESS':
-        return Dungeon.RN_GAME_FILE
-      default:
-        return Dungeon.RG_GAME_FILE
-    }
+    return late.HeroClasses.def(cl).saveFile
   }
 
   private static depthFile(cl: HeroClass): string {
-    switch (cl) {
-      case 'WARRIOR':
-        return Dungeon.WR_DEPTH_FILE
-      case 'MAGE':
-        return Dungeon.MG_DEPTH_FILE
-      case 'HUNTRESS':
-        return Dungeon.RN_DEPTH_FILE
-      default:
-        return Dungeon.RG_DEPTH_FILE
-    }
+    return late.HeroClasses.def(cl).depthFile
   }
 
   public static saveGame(fileName: string): void {

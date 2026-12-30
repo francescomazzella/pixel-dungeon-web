@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Content } from '@/pixeldungeon/content/Content'
 import type { Bundle } from '@/watabou/utils/Bundle'
 import type { Hero } from '@/pixeldungeon/actors/hero/Hero'
 import { bindLate, late } from '@/pixeldungeon/late'
@@ -48,24 +49,22 @@ export abstract class ClassArmor extends Armor {
     this.defaultAction = this.special()
   }
 
+  /**
+   * Whether this is `hero`'s class's armour, which only that class may wear.
+   * Web addition (PORTING.md, "Content as data"): upstream checks each
+   * class by name.
+   */
+  protected belongsTo(hero: Hero): boolean {
+    return late.HeroClasses.def(hero.heroClass).classArmor === Content.idOf(this)
+  }
+
   /** Turns an armour into the owner's class armour, keeping what made it good. */
   public static upgrade(owner: Hero, armor: Armor): ClassArmor {
-    // The four come through `late`: they extend this class.
-    let classArmor: ClassArmor
-    switch (owner.heroClass) {
-      case 'WARRIOR':
-        classArmor = new late.WarriorArmor()
-        break
-      case 'ROGUE':
-        classArmor = new late.RogueArmor()
-        break
-      case 'MAGE':
-        classArmor = new late.MageArmor()
-        break
-      case 'HUNTRESS':
-        classArmor = new late.HuntressArmor()
-        break
-    }
+    // The class's armour, by name (content/heroes.ts): the four upstream
+    // ones extend this class, so they are not imported here.
+    const classArmor = new (Content.classOf<new () => ClassArmor>(
+      late.HeroClasses.def(owner.heroClass).classArmor,
+    ))()
 
     classArmor.STR = armor.STR
     classArmor.drValue = armor.DR()

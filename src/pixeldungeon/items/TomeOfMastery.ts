@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Content } from '@/pixeldungeon/content/Content'
 import { registerClass } from '@/java/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -74,20 +75,9 @@ export class TomeOfMastery extends Item {
 
     TomeOfMastery.curUser = hero
 
-    switch (hero.heroClass) {
-      case 'WARRIOR':
-        this.read(hero, 'GLADIATOR', 'BERSERKER')
-        break
-      case 'MAGE':
-        this.read(hero, 'BATTLEMAGE', 'WARLOCK')
-        break
-      case 'ROGUE':
-        this.read(hero, 'ASSASSIN', 'FREERUNNER')
-        break
-      case 'HUNTRESS':
-        this.read(hero, 'SNIPER', 'WARDEN')
-        break
-    }
+    // The class's two ways, from the content (content/heroes.ts).
+    const [way1, way2] = late.HeroClasses.subclasses(hero.heroClass) as [HeroSubClass, HeroSubClass]
+    this.read(hero, way1, way2)
   }
 
   /** Picking it up is enough to unlock it for the class's next heroes. */
@@ -139,6 +129,12 @@ export class TomeOfMastery extends Item {
     SpellSprite.show(user, SpellSprite.MASTERY)
     user.sprite?.emitter()?.burst(Speck.factory(Speck.MASTERY), 12)
     GLog.w(text('items.TomeOfMastery.choose.log1'), Utils.capitalize(HeroSubClasses.title(way) ?? ''))
+
+    // A code mod's way brings its behaviour as a buff (content/heroes.ts).
+    const buff = Content.subClass(way).buff
+    if (buff !== undefined) {
+      Buff.affect(user, Content.classOf<typeof Buff>(buff) as never)
+    }
 
     // A berserker who is already badly hurt is furious at once.
     if (way === 'BERSERKER' && user.HP <= user.HT * Fury.LEVEL) {

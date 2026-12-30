@@ -380,7 +380,7 @@ export class RingBuff extends Buff {
 
   public override attachTo(target: Char): boolean {
     const hero = target as Hero
-    if (hero.heroClass === 'ROGUE' && !this.ring.isKnown()) {
+    if (late.HeroClasses.has(hero, 'ringTouch') && !this.ring.isKnown()) {
       // A rogue knows a ring by touch.
       ;(this.ring as unknown as { setKnown(): void }).setKnown()
       GLog.i(text('items.rings.Ring.RingBuff.attachTo.log1'), this.ring.getName())

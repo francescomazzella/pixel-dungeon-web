@@ -50,6 +50,8 @@ mean "hp"?)` -- rather than ignored.
   "sprites": {},
   "strings": {},
   "levels": {},
+  "heroClasses": {},
+  "subclasses": {},
   "images": {}
 }
 ```
@@ -64,16 +66,18 @@ The game's own content, which a mod changes, is in
 [`src/pixeldungeon/content/`](src/pixeldungeon/content): read those files for
 every id, field and default.
 
-| Section   | Keys                                         | Defaults in  |
-| --------- | -------------------------------------------- | ------------ |
-| `mobs`    | mob ids: `Gnoll`, `Yog.Larva`                | `mobs.ts`    |
-| `spawns`  | `depths`, `otherwise`, `rareOneIn`, `rare`   | `spawns.ts`  |
-| `loot`    | categories: `WEAPON`, `POTION`, ...          | `loot.ts`    |
-| `items`   | class paths: `items.weapon.melee.Sword`      | `items.ts`   |
-| `sprites` | class paths: `sprites.RatSprite`             | `sprites.ts` |
-| `strings` | text keys: `windows.WndSettings.TXT_MUSIC`   | `text.ts`    |
-| `levels`  | `floors`, `below`, `specials`, `regions`     | `levels.ts`  |
-| `images`  | `my-mod:name.png`, as PNG/WebP/GIF data URLs | --           |
+| Section       | Keys                                         | Defaults in  |
+| ------------- | -------------------------------------------- | ------------ |
+| `mobs`        | mob ids: `Gnoll`, `Yog.Larva`                | `mobs.ts`    |
+| `spawns`      | `depths`, `otherwise`, `rareOneIn`, `rare`   | `spawns.ts`  |
+| `loot`        | categories: `WEAPON`, `POTION`, ...          | `loot.ts`    |
+| `items`       | class paths: `items.weapon.melee.Sword`      | `items.ts`   |
+| `sprites`     | class paths: `sprites.RatSprite`             | `sprites.ts` |
+| `strings`     | text keys: `windows.WndSettings.TXT_MUSIC`   | `text.ts`    |
+| `levels`      | `floors`, `below`, `specials`, `regions`     | `levels.ts`  |
+| `heroClasses` | class ids: `WARRIOR`, `my-mod:Knight`        | `heroes.ts`  |
+| `subclasses`  | subclass ids: `GLADIATOR`, `my-mod:Paladin`  | `heroes.ts`  |
+| `images`      | `my-mod:name.png`, as PNG/WebP/GIF data URLs | --           |
 
 ### New monsters
 
@@ -114,6 +118,39 @@ depth 3. Some code still counts depths as upstream does (a laboratory on
 every chapter's second floor; more monsters deeper in a chapter); moving
 floors leaves that as it is. How a level is laid out -- its rooms, a boss's
 arena -- is code: a new layout is a code mod's level class.
+
+### Hero classes
+
+`heroClasses` changes upstream's four (`WARRIOR`, `MAGE`, `ROGUE`,
+`HUNTRESS`) or adds one in the mod's namespace, which the start screen
+shows after them. A class has:
+
+- `title` and `perks`: the game's text keys, or the words themselves;
+- `sprite` (a hero sheet: `warrior.png`, or a mod image laid out the same),
+  `avatar` (0 to 3, upstream's portraits) and `icon` (an upstream class's);
+- its kit: `str` and `hp` on top of the hero's, `armor`, `weapon`, a
+  `ring` (with `upgrade`), `items` for the backpack (with `quantity`), the
+  `quickslot` (one of its items; a stackable one fills the slot with
+  whatever of its kind the hero carries), and `known` items;
+- `classArmor`, what the Armor Kit makes (the only class armour it may
+  wear), and its two `subclasses`, as the Tome of Mastery offers them;
+- `mastery` and `unlockedBy`, badges (a class without `mastery` never
+  starts with a tome, and always gets Tengu's);
+- `traits`, what sets it apart in play: `eatHeals`, `eatRecharges`,
+  `throwsBadly`, `wands`, `slowHunger`, `evasive`, `ringTouch`,
+  `throwsWeapons`, `keenEyed`, `marksman`, `dewHeals`, `senses` (see
+  `HERO_TRAITS` in [`types.ts`](src/pixeldungeon/content/types.ts)).
+
+A new class needs a `title`, `sprite`, `weapon`, `classArmor` and
+`subclasses`; it starts with cloth armour, food and a key ring unless it
+says otherwise, and saves to its own files. Upstream's class badges
+(first boss, victory, mastery) are upstream's four classes' own; a new
+class earns the rest. [`knight.json`](examples/mods/knight.json) adds one.
+
+`subclasses` changes a subclass's `title` and `desc`, or adds one. What
+upstream's subclasses do is code, keyed by name, so it follows them to
+whichever class takes them. A new subclass does what its `buff` does: a
+buff class a code mod registers, which the hero gets on choosing it.
 
 ### Text and translations
 
@@ -163,11 +200,13 @@ registers; a mob entry whose id is a registered class spawns as that class.
   `paint(level, room)`. List it in `levels.specials` and levels roll it
   ([`ponds.js`](examples/mods/ponds.js));
 - `classes`: `Actor`, `Char`, `Mob`, `DataMob`, `Item`, `Buff`, `CharSprite`,
-  `MobSprite`, `DataMobSprite`, `Level`, `RegularLevel`, `Room`. A level
-  class of the mod's own extends `RegularLevel` (or `Level`), is registered
-  with `registerClass`, and is named in `levels.floors`;
-- `game`: `Dungeon`, `Level`, `Painter`, `Terrain`, `GLog`, `Random`,
-  `Content`, `Strings`, `text`.
+  `MobSprite`, `DataMobSprite`, `Level`, `RegularLevel`, `Room`,
+  `ClassArmor`, `Hero`. A level class of the mod's own extends
+  `RegularLevel` (or `Level`), is registered with `registerClass`, and is
+  named in `levels.floors`; a subclass's behaviour is a `Buff` named in its
+  `buff`; a class armour of its own extends `ClassArmor`;
+- `game`: `Dungeon`, `Level`, `Painter`, `HeroClasses` (`has(hero,
+trait)`), `Terrain`, `GLog`, `Random`, `Content`, `Strings`, `text`.
 
 **A code mod is not sandboxed.** Its code runs on the page with the same
 access as the game: it could read or change saves, or anything else the page
