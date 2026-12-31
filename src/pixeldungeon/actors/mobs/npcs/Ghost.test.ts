@@ -17,6 +17,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { Random } from '@/watabou/utils/Random'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/pixeldungeon/registry'
 import { Sample } from '@/watabou/noosa/audio/Sample'
@@ -96,17 +97,29 @@ function spawnGhost(type: QuestType): Ghost {
 /** `clean`: on a plain, empty cell, where a dropped rose stays on top. */
 function killSewerRat(clean = false): void {
   const rat = new Rat()
-  // A plain, empty cell: a rose dropped on another heap or into a chasm
-  // would hide from the checks (PORTING.md, random floors in tests).
-  let pos: number
-  do {
-    pos = Dungeon.level.randomRespawnCell()
-  } while (
-    clean &&
-    (pos === -1 || Dungeon.level.map[pos] !== Terrain.EMPTY || Dungeon.level.heaps.get(pos) != null)
-  )
-  rat.pos = pos
+  rat.pos = clean ? cleanCell() : Dungeon.level.randomRespawnCell()
   rat.die(null)
+}
+
+/**
+ * A plain, empty cell, with nothing on it: a rose dropped on another heap or
+ * into a chasm would hide from the checks (PORTING.md, random floors in
+ * tests). Drawn from the whole floor: \`randomRespawnCell\` only picks from
+ * standard rooms, and on some sewer floors those hold no plain cell free of
+ * the earlier kills' drops, so waiting for it to give one could spin forever.
+ */
+function cleanCell(): number {
+  const level = Dungeon.level
+  const cells: number[] = []
+  for (let c = 0; c < Level.LENGTH; c++) {
+    if (level.map[c] === Terrain.EMPTY && level.heaps.get(c) == null && Actor.findChar(c) === null) {
+      cells.push(c)
+    }
+  }
+  if (cells.length === 0) {
+    throw new Error('no plain, empty cell left on this floor')
+  }
+  return Random.element(cells)
 }
 
 describe('the sad ghost', () => {

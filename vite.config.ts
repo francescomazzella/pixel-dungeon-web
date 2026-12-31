@@ -114,5 +114,17 @@ export default defineConfig({
   build: {
     target: 'es2022',
     assetsInlineLimit: 0,
+    rollupOptions: {
+      output: {
+        // The engine imports nothing of the game's, so it splits off cleanly
+        // and stays cached across builds that change only the game.
+        manualChunks: (id) => (/\/src\/(watabou|java)\//.test(id) ? 'engine' : undefined),
+      },
+    },
+    // The game itself is one module graph, tied in cycles (PORTING.md,
+    // "Static initialisers inside the import cycle"): cut into chunks it
+    // would change the order modules run in, and it all loads before the
+    // first frame anyway. About 240 kB gzipped; warn if it grows well past.
+    chunkSizeWarningLimit: 1000,
   },
 })

@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
-import { flushFiles } from '@/java/files'
+import { flushFiles, writeFile } from '@/java/files'
 import { Lockstep } from '@/watabou/input/Lockstep'
 import { Game } from '@/watabou/noosa/Game'
 import type { HeroClass } from '@/pixeldungeon/actors/hero/HeroClass'
@@ -94,7 +94,6 @@ export async function beginReplay(doc: ReplayDoc): Promise<string | null> {
 /** Keeps `doc` for the page's next start, and starts the page over to watch it. */
 export async function watchReplay(json: string): Promise<void> {
   Replay.parse(json)
-  const { writeFile } = await import('@/java/files')
   writeFile(Replay.WATCH, json)
   await flushFiles()
   const url = new URL(location.href)

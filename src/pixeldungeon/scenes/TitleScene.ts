@@ -15,6 +15,8 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { WndMessage } from '@/pixeldungeon/windows/WndMessage'
+import { WndMods } from '@/pixeldungeon/windows/WndMods'
 import { WEB_VERSION } from '@/version'
 import { Daily } from '@/pixeldungeon/Daily'
 import { idiv, toInt } from '@/java/lang'
@@ -160,15 +162,13 @@ export class TitleScene extends PixelScene {
     const notice = TitleScene.notice
     TitleScene.notice = null
     if (notice !== null) {
-      void import('@/pixeldungeon/windows/WndMessage').then(({ WndMessage }) =>
-        this.add(new WndMessage(notice)),
-      )
+      this.add(new WndMessage(notice))
     }
 
     // Web addition (PORTING.md, "Mods from a link"): a ?mod= link, offered once.
     const link = ModLink.takePending()
     if (link !== null) {
-      void import('@/pixeldungeon/windows/WndMods').then(({ WndMods }) => WndMods.fromLink(link))
+      WndMods.fromLink(link)
     }
   }
 

@@ -18,6 +18,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { Random } from '@/watabou/utils/Random'
 import '@/pixeldungeon/registry'
 import { Badges } from '@/pixeldungeon/Badges'
 import { Challenges } from '@/pixeldungeon/Challenges'
@@ -129,13 +130,19 @@ describe('dropping under a challenge', () => {
   /**
    * Drops on bare floor with nothing on it, and returns the one thing there.
    * Bare floor, because the drop presses the cell: high grass trampled that
-   * way can shake a seed or a dewdrop into the same heap.
+   * way can shake a seed or a dewdrop into the same heap. Drawn from the
+   * whole floor: \`randomRespawnCell\` picks only from standard rooms, which
+   * on some floors hold no bare cell, and waiting on it would spin forever.
    */
   function dropped(item: { price(): number }) {
-    let cell: number
-    do {
-      cell = Dungeon.level.randomRespawnCell()
-    } while (Dungeon.level.heaps.get(cell) !== null || Dungeon.level.map[cell] !== Terrain.EMPTY)
+    const cells: number[] = []
+    for (let c = 0; c < Level.LENGTH; c++) {
+      if (Dungeon.level.map[c] === Terrain.EMPTY && Dungeon.level.heaps.get(c) === null) {
+        cells.push(c)
+      }
+    }
+    expect(cells.length).toBeGreaterThan(0)
+    const cell = Random.element(cells)
 
     const heap = Dungeon.level.drop(item as never, cell)
     expect(heap.items.length).toBe(1)

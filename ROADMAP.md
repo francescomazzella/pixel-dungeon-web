@@ -47,7 +47,7 @@ chosen first. The rest are candidates, not yet agreed.
 
 1. [ ] **Play-test on a real phone** once deployed: touch, window sizes and
        the replay bar have been checked in desktop Chrome only.
-2. [ ] **Cleanups:** the occasional `Ghost.test` stall (its rat-killing loop
+2. [x] **Cleanups:** the occasional `Ghost.test` stall (its rat-killing loop
        on an unlucky floor), and splitting the bundle to clear Vite's
        chunk-size warning.
 3. [ ] **Replays as bug reports:** a "Report a bug" that saves the run's

@@ -1623,6 +1623,14 @@ pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
   and a `<noscript>` line. `index.html` gains the theme colour, icons and
   app-capable tags.
 
+- **Bundle** (`vite.config.ts`, 2026-12-31). The engine (`src/watabou`,
+  `src/java`), which imports nothing of the game's, is its own chunk (about
+  80 kB), cached across builds that change only the game. The game stays
+  one chunk (about 780 kB, 215 kB gzipped): its modules are tied in cycles,
+  and split they would run in another order. The warning limit sits at
+  1000 kB to match. Three dynamic imports of modules loaded anyway
+  (`ReplayHost`, `TitleScene`) are static now, which clears Vite's warnings.
+
 ### Quality of life (2026-12-30)
 
 ROADMAP.md item 2, in parts.
@@ -2356,6 +2364,14 @@ and a hero whose entrance had no clear line of throw. The rules: clear or
 check heaps and creatures as well as terrain, reroll the floor rather than
 assume a shape, and find flakes by looping the suite with
 `--reporter=json` and reading the failures by name.
+
+A fifth hung the suite instead of failing it (fixed 2026-12-31): a
+\`do { cell = level.randomRespawnCell() } while (cell is not bare floor)\`
+loop. A regular level's \`randomRespawnCell\` picks only from its standard
+rooms; on some sewer floors those hold no bare cell free of earlier drops,
+so the loop never ended (`Ghost.test`, about 1 run in 13). A test that
+needs a cell of some kind lists the floor's cells of that kind and draws
+one, and fails if there are none: never wait on a random pick.
 
 ### Gotchas that are not bugs
 
