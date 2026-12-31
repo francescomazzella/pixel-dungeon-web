@@ -1591,6 +1591,13 @@ pack) had never been ported, so Escape in the dungeon did nothing. Both are in.
   every other such sound at once. A gesture made before anything listened
   still counts, through `navigator.userActivation`.
 - `Sample.load` does nothing headless, so tests no longer log failed fetches.
+- **One tune at a time** (`Music`, 2026-12-30). Upstream's `stop()` is
+  `player.stop()`; here it cleared the element's `src`, and the browser fires
+  `error` for that a moment later. Its handler nulled `player` -- by then the
+  next tune's -- so the next `play` (the title's, back from a game) started a
+  second element while the first played on. The handler is detached before
+  the stop, a late one only clears `player` if it is still its own, and the
+  source is removed (`removeAttribute`), which fires no error. `Music.test.ts`.
 
 ### Web platform (2026-12-29)
 
@@ -1676,9 +1683,38 @@ ROADMAP.md item 2, in parts.
   the new one to the window's parent, which `hide()` had just cleared, so
   it opened nothing.
 
+### Keys, held (2026-12-30)
+
+- **A step key held walks on** (`GameScene.walkOn`). Upstream reads a key
+  press once. The browser repeats a held key after its own delay, and the
+  repeats land mid-step, where the cell selector, disabled, cancels them: a
+  held arrow took one step. Now `Keys` keeps the keys down (`isHeld`, marked
+  `Key.repeat`; cleared when the page loses focus), the scene drops the
+  repeats of a step key, and after a quarter second down (`Game.elapsed`,
+  so a replay walks the same) each frame the hero is ready takes the next
+  step -- not under a window (`Window.open`, new), not while aiming, not
+  onto stairs (a press takes them), and not past a new enemy in view, which
+  stops it as it stops exploring.
+- **Strike nearest** (`GameScene.strikeNearest`, key A, rebindable). Does
+  what tapping the attack button does: the button's target if it is beside
+  the hero, else the nearest beside him, diagonals and all; with none
+  beside him, he walks to the nearest he can see.
+- **Version** (`src/version.ts`, new). The title shows the web port's own
+  version (`package.json`, now 1.0.0) beside the game's, and About says it
+  is a port, with the build's commit. `Game.version` stays `1.9.1`: saves,
+  replays and exports are stamped with it.
+
 ### Mod-author tools (2026-12-30)
 
 ROADMAP.md item 1; the players' and authors' guide is MODDING.md.
+
+- **TypeScript mods** (`content/modTypes.ts`, `scripts/compileMod.ts`, new;
+  `examples/mods/packrats.ts`). `pnpm mod build` strips a `.ts` mod's types
+  with Vite's esbuild (`transformWithEsbuild`; no new dependency, no
+  bundling) after checking it; `pnpm mod check` takes `.ts`; the dev server
+  serves `?devmods=x.ts` compiled. `pnpm typecheck` checks the examples too
+  (`examples/mods/tsconfig.json`), the deploy runs `mod check` on them, and
+  `exampleMods.test.ts` fails while `packrats.js` is behind its `.ts`.
 
 - **Schema** (`content/mod.schema.json`, generated; `scripts/schema.ts`,
   `scripts/mod-schema.ts`, new). Generated from the `ModFile` type (a

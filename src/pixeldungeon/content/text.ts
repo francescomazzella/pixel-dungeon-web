@@ -749,6 +749,8 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'plants.Sungrass.TXT_DESC': "Sungrass is renowned for its sap's healing properties.",
   'scenes.AmuletScene.TXT_EXIT': "Let's call it a day",
   'scenes.AmuletScene.TXT_STAY': "I'm not done yet",
+  'scenes.AboutScene.TXT_PORT':
+    'This is a web port of Pixel Dungeon %1$s, rewritten in TypeScript for the browser, with features of its own. Version %2$s.',
   'scenes.BadgesScene.TXT_TITLE': 'Your Badges',
   'scenes.GameScene.TXT_CHASM': 'Your steps echo across the dungeon.',
   'scenes.GameScene.TXT_GRASS': 'The smell of vegetation is thick in the air.',
@@ -839,6 +841,7 @@ export const STRINGS: Readonly<Record<string, string>> = {
   'windows.WndKeys.TXT_RESET': 'Reset to defaults',
   'windows.WndKeys.TXT_TITLE': 'Controls',
   'windows.WndKeys.ascend': 'Stairs up',
+  'windows.WndKeys.attack': 'Strike nearest',
   'windows.WndKeys.descend': 'Stairs down',
   'windows.WndKeys.down': 'Step down',
   'windows.WndKeys.downLeft': 'Step down-left',

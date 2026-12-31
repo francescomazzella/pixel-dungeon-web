@@ -313,6 +313,36 @@ describe('the example mods (examples/mods)', () => {
     })
   })
 
+  describe('packrats.ts', () => {
+    it('installs from its TypeScript, and a struck rat calls the pack within reach', async () => {
+      const path = '../../../examples/mods/packrats.ts'
+      Mods.loadModule = async () => (await import(/* @vite-ignore */ path)) as CodeModule
+      await Mods.installCode('/* examples/mods/packrats.ts */')
+      await Mods.applyInstalled()
+      run(5, 1)
+      const level = Dungeon.level!
+      const Rat = Content.mobClass<new () => Mob>('packrats:PackRat')
+      const [struck, near, far] = [new Rat(), new Rat(), new Rat()]
+      struck.pos = level.entrance
+      near.pos = level.entrance + 3
+      far.pos = level.entrance + 9 * Level.WIDTH
+      for (const r of [struck, near, far]) level.mobs.add(r)
+      const near_ = vi.spyOn(near, 'beckon')
+      const far_ = vi.spyOn(far, 'beckon')
+      struck.damage(1, Dungeon.hero)
+      expect(near_).toHaveBeenCalledWith(struck.pos)
+      expect(far_).not.toHaveBeenCalled()
+    })
+
+    it('ships the .js that pnpm mod build makes of it', async () => {
+      const { readFileSync } = await import('node:fs')
+      const { compileMod } = await import('../../../scripts/compileMod')
+      expect(readFileSync('examples/mods/packrats.js', 'utf8')).toBe(
+        await compileMod('examples/mods/packrats.ts'),
+      )
+    })
+  })
+
   it('ponds.js installs, and levels roll its pond', async () => {
     const path = '../../../examples/mods/ponds.js'
     Mods.loadModule = async () => (await import(/* @vite-ignore */ path)) as CodeModule

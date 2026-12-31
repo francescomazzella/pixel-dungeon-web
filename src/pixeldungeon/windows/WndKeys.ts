@@ -63,6 +63,7 @@ const NAMES: Readonly<Record<ActionId, () => string>> = {
   explore: () => text('windows.WndKeys.explore'),
   descend: () => text('windows.WndKeys.descend'),
   ascend: () => text('windows.WndKeys.ascend'),
+  attack: () => text('windows.WndKeys.attack'),
 }
 const actionName = (id: ActionId): string => NAMES[id]()
 

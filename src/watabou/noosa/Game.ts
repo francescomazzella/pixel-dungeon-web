@@ -137,6 +137,7 @@ export class Game {
         break
       case 'x':
         Touchscreen.reset()
+        Keys.releaseAll()
         break
       case 'k':
         Keys.processKeyEvent(e[1], e[2] === 1)

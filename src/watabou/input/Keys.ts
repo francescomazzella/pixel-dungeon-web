@@ -20,10 +20,13 @@ import { Signal } from '@/watabou/utils/Signal'
 export class Key {
   public code: number
   public pressed: boolean
+  /** A press of a key already down: the browser's repeat of a held key. */
+  public repeat: boolean
 
-  constructor(code: number, pressed: boolean) {
+  constructor(code: number, pressed: boolean, repeat = false) {
     this.code = code
     this.pressed = pressed
+    this.repeat = repeat
   }
 }
 
@@ -199,7 +202,29 @@ export class Keys {
     return e.ctrlKey || e.metaKey || e.altKey ? null : Keys.codeOf(e.code)
   }
 
+  /**
+   * Web addition (PORTING.md, "Input"): the keys down, as their events say,
+   * whoever takes the events (an open window takes them all), so a hold
+   * can be asked about.
+   */
+  private static readonly held = new Set<number>()
+
+  public static isHeld(code: number): boolean {
+    return Keys.held.has(code)
+  }
+
+  /** The page lost the keyboard (hidden, or blurred): no keyup will come. */
+  public static releaseAll(): void {
+    Keys.held.clear()
+  }
+
   public static processKeyEvent(code: number, pressed: boolean): void {
-    Keys.event.dispatch(new Key(code, pressed))
+    const repeat = pressed && Keys.held.has(code)
+    if (pressed) {
+      Keys.held.add(code)
+    } else {
+      Keys.held.delete(code)
+    }
+    Keys.event.dispatch(new Key(code, pressed, repeat))
   }
 }

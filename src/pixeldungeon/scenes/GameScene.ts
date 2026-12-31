@@ -46,7 +46,7 @@ import type { Listener } from '@/watabou/utils/Signal'
 import { KeyBindings } from './KeyBindings'
 import { Explore } from '@/pixeldungeon/actors/hero/Explore'
 import { WndMessages } from '@/pixeldungeon/windows/WndMessages'
-import type { Window } from '@/pixeldungeon/ui/Window'
+import { Window } from '@/pixeldungeon/ui/Window'
 import { WndBag, type WndBagListener, type WndBagMode } from '@/pixeldungeon/windows/WndBag'
 import { Statistics } from '@/pixeldungeon/Statistics'
 import { Assets } from '@/pixeldungeon/Assets'
@@ -408,6 +408,11 @@ export class GameScene extends PixelScene {
         return
       }
       Keys.event.cancel()
+      // A held step key walks by itself (walkOn); the browser's repeats of it,
+      // at its own pace, would only land mid-step and cancel the step.
+      if (key.repeat && action.kind === 'step') {
+        return
+      }
       // Anything else the player does takes over from exploring.
       if (action.kind !== 'explore') {
         Explore.stop()
@@ -418,7 +423,11 @@ export class GameScene extends PixelScene {
       const ready = hero.ready
       switch (action.kind) {
         case 'step':
+          this.held = { code: key.code, offset: action.offset, time: 0, enemies: hero.countVisibleEnemies() }
           GameScene.handleCell(hero.pos + action.offset)
+          break
+        case 'attack':
+          if (ready) GameScene.strikeNearest(hero)
           break
         case 'wait':
           if (ready) hero.rest(false)
@@ -457,6 +466,74 @@ export class GameScene extends PixelScene {
     },
   }
 
+  /**
+   * Web addition (PORTING.md, "Quality of life"): the step key held, its
+   * step, how long it has been down, and the enemies in view when it went.
+   */
+  private held: { code: number; offset: number; time: number; enemies: number } | null = null
+
+  /** Seconds a step key is down before it walks on: a tap is one step. */
+  private static readonly HOLD = 0.25
+
+  /**
+   * A held step key takes the next step each time the hero is ready: not
+   * under a window, not while aiming, and not onto the stairs (a press takes
+   * them). A new enemy in view stops it, as it stops exploring.
+   */
+  private walkOn(): void {
+    const held = this.held
+    const hero = Dungeon.hero
+    if (held === null || hero === null) {
+      return
+    }
+    if (!Keys.isHeld(held.code)) {
+      this.held = null
+      return
+    }
+    held.time += Game.elapsed
+    if (
+      held.time < GameScene.HOLD ||
+      !hero.ready ||
+      hero.paralysed ||
+      [...Window.open].some((w) => (w.parent ?? null) !== null) ||
+      GameScene.cellSelector?.listener !== GameScene.defaultCellListener
+    ) {
+      return
+    }
+    const enemies = hero.countVisibleEnemies()
+    const cell = hero.pos + held.offset
+    if (enemies > held.enemies || cell === Dungeon.level.entrance || cell === Dungeon.level.exit) {
+      this.held = null
+      return
+    }
+    held.enemies = enemies
+    GameScene.handleCell(cell)
+  }
+
+  /**
+   * Strikes the nearest enemy (the strike key): the attack button's target
+   * if it is beside the hero, else the nearest beside him, diagonals and all;
+   * with none beside him, he walks to the nearest he can see, and strikes.
+   */
+  public static strikeNearest(hero: NonNullable<typeof Dungeon.hero>): void {
+    const enemies: Mob[] = []
+    for (let i = 0; i < hero.countVisibleEnemies(); i++) {
+      enemies.push(hero.visibleEnemy(i))
+    }
+    if (enemies.length === 0) {
+      return
+    }
+    const current = AttackIndicator.current()
+    const target =
+      current !== null && enemies.includes(current) && Level.adjacent(hero.pos, current.pos)
+        ? current
+        : enemies.reduce((a, b) =>
+            Level.distance(hero.pos, b.pos) < Level.distance(hero.pos, a.pos) ? b : a,
+          )
+    AttackIndicator.target(target)
+    hero.handle(target.pos)
+  }
+
   public override destroy(): void {
     Keys.event.remove(this.keyBindings)
     GameScene.scene = null
@@ -483,6 +560,7 @@ export class GameScene extends PixelScene {
     Actor.process()
     // Auto-explore takes its next step once the hero is ready for one.
     Explore.step()
+    this.walkOn()
 
     if (Dungeon.hero.ready && !Dungeon.hero.paralysed) {
       this.log.newLine()

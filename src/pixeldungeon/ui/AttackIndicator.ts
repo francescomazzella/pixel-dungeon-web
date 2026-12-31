@@ -151,6 +151,11 @@ export class AttackIndicator extends Tag {
     }
   }
 
+  /** The target the button would strike. Web addition (the strike key). */
+  public static current(): Mob | null {
+    return AttackIndicator.lastTarget
+  }
+
   public static target(target: Char | null): void {
     AttackIndicator.lastTarget = target as Mob | null
     AttackIndicator.instance?.updateImage()

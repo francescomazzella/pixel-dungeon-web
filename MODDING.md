@@ -19,9 +19,13 @@ Two examples live in [`examples/mods/`](examples/mods): `tough-gnolls.json`
 mean "hp"?)` -- rather than ignored.
 - **`pnpm mod check <file>...`** runs the checks installing does, from the
   command line, and exits non-zero if a file fails. A `.js` mod is imported,
-  so its code runs: check only code you trust.
+  so its code runs: check only code you trust. A `.ts` mod is compiled
+  first, then checked as its `.js` would be.
+- **`pnpm mod build <file.ts>...`** checks a TypeScript mod and writes the
+  `.js` players install beside it (see "Code mods in TypeScript").
 - **Live reload.** Run `pnpm dev` and open the game with
-  `?devmods=my-mod.json` (several: `?devmods=a.json,b.js`). The files come
+  `?devmods=my-mod.json` (several: `?devmods=a.json,b.js,c.ts`; a `.ts`
+  one is served compiled). The files come
   from `examples/mods`, or the folder in `PD_MODS_DIR`
   (`PD_MODS_DIR=~/my-mods pnpm dev`). They go over the installed mods
   without being installed, and each time you save one the content is laid
@@ -294,6 +298,44 @@ not come by depth 2 does not come.
 access as the game: it could read or change saves, or anything else the page
 can reach. So nothing in it runs until the player has read a warning saying
 so and chosen **Install and run it**; the Mods window marks it "(code)".
+
+## Code mods in TypeScript
+
+A code mod can be written in TypeScript, typed against the game itself, and
+built to the `.js` players install. The game installs only `.js`: a `.ts`
+file is the author's source.
+
+[`examples/mods/packrats.ts`](examples/mods/packrats.ts) is one: rats that
+call the rest of the pack when one is struck.
+
+```ts
+import type { Game, ModApi, ModData } from '../../src/pixeldungeon/content/modTypes'
+
+export const mod: ModData = { id: 'packrats', name: 'Pack rats', mobs: { ... } }
+
+export function register(api: ModApi): void {
+  class PackRat extends api.classes.DataMob { ... }
+  api.registerClass('packrats:PackRat', PackRat)
+}
+```
+
+- **Types.** [`modTypes.ts`](src/pixeldungeon/content/modTypes.ts) gives
+  `ModApi` (the `api` passed to `register`), `ModData` (the `mod` export:
+  a misspelt key or a string for a number is an error as you type),
+  the content types (`MobDef`, `ItemDef` and the rest), and
+  `Game<'Mob'>` for an instance of one of `api.classes`. Classes made from
+  `api.classes` are typed through, so `this.param`, `beckon` or `damage`
+  are checked and autocompleted. Import types only (`import type`): they are
+  gone once built, and the `.js` stands alone.
+- **Typecheck.** Write the mod inside a clone of this repository (the
+  example sits in `examples/mods`, with a `tsconfig.json` that brings the
+  game's sources in): `pnpm typecheck` checks it with the game.
+- **Build.** `pnpm mod build examples/mods/packrats.ts` checks the mod,
+  as installing would, and writes `packrats.js` beside it. Share the
+  `.js`. The build strips the types and nothing more: no bundling, so a
+  mod is still one file, importing nothing.
+- **Live.** `pnpm dev` with `?devmods=packrats.ts` serves it compiled and
+  reloads it on each save, as for a `.js` one.
 
 ## Mods from a link
 

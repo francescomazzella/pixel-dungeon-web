@@ -17,6 +17,9 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
 
+import { BUILD_COMMIT, WEB_VERSION } from '@/version'
+import { Game } from '@/watabou/noosa/Game'
+import { text } from '@/pixeldungeon/content/Strings'
 import type { Touch } from '@/watabou/input/Touchscreen'
 import { Camera } from '@/watabou/noosa/Camera'
 import { TouchArea } from '@/watabou/noosa/TouchArea'
@@ -39,6 +42,14 @@ const TXT =
 
 const LNK = 'pixeldungeon.watabou.ru'
 
+/** Web addition (PORTING.md, "Web platform"): what this is, under the original's credits. */
+function portText(): string {
+  const build = BUILD_COMMIT === '' ? '' : ` (${BUILD_COMMIT})`
+  return text('scenes.AboutScene.TXT_PORT')
+    .replace('%1$s', Game.version)
+    .replace('%2$s', WEB_VERSION + build)
+}
+
 /** The credits, with a link to the original game's site. */
 export class AboutScene extends PixelScene {
   public override create(): void {
@@ -60,6 +71,19 @@ export class AboutScene extends PixelScene {
 
     link.x = text.x
     link.y = text.y + text.getHeight()
+
+    const port = PixelScene.createMultiline(portText(), 6)
+    port.maxWidth = Math.min(Camera.main.width, 120)
+    port.measure()
+    port.hardlightColor(0x888888)
+    port.x = text.x
+    port.y = link.y + link.getHeight() + 6
+    this.add(port)
+    // The whole block, the port's lines with it, sits in the middle.
+    const shift = PixelScene.align(Camera.main, (port.y + port.getHeight() - text.y - text.getHeight()) / 2)
+    text.y -= shift
+    link.y -= shift
+    port.y -= shift
 
     const hotArea = new (class extends TouchArea {
       protected override onClick(_touch: Touch): void {

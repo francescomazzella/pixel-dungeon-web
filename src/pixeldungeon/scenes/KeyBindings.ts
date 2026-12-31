@@ -34,6 +34,10 @@ import { Preferences } from '@/pixeldungeon/Preferences'
  *   quickslots, L lists the messages so far (WndMessages).
  * - E explores until something comes up (again: stops); D walks to the
  *   stairs down and takes them, U the stairs up (Explore).
+ * - A strikes the nearest enemy: one beside the hero (the attack button's
+ *   target first, diagonals too), or else walks to the nearest in view.
+ * - A step key held walks on, a step each time the hero is ready, until it
+ *   is let go or a new enemy comes into view (GameScene).
  * - A gamepad's buttons: A waits, X searches, Y the backpack, LB and RB the
  *   quickslots, LT examines, RT explores, Select the messages, L3 rests,
  *   R3 the stairs down (B is back, Start the menu).
@@ -52,6 +56,7 @@ export type KeyAction =
   | { kind: 'messages' }
   | { kind: 'explore' }
   | { kind: 'travel'; down: boolean }
+  | { kind: 'attack' }
 
 /** Every action a key can be bound to, in the order WndKeys lists them. */
 export const ACTIONS = [
@@ -74,6 +79,7 @@ export const ACTIONS = [
   'explore',
   'descend',
   'ascend',
+  'attack',
 ] as const
 
 export type ActionId = (typeof ACTIONS)[number]
@@ -101,6 +107,7 @@ export const DEFAULT_KEYS: Readonly<Record<ActionId, readonly number[]>> = {
   explore: [letter('E'), pad(7)],
   descend: [letter('D'), pad(11)],
   ascend: [letter('U')],
+  attack: [letter('A')],
 }
 
 /** Keys that can't be bound: they back out of windows and open the menu. */
@@ -203,6 +210,8 @@ export class KeyBindings {
         return { kind: 'travel', down: true }
       case 'ascend':
         return { kind: 'travel', down: false }
+      case 'attack':
+        return { kind: 'attack' }
     }
   }
 

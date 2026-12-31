@@ -62,8 +62,13 @@ export class Music {
     player.loop = looping
     player.volume = this.volumeLevel
     player.onerror = (): void => {
-      // Upstream releases the player and gives up on error.
-      this.player = null
+      // Upstream releases the player and gives up on error. Only this one:
+      // a player stopped since errors too (its source cleared), later, and
+      // must not take the next track's player with it, which would play on
+      // unheld under the one after (the game's tune under the title's).
+      if (this.player === player) {
+        this.player = null
+      }
     }
 
     this.player = player
@@ -99,10 +104,13 @@ export class Music {
   }
 
   public stop(): void {
-    if (this.player !== null) {
-      this.player.pause()
-      this.player.src = ''
+    const player = this.player
+    if (player !== null) {
       this.player = null
+      player.onerror = null
+      player.pause()
+      player.removeAttribute('src')
+      player.load()
     }
   }
 

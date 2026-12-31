@@ -44,6 +44,10 @@ import { Toolbar } from '@/pixeldungeon/ui/Toolbar'
 import { GameScene } from './GameScene'
 import { bindLate } from '@/pixeldungeon/late'
 import { KeyBindings } from './KeyBindings'
+import { Game } from '@/watabou/noosa/Game'
+import { Window } from '@/pixeldungeon/ui/Window'
+import { AttackIndicator } from '@/pixeldungeon/ui/AttackIndicator'
+import type { Mob } from '@/pixeldungeon/actors/mobs/Mob'
 
 const W = Level.WIDTH
 const letter = (c: string): number => Keys.LETTER_A + (c.charCodeAt(0) - 65)
@@ -207,5 +211,142 @@ describe('back and menu in the dungeon, as upstream', () => {
     hero.ready = true
     scene().onMenuPressed()
     expect(select).toHaveBeenCalledWith(null, 'ALL', null)
+  })
+})
+
+describe('Keys, held', () => {
+  it('marks a press of a key already down as a repeat, until it is let go', () => {
+    const seen: Key[] = []
+    const listener = { onSignal: (k: Key) => void seen.push(k) }
+    Keys.event.add(listener)
+    Keys.processKeyEvent(Keys.DPAD_UP, true)
+    Keys.processKeyEvent(Keys.DPAD_UP, true)
+    expect(Keys.isHeld(Keys.DPAD_UP)).toBe(true)
+    Keys.processKeyEvent(Keys.DPAD_UP, false)
+    Keys.processKeyEvent(Keys.DPAD_UP, true)
+    Keys.event.remove(listener)
+    expect(seen.map((k) => k.repeat)).toEqual([false, true, false, false])
+    Keys.releaseAll()
+    expect(Keys.isHeld(Keys.DPAD_UP)).toBe(false)
+  })
+})
+
+describe('a step key held', () => {
+  type Scene = { keyBindings: { onSignal(k: Key): void }; walkOn(): void }
+  function holding(code: number): { scene: Scene; hero: Hero; handle: ReturnType<typeof vi.spyOn> } {
+    const hero = newGame()
+    hero.ready = true
+    vi.spyOn(hero, 'countVisibleEnemies').mockReturnValue(0)
+    // A step makes the hero busy until it is done, as the game's does.
+    const handle = vi.spyOn(GameScene, 'handleCell').mockImplementation(() => {
+      hero.ready = false
+    })
+    const listener = (GameScene as unknown as { defaultCellListener: unknown }).defaultCellListener
+    ;(GameScene as unknown as { cellSelector: unknown }).cellSelector = { listener }
+    Game.elapsed = 1 / 60
+    const scene = new GameScene() as unknown as Scene
+    Keys.processKeyEvent(code, true)
+    scene.keyBindings.onSignal(new Key(code, true))
+    return { scene, hero, handle }
+  }
+  const frames = (scene: Scene, n: number): void => {
+    for (let i = 0; i < n; i++) scene.walkOn()
+  }
+
+  afterEach(() => {
+    Keys.releaseAll()
+    Window.open.clear()
+    ;(GameScene as unknown as { cellSelector: unknown }).cellSelector = null
+  })
+
+  it('steps once at once, then on each time the hero is ready, after a moment', () => {
+    const { scene, hero, handle } = holding(Keys.DPAD_RIGHT)
+    expect(handle).toHaveBeenCalledTimes(1)
+    hero.ready = true // the step is done
+    frames(scene, 10) // a sixth of a second: still a tap
+    expect(handle).toHaveBeenCalledTimes(1)
+    frames(scene, 10)
+    expect(handle).toHaveBeenCalledTimes(2)
+    expect(handle).toHaveBeenLastCalledWith(hero.pos + 1)
+    frames(scene, 5) // that step under way
+    expect(handle).toHaveBeenCalledTimes(2)
+    hero.ready = true
+    frames(scene, 1)
+    expect(handle).toHaveBeenCalledTimes(3)
+  })
+
+  it("ignores the browser's repeats, and stops when let go", () => {
+    const { scene, hero, handle } = holding(Keys.DPAD_RIGHT)
+    Keys.processKeyEvent(Keys.DPAD_RIGHT, true)
+    scene.keyBindings.onSignal(new Key(Keys.DPAD_RIGHT, true, true))
+    expect(handle).toHaveBeenCalledTimes(1)
+    Keys.processKeyEvent(Keys.DPAD_RIGHT, false)
+    hero.ready = true
+    frames(scene, 30)
+    expect(handle).toHaveBeenCalledTimes(1)
+  })
+
+  it('waits under a window, and stops for a new enemy in view or at the stairs', () => {
+    const { scene, hero, handle } = holding(Keys.DPAD_RIGHT)
+    hero.ready = true
+    Window.open.add({ parent: {} } as unknown as Window)
+    frames(scene, 30)
+    expect(handle).toHaveBeenCalledTimes(1)
+    Window.open.clear()
+    frames(scene, 1)
+    expect(handle).toHaveBeenCalledTimes(2)
+    hero.ready = true
+    vi.spyOn(hero, 'countVisibleEnemies').mockReturnValue(1)
+    frames(scene, 30)
+    expect(handle).toHaveBeenCalledTimes(2)
+
+    const again = holding(Keys.DPAD_LEFT)
+    again.hero.ready = true
+    Dungeon.level.exit = again.hero.pos - 1
+    frames(again.scene, 30)
+    expect(again.handle).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the strike key', () => {
+  function withEnemies(hero: Hero, cells: number[]): Mob[] {
+    const mobs = cells.map((pos) => ({ pos }) as Mob)
+    vi.spyOn(hero, 'countVisibleEnemies').mockReturnValue(mobs.length)
+    vi.spyOn(hero, 'visibleEnemy').mockImplementation((i) => mobs[i]!)
+    return mobs
+  }
+
+  it('is A, and strikes the enemy beside the hero, a diagonal one too, before one further off', () => {
+    expect(KeyBindings.actionOf(letter('A'))).toEqual({ kind: 'attack' })
+    const hero = newGame()
+    hero.ready = true
+    withEnemies(hero, [hero.pos + 3 * W, hero.pos - W + 1])
+    vi.spyOn(AttackIndicator, 'target').mockImplementation(() => {})
+    vi.spyOn(AttackIndicator, 'current').mockReturnValue(null)
+    const handle = vi.spyOn(hero, 'handle').mockImplementation(() => true)
+    press(letter('A'))
+    expect(handle).toHaveBeenCalledWith(hero.pos - W + 1)
+  })
+
+  it("takes the attack button's target when it is beside him, and walks to the nearest when none is", () => {
+    const hero = newGame()
+    hero.ready = true
+    const [, b] = withEnemies(hero, [hero.pos + 1, hero.pos - 1])
+    vi.spyOn(AttackIndicator, 'target').mockImplementation(() => {})
+    const current = vi.spyOn(AttackIndicator, 'current').mockReturnValue(b!)
+    const handle = vi.spyOn(hero, 'handle').mockImplementation(() => true)
+    press(letter('A'))
+    expect(handle).toHaveBeenLastCalledWith(b!.pos)
+
+    // The button's target gone off, one beside him: that one.
+    const [far, near] = withEnemies(hero, [hero.pos + 4, hero.pos + W])
+    current.mockReturnValue(far!)
+    press(letter('A'))
+    expect(handle).toHaveBeenLastCalledWith(near!.pos)
+
+    current.mockReturnValue(null)
+    withEnemies(hero, [hero.pos + 5, hero.pos + 3 * W])
+    press(letter('A'))
+    expect(handle).toHaveBeenLastCalledWith(hero.pos + 3 * W)
   })
 })

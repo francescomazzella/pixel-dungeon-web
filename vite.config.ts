@@ -1,8 +1,9 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, transformWithEsbuild, type Plugin } from 'vite'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
+import { execSync } from 'node:child_process'
 
 // mod.schema.json at the site's root too, for mods to name by URL.
 const SCHEMA = fileURLToPath(new URL('./src/pixeldungeon/content/mod.schema.json', import.meta.url))
@@ -24,7 +25,22 @@ const devMods: Plugin = {
       }
       res.setHeader('Content-Type', file.endsWith('.json') ? 'application/json' : 'text/javascript')
       res.setHeader('Cache-Control', 'no-store')
-      res.end(readFileSync(path))
+      if (!file.endsWith('.ts')) {
+        res.end(readFileSync(path))
+        return
+      }
+      // A TypeScript mod, served compiled, as \`pnpm mod build\` would build it.
+      transformWithEsbuild(readFileSync(path, 'utf8'), path, {
+        loader: 'ts',
+        format: 'esm',
+        target: 'es2022',
+      }).then(
+        (out) => res.end(out.code),
+        (e: unknown) => {
+          res.statusCode = 500
+          res.end(String(e))
+        },
+      )
     })
     server.watcher.add(MODS_DIR)
     server.watcher.on('change', (path) => {
@@ -68,8 +84,27 @@ const swVersion: Plugin = {
   },
 }
 
+// The web port's own version (package.json), and the commit it was built
+// from, for the title and About screens (src/version.ts).
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+  version: string
+}
+function commit(): string {
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim()
+  } catch {
+    return ''
+  }
+}
+
 export default defineConfig({
   base: './',
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __APP_COMMIT__: JSON.stringify(commit()),
+  },
   plugins: [modSchema, devMods, swVersion],
   resolve: {
     alias: {

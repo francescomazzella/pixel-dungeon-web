@@ -58,3 +58,10 @@ chosen first. The rest are candidates, not yet agreed.
 5. [x] **More content:** a mod pack with a new kind of floor
        (`examples/mods/hollows.js`, MODDING.md "A floor of its own"). A
        complete translation is still to do: `italiano.json` is a sample.
+
+Asked for after play-testing (2026-12-30), done:
+
+- [x] The game's music no longer plays on under the title's.
+- [x] About says it is a port; the title shows the port's version.
+- [x] A held step key walks on; A strikes the nearest enemy.
+- [x] Code mods in TypeScript (`pnpm mod build`, MODDING.md).

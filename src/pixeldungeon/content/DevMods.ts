@@ -47,7 +47,7 @@ export class DevMods {
   private static files: string[] = []
   private static installed = true
 
-  /** The files of `?devmods=a.json,b.js`. */
+  /** The files of `?devmods=a.json,b.js,c.ts`. */
   public static filesIn(search: string): string[] {
     const list = new URLSearchParams(search).get('devmods')
     return list === null
@@ -91,7 +91,8 @@ export class DevMods {
     for (const file of DevMods.files) {
       try {
         const source = await DevMods.read(file)
-        const mod: ModDef = /\.m?js$/i.test(file) ? await Mods.fromCode(source) : Mods.parse(source)
+        // A .ts mod comes compiled (vite.config.ts, dev-mods): code like a .js one.
+        const mod: ModDef = /\.(m?js|ts)$/i.test(file) ? await Mods.fromCode(source) : Mods.parse(source)
         await Mods.apply(mod, true)
       } catch (e) {
         problems.push(`${file}: ${e instanceof Error ? e.message : String(e)}`)

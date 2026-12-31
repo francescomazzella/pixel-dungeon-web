@@ -15,6 +15,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>
  */
+import { WEB_VERSION } from '@/version'
 import { Daily } from '@/pixeldungeon/Daily'
 import { idiv, toInt } from '@/java/lang'
 
@@ -136,7 +137,9 @@ export class TitleScene extends PixelScene {
       btnHighscores.setPos(w / 2, btnPlay.top())
     }
 
-    const version = new BitmapText('v ' + Game.version, PixelScene.font1x)
+    // Web addition (PORTING.md, "Web platform"): the port's own version, and
+    // the release of the original it is a port of.
+    const version = new BitmapText(`v${WEB_VERSION} (PD ${Game.version})`, PixelScene.font1x)
     version.measure()
     version.hardlightColor(0x888888)
     version.x = w - version.getWidth()

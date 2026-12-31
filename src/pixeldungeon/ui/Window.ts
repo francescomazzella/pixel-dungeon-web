@@ -47,8 +47,12 @@ export class Window extends Group implements Listener<Key> {
   public static readonly TITLE_COLOR = 0xffff44
 
   /** Upstream `Window()`, `Window( w, h )` and `Window( w, h, chrome )`. */
+  /** Web addition: the windows up, so the scene under them can tell (a held key's walk waits). */
+  public static readonly open = new Set<Window>()
+
   constructor(width = 0, height = 0, chrome: NinePatch = Chrome.get('WINDOW') as NinePatch) {
     super()
+    Window.open.add(this)
 
     const wnd = this
     this.blocker = new (class extends TouchArea {
@@ -155,6 +159,7 @@ export class Window extends Group implements Listener<Key> {
   }
 
   public override destroy(): void {
+    Window.open.delete(this)
     super.destroy()
 
     if (this.camera !== null) {
